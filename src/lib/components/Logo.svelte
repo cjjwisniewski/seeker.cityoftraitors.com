@@ -25,7 +25,7 @@
 	<line x1="50" y1="74.5" x2="50" y2="92.5" stroke="currentColor" stroke-width="6.4" />
 	<!-- Hollow 4-point Esper star -->
 	<path
-		fill="var(--color-etherium, currentColor)"
+		fill="currentColor"
 		fill-rule="evenodd"
 		d="M 50 26.5 Q 55.5 42.5 71.5 48 Q 55.5 53.5 50 69.5 Q 44.5 53.5 28.5 48 Q 44.5 42.5 50 26.5 Z M 50 38.5 Q 53.2 44.8 59.5 48 Q 53.2 51.2 50 57.5 Q 46.8 51.2 40.5 48 Q 46.8 44.8 50 38.5 Z"
 	/>
