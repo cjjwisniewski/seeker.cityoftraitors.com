@@ -51,15 +51,23 @@
 
 	const featureList = Object.keys(tiers[0].features);
 
-	const supportedMarketplaces = [
-		{ name: 'CardTrader', region: 'Global', icon: 'fa-solid fa-cube', color: '#3b82f6' },
-		{ name: 'TCGPlayer', region: 'US', icon: 'fa-solid fa-store', color: '#10b981' },
-		{ name: 'Mana Pool', region: 'US', icon: 'fa-solid fa-droplet', color: '#8b5cf6' },
-		{ name: 'Card Kingdom', region: 'US', icon: 'fa-solid fa-crown', color: '#3b82f6' },
-		{ name: 'eBay', region: 'US', icon: 'fa-brands fa-ebay', color: '#f59e0b' },
-		{ name: 'HiMarket', region: 'HK', icon: 'fa-solid fa-earth-asia', color: '#ec4899' },
-		{ name: 'Hareruya', region: 'JP', icon: 'fa-solid fa-sun', color: '#f97316' },
-		{ name: 'Ruten', region: 'TW', icon: 'fa-solid fa-shop', color: '#14b8a6' }
+	interface MarketplaceInfo {
+		name: string;
+		region: string;
+		icon: string;
+		beta?: boolean;
+	}
+
+	const supportedMarketplaces: MarketplaceInfo[] = [
+		{ name: 'CardTrader', region: 'Global', icon: 'fa-solid fa-cube' },
+		{ name: 'TCGPlayer', region: 'US', icon: 'fa-solid fa-store' },
+		{ name: 'Mana Pool', region: 'US', icon: 'fa-solid fa-droplet' },
+		{ name: 'Card Kingdom', region: 'US', icon: 'fa-solid fa-crown' },
+		{ name: 'eBay', region: 'US', icon: 'fa-brands fa-ebay' },
+		{ name: 'HiMarket', region: 'HK', icon: 'fa-solid fa-earth-asia' },
+		{ name: 'Hareruya', region: 'JP', icon: 'fa-solid fa-sun' },
+		{ name: 'Ruten', region: 'TW', icon: 'fa-solid fa-shop' },
+		{ name: 'Cardmarket', region: 'EU', icon: 'fa-solid fa-earth-europe', beta: true }
 	];
 
 	const slashCommands = [
@@ -75,38 +83,39 @@
 {#if mounted}
 	<div class="about-container">
 		<div class="about-content">
-			<p>
-				Seeker is designed to help Magic: The Gathering collectors efficiently find the specific
-				cards they need to complete their collections. Whether you're searching for a rare foil, a
-				specific language version, or that one missing card from a vintage set, Seeker streamlines
-				the process by continuously searching across multiple marketplaces and notifying you
-				directly via Discord when your card is listed.
+			<span class="about-eyebrow">ABOUT SEEKER</span>
+			<h1>Multi-Marketplace Card Ledger</h1>
+			<p class="about-lead">
+				Seeker helps Magic: The Gathering collectors track down exact card printings across domestic
+				and international storefronts. Whether you're hunting an old-frame foil, a specific foreign
+				printing, or a missing Reserve List staple, Seeker polls marketplaces around the clock and
+				notifies you via Discord when matching stock appears.
 			</p>
 
 			<div class="contact-card">
 				<div class="contact-icon">
-					<i class="fa-brands fa-discord"></i>
+					<i class="fa-brands fa-discord" aria-hidden="true"></i>
 				</div>
 				<div class="contact-details">
-					<strong>Have questions or feedback?</strong>
-					<span
-						>Reach out to <a
+					<strong>Questions, feedback, or invite requests?</strong>
+					<span>
+						Reach out to <a
 							href="https://discord.com/users/213058259076913152"
 							target="_blank"
 							rel="noopener noreferrer">@undomian</a
-						> on the City of Traitors Discord.</span
-					>
+						> on the City of Traitors Discord.
+					</span>
 				</div>
 				{#if !$auth.isAuthenticated}
 					<a href="/demo" data-sveltekit-preload-data="off" class="about-demo-cta">
-						<i class="fa-solid fa-flask"></i>
+						<i class="fa-solid fa-flask" aria-hidden="true"></i>
 						<span>Try Interactive Demo</span>
 					</a>
 				{/if}
 			</div>
 
 			<h2>Membership Tiers</h2>
-			<p>Support the development of Seeker and unlock advanced features with Premium membership.</p>
+			<p>Compare standard watchlist access and expanded multi-store scanning.</p>
 
 			<div class="tier-comparison desktop-only">
 				<table>
@@ -116,7 +125,7 @@
 							{#each tiers as tier}
 								<th class={tier.premium ? 'premium-col' : ''}>
 									<span class="tier-badge {tier.badgeClass}">
-										<i class="fa-solid {tier.icon}"></i>
+										<i class="fa-solid {tier.icon}" aria-hidden="true"></i>
 										{tier.name}
 									</span>
 								</th>
@@ -141,7 +150,7 @@
 					<div class="tier-card {tier.id} {tier.premium ? 'premium-col' : ''}">
 						<div class="tier-card-header">
 							<span class="tier-badge {tier.badgeClass}">
-								<i class="fa-solid {tier.icon}"></i>
+								<i class="fa-solid {tier.icon}" aria-hidden="true"></i>
 								{tier.name}
 							</span>
 						</div>
@@ -159,16 +168,20 @@
 
 			<h2>Supported Marketplaces</h2>
 			<p>
-				Seeker monitors domestic and international storefronts with exact set, finish, and language
-				matching:
+				Seeker monitors 9 domestic and international storefronts with exact set, finish, and
+				language matching (8 live stores included in the interactive demo; Cardmarket EU is
+				currently limited beta):
 			</p>
 			<div class="marketplace-pills-grid">
 				{#each supportedMarketplaces as mk}
-					<div class="marketplace-pill">
-						<span class="mk-pill-icon" style="color: {mk.color}; background: {mk.color}1a;">
-							<i class={mk.icon}></i>
+					<div class="marketplace-pill" class:beta-store={mk.beta}>
+						<span class="mk-pill-icon">
+							<i class={mk.icon} aria-hidden="true"></i>
 						</span>
 						<span class="mk-pill-name">{mk.name}</span>
+						{#if mk.beta}
+							<span class="mk-pill-beta" title="Currently in limited beta rollout">Beta</span>
+						{/if}
 						<span class="mk-pill-region">{mk.region}</span>
 					</div>
 				{/each}
@@ -176,8 +189,8 @@
 
 			<h2>Discord Bot Commands</h2>
 			<p>
-				Manage your seeking list and check prices directly from Discord using <code>/seeker</code> slash
-				commands:
+				Manage your seeking list and check live prices directly from Discord using
+				<code class="inline-code">/seeker</code> slash commands:
 			</p>
 			<div class="commands-grid">
 				{#each slashCommands as item}
@@ -187,55 +200,68 @@
 					</div>
 				{/each}
 			</div>
-
-			<!--
-			<h2>Support the Developer</h2>
-			<p>
-				Want to support the developer? Contributions help keep Seeker running and fund future
-				improvements. You can send a tip via <a
-					href="https://paypal.me/cameronwisniewski"
-					target="_blank"
-					rel="noopener noreferrer">PayPal</a
-				>.
-			</p>
-			-->
 		</div>
 	</div>
 {/if}
 
 <style>
 	.about-container {
-		text-align: center;
-		padding: 2rem 1rem 3rem 1rem;
-		max-width: 860px;
+		padding: 1.75rem 1rem 3rem;
+		max-width: 880px;
 		margin: 0 auto;
-		animation: fadeIn 0.5s ease-out;
+		animation: fadeIn 0.35s ease-out;
 	}
 
 	.about-content {
 		text-align: left;
-		background: var(--glass-bg, var(--color-bg-elevated));
-		backdrop-filter: blur(var(--backdrop-blur, 10px));
-		-webkit-backdrop-filter: blur(var(--backdrop-blur, 10px));
-		padding: 2rem;
-		border-radius: 12px;
+		background: var(--color-bg-elevated);
+		padding: 2rem 2.25rem;
+		border-radius: var(--radius-md);
 		box-shadow: var(--shadow-sm);
-		border: 1px solid var(--glass-border, var(--color-border));
+		border: 1px solid var(--color-border);
+		border-top: 2px solid var(--color-primary);
+	}
+
+	.about-eyebrow {
+		display: inline-block;
+		font-family: var(--font-mono);
+		font-size: 0.7rem;
+		font-weight: 600;
+		letter-spacing: 0.1em;
+		color: var(--color-etherium);
+		margin-bottom: 0.35rem;
+	}
+
+	.about-content h1 {
+		text-align: left;
+		margin: 0 0 0.75rem;
+		font-size: 1.65rem;
+		font-weight: 700;
+		letter-spacing: -0.025em;
+		color: var(--color-text-primary);
+	}
+
+	.about-lead {
+		margin-top: 0;
+		font-size: 0.96rem;
+		color: var(--color-text-secondary);
+		line-height: 1.65;
 	}
 
 	.contact-card {
 		display: flex;
 		align-items: center;
-		gap: 1rem;
+		gap: 0.95rem;
 		background: var(--color-bg-secondary);
 		border: 1px solid var(--color-border);
-		border-radius: 10px;
-		padding: 1rem 1.25rem;
-		margin: 1.5rem 0;
+		border-left: 3px solid var(--color-primary);
+		border-radius: var(--radius-sm);
+		padding: 0.95rem 1.15rem;
+		margin: 1.4rem 0;
 	}
 
 	.contact-icon {
-		font-size: 1.75rem;
+		font-size: 1.45rem;
 		color: #5865f2;
 		display: flex;
 		align-items: center;
@@ -246,12 +272,13 @@
 	.contact-details {
 		display: flex;
 		flex-direction: column;
-		gap: 0.25rem;
-		font-size: 0.9rem;
+		gap: 0.2rem;
+		font-size: 0.88rem;
 	}
 
 	.contact-details strong {
 		color: var(--color-text-primary);
+		font-weight: 600;
 	}
 
 	.contact-details span {
@@ -259,17 +286,19 @@
 	}
 
 	.about-content h2 {
-		margin-top: 1.5em;
-		margin-bottom: 1rem;
+		margin-top: 2rem;
+		margin-bottom: 0.65rem;
 		color: var(--color-text-primary);
-		font-size: 1.5rem;
-		font-weight: 600;
+		font-size: 1.2rem;
+		font-weight: 700;
+		letter-spacing: -0.015em;
 		border-bottom: 1px solid var(--color-border);
-		padding-bottom: 0.5rem;
+		padding-bottom: 0.45rem;
 	}
 
 	p {
 		color: var(--color-text-secondary);
+		font-size: 0.92rem;
 		line-height: 1.6;
 	}
 
@@ -283,33 +312,45 @@
 		text-decoration: underline;
 	}
 
+	.inline-code {
+		font-family: var(--font-mono);
+		font-size: 0.84em;
+		padding: 0.1rem 0.35rem;
+		border-radius: var(--radius-xs);
+		background: var(--color-bg-secondary);
+		border: 1px solid var(--color-border);
+		color: var(--color-primary);
+	}
+
+	/* Membership Tier Table — Restrained Esper Etherium framing */
 	.tier-comparison {
-		margin: 1.5rem 0;
+		margin: 1.25rem 0;
 	}
 
 	.tier-comparison table {
 		width: 100%;
 		border-collapse: separate;
 		border-spacing: 0;
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		overflow: hidden;
 		border: 1px solid var(--color-border);
 	}
 
 	.tier-comparison th,
 	.tier-comparison td {
-		padding: 1rem;
+		padding: 0.85rem 1rem;
 		text-align: left;
 		border-bottom: 1px solid var(--color-border);
 	}
 
 	.tier-comparison th {
 		background-color: var(--color-bg-secondary);
-		color: var(--color-text-primary);
+		color: var(--color-text-secondary);
+		font-family: var(--font-mono);
 		font-weight: 600;
 		text-transform: uppercase;
-		font-size: 0.8rem;
-		letter-spacing: 0.05em;
+		font-size: 0.72rem;
+		letter-spacing: 0.06em;
 	}
 
 	.tier-comparison tr:last-child td {
@@ -317,7 +358,8 @@
 	}
 
 	.tier-comparison td {
-		font-size: 0.95rem;
+		font-size: 0.9rem;
+		color: var(--color-text-secondary);
 	}
 
 	.tier-comparison td:first-child {
@@ -333,52 +375,49 @@
 	}
 
 	.tier-comparison .premium-col {
-		background: linear-gradient(135deg, #8b5cf6 0%, #d946ef 100%);
-		color: white;
+		background: var(--color-etherium-bg);
+		color: var(--color-text-primary);
+		border-left: 1px solid var(--color-etherium-border);
 	}
 
 	.tier-comparison th.premium-col {
-		font-weight: 700;
-		color: white;
-		border-top-left-radius: 8px;
+		border-top: 2px solid var(--color-etherium);
 	}
 
-	.tier-comparison tr:last-child td.premium-col {
-		border-bottom-left-radius: 8px;
+	.tier-comparison td.premium-col {
+		font-weight: 500;
 	}
 
 	/* Mobile Tier Cards */
 	.tier-cards-container {
 		display: flex;
 		flex-direction: column;
-		gap: 1.5rem;
-		margin: 1.5rem 0;
+		gap: 1rem;
+		margin: 1.25rem 0;
 	}
 
 	.tier-card {
 		background: var(--color-bg-secondary);
-		border-radius: 12px;
-		padding: 1.5rem;
+		border-radius: var(--radius-md);
+		padding: 1.25rem;
 		border: 1px solid var(--color-border);
-		box-shadow: var(--shadow-sm);
 	}
 
 	.tier-card.premium-col {
-		background-color: #4f46e5;
-		color: white;
-		box-shadow: var(--shadow-sm);
-		border: 1px solid #4338ca;
+		background: var(--color-etherium-bg);
+		border: 1px solid var(--color-etherium-border);
+		border-top: 2px solid var(--color-etherium);
 	}
 
 	.tier-card-header {
 		text-align: center;
-		margin-bottom: 1.5rem;
-		padding-bottom: 1rem;
+		margin-bottom: 1rem;
+		padding-bottom: 0.85rem;
 		border-bottom: 1px solid var(--color-border);
 	}
 
 	.premium-col .tier-card-header {
-		border-bottom-color: rgba(255, 255, 255, 0.2);
+		border-bottom-color: var(--color-etherium-border);
 	}
 
 	.tier-card-features {
@@ -387,14 +426,14 @@
 		margin: 0;
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
+		gap: 0.55rem;
 	}
 
 	.tier-card-features li {
 		display: flex;
 		justify-content: space-between;
 		align-items: center;
-		padding: 0.5rem 0;
+		padding: 0.45rem 0;
 		border-bottom: 1px solid var(--color-border);
 		gap: 1rem;
 	}
@@ -404,28 +443,20 @@
 	}
 
 	.premium-col .tier-card-features li {
-		border-bottom-color: rgba(255, 255, 255, 0.1);
+		border-bottom-color: var(--color-etherium-border);
 	}
 
 	.feature-label {
 		font-weight: 600;
-		font-size: 0.9rem;
+		font-size: 0.84rem;
 		color: var(--color-text-secondary);
 		flex-shrink: 0;
 	}
 
-	.premium-col .feature-label {
-		color: rgba(255, 255, 255, 0.8);
-	}
-
 	.feature-value {
-		font-size: 0.95rem;
+		font-size: 0.88rem;
 		color: var(--color-text-primary);
 		text-align: right;
-	}
-
-	.premium-col .feature-value {
-		color: white;
 		font-weight: 500;
 	}
 
@@ -438,6 +469,142 @@
 		display: none;
 	}
 
+	/* Supported Marketplaces — Unified monochrome steel grid */
+	.marketplace-pills-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+		gap: 0.55rem;
+		margin: 1rem 0 1.75rem;
+	}
+
+	.marketplace-pill {
+		display: flex;
+		align-items: center;
+		gap: 0.55rem;
+		padding: 0.55rem 0.7rem;
+		background: var(--color-bg-secondary);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-sm);
+	}
+
+	.marketplace-pill.beta-store {
+		border-style: dashed;
+		border-color: var(--color-etherium-border);
+	}
+
+	.mk-pill-icon {
+		width: 26px;
+		height: 26px;
+		border-radius: var(--radius-xs);
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		font-size: 0.8rem;
+		flex-shrink: 0;
+		background: var(--color-bg-elevated);
+		border: 1px solid var(--color-border);
+		color: var(--color-primary);
+	}
+
+	.beta-store .mk-pill-icon {
+		color: var(--color-etherium);
+		border-color: var(--color-etherium-border);
+	}
+
+	.mk-pill-name {
+		font-size: 0.86rem;
+		font-weight: 600;
+		color: var(--color-text-primary);
+		flex: 1;
+		min-width: 0;
+	}
+
+	.mk-pill-beta {
+		font-family: var(--font-mono);
+		font-size: 0.64rem;
+		font-weight: 600;
+		text-transform: uppercase;
+		letter-spacing: 0.04em;
+		color: var(--color-etherium);
+		background: var(--color-etherium-bg);
+		border: 1px solid var(--color-etherium-border);
+		border-radius: var(--radius-xs);
+		padding: 0.08rem 0.34rem;
+	}
+
+	.mk-pill-region {
+		font-family: var(--font-mono);
+		font-size: 0.68rem;
+		font-weight: 500;
+		color: var(--color-text-muted);
+		background: var(--color-bg-elevated);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-xs);
+		padding: 0.08rem 0.36rem;
+	}
+
+	/* Discord Commands */
+	.commands-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+		gap: 0.65rem;
+		margin-top: 1rem;
+	}
+
+	.command-card {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 0.35rem;
+		padding: 0.8rem 0.9rem;
+		background: var(--color-bg-secondary);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-sm);
+	}
+
+	.command-name {
+		font-family: var(--font-mono);
+		font-size: 0.8rem;
+		font-weight: 600;
+		color: var(--color-primary);
+		background: var(--color-bg-elevated);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-xs);
+		padding: 0.12rem 0.42rem;
+	}
+
+	.command-desc {
+		font-size: 0.82rem;
+		color: var(--color-text-secondary);
+		line-height: 1.45;
+	}
+
+	.about-demo-cta {
+		margin-left: auto;
+		display: inline-flex;
+		align-items: center;
+		gap: 0.45rem;
+		height: 34px;
+		padding: 0 0.85rem;
+		border-radius: var(--radius-sm);
+		background: var(--color-primary);
+		border: 1px solid var(--color-primary);
+		color: var(--color-text-on-primary);
+		text-decoration: none;
+		font-size: 0.82rem;
+		font-weight: 600;
+		white-space: nowrap;
+		transition:
+			background-color var(--transition-fast),
+			border-color var(--transition-fast);
+	}
+
+	.about-demo-cta:hover {
+		background: var(--color-primary-dark);
+		border-color: var(--color-primary-dark);
+		text-decoration: none;
+	}
+
 	@media (max-width: 600px) {
 		.desktop-only {
 			display: none;
@@ -448,111 +615,13 @@
 		}
 
 		.about-container {
-			padding: 1em;
+			padding: 1rem;
 		}
 
 		.about-content {
-			padding: 1.5rem;
+			padding: 1.35rem;
 		}
-	}
 
-	/* Supported Marketplaces & Discord Commands */
-	.marketplace-pills-grid {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
-		gap: 0.65rem;
-		margin: 1rem 0 2rem;
-	}
-
-	.marketplace-pill {
-		display: flex;
-		align-items: center;
-		gap: 0.6rem;
-		padding: 0.6rem 0.75rem;
-		background: var(--color-bg-secondary);
-		border: 1px solid var(--color-border);
-		border-radius: 10px;
-	}
-
-	.mk-pill-icon {
-		width: 28px;
-		height: 28px;
-		border-radius: 7px;
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		font-size: 0.85rem;
-		flex-shrink: 0;
-	}
-
-	.mk-pill-name {
-		font-size: 0.88rem;
-		font-weight: 600;
-		color: var(--color-text-primary);
-		flex: 1;
-		min-width: 0;
-	}
-
-	.mk-pill-region {
-		font-size: 0.7rem;
-		font-weight: 700;
-		color: var(--color-text-muted);
-		background: var(--color-bg-elevated);
-		border: 1px solid var(--color-border);
-		border-radius: 6px;
-		padding: 0.1rem 0.4rem;
-	}
-
-	.commands-grid {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-		gap: 0.75rem;
-		margin-top: 1rem;
-	}
-
-	.command-card {
-		display: flex;
-		flex-direction: column;
-		gap: 0.3rem;
-		padding: 0.8rem 0.95rem;
-		background: var(--color-bg-secondary);
-		border: 1px solid var(--color-border);
-		border-radius: 10px;
-	}
-
-	.command-name {
-		font-size: 0.85rem;
-		font-weight: 700;
-		color: var(--color-primary);
-	}
-
-	.command-desc {
-		font-size: 0.82rem;
-		color: var(--color-text-secondary);
-		line-height: 1.4;
-	}
-
-	.about-demo-cta {
-		margin-left: auto;
-		display: inline-flex;
-		align-items: center;
-		gap: 0.45rem;
-		padding: 0.55rem 0.95rem;
-		border-radius: 8px;
-		background: var(--color-primary);
-		color: var(--color-text-on-primary, #fff);
-		text-decoration: none;
-		font-size: 0.85rem;
-		font-weight: 600;
-		white-space: nowrap;
-		transition: background-color var(--transition-fast);
-	}
-
-	.about-demo-cta:hover {
-		background: var(--color-primary-dark);
-	}
-
-	@media (max-width: 600px) {
 		.contact-card {
 			flex-wrap: wrap;
 			padding: 0.9rem 1rem;
@@ -569,7 +638,7 @@
 		}
 
 		.marketplace-pills-grid {
-			grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+			grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
 		}
 	}
 </style>

@@ -38,12 +38,13 @@
 	.demo-entry-card {
 		background: var(--color-bg-elevated);
 		border: 1px solid var(--color-border);
-		border-radius: 12px;
+		border-top: 2px solid var(--color-primary);
+		border-radius: var(--radius-md);
 		padding: 2rem 2.25rem;
 		text-align: center;
 		max-width: 440px;
 		width: 100%;
-		box-shadow: var(--shadow-lg);
+		box-shadow: var(--shadow-md);
 	}
 
 	.demo-entry-card h1 {

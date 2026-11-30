@@ -1,126 +1,123 @@
-# Seeker Frontend UI Style Guide
+# Seeker Frontend UI Style Guide ("Esper Etherium" Design Language)
 
-This guide defines the visual system, CSS tokens, layout patterns, and Svelte component conventions used across [`seeker.cityoftraitors.com`](file:///home/cwisniewski/seeker/seeker.cityoftraitors.com). Future agents modifying or adding UI must follow these conventions so new features blend seamlessly in both light and dark modes, on desktop and mobile.
+This guide defines the visual system, CSS tokens, layout patterns, and Svelte component conventions used across [`seeker.cityoftraitors.com`](file:///home/cwisniewski/seeker/seeker.cityoftraitors.com) — and establishes the shared **Esper Etherium** design language (*Tezzeret the Seeker* × *Mycosynth Lattice*) intended to stay cohesive across **Seeker** and the upcoming **Lattice** application.
 
----
-
-## 1. Core Stack, Typography & Icons
-
-- **Font Family**: `Montserrat` (`400`, `500`, `600`, `700`) loaded in [`src/app.html`](file:///home/cwisniewski/seeker/seeker.cityoftraitors.com/src/app.html) and applied via `var(--font-family)`.
-- **Icon Library**: Font Awesome `6.0.0` (`fa-solid`, `fa-regular`, `fa-brands`). Set icons use Scryfall SVGs (`https://svgs.scryfall.io/sets/{code}.svg`), inverted in dark mode via `[data-theme='dark'] .set-icon`.
-- **Theme Switching**: Driven by `document.documentElement.setAttribute('data-theme', 'light' | 'dark')` (initialized pre-paint in `src/app.html`). **Never** hardcode dark-only or light-only surface/text colors where a theme token exists.
+Future agents modifying or adding UI must follow these conventions so new features blend seamlessly in both light and dark modes, on desktop and mobile.
 
 ---
 
-## 2. Design Tokens (`theme.css`)
+## 1. Visual Identity & Core Principles
+
+- **Inspiration**: Precision artifact-smithing (*Tezzeret the Seeker* blue-steel & etherium filigree × *Mycosynth Lattice* machined geometric latticework) translated into a restrained, high-density collector's ledger.
+- **No Template Clutter**:
+  - **No** `background-clip: text` gradient headings.
+  - **No** cargo-cult `backdrop-filter: blur(...)` glassmorphism over flat solid backgrounds.
+  - **No** `9999px` pill soup on nav links, search inputs, or data-table metadata; use crisp machined corners (`4px`–`8px`).
+  - **No** rainbow feature-grid icon tiles or loud SaaS pricing gradients.
+- **Theme Switching**: Driven by `document.documentElement.setAttribute('data-theme', 'light' | 'dark')` (initialized pre-paint in [`static/theme-init.js`](file:///home/cwisniewski/seeker/seeker.cityoftraitors.com/static/theme-init.js), respecting OS `prefers-color-scheme` by default). **Never** hardcode dark-only or light-only surface/text colors where a theme token exists.
+
+---
+
+## 2. Typography & Icons (Self-Hosted, GDPR-Clean)
+
+- **UI & Prose**: `IBM Plex Sans` (`400`, `500`, `600`, `700`) bundled via `@fontsource/ibm-plex-sans`, referenced via `var(--font-family)`.
+- **Tabular Data, Prices & Commands**: `IBM Plex Mono` (`400`, `500`, `600`) bundled via `@fontsource/ibm-plex-mono`, referenced via `var(--font-mono)`. Always pair numeric prices, totals, counts, and table headers with `font-variant-numeric: tabular-nums`.
+- **Never** set `* { font-family: ... }` — it overrides `<code>`, `<pre>`, and `.mono` elements.
+- **Icon Library**: Self-hosted Font Awesome Free (`@fortawesome/fontawesome-free`, `fa-solid`, `fa-regular`, `fa-brands`). Use `fa-layer-group` (never `fa-sd-card`) for the Seeking watchlist. Set icons use Scryfall SVGs (`https://svgs.scryfall.io/sets/{code}.svg`), inverted in dark mode via `[data-theme='dark'] .set-icon`.
+
+---
+
+## 3. Design Tokens (`theme.css`)
 
 Always reference CSS custom properties from [`src/lib/styles/theme.css`](file:///home/cwisniewski/seeker/seeker.cityoftraitors.com/src/lib/styles/theme.css):
 
-| Token | Light Theme | Dark Theme | Usage |
+| Token | Light ("Mineral Platinum") | Dark ("Esper Vault") | Usage |
 | :--- | :--- | :--- | :--- |
-| `--color-bg-primary` | `#f8f9fa` | `#0f172a` | Page canvas, opaque sticky cells |
-| `--color-bg-secondary` | `#ffffff` | `#1e293b` | Cards, inputs, secondary buttons, mobile tiles |
-| `--color-bg-elevated` | `#ffffff` | `#1e293b` | Popovers, dropdowns, modals, floating bars |
-| `--color-bg-hover` | `#f1f3f5` | `#334155` | Hover states on rows, buttons, menu items |
-| `--color-text-primary` | `#111827` | `#f1f5f9` | Headings, card names, primary labels |
-| `--color-text-secondary` | `#4b5563` | `#94a3b8` | Subtitles, metadata, nav links |
-| `--color-text-muted` | `#868e96` | `#64748b` | Placeholders, disabled/hint text |
-| `--color-primary` | `#2563eb` | `#3b82f6` | Primary actions, active nav, focus rings |
-| `--color-primary-dark` | `#1d4ed8` | `#2563eb` | Primary button gradients |
-| `--color-primary-alpha` | `rgba(37, 99, 235, 0.2)` | `rgba(59, 130, 246, 0.2)` | Active pills, selected rows, focus halos |
-| `--color-border` | `#e5e7eb` | `#334155` | Hairlines, card/table dividers |
-| `--color-border-hover` | `#d1d5db` | `#475569` | Input/button hover borders |
-| `--color-success` | `#22c55e` | `#4ade80` | Available stock, success accents |
-| `--color-warning` | `#f59e0b` | `#fbbf24` | Warnings, cooldowns |
-| `--color-error` | `#dc2626` | `#f87171` | Out-of-stock icons, destructive actions |
-| `--glass-bg` | `rgba(255, 255, 255, 0.7–0.8)` | `rgba(30, 41, 59, 0.7)` | Sticky navbar, mobile row cards, glass panels |
-| `--glass-border` | `rgba(255, 255, 255, 0.5–0.6)` | `rgba(255, 255, 255, 0.1)` | Glass panel borders |
-| `--backdrop-blur` | `10px` | `10px` | Paired with `--glass-bg` |
-| `--nav-height` | `64px` | `64px` | Sticky navbar height |
-| `--transition-fast` / `normal` | `0.15s ease` / `0.3s ease` | `0.15s ease` / `0.3s ease` | Micro-interactions & theme transitions |
+| `--color-bg-primary` | `#f3f5f8` | `#0b0f17` | Page canvas (with 48px `--lattice-line` grid) |
+| `--color-bg-secondary` | `#eaeef4` | `#121824` | Recessed plates, table headers, inputs, secondary controls |
+| `--color-bg-elevated` | `#ffffff` | `#171f2e` | Primary cards, ledger table surface, sticky nav, popovers |
+| `--color-bg-hover` | `#e4eaf3` | `#1f2a3d` | Hover states on rows, buttons, menu items |
+| `--color-text-primary` | `#111622` | `#e8edf5` | Headings, card names, primary labels |
+| `--color-text-secondary` | `#475266` | `#9aa7bc` | Subtitles, metadata, nav links |
+| `--color-text-muted` | `#647085` | `#72829c` | Placeholders, disabled/hint text |
+| `--color-primary` | `#1d4f91` | `#4d88e5` | Esper Cobalt / Azure — primary actions, active nav, focus rings |
+| `--color-primary-dark` | `#163d73` | `#3670cc` | Primary button hover states |
+| `--color-primary-alpha` | `rgba(29, 79, 145, 0.12)` | `rgba(77, 136, 229, 0.16)` | Active nav tabs, selected rows, focus halos |
+| `--color-etherium` | `#9a7328` | `#d4a84f` | Etched etherium brass/gold — Foil/Etched, Premium tier, Demo tag |
+| `--color-etherium-bg` | `rgba(154, 115, 40, 0.10)` | `rgba(212, 168, 79, 0.12)` | Subtle etherium highlight plates |
+| `--color-etherium-border` | `rgba(154, 115, 40, 0.34)` | `rgba(212, 168, 79, 0.36)` | Etherium accent hairlines |
+| `--color-border` | `#d4dce7` | `#253044` | Machined 1px hairlines, card/table dividers |
+| `--color-border-hover` | `#b2bfd2` | `#384763` | Input/button hover borders |
+| `--color-success` | `#16794c` | `#34c77b` | Available stock, best-price & under-cap highlights |
+| `--color-warning` | `#b4690e` | `#e5a93c` | Warnings, cooldowns |
+| `--color-error` | `#c92a2a` | `#f06565` | Out-of-stock indicators, destructive actions, error callouts |
+| `--lattice-line` | `rgba(29, 79, 145, 0.055)` | `rgba(77, 136, 229, 0.065)` | Subtle 48px geometric background lattice |
+| `--nav-height` | `58px` | `58px` | Sticky navbar height |
+| `--radius-xs` / `sm` / `md` | `4px` / `6px` / `8px` | `4px` / `6px` / `8px` | Shared machined corner scale |
+
+*(Legacy `--glass-bg` and `--glass-border` remain aliased to solid `--color-bg-elevated` and `--color-border` with `--backdrop-blur: 0px` for backward compatibility.)*
 
 ---
 
-## 3. Layout, Surfaces & Radii
+## 4. Layout, Surfaces & Radii
 
 - **Page Widths**:
-  - Wide workspace views (`/seeking`, navbar, demo banner): `max-width: 1540px; margin: 0 auto; padding: 0 1rem;`
-  - Focused content/search views (`/`, `/about`, `/account`): `800px`–`900px` centered container.
+  - Wide workspace views (`/seeking`, navbar, demo banner, footer): `max-width: 1540px; margin: 0 auto; padding: 0 1rem;`
+  - Focused content/search views (`/`, `/about`, `/account`): `860px`–`920px` centered container.
 - **Border Radius Scale**:
-  - `999px` / `9999px`: Pills, badges, nav links, toggle chips, inline quick-add triggers (`+ Cap`, `+ Cond`), `+N` store count chips.
-  - `10px`–`14px`: Modals, dropdowns, popovers, mobile row cards, workspace toolbar cards.
-  - `5px`–`8px`: Compact action buttons, checkboxes (`5px` on `18px` boxes), small inputs, thumbnails (`4px`–`6px`).
+  - `var(--radius-xs)` (`4px`): Micro-tags, condition chips, inline badges (`MAX`, `MIN`, `UNDER CAP`, `FOIL`, `DEMO`), version/region stamps.
+  - `var(--radius-sm)` (`6px`): Buttons, inputs, nav links, `34px` toolbar controls, dropdown items.
+  - `var(--radius-md)` (`8px`): Elevated cards, ledger table container, modals, popovers, mobile row cards.
+- **Toolbar Baseline Alignment**: All desktop controls inside `.workspace-toolbar` (quick-add, search box, filter buttons, selects, cost summary, card counter, import, icon buttons) must share a uniform `height: 34px`.
 - **Sticky Table Column Opacity Rule**:
   - On desktop (`>= 769px`), `td.col-card` is `position: sticky; left: 0; z-index: 5;`.
-  - **Never** apply a bare semi-transparent `rgba(...)` background to a sticky cell — scrolled vendor columns will bleed through. Layer tints over the solid background token instead:
+  - **Never** apply a bare semi-transparent `rgba(...)` background to a sticky cell — scrolled vendor columns will bleed through. Layer tints over solid `var(--color-bg-elevated)`:
     ```css
-    background: linear-gradient(0deg, rgba(34, 197, 94, 0.06), rgba(34, 197, 94, 0.06)),
-      var(--color-bg-primary);
+    background: linear-gradient(0deg, rgba(22, 121, 76, 0.045), rgba(22, 121, 76, 0.045)),
+      var(--color-bg-elevated);
     ```
 
 ---
 
-## 4. Semantic Color & Status Conventions
+## 5. Semantic Color & Status Conventions
 
 ### Stock, Price Caps & Selection (`SeekingCardRow.svelte`)
 Maintain clear visual hierarchy on table rows (desktop) and card grids (mobile):
-1. **Selected (`tr.selected`)** — Highest priority: `var(--color-primary-alpha)` background + `inset 3px 0 0 var(--color-primary, #6366f1)` left stripe.
-2. **In Stock + Under Cap (`tr.under-cap:not(.selected)`)** — `rgba(34, 197, 94, 0.09)` tint (`0.14` hover) + solid `inset 3px 0 0 #22c55e` left bar + green `UNDER CAP` pill.
-3. **In Stock (`tr.in-stock:not(.selected)`)** — `rgba(34, 197, 94, 0.06)` tint (`0.11` hover) + `inset 3px 0 0 rgba(34, 197, 94, 0.5)` left bar for any card in stock on at least one enabled store.
-4. **Out of Stock** — Neutral `var(--color-bg-primary)` / `var(--glass-bg)` surface with red `fa-circle-xmark`.
+1. **Selected (`tr.selected`)** — Highest priority: `var(--color-primary-alpha)` background + `inset 3px 0 0 var(--color-primary)` left stripe.
+2. **In Stock + Under Cap (`tr.under-cap:not(.selected)`)** — Subtle emerald tint (`rgba(22, 121, 76, 0.075)`) + solid `inset 3px 0 0 var(--color-success)` left bar + `UNDER CAP` micro-tag.
+3. **In Stock (`tr.in-stock:not(.selected)`)** — Lighter emerald tint (`rgba(22, 121, 76, 0.045)`) + `inset 3px 0 0 rgba(22, 121, 76, 0.45)` left bar.
+4. **Out of Stock** — Neutral `var(--color-bg-elevated)` surface with `fa-circle-xmark`.
 
-### Badges, Finishes & Conditions
-- **Finishes**: `Nonfoil` (plain), `✦ Foil` (`.foil-variant`), `◈ Etched` (`.foil-variant`).
-- **Condition Bubbles**:
-  - `NM`: Emerald (`#10b981`)
-  - `SP` / `LP`: Blue (`#3b82f6`)
-  - `MP`: Amber (`#f59e0b`)
-  - `HP` / `PO` / `DMG`: Orange (`#f97316`)
-- **Historical Badges**:
-  - Breakthrough low (`🔥`): Red (`#f87171` / `rgba(239, 68, 68, 0.14)`)
-  - At/near floor (`≈ Low`): Emerald (`#6ee7b7` / `rgba(16, 185, 129, 0.14)`)
-  - Floor reference (`Floor`): Blue (`#3b82f6`)
-  - Last seen (out of stock): Neutral slate (`rgba(148, 163, 184, 0.12)`)
-- **Membership Tier Pills** (`global.css`):
-  - `Basic`: Neutral secondary border/surface
-  - `Premium`: Solid indigo (`#4f46e5`)
-  - `Legacy`: Solid emerald (`#059669`)
-  - `Banned`: Soft red (`rgba(239, 68, 68, 0.15)`)
+### Badges, Finishes & Tiers
+- **Finishes**: `Nonfoil` (neutral), `✦ Foil` / `◈ Etched` (`.foil-variant` — etched etherium gold).
+- **Condition Micro-Tags**: `4px`/`3px` mono tags (`NM` green, `SP`/`LP` blue, `MP` amber, `HP`/`PO`/`DMG` orange).
+- **Membership Tier Tags** (`global.css`):
+  - `Basic`: Neutral secondary plate
+  - `Premium`: Etched etherium (`--color-etherium-bg` / `--color-etherium-border` / `--color-etherium`)
+  - `Legacy`: Esper Cobalt (`--color-primary-alpha` / `--color-primary`)
+  - `Banned`: Semantic error plate (`--color-error-bg` / `--color-error`)
 - **Discord Embed Accents** (`DemoAlertPreviewModal.svelte` — match backend Discord embeds):
   - Restock: `#2563EB` · Price Drop: `#10B981` · Historical Low: `#FF4500` · Daily Digest: `#4F46E5`
 
 ---
 
-## 5. Navigation, Modals & Floating Bars
+## 6. Navigation, Modals & Responsive Breakpoints
 
 - **Top Navbar** (`+layout.svelte`):
-  - Sticky `var(--glass-bg)` bar (`z-index: 1000`).
-  - Route links use `.nav-link` pills with icon + desktop label, active highlight via `class:active` + `aria-current="page"` (`var(--color-primary)` text on `var(--color-primary-alpha)`). At `<= 768px`, hide `.nav-label` and collapse links to `34px x 34px` circular icon buttons.
+  - Solid `var(--color-bg-elevated)` bar (`height: 58px`, `border-top: 2px solid var(--color-primary)`, `border-bottom: 1px solid var(--color-border)`, `z-index: 1000`).
+  - Route links use `var(--radius-sm)` rectangular buttons with `class:active` + `aria-current="page"`. At `<= 768px`, hide `.nav-label` and collapse links to `34px x 34px` icon buttons.
 - **Floating Action Bars** (`BulkActionModals.svelte`):
-  - Fixed centered bars using `left: 50%; transform: translateX(-50%);` **must** specify `width: max-content; max-width: calc(100vw - 2rem);` so CSS shrink-to-fit does not clamp width to `50vw` and stack buttons vertically. Keep `flex-wrap: nowrap` on desktop and stack cleanly under `@media (max-width: 768px)`.
-- **Popovers & Dropdowns** (`SeekingCardRow.svelte`):
-  - Lift parent row stacking context (`z-index: 50; position: relative;`) while open.
-  - Support upward opening via `.drop-up` on the last rows of a list (`isDropUp`), close on outside click + `Escape`, and convert to in-flow full-width panels (`position: static`) inside mobile grid cards.
-- **Inline Quick-Edit Pills**:
-  - Optional unconfigured state (`+ Cap`, `+ Cond`) uses dashed `var(--color-border)` borders at muted opacity (`0.58`), brightening to `opacity: 1` with `var(--color-primary)` on hover/focus or mobile.
-
----
-
-## 6. Responsive Breakpoints
-
-- **`768px` (Primary Desktop / Mobile Split)**:
-  - `>= 769px`: Standard multi-column `<table>` with sticky `col-card`, hover reveals, desktop nav labels, single-row floating bulk bar.
-  - `<= 768px`: Rows transform into 6-column CSS Grid glass cards (`--glass-bg`, `border-radius: 14px`) with `--color-bg-secondary` sub-tiles; keep desktop `td` row-tint rules scoped inside `@media (min-width: 769px)` so mobile sub-tile backgrounds are never overridden.
-- **`580px` / `640px` (Small Mobile)**:
-  - Stack modal footer buttons full-width (`min-height: 44px` tap targets) and tighten horizontal padding.
+  - Fixed centered bars using `left: 50%; transform: translateX(-50%);` **must** specify `width: max-content; max-width: calc(100vw - 2rem);`.
+- **Breakpoints**:
+  - `>= 769px`: Multi-column ledger `<table>` with sticky `col-card` and single-row toolbar/bulk bar.
+  - `<= 768px`: Rows transform into 6-column CSS Grid cards (`--color-bg-elevated`, `border-radius: var(--radius-md)`).
+  - `<= 640px`: Full-width stacked modal/action buttons with `>= 40px`–`44px` tap targets.
 
 ---
 
 ## 7. Svelte & Security Rules
 
-- **No Raw HTML Injection**: Never use `{@html ...}` or `innerHTML`. Render all dynamic text through Svelte text bindings.
-- **No Native Browser Dialogs**: Never use `alert()`, `confirm()`, or `prompt()`. Use in-app modals or inline 2-click confirmations (e.g., `Reset Demo` in `DemoBanner.svelte`).
-- **External URLs**: Always sanitize marketplace and card URLs with `sanitizeExternalUrl(...)` before binding to `<a href={...}>` or `<img src={...}>`.
-- **Interactive Nesting**: Never nest `<button>` or `<a>` inside another `<a>`. Place sibling actions (like the primary best-offer link and the `+N` breakdown button) side by side inside a flex container.
-- **Svelte 4 `{@const}` Placement**: `{@const ...}` is only valid as an immediate child of `{#if}`, `{#each}`, `{#await}`, or `<Component>`.
-- **Zero Unused CSS**: Remove unused selectors when refactoring markup so `vite build` stays warning-free.
+- Never render untrusted strings with `{@html ...}` without sanitization.
+- Always sanitize dynamic external links with `sanitizeExternalUrl()` and include `rel="noopener noreferrer"` on `target="_blank"`.
+- Keep all fonts, icons, and static assets self-hosted (no external CDNs).
+- Never execute local unit test runners (`vitest` / `npm test`); unit tests run exclusively in GitHub Actions CI (`GITHUB_ACTIONS=true`).

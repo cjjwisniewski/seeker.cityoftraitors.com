@@ -722,12 +722,10 @@
 	.input-group {
 		display: flex;
 		align-items: center;
-		background: var(--glass-bg, var(--color-bg-elevated));
-		backdrop-filter: blur(var(--backdrop-blur, 10px));
-		-webkit-backdrop-filter: blur(var(--backdrop-blur, 10px));
-		border: 1px solid var(--glass-border, var(--color-border));
-		border-radius: 9999px;
-		padding: 0.35rem 0.45rem 0.35rem 1rem;
+		background: var(--color-bg-elevated);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-md);
+		padding: 0.3rem 0.35rem 0.3rem 0.9rem;
 		box-shadow: var(--shadow-sm);
 		transition:
 			border-color var(--transition-fast),
@@ -746,7 +744,7 @@
 		flex-shrink: 0;
 		color: var(--color-text-muted);
 		margin-right: 0.65rem;
-		font-size: 0.95rem;
+		font-size: 0.9rem;
 	}
 
 	input {
@@ -758,10 +756,10 @@
 		border: none;
 		background: transparent;
 		color: var(--color-text-primary);
-		font-size: 0.95rem;
+		font-size: 0.94rem;
 		font-weight: 500;
 		outline: none;
-		padding: 0.4rem 0.5rem 0.4rem 0;
+		padding: 0.42rem 0.5rem 0.42rem 0;
 	}
 
 	input::placeholder {
@@ -775,8 +773,8 @@
 		border: none;
 		color: var(--color-text-muted);
 		cursor: pointer;
-		padding: 0.4rem 0.6rem;
-		border-radius: 50%;
+		padding: 0.38rem 0.55rem;
+		border-radius: var(--radius-xs);
 		font-size: 0.85rem;
 		display: flex;
 		align-items: center;
@@ -793,37 +791,39 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 0.4rem;
-		padding: 0.55rem 1.25rem;
-		border: none;
-		border-radius: 9999px;
-		background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-accent) 100%);
-		color: white;
-		font-size: 0.9rem;
+		height: 36px;
+		padding: 0 1.05rem;
+		border: 1px solid var(--color-primary);
+		border-radius: var(--radius-sm);
+		background: var(--color-primary);
+		color: var(--color-text-on-primary);
+		font-size: 0.86rem;
 		font-weight: 600;
 		cursor: pointer;
-		transition: all var(--transition-fast);
-		box-shadow: 0 2px 4px rgba(37, 99, 235, 0.2);
+		transition:
+			background-color var(--transition-fast),
+			border-color var(--transition-fast);
 		white-space: nowrap;
 	}
 
 	.search-submit-btn:hover:not(:disabled) {
-		transform: translateY(-1px);
-		box-shadow: 0 4px 8px rgba(37, 99, 235, 0.3);
+		background: var(--color-primary-dark);
+		border-color: var(--color-primary-dark);
 	}
 
 	.search-submit-btn:disabled {
-		opacity: 0.7;
+		opacity: 0.65;
 		cursor: not-allowed;
 	}
 
 	.dropdown-container {
 		position: absolute;
-		top: calc(100% + 0.4rem);
+		top: calc(100% + 0.35rem);
 		left: 0;
 		right: 0;
 		background: var(--color-bg-elevated);
 		border: 1px solid var(--color-border);
-		border-radius: 12px;
+		border-radius: var(--radius-md);
 		max-height: 320px;
 		overflow-y: auto;
 		z-index: 1000;

@@ -93,8 +93,8 @@
 			Try Interactive Demo (No Login Required)
 		</button>
 		<p class="demo-hint">
-			Browse 12 curated cards across 8 marketplaces, test live Scryfall search/import, and preview
-			Discord alerts in your browser.
+			Browse 12 curated cards across 8 marketplaces in demo mode, test live Scryfall search/import,
+			and preview Discord alerts locally.
 		</p>
 	</div>
 </div>
@@ -105,30 +105,27 @@
 		flex-direction: column;
 		align-items: center;
 		justify-content: center;
-		min-height: calc(100vh - 4rem); /* Adjust for footer height */
+		min-height: calc(100vh - 4rem);
 		padding: 2rem;
-		background: linear-gradient(
-			to bottom,
-			var(--color-bg-secondary) 0%,
-			var(--color-bg-primary) 100%
-		);
-		animation: fadeIn 0.5s ease-out;
+		background: transparent;
+		animation: fadeIn 0.35s ease-out;
 	}
 
 	.login-box {
 		background-color: var(--color-bg-elevated);
 		padding: 2rem;
-		border-radius: 12px;
-		box-shadow: var(--shadow-lg);
+		border-radius: var(--radius-md);
+		box-shadow: var(--shadow-md);
 		text-align: center;
-		max-width: 400px;
+		max-width: 410px;
 		width: 100%;
-		margin-bottom: 2rem; /* Add space above footer */
+		margin-bottom: 2rem;
 		border: 1px solid var(--color-border);
+		border-top: 2px solid var(--color-primary);
 	}
 
 	.login-logo {
-		margin-bottom: 1.5rem;
+		margin-bottom: 1.25rem;
 		color: var(--color-primary);
 		display: flex;
 		justify-content: center;
@@ -136,56 +133,54 @@
 
 	.login-box h2 {
 		margin: 0;
-		font-size: 1.875rem;
+		font-size: 1.65rem;
 		font-weight: 700;
-		background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-accent) 100%);
-		-webkit-background-clip: text;
-		background-clip: text;
-		-webkit-text-fill-color: transparent;
-		display: inline-block;
+		letter-spacing: -0.025em;
+		color: var(--color-text-primary);
 	}
 
 	.subtitle {
 		color: var(--color-text-secondary);
-		margin: 0.5rem 0 1.5rem 0;
+		font-size: 0.92rem;
+		margin: 0.4rem 0 1.5rem;
 	}
 
 	.login-button {
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		gap: 0.75rem;
-		padding: 0.875rem 2rem;
+		gap: 0.65rem;
+		height: 42px;
+		padding: 0 1.4rem;
 		background-color: #5865f2; /* Discord Blurple */
-		color: white;
+		color: #ffffff;
 		text-decoration: none;
-		border-radius: 8px;
+		border-radius: var(--radius-sm);
 		font-weight: 600;
-		transition: all var(--transition-fast);
+		font-size: 0.92rem;
+		transition: background-color var(--transition-fast);
 		width: 100%;
-		max-width: 250px;
-		border: none;
+		border: 1px solid #4752c4;
 		cursor: pointer;
-		box-shadow: var(--shadow-sm);
 	}
 
 	.login-button:hover {
 		background-color: #4752c4;
-		transform: translateY(-1px);
-		box-shadow: var(--shadow-md);
 	}
 
 	.login-button i {
-		font-size: 1.25rem;
+		font-size: 1.1rem;
 	}
 
 	.error {
-		background-color: var(--color-bg-error-light, #fee2e2);
-		border: 1px solid var(--color-error, #ef4444);
-		color: var(--color-error, #991b1b);
-		padding: 1rem;
-		border-radius: 8px;
+		background-color: var(--color-error-bg);
+		border: 1px solid var(--color-error-border);
+		color: var(--color-error);
+		padding: 0.85rem 1rem;
+		border-radius: var(--radius-sm);
 		margin: 1rem 0;
+		font-size: 0.86rem;
+		line-height: 1.45;
 		text-align: center;
 	}
 
@@ -194,10 +189,11 @@
 		align-items: center;
 		gap: 0.75rem;
 		margin: 1.25rem 0 1rem;
-		color: var(--color-text-secondary);
-		font-size: 0.78rem;
+		color: var(--color-text-muted);
+		font-family: var(--font-mono);
+		font-size: 0.7rem;
 		text-transform: uppercase;
-		letter-spacing: 0.04em;
+		letter-spacing: 0.06em;
 	}
 
 	.demo-divider::before,
@@ -212,30 +208,34 @@
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		gap: 0.65rem;
-		padding: 0.8rem 1.4rem;
-		background: linear-gradient(135deg, rgba(16, 185, 129, 0.16) 0%, rgba(59, 130, 246, 0.16) 100%);
-		color: var(--color-text-primary);
-		border: 1px solid rgba(16, 185, 129, 0.5);
-		border-radius: 8px;
+		gap: 0.55rem;
+		height: 42px;
+		padding: 0 1.2rem;
+		background: var(--color-etherium-bg);
+		color: var(--color-etherium);
+		border: 1px solid var(--color-etherium-border);
+		border-radius: var(--radius-sm);
 		font-weight: 600;
-		font-size: 0.92rem;
+		font-size: 0.88rem;
 		width: 100%;
 		cursor: pointer;
-		transition: all var(--transition-fast);
+		transition:
+			background-color var(--transition-fast),
+			border-color var(--transition-fast),
+			color var(--transition-fast);
 	}
 
 	.demo-button:hover {
-		background: linear-gradient(135deg, rgba(16, 185, 129, 0.25) 0%, rgba(59, 130, 246, 0.25) 100%);
-		transform: translateY(-1px);
-		box-shadow: var(--shadow-sm);
+		background: var(--color-etherium);
+		border-color: var(--color-etherium);
+		color: #ffffff;
 	}
 
 	.demo-hint {
 		margin: 0.65rem 0 0;
-		font-size: 0.8rem;
-		color: var(--color-text-secondary);
-		line-height: 1.4;
+		font-size: 0.78rem;
+		color: var(--color-text-muted);
+		line-height: 1.45;
 	}
 
 	@media (max-width: 480px) {
@@ -248,17 +248,11 @@
 		}
 
 		.login-box h2 {
-			font-size: 1.55rem;
-		}
-
-		.login-button {
-			max-width: 100%;
-			padding: 0.8rem 1.25rem;
+			font-size: 1.45rem;
 		}
 
 		.demo-button {
-			padding: 0.75rem 1rem;
-			font-size: 0.86rem;
+			font-size: 0.84rem;
 		}
 	}
 </style>

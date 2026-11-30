@@ -2522,38 +2522,38 @@
 		align-items: center;
 		gap: 0.5rem;
 		margin-top: 1rem;
-		padding: 0.65rem 1.25rem;
-		background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-accent) 100%);
-		color: white;
+		padding: 0.6rem 1.15rem;
+		background: var(--color-primary);
+		border: 1px solid var(--color-primary);
+		color: var(--color-text-on-primary);
 		text-decoration: none;
-		border-radius: 10px;
+		border-radius: var(--radius-sm);
 		font-weight: 600;
-		font-size: 0.95rem;
-		box-shadow: 0 4px 12px var(--color-primary-alpha);
-		transition: all var(--transition-fast);
+		font-size: 0.9rem;
+		transition:
+			background-color var(--transition-fast),
+			border-color var(--transition-fast);
 	}
 
 	.return-home-btn:hover {
-		transform: translateY(-1px);
-		box-shadow: 0 6px 16px var(--color-primary-alpha);
+		background: var(--color-primary-dark);
+		border-color: var(--color-primary-dark);
 	}
 
 	.admin-container {
 		max-width: 1200px;
-		margin: 2rem auto;
+		margin: 1.75rem auto;
 		padding: 0 1.25rem;
-		animation: fadeIn 0.4s ease-out;
+		animation: fadeIn 0.35s ease-out;
 	}
 
 	/* Workspace Toolbar */
 	.workspace-toolbar {
-		margin-bottom: 2rem;
-		padding: 0.75rem 1.25rem;
-		background: var(--glass-bg, var(--color-bg-elevated));
-		backdrop-filter: blur(var(--backdrop-blur, 10px));
-		-webkit-backdrop-filter: blur(var(--backdrop-blur, 10px));
-		border: 1px solid var(--glass-border, var(--color-border));
-		border-radius: 16px;
+		margin-bottom: 1.5rem;
+		padding: 0.7rem 1rem;
+		background: var(--color-bg-elevated);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-md);
 		box-shadow: var(--shadow-sm);
 		display: flex;
 		justify-content: space-between;
@@ -3247,21 +3247,22 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 0.5rem;
-		background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-accent) 100%);
-		color: white;
-		border: none;
-		border-radius: 10px;
-		padding: 0.75rem 1.5rem;
+		background: var(--color-primary);
+		color: var(--color-text-on-primary);
+		border: 1px solid var(--color-primary);
+		border-radius: var(--radius-sm);
+		padding: 0.62rem 1.25rem;
 		font-weight: 600;
-		font-size: 0.95rem;
+		font-size: 0.9rem;
 		cursor: pointer;
-		transition: all var(--transition-fast);
-		box-shadow: 0 4px 12px var(--color-primary-alpha);
+		transition:
+			background-color var(--transition-fast),
+			border-color var(--transition-fast);
 	}
 
 	.save-btn:hover:not(:disabled) {
-		transform: translateY(-1px);
-		box-shadow: 0 6px 16px var(--color-primary-alpha);
+		background: var(--color-primary-dark);
+		border-color: var(--color-primary-dark);
 	}
 
 	.save-btn:disabled {

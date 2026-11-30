@@ -1,117 +1,138 @@
 body {
-  font-family: var(--font-family, sans-serif);
-  margin: 0;
-  background: var(--color-bg-primary);
-  color: var(--color-text-primary);
-  transition: background var(--transition-normal), color var(--transition-normal);
-  overflow-y: scroll;
-  /* Prevent layout shift */
+	font-family: var(--font-family, sans-serif);
+	margin: 0;
+	background-color: var(--color-bg-primary);
+	background-image:
+		linear-gradient(to right, var(--lattice-line) 1px, transparent 1px),
+		linear-gradient(to bottom, var(--lattice-line) 1px, transparent 1px);
+	background-size: var(--lattice-size, 48px) var(--lattice-size, 48px);
+	color: var(--color-text-primary);
+	transition:
+		background-color var(--transition-normal),
+		color var(--transition-normal);
+	overflow-y: scroll;
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
 }
 
 h1 {
-  text-align: center;
-  margin-bottom: 20px;
-  color: var(--color-text-primary);
+	text-align: center;
+	margin-bottom: 20px;
+	color: var(--color-text-primary);
 }
 
 .container {
-  max-width: 800px;
-  margin: 0 auto;
-  background-color: var(--color-bg-secondary);
-  color: var(--color-text-primary);
-  padding: 20px;
-  border-radius: 8px;
-  box-shadow: var(--shadow-sm);
-  border: 1px solid var(--color-border);
-  transition: background-color var(--transition-normal), border-color var(--transition-normal);
+	max-width: 800px;
+	margin: 0 auto;
+	background-color: var(--color-bg-elevated);
+	color: var(--color-text-primary);
+	padding: 20px;
+	border-radius: var(--radius-md);
+	box-shadow: var(--shadow-sm);
+	border: 1px solid var(--color-border);
+	transition:
+		background-color var(--transition-normal),
+		border-color var(--transition-normal);
 }
 
 /* Global Fade In */
 @keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
+	from {
+		opacity: 0;
+		transform: translateY(6px);
+	}
 
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
 }
 
 .fade-in {
-  animation: fadeIn 0.5s ease-out forwards;
+	animation: fadeIn 0.35s ease-out forwards;
 }
 
 /* Custom Scrollbar */
 ::-webkit-scrollbar {
-  width: 10px;
+	width: 10px;
+	height: 10px;
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--color-bg-primary);
+	background: var(--color-bg-primary);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--color-border-hover);
-  border-radius: 5px;
+	background: var(--color-border-hover);
+	border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--color-text-muted);
+	background: var(--color-text-muted);
 }
 
-/* Tier Badges */
+/* Tier Badges — Machined Esper Etherium tags */
 .tier-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.25rem 0.75rem;
-  border-radius: 9999px;
-  font-size: 0.85rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.025em;
-  width: fit-content;
-  box-shadow: var(--shadow-sm);
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4rem;
+	padding: 0.22rem 0.6rem;
+	border-radius: var(--radius-xs);
+	font-family: var(--font-mono);
+	font-size: 0.72rem;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+	width: fit-content;
 }
 
 .tier-basic {
-  background-color: var(--color-bg-secondary);
-  color: var(--color-text-secondary);
-  border: 1px solid var(--color-border);
+	background-color: var(--color-bg-secondary);
+	color: var(--color-text-secondary);
+	border: 1px solid var(--color-border);
 }
 
 .tier-premium {
-  background-color: #4f46e5;
-  color: white;
-  border: 1px solid #4338ca;
+	background-color: var(--color-etherium-bg);
+	color: var(--color-etherium);
+	border: 1px solid var(--color-etherium-border);
 }
 
 .tier-legacy {
-  background-color: #059669;
-  color: white;
-  border: 1px solid #047857;
+	background-color: var(--color-primary-alpha);
+	color: var(--color-primary);
+	border: 1px solid var(--color-primary);
 }
 
 .tier-none {
-  background-color: var(--color-bg-secondary);
-  color: var(--color-text-secondary);
-  opacity: 0.6;
+	background-color: var(--color-bg-secondary);
+	color: var(--color-text-muted);
+	border: 1px solid var(--color-border);
+	opacity: 0.75;
 }
 
 .tier-banned {
-  background: rgba(239, 68, 68, 0.15);
-  color: #ef4444;
-  border: 1px solid rgba(239, 68, 68, 0.35);
+	background: var(--color-error-bg);
+	color: var(--color-error);
+	border: 1px solid var(--color-error-border);
 }
 
 .tier-badge i {
-  font-size: 0.8rem;
+	font-size: 0.72rem;
 }
 
 /* Accessible keyboard focus indicator across all interactive elements */
 :is(a, button, input, select, textarea, [tabindex]):focus-visible {
-  outline: 2px solid var(--color-primary, #6366f1);
-  outline-offset: 2px;
+	outline: 2px solid var(--color-primary);
+	outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+	}
 }

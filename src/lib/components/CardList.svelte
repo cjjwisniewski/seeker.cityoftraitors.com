@@ -1059,25 +1059,21 @@
 
 	.card-item {
 		display: flex;
-		gap: 1.75rem;
-		padding: 1.5rem;
-		background: var(--glass-bg, var(--color-bg-elevated));
-		backdrop-filter: blur(var(--backdrop-blur, 10px));
-		-webkit-backdrop-filter: blur(var(--backdrop-blur, 10px));
-		border-radius: 16px;
+		gap: 1.5rem;
+		padding: 1.35rem;
+		background: var(--color-bg-elevated);
+		border-radius: var(--radius-md);
 		box-shadow: var(--shadow-sm);
-		border: 1px solid var(--glass-border, var(--color-border));
+		border: 1px solid var(--color-border);
 		transition:
-			transform var(--transition-fast),
 			box-shadow var(--transition-fast),
 			border-color var(--transition-fast);
 		text-align: left;
 	}
 
 	.card-item:hover {
-		transform: translateY(-2px);
 		box-shadow: var(--shadow-md);
-		border-color: var(--color-primary-alpha);
+		border-color: var(--color-border-hover);
 	}
 
 	/* Left side: Image and selectors */
@@ -1112,23 +1108,22 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 0.35rem;
-		padding: 0.35rem 0.65rem;
-		border-radius: 9999px;
-		background: rgba(0, 0, 0, 0.75);
-		color: white;
-		border: 1px solid rgba(255, 255, 255, 0.3);
-		backdrop-filter: blur(4px);
-		font-size: 0.75rem;
+		padding: 0.3rem 0.6rem;
+		border-radius: var(--radius-xs);
+		background: rgba(11, 15, 23, 0.85);
+		color: #ffffff;
+		border: 1px solid rgba(255, 255, 255, 0.24);
+		font-size: 0.72rem;
 		font-weight: 600;
 		cursor: pointer;
 		transition:
-			background var(--transition-fast),
-			transform var(--transition-fast);
+			background-color var(--transition-fast),
+			border-color var(--transition-fast);
 	}
 
 	.flip-badge-btn:hover {
 		background: var(--color-primary);
-		transform: scale(1.05);
+		border-color: var(--color-primary);
 	}
 
 	.card-print-controls {
@@ -1253,45 +1248,47 @@
 	}
 
 	.rarity-badge {
-		padding: 0.2rem 0.55rem;
-		border-radius: 6px;
-		font-size: 0.75rem;
-		font-weight: 700;
+		padding: 0.18rem 0.5rem;
+		border-radius: var(--radius-xs);
+		font-family: var(--font-mono);
+		font-size: 0.7rem;
+		font-weight: 600;
 		text-transform: uppercase;
-		letter-spacing: 0.04em;
+		letter-spacing: 0.05em;
 	}
 
 	.rarity-badge.mythic {
-		background: rgba(234, 88, 12, 0.15);
+		background: rgba(234, 88, 12, 0.14);
 		color: #ea580c;
-		border: 1px solid rgba(234, 88, 12, 0.3);
+		border: 1px solid rgba(234, 88, 12, 0.32);
 	}
 	.rarity-badge.rare {
-		background: rgba(202, 138, 4, 0.15);
-		color: #ca8a04;
-		border: 1px solid rgba(202, 138, 4, 0.3);
+		background: var(--color-etherium-bg);
+		color: var(--color-etherium);
+		border: 1px solid var(--color-etherium-border);
 	}
 	.rarity-badge.uncommon {
-		background: rgba(2, 132, 199, 0.15);
-		color: #0284c7;
-		border: 1px solid rgba(2, 132, 199, 0.3);
+		background: var(--color-primary-alpha);
+		color: var(--color-primary);
+		border: 1px solid rgba(77, 136, 229, 0.3);
 	}
 	.rarity-badge.common {
-		background: rgba(100, 116, 139, 0.15);
-		color: #64748b;
-		border: 1px solid rgba(100, 116, 139, 0.25);
+		background: var(--color-bg-secondary);
+		color: var(--color-text-secondary);
+		border: 1px solid var(--color-border);
 	}
 
 	.set-badge {
 		display: inline-flex;
 		align-items: center;
 		gap: 0.35rem;
-		padding: 0.2rem 0.55rem;
-		border-radius: 6px;
+		padding: 0.18rem 0.5rem;
+		border-radius: var(--radius-xs);
 		background: var(--color-bg-secondary);
 		border: 1px solid var(--color-border);
-		font-size: 0.75rem;
-		font-weight: 600;
+		font-family: var(--font-mono);
+		font-size: 0.72rem;
+		font-weight: 500;
 		color: var(--color-text-secondary);
 	}
 
@@ -1306,19 +1303,21 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 0.3rem;
-		padding: 0.2rem 0.55rem;
-		border-radius: 6px;
-		background: rgba(34, 197, 94, 0.1);
-		border: 1px solid rgba(34, 197, 94, 0.25);
-		color: #16a34a;
-		font-size: 0.75rem;
-		font-weight: 700;
+		padding: 0.18rem 0.5rem;
+		border-radius: var(--radius-xs);
+		background: var(--color-success-bg);
+		border: 1px solid var(--color-success-border);
+		color: var(--color-success);
+		font-family: var(--font-mono);
+		font-variant-numeric: tabular-nums;
+		font-size: 0.73rem;
+		font-weight: 600;
 	}
 
 	.price-pill.foil-price {
-		background: rgba(168, 85, 247, 0.1);
-		border-color: rgba(168, 85, 247, 0.25);
-		color: #9333ea;
+		background: var(--color-etherium-bg);
+		border-color: var(--color-etherium-border);
+		color: var(--color-etherium);
 	}
 
 	/* Card content body */
@@ -1516,8 +1515,8 @@
 	}
 
 	.finish-toggle-btn.foil-option.selected {
-		background: rgba(168, 85, 247, 0.15);
-		color: #9333ea;
+		background: var(--color-etherium-bg);
+		color: var(--color-etherium);
 	}
 
 	.finish-toggle-btn:disabled {
@@ -1594,44 +1593,48 @@
 		align-items: center;
 		justify-content: center;
 		gap: 0.5rem;
-		padding: 0.6rem 1.4rem;
-		background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-accent) 100%);
-		color: white;
-		border: none;
-		border-radius: 8px;
-		font-size: 0.9rem;
+		height: 36px;
+		padding: 0 1.2rem;
+		background: var(--color-primary);
+		color: var(--color-text-on-primary);
+		border: 1px solid var(--color-primary);
+		border-radius: var(--radius-sm);
+		font-size: 0.86rem;
 		font-weight: 600;
 		cursor: pointer;
-		transition: all var(--transition-fast);
-		box-shadow: 0 2px 4px rgba(37, 99, 235, 0.2);
+		transition:
+			background-color var(--transition-fast),
+			border-color var(--transition-fast);
 		white-space: nowrap;
 	}
 
 	.add-to-seeking-btn:hover:not(:disabled) {
-		transform: translateY(-1px);
-		box-shadow: 0 4px 8px rgba(37, 99, 235, 0.3);
+		background: var(--color-primary-dark);
+		border-color: var(--color-primary-dark);
 	}
 
 	.add-to-seeking-btn:disabled {
 		background: var(--color-disabled);
+		border-color: var(--color-disabled);
 		cursor: not-allowed;
 		opacity: 0.7;
-		box-shadow: none;
-		transform: none;
 	}
 
 	.add-to-seeking-btn.error {
-		background: var(--color-error, #dc2626);
+		background: var(--color-error);
+		border-color: var(--color-error);
 		animation: shake 0.5s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
 	}
 
 	.add-to-seeking-btn.success {
-		background: var(--color-success, #22c55e);
+		background: var(--color-success);
+		border-color: var(--color-success);
 		animation: pulse 1.5s ease-in-out;
 	}
 
 	.add-to-seeking-btn.exists {
-		background: var(--color-warning, #f59e0b);
+		background: var(--color-warning);
+		border-color: var(--color-warning);
 		animation: pulse 1.5s ease-in-out;
 	}
 
@@ -1669,12 +1672,10 @@
 
 	/* Empty state */
 	.no-results-card {
-		background: var(--glass-bg, var(--color-bg-elevated));
-		backdrop-filter: blur(var(--backdrop-blur, 10px));
-		-webkit-backdrop-filter: blur(var(--backdrop-blur, 10px));
-		border: 1px solid var(--glass-border, var(--color-border));
-		border-radius: 16px;
-		padding: 3rem 2rem;
+		background: var(--color-bg-elevated);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-md);
+		padding: 2.5rem 2rem;
 		text-align: center;
 		box-shadow: var(--shadow-sm);
 		max-width: 500px;

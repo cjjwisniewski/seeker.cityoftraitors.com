@@ -38,20 +38,19 @@
 	<div class="demo-banner" role="region" aria-label="Interactive Demo Sandbox Controls">
 		<div class="demo-banner-inner">
 			<div class="demo-banner-info">
-				<span class="demo-pill">
+				<span class="demo-tag">
 					<i class="fa-solid fa-flask" aria-hidden="true"></i>
-					DEMO SANDBOX
+					DEMO
 				</span>
 				<span class="demo-copy">
-					Explore Seeker using simulated multi-store stock seeded with live Scryfall prices. Saved
-					locally in your browser &mdash; zero backend or Discord actions triggered.
+					Simulated stock seeded from live Scryfall prices &mdash; saved locally in your browser.
 				</span>
 			</div>
 
 			<div class="demo-banner-actions">
 				<button
 					type="button"
-					class="demo-btn demo-btn-discord"
+					class="demo-btn demo-btn-alerts"
 					on:click={() => openDemoAlertPreviews(null)}
 				>
 					<i class="fa-brands fa-discord" aria-hidden="true"></i>
@@ -63,18 +62,18 @@
 
 				<button
 					type="button"
-					class="demo-btn demo-btn-secondary"
+					class="demo-btn"
 					class:confirm-active={confirmReset}
 					on:click={handleResetClick}
 				>
 					<i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
 					<span>
 						{#if resetSuccess}
-							Demo Reset!
+							Reset
 						{:else if confirmReset}
-							Confirm Reset?
+							Confirm?
 						{:else}
-							Reset Demo
+							Reset
 						{/if}
 					</span>
 				</button>
@@ -89,9 +88,9 @@
 					class="demo-btn demo-btn-exit"
 					on:click={() => auth.logout()}
 					title="Exit Demo Sandbox"
+					aria-label="Exit Demo Sandbox"
 				>
-					<i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
-					<span>Exit</span>
+					<i class="fa-solid fa-xmark" aria-hidden="true"></i>
 				</button>
 			</div>
 		</div>
@@ -100,10 +99,10 @@
 
 <style>
 	.demo-banner {
-		background: linear-gradient(90deg, rgba(88, 101, 242, 0.14) 0%, rgba(16, 185, 129, 0.12) 100%);
-		border-bottom: 1px solid rgba(88, 101, 242, 0.35);
-		padding: 0.55rem 1rem;
-		font-size: 0.85rem;
+		background: var(--color-bg-secondary);
+		border-bottom: 1px solid var(--color-border);
+		padding: 0.42rem 1rem;
+		font-size: 0.8rem;
 	}
 
 	.demo-banner-inner {
@@ -112,36 +111,32 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 0.85rem;
+		gap: 0.75rem;
 		flex-wrap: wrap;
 	}
 
 	.demo-banner-info {
 		display: flex;
 		align-items: center;
-		gap: 0.65rem;
-		flex: 1 1 320px;
+		gap: 0.6rem;
+		flex: 1 1 280px;
 		min-width: 0;
 	}
 
-	.demo-pill {
+	.demo-tag {
 		display: inline-flex;
 		align-items: center;
 		gap: 0.35rem;
-		padding: 0.22rem 0.55rem;
-		border-radius: 999px;
-		background: rgba(88, 101, 242, 0.2);
-		border: 1px solid rgba(88, 101, 242, 0.45);
-		color: #8ea1ff;
-		font-weight: 700;
-		font-size: 0.72rem;
-		letter-spacing: 0.04em;
+		padding: 0.16rem 0.45rem;
+		border-radius: var(--radius-xs, 4px);
+		background: var(--color-etherium-bg);
+		border: 1px solid var(--color-etherium-border);
+		color: var(--color-etherium);
+		font-family: var(--font-mono);
+		font-weight: 600;
+		font-size: 0.68rem;
+		letter-spacing: 0.06em;
 		white-space: nowrap;
-	}
-
-	:global([data-theme='light']) .demo-pill {
-		color: #3b47c4;
-		background: rgba(88, 101, 242, 0.14);
 	}
 
 	.demo-copy {
@@ -152,71 +147,96 @@
 	.demo-banner-actions {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: 0.4rem;
 		flex-wrap: wrap;
 	}
 
 	.demo-btn {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.4rem;
-		padding: 0.36rem 0.72rem;
-		border-radius: 7px;
-		font-size: 0.8rem;
+		gap: 0.35rem;
+		height: 28px;
+		padding: 0 0.62rem;
+		border-radius: var(--radius-xs, 4px);
+		font-size: 0.76rem;
 		font-weight: 600;
 		border: 1px solid var(--color-border);
 		cursor: pointer;
-		transition: all 0.15s ease;
+		transition:
+			background-color var(--transition-fast),
+			border-color var(--transition-fast),
+			color var(--transition-fast);
 		background: var(--color-bg-elevated);
 		color: var(--color-text-primary);
+		white-space: nowrap;
 	}
 
 	.demo-btn:hover {
-		transform: translateY(-1px);
+		border-color: var(--color-border-hover);
+		background: var(--color-bg-hover);
 	}
 
-	.demo-btn-discord {
-		background: rgba(88, 101, 242, 0.16);
-		border-color: rgba(88, 101, 242, 0.45);
-		color: var(--color-text-primary);
+	.demo-btn-alerts {
+		border-color: var(--color-primary);
+		background: var(--color-primary-alpha);
+		color: var(--color-primary);
 	}
 
-	.demo-btn-discord:hover {
-		background: rgba(88, 101, 242, 0.26);
+	.demo-btn-alerts:hover {
+		background: var(--color-primary);
+		color: var(--color-text-on-primary);
+	}
+
+	.demo-btn-alerts:hover .alert-count {
+		background: rgba(255, 255, 255, 0.22);
+		color: #ffffff;
 	}
 
 	.alert-count {
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		min-width: 1.25rem;
-		height: 1.2rem;
-		padding: 0 0.3rem;
-		border-radius: 999px;
-		background: #5865f2;
-		color: #fff;
-		font-size: 0.7rem;
-		font-weight: 700;
+		min-width: 1.15rem;
+		height: 1.1rem;
+		padding: 0 0.28rem;
+		border-radius: var(--radius-xs, 4px);
+		background: var(--color-primary);
+		color: #ffffff;
+		font-family: var(--font-mono);
+		font-variant-numeric: tabular-nums;
+		font-size: 0.68rem;
+		font-weight: 600;
 	}
 
-	.demo-btn-secondary.confirm-active {
-		background: rgba(245, 158, 11, 0.18);
-		border-color: rgba(245, 158, 11, 0.55);
-		color: #f59e0b;
+	.demo-btn.confirm-active {
+		background: var(--color-warning-bg);
+		border-color: var(--color-warning-border);
+		color: var(--color-warning);
 	}
 
 	.demo-btn-primary {
-		background: #5865f2;
-		border-color: #5865f2;
-		color: #fff;
+		background: var(--color-primary);
+		border-color: var(--color-primary);
+		color: var(--color-text-on-primary);
 	}
 
 	.demo-btn-primary:hover {
-		background: #4752c4;
+		background: var(--color-primary-dark);
+		border-color: var(--color-primary-dark);
+	}
+
+	.demo-btn-exit {
+		width: 28px;
+		padding: 0;
+		justify-content: center;
+		background: transparent;
+		border-color: transparent;
+		color: var(--color-text-muted);
 	}
 
 	.demo-btn-exit:hover {
-		border-color: var(--color-danger, #ef4444);
-		color: var(--color-danger, #ef4444);
+		border-color: var(--color-error-border);
+		background: var(--color-error-bg);
+		color: var(--color-error);
 	}
 </style>

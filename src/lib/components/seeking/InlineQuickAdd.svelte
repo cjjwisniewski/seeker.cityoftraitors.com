@@ -562,15 +562,15 @@
 		display: flex;
 		align-items: center;
 		gap: 0.5rem;
-		padding: 0 0.75rem;
-		height: 36px;
-		background: var(--color-bg-secondary, var(--glass-bg));
-		border: 1px solid rgba(99, 102, 241, 0.35);
-		border-radius: 8px;
+		padding: 0 0.7rem;
+		height: 34px;
+		background: var(--color-bg-secondary);
+		border: 1px solid var(--color-border-hover);
+		border-radius: var(--radius-sm);
 		transition:
 			border-color var(--transition-fast),
 			box-shadow var(--transition-fast),
-			background var(--transition-fast);
+			background-color var(--transition-fast);
 	}
 
 	@media (max-width: 768px) {
@@ -581,7 +581,7 @@
 
 	.quick-add-input-wrap:focus-within {
 		border-color: var(--color-primary);
-		box-shadow: 0 0 0 2px var(--color-primary-alpha, rgba(99, 102, 241, 0.2));
+		box-shadow: 0 0 0 2px var(--color-primary-alpha);
 	}
 
 	.quick-add-icon {

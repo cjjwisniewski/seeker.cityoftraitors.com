@@ -1232,28 +1232,29 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 0.5rem;
-		background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-accent) 100%);
-		color: white;
-		border: none;
-		padding: 0.65rem 1.25rem;
-		border-radius: 10px;
+		background: var(--color-primary);
+		color: var(--color-text-on-primary);
+		border: 1px solid var(--color-primary);
+		padding: 0.6rem 1.15rem;
+		border-radius: var(--radius-sm);
 		font-weight: 600;
-		font-size: 0.95rem;
+		font-size: 0.9rem;
 		cursor: pointer;
-		transition: all var(--transition-fast);
-		box-shadow: 0 4px 12px var(--color-primary-alpha);
+		transition:
+			background-color var(--transition-fast),
+			border-color var(--transition-fast);
 	}
 
 	.primary-btn:hover {
-		transform: translateY(-1px);
-		box-shadow: 0 6px 16px var(--color-primary-alpha);
+		background: var(--color-primary-dark);
+		border-color: var(--color-primary-dark);
 	}
 
 	.profile-container {
 		max-width: 860px;
-		margin: 2rem auto;
+		margin: 1.75rem auto;
 		padding: 0 1.25rem;
-		animation: fadeIn 0.4s ease-out;
+		animation: fadeIn 0.35s ease-out;
 	}
 
 	/* Profile Header Card */
@@ -1261,14 +1262,13 @@
 		display: flex;
 		justify-content: space-between;
 		align-items: center;
-		gap: 1.5rem;
-		margin-bottom: 2rem;
-		background: var(--glass-bg, var(--color-bg-elevated));
-		backdrop-filter: blur(var(--backdrop-blur, 10px));
-		-webkit-backdrop-filter: blur(var(--backdrop-blur, 10px));
-		border: 1px solid var(--glass-border, var(--color-border));
-		border-radius: 16px;
-		padding: 1.5rem 1.75rem;
+		gap: 1.25rem;
+		margin-bottom: 1.5rem;
+		background: var(--color-bg-elevated);
+		border: 1px solid var(--color-border);
+		border-top: 2px solid var(--color-primary);
+		border-radius: var(--radius-md);
+		padding: 1.35rem 1.5rem;
 		box-shadow: var(--shadow-sm);
 		flex-wrap: wrap;
 	}
@@ -1383,17 +1383,16 @@
 
 	.profile-title h1 {
 		margin: 0;
-		font-size: 1.75rem;
+		font-size: 1.55rem;
 		font-weight: 700;
-		letter-spacing: -0.02em;
-		background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-accent) 100%);
-		-webkit-background-clip: text;
-		background-clip: text;
-		-webkit-text-fill-color: transparent;
+		letter-spacing: -0.025em;
+		color: var(--color-text-primary);
+		text-align: left;
 	}
 
 	.handle-text {
-		font-size: 0.9rem;
+		font-family: var(--font-mono);
+		font-size: 0.84rem;
 		font-weight: 500;
 		color: var(--color-text-secondary);
 	}
@@ -1401,53 +1400,38 @@
 	.discord-status-badge {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.5rem;
-		padding: 0.5rem 0.9rem;
-		background: rgba(88, 101, 242, 0.1);
-		border: 1px solid rgba(88, 101, 242, 0.25);
-		color: #5865f2;
-		border-radius: 10px;
-		font-size: 0.825rem;
+		gap: 0.45rem;
+		padding: 0.42rem 0.78rem;
+		background: var(--color-bg-secondary);
+		border: 1px solid var(--color-border);
+		color: var(--color-text-secondary);
+		border-radius: var(--radius-sm);
+		font-family: var(--font-mono);
+		font-size: 0.76rem;
 		font-weight: 600;
-		letter-spacing: 0.01em;
+		letter-spacing: 0.02em;
 	}
 
 	.discord-pulse-dot {
 		width: 7px;
 		height: 7px;
 		border-radius: 50%;
-		background-color: #5865f2;
-		box-shadow: 0 0 8px rgba(88, 101, 242, 0.7);
-		animation: pulseDiscord 2s infinite;
-	}
-
-	@keyframes pulseDiscord {
-		0%,
-		100% {
-			opacity: 1;
-			transform: scale(1);
-		}
-		50% {
-			opacity: 0.5;
-			transform: scale(0.85);
-		}
+		background-color: var(--color-success);
 	}
 
 	/* Sections */
 	.profile-content {
 		display: flex;
 		flex-direction: column;
-		gap: 1.75rem;
+		gap: 1.25rem;
 	}
 
 	.profile-section {
-		background: var(--glass-bg, var(--color-bg-elevated));
-		backdrop-filter: blur(var(--backdrop-blur, 10px));
-		-webkit-backdrop-filter: blur(var(--backdrop-blur, 10px));
-		border-radius: 16px;
-		padding: 1.6rem;
+		background: var(--color-bg-elevated);
+		border-radius: var(--radius-md);
+		padding: 1.45rem;
 		box-shadow: var(--shadow-sm);
-		border: 1px solid var(--glass-border, var(--color-border));
+		border: 1px solid var(--color-border);
 		transition: border-color var(--transition-fast);
 	}
 
@@ -1583,12 +1567,10 @@
 		align-items: center;
 		gap: 0.5rem;
 		margin-bottom: 1.5rem;
-		padding: 0.4rem;
-		background: var(--glass-bg, var(--color-bg-elevated));
-		backdrop-filter: blur(var(--backdrop-blur, 10px));
-		-webkit-backdrop-filter: blur(var(--backdrop-blur, 10px));
-		border: 1px solid var(--glass-border, var(--color-border));
-		border-radius: 14px;
+		padding: 0.35rem;
+		background: var(--color-bg-elevated);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-md);
 		flex-wrap: wrap;
 	}
 
@@ -1600,7 +1582,7 @@
 		.account-tab {
 			flex: 1 1 auto;
 			justify-content: center;
-			padding: 0.55rem 0.7rem;
+			padding: 0.5rem 0.7rem;
 			font-size: 0.82rem;
 		}
 	}
@@ -1608,28 +1590,30 @@
 	.account-tab {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.55rem;
-		padding: 0.6rem 1.05rem;
+		gap: 0.5rem;
+		padding: 0.52rem 0.95rem;
 		border: 1px solid transparent;
-		border-radius: 10px;
+		border-radius: var(--radius-sm);
 		background: transparent;
 		color: var(--color-text-secondary);
-		font-size: 0.875rem;
+		font-size: 0.86rem;
 		font-weight: 600;
 		cursor: pointer;
 		white-space: nowrap;
-		transition: all var(--transition-fast);
+		transition:
+			background-color var(--transition-fast),
+			border-color var(--transition-fast),
+			color var(--transition-fast);
 	}
 
 	.account-tab:hover {
 		color: var(--color-text-primary);
-		background: var(--color-bg-secondary);
+		background: var(--color-bg-hover);
 	}
 
 	.account-tab.active {
 		background: var(--color-primary);
-		color: #ffffff;
-		box-shadow: 0 2px 10px var(--color-primary-alpha, rgba(99, 102, 241, 0.28));
+		color: var(--color-text-on-primary);
 	}
 
 	.tab-badge {
@@ -1637,12 +1621,14 @@
 		align-items: center;
 		justify-content: center;
 		min-width: 20px;
-		height: 20px;
-		padding: 0 0.45rem;
-		border-radius: 999px;
-		font-size: 0.72rem;
-		font-weight: 700;
-		background: rgba(148, 163, 184, 0.18);
+		height: 19px;
+		padding: 0 0.38rem;
+		border-radius: var(--radius-xs);
+		font-family: var(--font-mono);
+		font-variant-numeric: tabular-nums;
+		font-size: 0.7rem;
+		font-weight: 600;
+		background: var(--color-bg-secondary);
 		color: inherit;
 	}
 
