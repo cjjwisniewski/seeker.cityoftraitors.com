@@ -401,25 +401,20 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 0.35rem;
-		padding: 0.2rem 0.55rem;
-		border-radius: 999px;
-		font-size: 0.72rem;
+		padding: 0.18rem 0.5rem;
+		border-radius: var(--radius-xs);
+		font-family: var(--font-mono);
+		font-size: 0.7rem;
 		font-weight: 600;
-		background: rgba(245, 158, 11, 0.16);
-		border: 1px solid rgba(217, 119, 6, 0.45);
-		color: #92400e;
-	}
-
-	:global([data-theme='dark']) .hist-status-pill {
-		background: rgba(245, 158, 11, 0.14);
-		border-color: rgba(245, 158, 11, 0.35);
-		color: #fcd34d;
+		background: var(--color-etherium-bg);
+		border: 1px solid var(--color-etherium-border);
+		color: var(--color-etherium);
 	}
 
 	.hist-status-pill.calibrated {
-		background: rgba(16, 185, 129, 0.16);
-		border-color: rgba(5, 150, 105, 0.45);
-		color: #065f46;
+		background: var(--color-success-bg);
+		border-color: var(--color-success-border);
+		color: var(--color-success);
 	}
 
 	:global([data-theme='dark']) .hist-status-pill.calibrated {
@@ -694,17 +689,18 @@
 	}
 
 	.condition-bubble {
-		font-size: 0.6rem;
-		font-weight: 700;
-		padding: 0.05rem 0.3rem;
-		border-radius: 999px;
+		font-family: var(--font-mono);
+		font-size: 0.58rem;
+		font-weight: 600;
+		padding: 0.05rem 0.28rem;
+		border-radius: 3px;
 		letter-spacing: 0.03em;
 		display: inline-block;
 		vertical-align: middle;
-		line-height: 1.1;
-		background: rgba(148, 163, 184, 0.2);
-		color: #334155;
-		border: 1px solid rgba(100, 116, 139, 0.35);
+		line-height: 1.15;
+		background: var(--color-bg-secondary);
+		color: var(--color-text-secondary);
+		border: 1px solid var(--color-border);
 	}
 
 	:global([data-theme='dark']) .condition-bubble {

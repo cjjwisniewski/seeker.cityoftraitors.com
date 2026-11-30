@@ -90,9 +90,10 @@
 		max-width: 460px;
 		background: var(--color-bg-elevated);
 		border: 1px solid var(--color-border);
-		border-radius: 14px;
-		padding: 1.75rem;
-		box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+		border-top: 2px solid var(--color-primary);
+		border-radius: var(--radius-md);
+		padding: 1.6rem;
+		box-shadow: var(--shadow-lg);
 		display: flex;
 		flex-direction: column;
 		gap: 0.75rem;
@@ -103,14 +104,14 @@
 		position: absolute;
 		top: 0.85rem;
 		right: 0.85rem;
-		width: 34px;
-		height: 34px;
+		width: 32px;
+		height: 32px;
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
 		background: transparent;
 		border: 1px solid transparent;
-		border-radius: 8px;
+		border-radius: var(--radius-sm);
 		color: var(--color-text-muted);
 		cursor: pointer;
 		transition:
@@ -128,16 +129,18 @@
 	.modal-badge {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.45rem;
+		gap: 0.4rem;
 		width: fit-content;
-		padding: 0.25rem 0.65rem;
-		border-radius: 999px;
-		font-size: 0.75rem;
+		padding: 0.2rem 0.55rem;
+		border-radius: var(--radius-xs);
+		font-family: var(--font-mono);
+		font-size: 0.7rem;
 		font-weight: 600;
 		text-transform: uppercase;
-		letter-spacing: 0.05em;
+		letter-spacing: 0.06em;
 		color: var(--color-primary);
 		background: var(--color-primary-alpha);
+		border: 1px solid rgba(77, 136, 229, 0.3);
 	}
 
 	h2 {

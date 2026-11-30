@@ -323,12 +323,14 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 0.35rem;
-		padding: 0.2rem 0.6rem;
-		border-radius: 999px;
-		background: rgba(16, 185, 129, 0.15);
-		border: 1px solid rgba(16, 185, 129, 0.4);
-		color: #10b981;
-		font-size: 0.78rem;
+		padding: 0.18rem 0.52rem;
+		border-radius: var(--radius-xs);
+		background: var(--color-success-bg);
+		border: 1px solid var(--color-success-border);
+		color: var(--color-success);
+		font-family: var(--font-mono);
+		font-variant-numeric: tabular-nums;
+		font-size: 0.76rem;
 		font-weight: 600;
 	}
 

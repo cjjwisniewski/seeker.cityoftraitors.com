@@ -2565,14 +2565,12 @@
 	.admin-tabs {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
-		margin-bottom: 1.5rem;
-		padding: 0.4rem;
-		background: var(--glass-bg, var(--color-bg-elevated));
-		backdrop-filter: blur(var(--backdrop-blur, 10px));
-		-webkit-backdrop-filter: blur(var(--backdrop-blur, 10px));
-		border: 1px solid var(--glass-border, var(--color-border));
-		border-radius: 14px;
+		gap: 0.4rem;
+		margin-bottom: 1.4rem;
+		padding: 0.35rem;
+		background: var(--color-bg-elevated);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-md);
 		flex-wrap: wrap;
 	}
 
@@ -2585,7 +2583,7 @@
 
 		.admin-tab {
 			justify-content: center;
-			padding: 0.55rem 0.6rem;
+			padding: 0.5rem 0.6rem;
 			font-size: 0.8rem;
 			min-width: 0;
 		}
@@ -2594,28 +2592,30 @@
 	.admin-tab {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.55rem;
-		padding: 0.6rem 1.05rem;
+		gap: 0.5rem;
+		padding: 0.52rem 0.95rem;
 		border: 1px solid transparent;
-		border-radius: 10px;
+		border-radius: var(--radius-sm);
 		background: transparent;
 		color: var(--color-text-secondary);
-		font-size: 0.875rem;
+		font-size: 0.85rem;
 		font-weight: 600;
 		cursor: pointer;
 		white-space: nowrap;
-		transition: all var(--transition-fast);
+		transition:
+			background-color var(--transition-fast),
+			border-color var(--transition-fast),
+			color var(--transition-fast);
 	}
 
 	.admin-tab:hover {
 		color: var(--color-text-primary);
-		background: var(--color-bg-secondary);
+		background: var(--color-bg-hover);
 	}
 
 	.admin-tab.active {
 		background: var(--color-primary);
-		color: #ffffff;
-		box-shadow: 0 2px 10px var(--color-primary-alpha, rgba(99, 102, 241, 0.28));
+		color: var(--color-text-on-primary);
 	}
 
 	.tab-badge {
@@ -2623,12 +2623,14 @@
 		align-items: center;
 		justify-content: center;
 		min-width: 20px;
-		height: 20px;
-		padding: 0 0.4rem;
-		border-radius: 999px;
-		font-size: 0.72rem;
-		font-weight: 700;
-		background: rgba(148, 163, 184, 0.18);
+		height: 19px;
+		padding: 0 0.38rem;
+		border-radius: var(--radius-xs);
+		font-family: var(--font-mono);
+		font-variant-numeric: tabular-nums;
+		font-size: 0.7rem;
+		font-weight: 600;
+		background: var(--color-bg-secondary);
 		color: inherit;
 	}
 
@@ -3833,88 +3835,55 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 0.25rem;
-		font-size: 0.68rem;
-		font-weight: 700;
-		padding: 0.1rem 0.45rem;
-		border-radius: 999px;
-		background: rgba(255, 255, 255, 0.05);
+		font-family: var(--font-mono);
+		font-size: 0.66rem;
+		font-weight: 600;
+		padding: 0.1rem 0.4rem;
+		border-radius: var(--radius-xs);
+		background: var(--color-bg-secondary);
 		border: 1px solid var(--color-border);
 		color: var(--color-text-secondary);
 		cursor: help;
-		transition: all 0.15s ease;
+		transition: border-color var(--transition-fast);
 		line-height: 1.2;
 	}
 
 	.mk-icon-badge:hover {
-		transform: translateY(-1px);
-		box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+		border-color: var(--color-primary);
+		color: var(--color-text-primary);
 	}
 
-	.mk-icon-badge.ct {
-		color: #3b82f6;
-		border-color: rgba(59, 130, 246, 0.35);
-		background: rgba(59, 130, 246, 0.1);
-	}
-
-	.mk-icon-badge.tcg {
-		color: #10b981;
-		border-color: rgba(16, 185, 129, 0.35);
-		background: rgba(16, 185, 129, 0.1);
-	}
-
-	.mk-icon-badge.manapool {
-		color: #8b5cf6;
-		border-color: rgba(139, 92, 246, 0.35);
-		background: rgba(139, 92, 246, 0.1);
-	}
-
-	.mk-icon-badge.ebay {
-		color: #f59e0b;
-		border-color: rgba(245, 158, 11, 0.35);
-		background: rgba(245, 158, 11, 0.1);
-	}
-
-	.mk-icon-badge.cardkingdom {
-		color: #3b82f6;
-		border-color: rgba(59, 130, 246, 0.35);
-		background: rgba(59, 130, 246, 0.1);
-	}
-
-	.mk-icon-badge.himarket {
-		color: #ec4899;
-		border-color: rgba(236, 72, 153, 0.35);
-		background: rgba(236, 72, 153, 0.1);
-	}
-
-	.mk-icon-badge.hareruya {
-		color: #f97316;
-		border-color: rgba(249, 115, 22, 0.35);
-		background: rgba(249, 115, 22, 0.1);
-	}
-
+	.mk-icon-badge.ct,
+	.mk-icon-badge.tcg,
+	.mk-icon-badge.manapool,
+	.mk-icon-badge.ebay,
+	.mk-icon-badge.cardkingdom,
+	.mk-icon-badge.himarket,
+	.mk-icon-badge.hareruya,
 	.mk-icon-badge.ruten {
-		color: #14b8a6;
-		border-color: rgba(20, 184, 166, 0.35);
-		background: rgba(20, 184, 166, 0.1);
+		color: var(--color-text-secondary);
+		border-color: var(--color-border);
+		background: var(--color-bg-secondary);
 	}
 
 	.mk-icon-badge.cardmarket {
-		color: #38bdf8;
-		border-color: rgba(56, 189, 248, 0.35);
-		background: rgba(56, 189, 248, 0.1);
+		color: var(--color-etherium);
+		border-color: var(--color-etherium-border);
+		background: var(--color-etherium-bg);
 	}
 
 	.user-cond-badge {
 		display: inline-flex;
 		align-items: center;
 		gap: 0.25rem;
-		font-size: 0.68rem;
-		font-weight: 700;
-		padding: 0.1rem 0.45rem;
-		border-radius: 999px;
-		background: rgba(99, 102, 241, 0.12);
-		border: 1px solid rgba(99, 102, 241, 0.35);
-		color: #818cf8;
+		font-family: var(--font-mono);
+		font-size: 0.66rem;
+		font-weight: 600;
+		padding: 0.1rem 0.4rem;
+		border-radius: var(--radius-xs);
+		background: var(--color-primary-alpha);
+		border: 1px solid rgba(77, 136, 229, 0.35);
+		color: var(--color-primary);
 		cursor: help;
 		line-height: 1.2;
 	}
@@ -4946,22 +4915,25 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 0.3rem;
-		padding: 0.2rem 0.55rem;
-		border-radius: 999px;
+		padding: 0.18rem 0.5rem;
+		border-radius: var(--radius-xs);
 		font-size: 0.72rem;
 		font-weight: 600;
 		background: var(--color-bg-secondary);
 		border: 1px solid var(--color-border);
 		color: var(--color-text-secondary);
 		cursor: pointer;
-		transition: all var(--transition-fast);
+		transition:
+			background-color var(--transition-fast),
+			border-color var(--transition-fast),
+			color var(--transition-fast);
 	}
 
 	.edit-note-pill-btn:hover,
 	.edit-note-pill-btn.has-note {
-		border-color: rgba(245, 158, 11, 0.45);
-		color: #f59e0b;
-		background: rgba(245, 158, 11, 0.1);
+		border-color: var(--color-etherium-border);
+		color: var(--color-etherium);
+		background: var(--color-etherium-bg);
 	}
 
 	.admin-note-preview {
@@ -5020,21 +4992,22 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 0.28rem;
-		padding: 0.18rem 0.5rem;
-		border-radius: 999px;
-		font-size: 0.7rem;
-		font-weight: 700;
+		padding: 0.16rem 0.45rem;
+		border-radius: var(--radius-xs);
+		font-family: var(--font-mono);
+		font-size: 0.68rem;
+		font-weight: 600;
 	}
 
 	.paused-status-pill {
-		background: rgba(245, 158, 11, 0.14);
-		border: 1px solid rgba(245, 158, 11, 0.35);
-		color: #f59e0b;
+		background: var(--color-warning-bg);
+		border: 1px solid var(--color-warning-border);
+		color: var(--color-warning);
 	}
 
 	.warned-status-pill {
-		background: rgba(99, 102, 241, 0.12);
-		border: 1px solid rgba(99, 102, 241, 0.35);
-		color: #6366f1;
+		background: var(--color-primary-alpha);
+		border: 1px solid rgba(77, 136, 229, 0.35);
+		color: var(--color-primary);
 	}
 </style>

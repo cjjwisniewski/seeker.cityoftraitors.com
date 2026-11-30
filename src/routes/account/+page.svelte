@@ -1752,52 +1752,28 @@
 		font-size: 1.25rem;
 	}
 
-	.manapool-badge {
-		background: rgba(139, 92, 246, 0.12);
-		border: 1px solid rgba(139, 92, 246, 0.25);
-		color: #8b5cf6;
-	}
-
-	.cardkingdom-badge {
-		background: rgba(59, 130, 246, 0.12);
-		border: 1px solid rgba(59, 130, 246, 0.25);
-		color: #3b82f6;
-	}
-
-	.himarket-badge {
-		background: rgba(236, 72, 153, 0.12);
-		border: 1px solid rgba(236, 72, 153, 0.25);
-		color: #ec4899;
-	}
-
-	.hareruya-badge {
-		background: rgba(249, 115, 22, 0.12);
-		border: 1px solid rgba(249, 115, 22, 0.25);
-		color: #f97316;
-	}
-
-	.ruten-badge {
-		background: rgba(20, 184, 166, 0.12);
-		border: 1px solid rgba(20, 184, 166, 0.25);
-		color: #14b8a6;
-	}
-
+	.manapool-badge,
+	.cardkingdom-badge,
+	.himarket-badge,
+	.hareruya-badge,
+	.ruten-badge,
 	.cardmarket-badge {
-		background: rgba(56, 189, 248, 0.12);
-		border: 1px solid rgba(56, 189, 248, 0.25);
-		color: #38bdf8;
+		background: var(--color-bg-elevated);
+		border: 1px solid var(--color-border);
+		color: var(--color-primary);
 	}
 
 	.lang-scope-badge {
 		display: inline-flex;
 		align-items: center;
-		background: rgba(99, 102, 241, 0.12);
-		border: 1px solid rgba(99, 102, 241, 0.25);
-		color: var(--color-primary, #6366f1);
-		padding: 0.12rem 0.45rem;
-		border-radius: 6px;
-		font-size: 0.68rem;
-		font-weight: 700;
+		background: var(--color-primary-alpha);
+		border: 1px solid rgba(77, 136, 229, 0.3);
+		color: var(--color-primary);
+		padding: 0.1rem 0.4rem;
+		border-radius: var(--radius-xs);
+		font-family: var(--font-mono);
+		font-size: 0.66rem;
+		font-weight: 600;
 		letter-spacing: 0.04em;
 	}
 
@@ -1805,13 +1781,14 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 0.28rem;
-		background: rgba(245, 158, 11, 0.14);
-		border: 1px solid rgba(245, 158, 11, 0.35);
-		color: #d97706;
-		padding: 0.12rem 0.45rem;
-		border-radius: 6px;
-		font-size: 0.68rem;
-		font-weight: 700;
+		background: var(--color-warning-bg);
+		border: 1px solid var(--color-warning-border);
+		color: var(--color-warning);
+		padding: 0.1rem 0.4rem;
+		border-radius: var(--radius-xs);
+		font-family: var(--font-mono);
+		font-size: 0.66rem;
+		font-weight: 600;
 		letter-spacing: 0.02em;
 	}
 
@@ -1826,14 +1803,15 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 0.3rem;
-		background: rgba(245, 158, 11, 0.12);
-		border: 1px solid rgba(245, 158, 11, 0.3);
-		color: #d97706;
-		padding: 0.15rem 0.5rem;
-		border-radius: 999px;
-		font-size: 0.7rem;
-		font-weight: 700;
-		letter-spacing: 0.02em;
+		background: var(--color-etherium-bg);
+		border: 1px solid var(--color-etherium-border);
+		color: var(--color-etherium);
+		padding: 0.12rem 0.45rem;
+		border-radius: var(--radius-xs);
+		font-family: var(--font-mono);
+		font-size: 0.66rem;
+		font-weight: 600;
+		letter-spacing: 0.04em;
 		text-transform: uppercase;
 	}
 

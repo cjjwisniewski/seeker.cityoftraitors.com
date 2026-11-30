@@ -740,9 +740,9 @@
 		align-items: flex-start;
 		gap: 0.55rem;
 		padding: 0.65rem 0.85rem;
-		border-radius: 8px;
-		background: rgba(99, 102, 241, 0.1);
-		border: 1px solid rgba(99, 102, 241, 0.3);
+		border-radius: var(--radius-sm);
+		background: var(--color-primary-alpha);
+		border: 1px solid rgba(77, 136, 229, 0.32);
 		color: var(--color-text-secondary);
 		font-size: 0.8rem;
 		line-height: 1.4;
@@ -808,15 +808,18 @@
 		align-items: center;
 		gap: 0.4rem;
 		padding: 0.48rem 0.85rem;
-		border-radius: 8px;
-		border: 1px solid rgba(99, 102, 241, 0.45);
-		background: rgba(99, 102, 241, 0.14);
-		color: var(--color-text-primary);
+		border-radius: var(--radius-sm);
+		border: 1px solid var(--color-primary);
+		background: var(--color-primary-alpha);
+		color: var(--color-primary);
 		font-size: 0.8rem;
 		font-weight: 600;
 		white-space: nowrap;
 		cursor: pointer;
-		transition: all 0.15s ease;
+		transition:
+			background-color var(--transition-fast),
+			border-color var(--transition-fast),
+			color var(--transition-fast);
 	}
 
 	.manual-check-btn:hover:not(:disabled) {

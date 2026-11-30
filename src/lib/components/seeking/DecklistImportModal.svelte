@@ -1215,9 +1215,10 @@
 	}
 
 	.import-subtitle-badge {
-		font-size: 0.75rem;
-		padding: 0.2rem 0.55rem;
-		border-radius: 999px;
+		font-family: var(--font-mono);
+		font-size: 0.72rem;
+		padding: 0.16rem 0.48rem;
+		border-radius: var(--radius-xs);
 		background: var(--color-bg-secondary);
 		border: 1px solid var(--color-border);
 		color: var(--color-text-secondary);
@@ -1458,7 +1459,7 @@
 
 	.import-preview-row.selected {
 		border-color: var(--color-primary);
-		background: rgba(99, 102, 241, 0.06);
+		background: var(--color-primary-alpha);
 	}
 
 	.import-preview-row.exists {
@@ -1521,10 +1522,12 @@
 	}
 
 	.import-exists-badge {
-		font-size: 0.7rem;
-		padding: 0.2rem 0.5rem;
-		border-radius: 999px;
+		font-family: var(--font-mono);
+		font-size: 0.68rem;
+		padding: 0.16rem 0.45rem;
+		border-radius: var(--radius-xs);
 		background: var(--color-bg-hover);
+		border: 1px solid var(--color-border);
 		color: var(--color-text-secondary);
 		font-weight: 600;
 	}
@@ -1562,9 +1565,9 @@
 	}
 
 	.import-finish-pill {
-		font-size: 0.74rem;
-		padding: 0.22rem 0.55rem;
-		border-radius: 999px;
+		font-size: 0.72rem;
+		padding: 0.2rem 0.5rem;
+		border-radius: var(--radius-xs);
 		border: 1px solid var(--color-border);
 		background: var(--color-bg-hover);
 		color: var(--color-text-secondary);
@@ -1579,9 +1582,9 @@
 	}
 
 	.import-finish-pill.foil {
-		border-color: #f59e0b;
-		background: rgba(245, 158, 11, 0.15);
-		color: #f59e0b;
+		border-color: var(--color-etherium-border);
+		background: var(--color-etherium-bg);
+		color: var(--color-etherium);
 	}
 
 	.import-progress-box {
