@@ -51,7 +51,7 @@ Always reference CSS custom properties from [`src/lib/styles/theme.css`](file://
 | `--color-success` | `#16794c` | `#34c77b` | Available stock, best-price & under-cap highlights |
 | `--color-warning` | `#b4690e` | `#e5a93c` | Warnings, cooldowns |
 | `--color-error` | `#c92a2a` | `#f06565` | Out-of-stock indicators, destructive actions, error callouts |
-| `--lattice-bg` | Esper cobalt diamond SVG + gold node | Esper azure diamond SVG + gold node | Subtle 56px geometric diamond lattice (echoing `cityoftraitors.com`) |
+| `--lattice-bg` | Esper cobalt diamond SVG | Esper azure diamond SVG | Subtle 56px geometric diamond lattice (echoing `cityoftraitors.com`) |
 | `--nav-height` | `58px` | `58px` | Sticky navbar height |
 | `--radius-xs` / `sm` / `md` | `4px` / `6px` / `8px` | `4px` / `6px` / `8px` | Shared machined corner scale |
 
