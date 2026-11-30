@@ -793,6 +793,97 @@
 		return `$${(cents / 100).toFixed(2)}`;
 	}
 
+	function getAdminInStockOffers(card, tableObj) {
+		const offers = [];
+		const pushOffer = (key, label, stock, priceCents, condition, nativeTitle) => {
+			if (!isMarketplaceEnabled(tableObj, key) || !stock) return;
+			const priceFormatted = formatCents(priceCents);
+			offers.push({
+				key,
+				label,
+				cents: priceCents > 0 ? priceCents : Number.MAX_SAFE_INTEGER,
+				priceFormatted,
+				condition: condition || '',
+				title: nativeTitle || `${label}: ${priceFormatted}${condition ? ` (${condition})` : ''}`
+			});
+		};
+
+		pushOffer(
+			'cardtrader',
+			'CardTrader',
+			card.cardtrader_stock,
+			card.cardtrader_low_price,
+			card.cardtrader_condition
+		);
+		pushOffer(
+			'tcgplayer',
+			'TCGPlayer',
+			card.tcgplayer_stock,
+			card.tcgplayer_low_price,
+			card.tcgplayer_condition
+		);
+		pushOffer(
+			'manapool',
+			'Mana Pool',
+			card.manapool_stock,
+			card.manapool_low_price,
+			card.manapool_condition
+		);
+		pushOffer(
+			'cardkingdom',
+			'Card Kingdom',
+			card.cardkingdom_stock,
+			card.cardkingdom_low_price,
+			card.cardkingdom_condition
+		);
+		pushOffer('ebay', 'eBay', card.ebay_stock, card.ebay_low_price, card.ebay_condition);
+		pushOffer(
+			'himarket',
+			'HiMarket',
+			card.himarket_stock,
+			card.himarket_low_price,
+			card.himarket_condition,
+			card.himarket_price_hkd
+				? `HiMarket: HK$ ${Number(card.himarket_price_hkd).toFixed(2)}${card.himarket_condition ? ` (${card.himarket_condition})` : ''}`
+				: ''
+		);
+		pushOffer(
+			'hareruya',
+			'Hareruya',
+			card.hareruya_stock,
+			card.hareruya_low_price,
+			card.hareruya_condition,
+			card.hareruya_price_jpy
+				? `Hareruya: ¥${Number(card.hareruya_price_jpy).toLocaleString()}${card.hareruya_condition ? ` (${card.hareruya_condition})` : ''}`
+				: ''
+		);
+		if (['zht', 'en'].includes((card.language || '').toLowerCase())) {
+			pushOffer(
+				'ruten',
+				'Ruten',
+				card.ruten_stock,
+				card.ruten_low_price,
+				card.ruten_condition,
+				card.ruten_price_twd
+					? `Ruten: NT$ ${Number(card.ruten_price_twd).toLocaleString()}${card.ruten_condition ? ` (${card.ruten_condition})` : ''}`
+					: ''
+			);
+		}
+		pushOffer(
+			'cardmarket',
+			'Cardmarket',
+			card.cardmarket_stock,
+			card.cardmarket_low_price,
+			card.cardmarket_condition,
+			card.cardmarket_price_eur
+				? `Cardmarket: €${Number(card.cardmarket_price_eur).toFixed(2)}${card.cardmarket_condition ? ` (${card.cardmarket_condition})` : ''}`
+				: ''
+		);
+
+		offers.sort((a, b) => a.cents - b.cents);
+		return offers;
+	}
+
 	function formatDuration(seconds) {
 		if (!seconds) return '0s';
 		const h = Math.floor(seconds / 3600);
@@ -1857,47 +1948,20 @@
 													<p>No cards found in this user's seeking list.</p>
 												</div>
 											{:else}
-												<div class="table-scroll-container">
+												<div class="admin-seeking-wrap">
 													<table class="modern-table">
 														<thead>
 															<tr>
-																<th class="col-name">Card Name</th>
-																<th class="col-set">Set</th>
-																<th class="col-lang">Lang</th>
-																<th class="col-finish">Finish</th>
-																{#if isMarketplaceEnabled(table, 'cardtrader')}
-																	<th class="col-vendor">CardTrader</th>
-																{/if}
-																{#if isMarketplaceEnabled(table, 'tcgplayer')}
-																	<th class="col-vendor">TCGPlayer</th>
-																{/if}
-																{#if isMarketplaceEnabled(table, 'manapool')}
-																	<th class="col-vendor">Mana Pool</th>
-																{/if}
-																{#if isMarketplaceEnabled(table, 'cardkingdom')}
-																	<th class="col-vendor">Card Kingdom</th>
-																{/if}
-																{#if isMarketplaceEnabled(table, 'ebay')}
-																	<th class="col-vendor">eBay</th>
-																{/if}
-																{#if isMarketplaceEnabled(table, 'himarket')}
-																	<th class="col-vendor">HiMarket</th>
-																{/if}
-																{#if isMarketplaceEnabled(table, 'hareruya')}
-																	<th class="col-vendor">Hareruya</th>
-																{/if}
-																{#if isMarketplaceEnabled(table, 'ruten')}
-																	<th class="col-vendor">Ruten</th>
-																{/if}
-																{#if isMarketplaceEnabled(table, 'cardmarket')}
-																	<th class="col-vendor">CardMarket</th>
-																{/if}
+																<th class="col-name">Card</th>
+																<th class="col-printing">Printing</th>
+																<th class="col-offers">In-Stock Offers</th>
 															</tr>
 														</thead>
 														<tbody>
 															{#each expandedTableData as card}
-																<tr>
-																	<td class="col-name" data-label="Name">
+																{@const offers = getAdminInStockOffers(card, table)}
+																<tr class:has-stock={offers.length > 0}>
+																	<td class="col-name" data-label="Card">
 																		<div class="admin-card-name-wrap">
 																			<span class="card-name-text">{card.name}</span>
 																			{#if card.max_price_cap > 0 || card.min_condition || (table.minCondition && table.minCondition !== 'ANY')}
@@ -1909,7 +1973,7 @@
 																								card.max_price_cap
 																							)}"
 																						>
-																							Cap ≤ {formatCents(card.max_price_cap)}
+																							MAX {formatCents(card.max_price_cap)}
 																						</span>
 																					{/if}
 																					{#if card.min_condition && card.min_condition !== 'ANY'}
@@ -1941,195 +2005,55 @@
 																			{/if}
 																		</div>
 																	</td>
-																	<td class="col-set" data-label="Set">
-																		<div class="set-cell">
-																			<img
-																				class="set-icon"
-																				src="https://svgs.scryfall.io/sets/{getSetIconCode(
-																					card.set_code
-																				)}.svg"
-																				alt={card.set_code}
-																				loading="lazy"
-																			/>
-																			<span class="set-code">{card.set_code?.toUpperCase()}</span>
-																			{#if card.collector_number}
-																				<span class="collector-number"
-																					>#{card.collector_number}</span
-																				>
+																	<td class="col-printing" data-label="Printing">
+																		<div class="printing-cell">
+																			<span class="set-cell">
+																				<img
+																					class="set-icon"
+																					src="https://svgs.scryfall.io/sets/{getSetIconCode(
+																						card.set_code
+																					)}.svg"
+																					alt={card.set_code}
+																					loading="lazy"
+																				/>
+																				<span class="set-code">{card.set_code?.toUpperCase()}</span>
+																				{#if card.collector_number}
+																					<span class="collector-number"
+																						>#{card.collector_number}</span
+																					>
+																				{/if}
+																			</span>
+																			<span class="lang-pill">{card.language?.toUpperCase()}</span>
+																			{#if (card.finish || '').toLowerCase() === 'etched'}
+																				<span class="finish-pill foil">◈ Etched</span>
+																			{:else if (card.finish || '').toLowerCase() === 'foil'}
+																				<span class="finish-pill foil">✦ Foil</span>
+																			{:else}
+																				<span class="finish-pill nonfoil">Nonfoil</span>
 																			{/if}
 																		</div>
 																	</td>
-																	<td class="col-lang" data-label="Language">
-																		<span class="lang-pill">{card.language?.toUpperCase()}</span>
-																	</td>
-																	<td class="col-finish" data-label="Finish">
-																		{#if (card.finish || '').toLowerCase() === 'etched'}
-																			<span class="finish-pill foil">◈ Etched</span>
-																		{:else if (card.finish || '').toLowerCase() === 'foil'}
-																			<span class="finish-pill foil">✦ Foil</span>
+																	<td class="col-offers" data-label="In-Stock Offers">
+																		{#if offers.length > 0}
+																			<div class="offers-wrap">
+																				{#each offers as offer, idx (offer.key)}
+																					<span
+																						class="offer-chip"
+																						class:best-offer={idx === 0}
+																						title={offer.title}
+																					>
+																						<span class="offer-store">{offer.label}</span>
+																						<span class="offer-price">{offer.priceFormatted}</span>
+																						{#if offer.condition}
+																							<span class="cond-pill">{offer.condition}</span>
+																						{/if}
+																					</span>
+																				{/each}
+																			</div>
 																		{:else}
-																			<span class="finish-pill nonfoil">Nonfoil</span>
+																			<span class="stock-oos-label">Out of stock</span>
 																		{/if}
 																	</td>
-																	{#if isMarketplaceEnabled(table, 'cardtrader')}
-																		<td class="col-vendor" data-label="CardTrader">
-																			{#if card.cardtrader_stock}
-																				<span class="stock-pill in-stock">
-																					{formatCents(card.cardtrader_low_price)}
-																					{#if card.cardtrader_condition}
-																						<span class="cond-pill"
-																							>{card.cardtrader_condition}</span
-																						>
-																					{/if}
-																				</span>
-																			{:else}
-																				<span class="stock-oos-dash" title="Out of Stock">—</span>
-																			{/if}
-																		</td>
-																	{/if}
-																	{#if isMarketplaceEnabled(table, 'tcgplayer')}
-																		<td class="col-vendor" data-label="TCGPlayer">
-																			{#if card.tcgplayer_stock}
-																				<span class="stock-pill in-stock">
-																					{formatCents(card.tcgplayer_low_price)}
-																					{#if card.tcgplayer_condition}
-																						<span class="cond-pill">{card.tcgplayer_condition}</span
-																						>
-																					{/if}
-																				</span>
-																			{:else}
-																				<span class="stock-oos-dash" title="Out of Stock">—</span>
-																			{/if}
-																		</td>
-																	{/if}
-																	{#if isMarketplaceEnabled(table, 'manapool')}
-																		<td class="col-vendor" data-label="Mana Pool">
-																			{#if card.manapool_stock}
-																				<span class="stock-pill in-stock">
-																					{formatCents(card.manapool_low_price)}
-																					{#if card.manapool_condition}
-																						<span class="cond-pill">{card.manapool_condition}</span>
-																					{/if}
-																				</span>
-																			{:else}
-																				<span class="stock-oos-dash" title="Out of Stock">—</span>
-																			{/if}
-																		</td>
-																	{/if}
-																	{#if isMarketplaceEnabled(table, 'cardkingdom')}
-																		<td class="col-vendor" data-label="Card Kingdom">
-																			{#if card.cardkingdom_stock}
-																				<span class="stock-pill in-stock">
-																					{formatCents(card.cardkingdom_low_price)}
-																					{#if card.cardkingdom_condition}
-																						<span class="cond-pill"
-																							>{card.cardkingdom_condition}</span
-																						>
-																					{/if}
-																				</span>
-																			{:else}
-																				<span class="stock-oos-dash" title="Out of Stock">—</span>
-																			{/if}
-																		</td>
-																	{/if}
-																	{#if isMarketplaceEnabled(table, 'ebay')}
-																		<td class="col-vendor" data-label="eBay">
-																			{#if card.ebay_stock}
-																				<span class="stock-pill in-stock">
-																					{formatCents(card.ebay_low_price)}
-																					{#if card.ebay_condition}
-																						<span class="cond-pill">{card.ebay_condition}</span>
-																					{/if}
-																				</span>
-																			{:else}
-																				<span class="stock-oos-dash" title="Out of Stock">—</span>
-																			{/if}
-																		</td>
-																	{/if}
-																	{#if isMarketplaceEnabled(table, 'himarket')}
-																		<td class="col-vendor" data-label="HiMarket">
-																			{#if card.himarket_stock}
-																				<span
-																					class="stock-pill in-stock"
-																					title={card.himarket_price_hkd
-																						? `HK$ ${Number(card.himarket_price_hkd).toFixed(2)}${card.himarket_condition ? ` (${card.himarket_condition})` : ''}`
-																						: ''}
-																				>
-																					{formatCents(card.himarket_low_price)}
-																					{#if card.himarket_condition}
-																						<span class="cond-pill">{card.himarket_condition}</span>
-																					{/if}
-																				</span>
-																			{:else}
-																				<span class="stock-oos-dash" title="Out of Stock">—</span>
-																			{/if}
-																		</td>
-																	{/if}
-																	{#if isMarketplaceEnabled(table, 'hareruya')}
-																		<td class="col-vendor" data-label="Hareruya">
-																			{#if card.hareruya_stock}
-																				<span
-																					class="stock-pill in-stock"
-																					title={card.hareruya_price_jpy
-																						? `¥${Number(card.hareruya_price_jpy).toLocaleString()}${card.hareruya_condition ? ` (${card.hareruya_condition})` : ''}`
-																						: ''}
-																				>
-																					{formatCents(card.hareruya_low_price)}
-																					{#if card.hareruya_condition}
-																						<span class="cond-pill">{card.hareruya_condition}</span>
-																					{/if}
-																				</span>
-																			{:else}
-																				<span class="stock-oos-dash" title="Out of Stock">—</span>
-																			{/if}
-																		</td>
-																	{/if}
-																	{#if isMarketplaceEnabled(table, 'ruten')}
-																		<td class="col-vendor" data-label="Ruten">
-																			{#if !['zht', 'en'].includes((card.language || '').toLowerCase())}
-																				<span
-																					class="stock-oos-dash"
-																					title="Ruten only checks Traditional Chinese (ZHT) and English (EN) cards"
-																					>—</span
-																				>
-																			{:else if card.ruten_stock}
-																				<span
-																					class="stock-pill in-stock"
-																					title={card.ruten_price_twd
-																						? `NT$ ${Number(card.ruten_price_twd).toLocaleString()}${card.ruten_condition ? ` (${card.ruten_condition})` : ''}`
-																						: ''}
-																				>
-																					{formatCents(card.ruten_low_price)}
-																					{#if card.ruten_condition}
-																						<span class="cond-pill">{card.ruten_condition}</span>
-																					{/if}
-																				</span>
-																			{:else}
-																				<span class="stock-oos-dash" title="Out of Stock">—</span>
-																			{/if}
-																		</td>
-																	{/if}
-																	{#if isMarketplaceEnabled(table, 'cardmarket')}
-																		<td class="col-vendor" data-label="CardMarket">
-																			{#if card.cardmarket_stock}
-																				<span
-																					class="stock-pill in-stock"
-																					title={card.cardmarket_price_eur
-																						? `€${Number(card.cardmarket_price_eur).toFixed(2)}${card.cardmarket_condition ? ` (${card.cardmarket_condition})` : ''}`
-																						: ''}
-																				>
-																					{formatCents(card.cardmarket_low_price)}
-																					{#if card.cardmarket_condition}
-																						<span class="cond-pill"
-																							>{card.cardmarket_condition}</span
-																						>
-																					{/if}
-																				</span>
-																			{:else}
-																				<span class="stock-oos-dash" title="Out of Stock">—</span>
-																			{/if}
-																		</td>
-																	{/if}
 																</tr>
 															{/each}
 														</tbody>
@@ -2541,7 +2465,7 @@
 	}
 
 	.admin-container {
-		max-width: 1200px;
+		max-width: 1360px;
 		margin: 1.75rem auto;
 		padding: 0 1.25rem;
 		animation: fadeIn 0.35s ease-out;
@@ -4166,60 +4090,53 @@
 		overflow: hidden;
 	}
 
-	.table-scroll-container {
+	.admin-seeking-wrap {
 		width: 100%;
 		max-width: 100%;
-		overflow-x: auto;
-		-webkit-overflow-scrolling: touch;
-		touch-action: pan-x pan-y;
-		overscroll-behavior-x: contain;
-		padding-bottom: 0.5rem;
-	}
-
-	.table-scroll-container::-webkit-scrollbar {
-		height: 6px;
-	}
-
-	.table-scroll-container::-webkit-scrollbar-track {
-		background: rgba(255, 255, 255, 0.05);
-		border-radius: 4px;
-	}
-
-	.table-scroll-container::-webkit-scrollbar-thumb {
-		background: var(--color-primary);
-		border-radius: 4px;
 	}
 
 	.modern-table {
 		width: 100%;
-		min-width: max-content;
 		border-collapse: separate;
 		border-spacing: 0;
-		border-radius: 10px;
+		border-radius: var(--radius-md);
 		border: 1px solid var(--color-border);
-		font-size: 0.875rem;
+		overflow: hidden;
+		font-size: 0.85rem;
+		table-layout: auto;
 	}
 
 	.modern-table th {
 		background: var(--color-bg-secondary);
-		padding: 0.75rem 1rem;
+		padding: 0.6rem 0.85rem;
 		text-align: left;
-		font-weight: 700;
+		font-family: var(--font-mono);
+		font-weight: 600;
 		color: var(--color-text-secondary);
-		font-size: 0.75rem;
+		font-size: 0.7rem;
 		text-transform: uppercase;
-		letter-spacing: 0.05em;
+		letter-spacing: 0.06em;
 		border-bottom: 1px solid var(--color-border);
 		white-space: nowrap;
 	}
 
 	.modern-table td {
-		padding: 0.85rem 1rem;
+		padding: 0.65rem 0.85rem;
 		border-bottom: 1px solid var(--color-border);
 		color: var(--color-text-primary);
 		vertical-align: middle;
 		background: var(--color-bg-elevated);
 		transition: background-color var(--transition-fast);
+	}
+
+	.modern-table tbody tr.has-stock td {
+		background:
+			linear-gradient(0deg, rgba(22, 121, 76, 0.045), rgba(22, 121, 76, 0.045)),
+			var(--color-bg-elevated);
+	}
+
+	.modern-table tbody tr.has-stock td:first-child {
+		box-shadow: inset 3px 0 0 rgba(22, 121, 76, 0.55);
 	}
 
 	.modern-table tbody tr:hover td {
@@ -4230,20 +4147,40 @@
 		border-bottom: none;
 	}
 
+	.modern-table .col-name {
+		width: 30%;
+	}
+
+	.modern-table .col-printing {
+		width: 26%;
+	}
+
+	.modern-table .col-offers {
+		width: 44%;
+	}
+
 	.card-name-text {
 		font-weight: 600;
 		color: var(--color-text-primary);
+		line-height: 1.3;
+	}
+
+	.printing-cell {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 0.35rem;
 	}
 
 	.set-cell {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.4rem;
+		gap: 0.32rem;
 	}
 
 	.set-icon {
-		height: 1.35em;
-		width: 1.35em;
+		height: 1.25em;
+		width: 1.25em;
 		vertical-align: middle;
 		filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.1));
 	}
@@ -4253,23 +4190,26 @@
 	}
 
 	.set-code {
-		font-weight: 700;
-		font-size: 0.8rem;
+		font-family: var(--font-mono);
+		font-weight: 600;
+		font-size: 0.75rem;
 		color: var(--color-text-secondary);
 	}
 
 	.collector-number {
-		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-		font-size: 0.8rem;
+		font-family: var(--font-mono);
+		font-variant-numeric: tabular-nums;
+		font-size: 0.74rem;
 		color: var(--color-text-muted);
 	}
 
 	.lang-pill {
 		display: inline-block;
-		font-size: 0.75rem;
-		font-weight: 700;
-		padding: 0.15rem 0.45rem;
-		border-radius: 4px;
+		font-family: var(--font-mono);
+		font-size: 0.68rem;
+		font-weight: 600;
+		padding: 0.1rem 0.36rem;
+		border-radius: var(--radius-xs);
 		background: var(--color-bg-secondary);
 		border: 1px solid var(--color-border);
 		color: var(--color-text-secondary);
@@ -4278,17 +4218,18 @@
 	.finish-pill {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.3rem;
-		font-size: 0.75rem;
+		gap: 0.25rem;
+		font-size: 0.7rem;
 		font-weight: 600;
-		padding: 0.15rem 0.5rem;
-		border-radius: 6px;
+		padding: 0.1rem 0.4rem;
+		border-radius: var(--radius-xs);
+		white-space: nowrap;
 	}
 
 	.finish-pill.foil {
-		background: rgba(245, 158, 11, 0.12);
-		border: 1px solid rgba(245, 158, 11, 0.3);
-		color: #d97706;
+		background: var(--color-etherium-bg);
+		border: 1px solid var(--color-etherium-border);
+		color: var(--color-etherium);
 	}
 
 	.finish-pill.nonfoil {
@@ -4297,36 +4238,68 @@
 		color: var(--color-text-secondary);
 	}
 
-	.stock-pill {
+	.offers-wrap {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.35rem;
+	}
+
+	.offer-chip {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.3rem;
-		font-size: 0.8rem;
-		font-weight: 600;
+		gap: 0.32rem;
+		padding: 0.18rem 0.48rem;
+		border-radius: var(--radius-xs);
+		background: var(--color-bg-secondary);
+		border: 1px solid var(--color-border);
+		font-size: 0.73rem;
+		line-height: 1.2;
 		white-space: nowrap;
 	}
 
-	.stock-pill.in-stock {
-		color: #22c55e;
+	.offer-chip.best-offer {
+		background: var(--color-success-bg);
+		border-color: var(--color-success-border);
 	}
 
-	.stock-pill.out-of-stock {
-		color: var(--color-text-muted);
-		font-weight: 500;
-		font-size: 0.75rem;
+	.offer-store {
+		color: var(--color-text-secondary);
+		font-weight: 600;
+	}
+
+	.offer-chip.best-offer .offer-store {
+		color: var(--color-text-primary);
+	}
+
+	.offer-price {
+		font-family: var(--font-mono);
+		font-variant-numeric: tabular-nums;
+		font-weight: 600;
+		color: var(--color-text-primary);
+	}
+
+	.offer-chip.best-offer .offer-price {
+		color: var(--color-success);
 	}
 
 	.cond-pill {
 		display: inline-flex;
 		align-items: center;
-		font-size: 0.65rem;
-		font-weight: 700;
-		padding: 0.08rem 0.35rem;
-		border-radius: 999px;
-		background: rgba(16, 185, 129, 0.14);
-		border: 1px solid rgba(16, 185, 129, 0.35);
-		color: #10b981;
+		font-family: var(--font-mono);
+		font-size: 0.62rem;
+		font-weight: 600;
+		padding: 0.04rem 0.28rem;
+		border-radius: 3px;
+		background: var(--color-bg-elevated);
+		border: 1px solid var(--color-border);
+		color: var(--color-text-secondary);
 		letter-spacing: 0.03em;
+	}
+
+	.offer-chip.best-offer .cond-pill {
+		border-color: var(--color-success-border);
+		color: var(--color-success);
 	}
 
 	.admin-card-name-wrap {
@@ -4339,75 +4312,50 @@
 		display: flex;
 		align-items: center;
 		flex-wrap: wrap;
-		gap: 0.3rem;
+		gap: 0.28rem;
 	}
 
 	.admin-cap-tag {
 		display: inline-flex;
 		align-items: center;
-		font-size: 0.66rem;
-		font-weight: 700;
-		padding: 0.12rem 0.42rem;
-		border-radius: 6px;
-		background: rgba(99, 102, 241, 0.14);
-		border: 1px solid rgba(99, 102, 241, 0.32);
+		font-family: var(--font-mono);
+		font-variant-numeric: tabular-nums;
+		font-size: 0.64rem;
+		font-weight: 600;
+		padding: 0.08rem 0.36rem;
+		border-radius: var(--radius-xs);
+		background: var(--color-primary-alpha);
+		border: 1px solid rgba(77, 136, 229, 0.3);
 		color: var(--color-primary);
 		white-space: nowrap;
 	}
 
-	.stock-oos-dash {
+	.stock-oos-label {
+		font-family: var(--font-mono);
+		font-size: 0.72rem;
 		color: var(--color-text-muted);
-		opacity: 0.45;
-		font-size: 0.85rem;
-		user-select: none;
+		opacity: 0.7;
 	}
 
 	.cond-req-pill {
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		font-size: 0.68rem;
-		font-weight: 700;
-		padding: 0.15rem 0.45rem;
-		border-radius: 6px;
-		letter-spacing: 0.02em;
+		font-family: var(--font-mono);
+		font-size: 0.64rem;
+		font-weight: 600;
+		padding: 0.08rem 0.36rem;
+		border-radius: var(--radius-xs);
+		letter-spacing: 0.03em;
 		text-transform: uppercase;
 		white-space: nowrap;
-	}
-
-	.cond-req-pill.cond-nm {
-		background: rgba(16, 185, 129, 0.15);
-		border: 1px solid rgba(16, 185, 129, 0.4);
-		color: #10b981;
-	}
-
-	.cond-req-pill.cond-sp,
-	.cond-req-pill.cond-lp {
-		background: rgba(59, 130, 246, 0.15);
-		border: 1px solid rgba(59, 130, 246, 0.4);
-		color: #3b82f6;
-	}
-
-	.cond-req-pill.cond-mp {
-		background: rgba(245, 158, 11, 0.15);
-		border: 1px solid rgba(245, 158, 11, 0.4);
-		color: #f59e0b;
-	}
-
-	.cond-req-pill.cond-hp {
-		background: rgba(239, 68, 68, 0.15);
-		border: 1px solid rgba(239, 68, 68, 0.4);
-		color: #ef4444;
-	}
-
-	.cond-req-pill.cond-any {
-		background: rgba(255, 255, 255, 0.05);
-		border: 1px solid var(--color-border);
+		background: var(--color-bg-secondary);
+		border: 1px solid var(--color-border-hover);
 		color: var(--color-text-secondary);
 	}
 
 	.cond-req-pill.inherited {
-		opacity: 0.85;
+		opacity: 0.82;
 		font-style: italic;
 	}
 
@@ -4945,6 +4893,49 @@
 
 		.user-table-wrapper {
 			padding: 0.75rem 0.5rem;
+		}
+
+		.modern-table thead {
+			display: none;
+		}
+
+		.modern-table,
+		.modern-table tbody,
+		.modern-table tr,
+		.modern-table td {
+			display: block;
+			width: 100%;
+		}
+
+		.modern-table {
+			border: none;
+			background: transparent;
+		}
+
+		.modern-table tr {
+			margin-bottom: 0.65rem;
+			border: 1px solid var(--color-border);
+			border-radius: var(--radius-sm);
+			overflow: hidden;
+		}
+
+		.modern-table tr:last-child {
+			margin-bottom: 0;
+		}
+
+		.modern-table td {
+			padding: 0.45rem 0.75rem;
+			border-bottom: 1px solid var(--color-border-light);
+		}
+
+		.modern-table td:last-child {
+			border-bottom: none;
+		}
+
+		.modern-table .col-name,
+		.modern-table .col-printing,
+		.modern-table .col-offers {
+			width: 100%;
 		}
 
 		.modal-buttons {
