@@ -2,10 +2,8 @@ body {
 	font-family: var(--font-family, sans-serif);
 	margin: 0;
 	background-color: var(--color-bg-primary);
-	background-image:
-		linear-gradient(to right, var(--lattice-line) 1px, transparent 1px),
-		linear-gradient(to bottom, var(--lattice-line) 1px, transparent 1px);
-	background-size: var(--lattice-size, 48px) var(--lattice-size, 48px);
+	background-image: var(--lattice-bg);
+	background-size: var(--lattice-size, 56px) var(--lattice-size, 56px);
 	color: var(--color-text-primary);
 	transition:
 		background-color var(--transition-normal),

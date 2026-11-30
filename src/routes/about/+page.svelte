@@ -83,8 +83,7 @@
 {#if mounted}
 	<div class="about-container">
 		<div class="about-content">
-			<span class="about-eyebrow">ABOUT SEEKER</span>
-			<h1>Multi-Marketplace Card Ledger</h1>
+			<h1>About Seeker</h1>
 			<p class="about-lead">
 				Seeker helps Magic: The Gathering collectors track down exact card printings across domestic
 				and international storefronts. Whether you're hunting an old-frame foil, a specific foreign
@@ -222,20 +221,10 @@
 		border-top: 2px solid var(--color-primary);
 	}
 
-	.about-eyebrow {
-		display: inline-block;
-		font-family: var(--font-mono);
-		font-size: 0.7rem;
-		font-weight: 600;
-		letter-spacing: 0.1em;
-		color: var(--color-etherium);
-		margin-bottom: 0.35rem;
-	}
-
 	.about-content h1 {
 		text-align: left;
 		margin: 0 0 0.75rem;
-		font-size: 1.65rem;
+		font-size: 1.6rem;
 		font-weight: 700;
 		letter-spacing: -0.025em;
 		color: var(--color-text-primary);

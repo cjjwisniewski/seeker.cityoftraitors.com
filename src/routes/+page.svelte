@@ -24,7 +24,6 @@
 	<div class="home-container">
 		<div class="search-hero" class:has-searched={hasSearched}>
 			{#if !hasSearched}
-				<span class="hero-eyebrow">EXACT PRINTING &middot; MULTI-MARKETPLACE LEDGER</span>
 				<h1 class="hero-title">Track down your missing pieces.</h1>
 				<p class="hero-prompt">
 					Search any Magic card by printing, language, and finish to monitor domestic and
@@ -37,22 +36,25 @@
 		{#if !hasSearched}
 			<div class="spec-grid">
 				<div class="spec-cell">
-					<span class="spec-label">EXACT PRINT MATCH</span>
-					<h3>Set, Finish &amp; Language</h3>
+					<h3>
+						<span class="spec-diamond" aria-hidden="true">&#9670;</span> Set, Finish &amp; Language
+					</h3>
 					<p>
 						Pin down exact printings, foils, etched variants, condition floors, and max price caps.
 					</p>
 				</div>
 				<div class="spec-cell">
-					<span class="spec-label">CONTINUOUS POLLING</span>
-					<h3>Global Store Coverage</h3>
+					<h3>
+						<span class="spec-diamond" aria-hidden="true">&#9670;</span> Global Store Coverage
+					</h3>
 					<p>
 						Automated sweeps across US, European, Japanese, Hong Kong, and Taiwanese marketplaces.
 					</p>
 				</div>
 				<div class="spec-cell">
-					<span class="spec-label">INSTANT DELIVERY</span>
-					<h3>Discord Restock Alerts</h3>
+					<h3>
+						<span class="spec-diamond" aria-hidden="true">&#9670;</span> Discord Restock Alerts
+					</h3>
 					<p>
 						Direct messages with buy links, price-drop intelligence, and historical floor context.
 					</p>
@@ -62,11 +64,10 @@
 			{#if !$auth.isAuthenticated}
 				<div class="action-bar">
 					<div class="action-bar-copy">
-						<span class="action-eyebrow">INTERACTIVE SANDBOX &middot; NO LOGIN REQUIRED</span>
-						<strong>Explore a 12-card demo watchlist across 8 marketplaces.</strong>
+						<strong>Try the interactive demo &mdash; no login required.</strong>
 						<span>
-							Test live Scryfall search, Moxfield decklist import, price history, and simulated
-							Discord DM embeds locally in your browser.
+							Explore a 12-card watchlist across 8 marketplaces, test Moxfield import, and preview
+							Discord DM alerts locally.
 						</span>
 					</div>
 					<div class="action-bar-buttons">
@@ -87,7 +88,7 @@
 			{:else if $auth.isDemo}
 				<div class="action-bar">
 					<div class="action-bar-copy">
-						<span class="action-eyebrow">DEMO SANDBOX ACTIVE</span>
+						<strong>Demo mode active.</strong>
 						<span>
 							Search any card above and click <strong>Add to Seeking</strong> to test adding it with
 							live Scryfall pricing, or return to your demo watchlist.
@@ -131,14 +132,6 @@
 		margin-bottom: 0.75rem;
 	}
 
-	.hero-eyebrow {
-		font-family: var(--font-mono);
-		font-size: 0.72rem;
-		font-weight: 600;
-		letter-spacing: 0.1em;
-		color: var(--color-etherium);
-	}
-
 	.hero-title {
 		margin: 0;
 		font-size: clamp(1.65rem, 3.2vw, 2.2rem);
@@ -171,24 +164,23 @@
 		padding: 1.15rem 1.25rem;
 		display: flex;
 		flex-direction: column;
-		gap: 0.35rem;
+		gap: 0.4rem;
 	}
 
 	.spec-cell + .spec-cell {
 		border-left: 1px solid var(--color-border);
 	}
 
-	.spec-label {
-		font-family: var(--font-mono);
-		font-size: 0.68rem;
-		font-weight: 600;
-		letter-spacing: 0.08em;
-		color: var(--color-primary);
+	.spec-diamond {
+		color: var(--color-etherium);
+		font-size: 0.65rem;
+		margin-right: 0.35rem;
+		vertical-align: 0.1em;
 	}
 
 	.spec-cell h3 {
 		margin: 0;
-		font-size: 0.95rem;
+		font-size: 0.94rem;
 		font-weight: 700;
 		color: var(--color-text-primary);
 	}
@@ -230,14 +222,6 @@
 		color: var(--color-text-primary);
 		font-size: 0.94rem;
 		font-weight: 600;
-	}
-
-	.action-eyebrow {
-		font-family: var(--font-mono);
-		font-size: 0.68rem;
-		font-weight: 600;
-		letter-spacing: 0.08em;
-		color: var(--color-etherium);
 	}
 
 	.action-bar-buttons {
