@@ -2329,7 +2329,7 @@
 	/* Workspace Toolbar */
 	.workspace-toolbar {
 		position: relative;
-		z-index: 40;
+		z-index: 120;
 		margin: 1rem auto 0.85rem auto;
 		width: calc(100% - 2rem);
 		max-width: calc(1540px - 2rem);
