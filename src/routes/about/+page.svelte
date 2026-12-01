@@ -25,7 +25,7 @@
 			icon: 'fa-certificate',
 			features: {
 				'Saved Cards': '25',
-				Marketplaces: 'CardTrader',
+				Marketplaces: 'CardTrader, TCGPlayer, Mana Pool',
 				'Scan Frequency': 'Once per day',
 				'On-Demand Checks': '—',
 				'Max Price Caps': 'Included',

@@ -132,13 +132,9 @@
 	$: isAdmin = Boolean($auth.user?.isAdmin);
 	$: canManualCheckStock = isPremiumOrLegacy || isAdmin;
 	$: showCardTrader = $auth.user?.settings?.marketplaceCardtraderEnabled ?? true;
-	$: showTCGPlayer = isPremiumOrLegacy
-		? ($auth.user?.settings?.marketplaceTcgplayerEnabled ?? true)
-		: false;
+	$: showTCGPlayer = $auth.user?.settings?.marketplaceTcgplayerEnabled ?? true;
 	$: showEbay = isPremiumOrLegacy ? ($auth.user?.settings?.marketplaceEbayEnabled ?? false) : false;
-	$: showManapool = isPremiumOrLegacy
-		? ($auth.user?.settings?.marketplaceManapoolEnabled ?? true)
-		: false;
+	$: showManapool = $auth.user?.settings?.marketplaceManapoolEnabled ?? true;
 	$: showCardkingdom = isPremiumOrLegacy
 		? ($auth.user?.settings?.marketplaceCardkingdomEnabled ?? false)
 		: false;

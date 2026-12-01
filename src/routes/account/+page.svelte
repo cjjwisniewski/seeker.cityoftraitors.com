@@ -64,9 +64,9 @@
 	let preferredFinish = 'nonfoil';
 	let minCondition = 'ANY';
 	let marketplaceCardtraderEnabled = true;
-	let marketplaceTcgplayerEnabled = false;
+	let marketplaceTcgplayerEnabled = true;
 	let marketplaceEbayEnabled = false;
-	let marketplaceManapoolEnabled = false;
+	let marketplaceManapoolEnabled = true;
 	let marketplaceCardkingdomEnabled = false;
 	let marketplaceHimarketEnabled = false;
 	let marketplaceHareruyaEnabled = false;
@@ -84,13 +84,9 @@
 		preferredFinish = s?.preferredFinish || 'nonfoil';
 		minCondition = s?.minCondition || 'ANY';
 		marketplaceCardtraderEnabled = s?.marketplaceCardtraderEnabled ?? true;
-		marketplaceTcgplayerEnabled = isPremiumOrLegacy
-			? (s?.marketplaceTcgplayerEnabled ?? true)
-			: false;
+		marketplaceTcgplayerEnabled = s?.marketplaceTcgplayerEnabled ?? true;
 		marketplaceEbayEnabled = isPremiumOrLegacy ? (s?.marketplaceEbayEnabled ?? false) : false;
-		marketplaceManapoolEnabled = isPremiumOrLegacy
-			? (s?.marketplaceManapoolEnabled ?? true)
-			: false;
+		marketplaceManapoolEnabled = s?.marketplaceManapoolEnabled ?? true;
 		marketplaceCardkingdomEnabled = isPremiumOrLegacy
 			? (s?.marketplaceCardkingdomEnabled ?? false)
 			: false;
@@ -813,11 +809,6 @@
 								<div class="setting-info">
 									<div class="label-with-tier">
 										<span class="setting-title">TCGPlayer</span>
-										{#if !isPremiumOrLegacy}
-											<span class="tier-pill-locked">
-												<i class="fa-solid fa-lock"></i> Premium
-											</span>
-										{/if}
 									</div>
 									<span class="setting-desc"
 										>Enable/disable stock checks and price tracking on TCGPlayer.</span
@@ -830,7 +821,7 @@
 									checked={marketplaceTcgplayerEnabled}
 									on:change={() =>
 										updateSetting('marketplaceTcgplayerEnabled', !marketplaceTcgplayerEnabled)}
-									disabled={isUpdatingSetting || !isPremiumOrLegacy}
+									disabled={isUpdatingSetting}
 								/>
 								<span class="slider round"></span>
 							</label>
@@ -844,11 +835,6 @@
 								<div class="setting-info">
 									<div class="label-with-tier">
 										<span class="setting-title">Mana Pool</span>
-										{#if !isPremiumOrLegacy}
-											<span class="tier-pill-locked">
-												<i class="fa-solid fa-lock"></i> Premium
-											</span>
-										{/if}
 									</div>
 									<span class="setting-desc"
 										>Enable/disable stock checks and price tracking on Mana Pool.</span
@@ -861,7 +847,7 @@
 									checked={marketplaceManapoolEnabled}
 									on:change={() =>
 										updateSetting('marketplaceManapoolEnabled', !marketplaceManapoolEnabled)}
-									disabled={isUpdatingSetting || !isPremiumOrLegacy}
+									disabled={isUpdatingSetting}
 								/>
 								<span class="slider round"></span>
 							</label>

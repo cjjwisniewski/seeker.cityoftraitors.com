@@ -103,7 +103,7 @@
 
 	function isMarketplaceEnabled(tableObj, mk) {
 		if (!tableObj || !tableObj.marketplaces) {
-			return mk === 'cardtrader';
+			return mk === 'cardtrader' || mk === 'tcgplayer' || mk === 'manapool';
 		}
 		return Boolean(tableObj.marketplaces[mk]);
 	}
