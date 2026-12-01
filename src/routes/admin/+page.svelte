@@ -2572,27 +2572,20 @@
 	.admin-tabs {
 		display: flex;
 		align-items: center;
-		gap: 0.4rem;
+		gap: 0.35rem;
 		margin-bottom: 1.4rem;
-		padding: 0.35rem;
-		background: var(--color-bg-elevated);
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-md);
-		flex-wrap: wrap;
+		border-bottom: 1px solid var(--color-border);
+		overflow-x: auto;
 	}
 
 	@media (max-width: 640px) {
 		.admin-tabs {
-			display: grid;
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-			gap: 0.35rem;
+			gap: 0.2rem;
 		}
 
 		.admin-tab {
-			justify-content: center;
-			padding: 0.5rem 0.6rem;
-			font-size: 0.8rem;
-			min-width: 0;
+			padding: 0.6rem 0.75rem;
+			font-size: 0.84rem;
 		}
 	}
 
@@ -2600,29 +2593,31 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 0.5rem;
-		padding: 0.52rem 0.95rem;
-		border: 1px solid transparent;
-		border-radius: var(--radius-sm);
+		padding: 0.65rem 1rem;
+		border: none;
+		border-bottom: 2px solid transparent;
+		border-radius: 0;
 		background: transparent;
 		color: var(--color-text-secondary);
-		font-size: 0.85rem;
-		font-weight: 600;
+		font-size: 0.9rem;
+		font-weight: 500;
 		cursor: pointer;
 		white-space: nowrap;
 		transition:
-			background-color var(--transition-fast),
-			border-color var(--transition-fast),
-			color var(--transition-fast);
+			color var(--transition-fast),
+			border-color var(--transition-fast);
 	}
 
 	.admin-tab:hover {
 		color: var(--color-text-primary);
-		background: var(--color-bg-hover);
+		background: transparent;
 	}
 
 	.admin-tab.active {
-		background: var(--color-primary);
-		color: var(--color-text-on-primary);
+		color: var(--color-primary);
+		border-bottom-color: var(--color-primary);
+		background: transparent;
+		font-weight: 600;
 	}
 
 	.tab-badge {
@@ -2631,19 +2626,21 @@
 		justify-content: center;
 		min-width: 20px;
 		height: 19px;
-		padding: 0 0.38rem;
-		border-radius: var(--radius-xs);
+		padding: 0 0.45rem;
+		border-radius: var(--radius-full, 9999px);
 		font-family: var(--font-mono);
 		font-variant-numeric: tabular-nums;
-		font-size: 0.7rem;
+		font-size: 0.72rem;
 		font-weight: 600;
 		background: var(--color-bg-secondary);
+		border: 1px solid var(--color-border);
 		color: inherit;
 	}
 
 	.admin-tab.active .tab-badge {
-		background: rgba(255, 255, 255, 0.22);
-		color: #ffffff;
+		background: var(--color-primary-alpha);
+		border-color: var(--color-primary-alpha);
+		color: var(--color-primary);
 	}
 
 	.tab-badge.alert {
