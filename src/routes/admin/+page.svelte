@@ -3,6 +3,7 @@
 	import { auth } from '$lib/stores/auth'; // Import auth store
 	import { fetchWithAuth } from '$lib/utils/api'; // Import global fetch helper
 	import { focusTrap } from '$lib/actions/focusTrap';
+	import { MARKETPLACE_ICONS } from '$lib/utils/marketplaces';
 	import { getSetIconCode, sanitizeExternalUrl } from '$lib/utils/seekingUtils';
 	import {
 		PUBLIC_GET_USER_TABLES_FUNCTION_URL,
@@ -699,63 +700,63 @@
 			key: 'cardtrader',
 			label: 'CardTrader',
 			badgeClass: 'ct',
-			iconClass: 'fa-solid fa-cube',
+			iconClass: MARKETPLACE_ICONS.cardtrader,
 			secPerCard: 2
 		},
 		{
 			key: 'tcgplayer',
 			label: 'TCGPlayer',
 			badgeClass: 'tcg',
-			iconClass: 'fa-solid fa-store',
+			iconClass: MARKETPLACE_ICONS.tcgplayer,
 			secPerCard: 2
 		},
 		{
 			key: 'manapool',
 			label: 'Mana Pool',
 			badgeClass: 'manapool',
-			iconClass: 'fa-solid fa-droplet',
+			iconClass: MARKETPLACE_ICONS.manapool,
 			secPerCard: 1
 		},
 		{
 			key: 'cardkingdom',
 			label: 'Card Kingdom',
 			badgeClass: 'cardkingdom',
-			iconClass: 'fa-solid fa-crown',
+			iconClass: MARKETPLACE_ICONS.cardkingdom,
 			secPerCard: 1
 		},
 		{
 			key: 'ebay',
 			label: 'eBay',
 			badgeClass: 'ebay',
-			iconClass: 'fa-brands fa-ebay',
+			iconClass: MARKETPLACE_ICONS.ebay,
 			secPerCard: 1
 		},
 		{
 			key: 'himarket',
 			label: 'HiMarket',
 			badgeClass: 'himarket',
-			iconClass: 'fa-solid fa-earth-asia',
+			iconClass: MARKETPLACE_ICONS.himarket,
 			secPerCard: 1
 		},
 		{
 			key: 'hareruya',
 			label: 'Hareruya',
 			badgeClass: 'hareruya',
-			iconClass: 'fa-solid fa-sun',
+			iconClass: MARKETPLACE_ICONS.hareruya,
 			secPerCard: 2
 		},
 		{
 			key: 'ruten',
 			label: 'Ruten',
 			badgeClass: 'ruten',
-			iconClass: 'fa-solid fa-shop',
+			iconClass: MARKETPLACE_ICONS.ruten,
 			secPerCard: 2
 		},
 		{
 			key: 'cardmarket',
 			label: 'CardMarket',
 			badgeClass: 'cardmarket',
-			iconClass: 'fa-solid fa-euro-sign',
+			iconClass: MARKETPLACE_ICONS.cardmarket,
 			secPerCard: 12
 		}
 	];
@@ -1756,17 +1757,17 @@
 														<div class="user-marketplaces-row">
 															{#if isMarketplaceEnabled(table, 'cardtrader')}
 																<span class="mk-icon-badge ct" title="CardTrader: Enabled">
-																	<i class="fa-solid fa-cube"></i> CT
+																	<i class={MARKETPLACE_ICONS.cardtrader}></i> CT
 																</span>
 															{/if}
 															{#if isMarketplaceEnabled(table, 'tcgplayer')}
 																<span class="mk-icon-badge tcg" title="TCGPlayer: Enabled">
-																	<i class="fa-solid fa-store"></i> TCG
+																	<i class={MARKETPLACE_ICONS.tcgplayer}></i> TCG
 																</span>
 															{/if}
 															{#if isMarketplaceEnabled(table, 'manapool')}
 																<span class="mk-icon-badge manapool" title="Mana Pool: Enabled">
-																	<i class="fa-solid fa-droplet"></i> MP
+																	<i class={MARKETPLACE_ICONS.manapool}></i> MP
 																</span>
 															{/if}
 															{#if isMarketplaceEnabled(table, 'cardkingdom')}
@@ -1774,32 +1775,32 @@
 																	class="mk-icon-badge cardkingdom"
 																	title="Card Kingdom: Enabled"
 																>
-																	<i class="fa-solid fa-chess-rook"></i> CK
+																	<i class={MARKETPLACE_ICONS.cardkingdom}></i> CK
 																</span>
 															{/if}
 															{#if isMarketplaceEnabled(table, 'ebay')}
 																<span class="mk-icon-badge ebay" title="eBay: Enabled">
-																	<i class="fa-brands fa-ebay"></i> EB
+																	<i class={MARKETPLACE_ICONS.ebay}></i> EB
 																</span>
 															{/if}
 															{#if isMarketplaceEnabled(table, 'himarket')}
 																<span class="mk-icon-badge himarket" title="HiMarket: Enabled">
-																	<i class="fa-solid fa-earth-asia"></i> HM
+																	<i class={MARKETPLACE_ICONS.himarket}></i> HM
 																</span>
 															{/if}
 															{#if isMarketplaceEnabled(table, 'hareruya')}
 																<span class="mk-icon-badge hareruya" title="Hareruya: Enabled">
-																	<i class="fa-solid fa-sun"></i> HR
+																	<i class={MARKETPLACE_ICONS.hareruya}></i> HR
 																</span>
 															{/if}
 															{#if isMarketplaceEnabled(table, 'ruten')}
 																<span class="mk-icon-badge ruten" title="Ruten: Enabled">
-																	<i class="fa-solid fa-shop"></i> RT
+																	<i class={MARKETPLACE_ICONS.ruten}></i> RT
 																</span>
 															{/if}
 															{#if isMarketplaceEnabled(table, 'cardmarket')}
 																<span class="mk-icon-badge cardmarket" title="CardMarket: Enabled">
-																	<i class="fa-solid fa-euro-sign"></i> CM
+																	<i class={MARKETPLACE_ICONS.cardmarket}></i> CM
 																</span>
 															{/if}
 															{#if table.minCondition && table.minCondition !== 'ANY'}
@@ -2933,68 +2934,42 @@
 	}
 
 	.stat-icon-badge.users {
-		background: rgba(99, 102, 241, 0.12);
-		color: #6366f1;
+		background: var(--color-primary-alpha);
+		color: var(--color-primary);
 	}
 
-	.stat-icon-badge.items {
-		background: rgba(16, 185, 129, 0.12);
-		color: #10b981;
-	}
-
-	.stat-icon-badge.ct {
-		background: rgba(59, 130, 246, 0.12);
-		color: #3b82f6;
-	}
-
-	.stat-icon-badge.tcg {
-		background: rgba(16, 185, 129, 0.12);
-		color: #10b981;
-	}
-
-	.stat-icon-badge.manapool {
-		background: rgba(139, 92, 246, 0.12);
-		color: #8b5cf6;
-	}
-
-	.stat-icon-badge.cardkingdom {
-		background: rgba(59, 130, 246, 0.12);
-		color: #3b82f6;
-	}
-
+	.stat-icon-badge.items,
 	.stat-icon-badge.health {
-		background: rgba(34, 197, 94, 0.12);
-		color: #22c55e;
+		background: var(--color-success-bg);
+		color: var(--color-success);
 	}
 
 	.stat-icon-badge.poison {
-		background: rgba(239, 68, 68, 0.12);
-		color: #ef4444;
+		background: var(--color-error-bg);
+		color: var(--color-error);
+	}
+
+	.stat-icon-badge.ct,
+	.stat-icon-badge.tcg,
+	.stat-icon-badge.manapool,
+	.stat-icon-badge.cardkingdom,
+	.stat-icon-badge.ebay,
+	.stat-icon-badge.himarket,
+	.stat-icon-badge.hareruya,
+	.stat-icon-badge.ruten {
+		background: var(--color-bg-elevated);
+		border: 1px solid var(--color-border);
+		color: var(--color-primary);
 	}
 
 	.stat-icon-badge.ebay {
-		background: rgba(245, 158, 11, 0.12);
-		color: #f59e0b;
-	}
-
-	.stat-icon-badge.himarket {
-		background: rgba(236, 72, 153, 0.12);
-		color: #ec4899;
-	}
-
-	.stat-icon-badge.hareruya {
-		background: rgba(249, 115, 22, 0.12);
-		color: #f97316;
-	}
-
-	.stat-icon-badge.ruten {
-		background: rgba(20, 184, 166, 0.12);
-		color: #14b8a6;
+		font-size: 1.05rem;
 	}
 
 	.stat-icon-badge.cardmarket {
-		background: rgba(56, 189, 248, 0.12);
-		color: #38bdf8;
+		background: var(--color-etherium-bg);
+		border: 1px solid var(--color-etherium-border);
+		color: var(--color-etherium);
 	}
 
 	.stat-value {

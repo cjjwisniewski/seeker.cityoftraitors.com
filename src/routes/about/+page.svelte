@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { auth } from '$lib/stores/auth';
+	import { MARKETPLACE_ICONS } from '$lib/utils/marketplaces';
 
 	let mounted = false;
 
@@ -59,15 +60,15 @@
 	}
 
 	const supportedMarketplaces: MarketplaceInfo[] = [
-		{ name: 'CardTrader', region: 'Global', icon: 'fa-solid fa-cube' },
-		{ name: 'TCGPlayer', region: 'US', icon: 'fa-solid fa-store' },
-		{ name: 'Mana Pool', region: 'US', icon: 'fa-solid fa-droplet' },
-		{ name: 'Card Kingdom', region: 'US', icon: 'fa-solid fa-crown' },
-		{ name: 'eBay', region: 'US', icon: 'fa-brands fa-ebay' },
-		{ name: 'HiMarket', region: 'HK', icon: 'fa-solid fa-earth-asia' },
-		{ name: 'Hareruya', region: 'JP', icon: 'fa-solid fa-sun' },
-		{ name: 'Ruten', region: 'TW', icon: 'fa-solid fa-shop' },
-		{ name: 'Cardmarket', region: 'EU', icon: 'fa-solid fa-earth-europe', beta: true }
+		{ name: 'CardTrader', region: 'Global', icon: MARKETPLACE_ICONS.cardtrader },
+		{ name: 'TCGPlayer', region: 'US', icon: MARKETPLACE_ICONS.tcgplayer },
+		{ name: 'Mana Pool', region: 'US', icon: MARKETPLACE_ICONS.manapool },
+		{ name: 'Card Kingdom', region: 'US', icon: MARKETPLACE_ICONS.cardkingdom },
+		{ name: 'eBay', region: 'US', icon: MARKETPLACE_ICONS.ebay },
+		{ name: 'HiMarket', region: 'HK', icon: MARKETPLACE_ICONS.himarket },
+		{ name: 'Hareruya', region: 'JP', icon: MARKETPLACE_ICONS.hareruya },
+		{ name: 'Ruten', region: 'TW', icon: MARKETPLACE_ICONS.ruten },
+		{ name: 'Cardmarket', region: 'EU', icon: MARKETPLACE_ICONS.cardmarket, beta: true }
 	];
 
 	const slashCommands = [
@@ -495,7 +496,12 @@
 		color: var(--color-primary);
 	}
 
+	.mk-pill-icon :global(.fa-ebay) {
+		font-size: 1.05rem;
+	}
+
 	.beta-store .mk-pill-icon {
+		background: var(--color-etherium-bg);
 		color: var(--color-etherium);
 		border-color: var(--color-etherium-border);
 	}

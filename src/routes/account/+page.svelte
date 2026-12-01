@@ -8,6 +8,7 @@
 		PUBLIC_UPDATE_USER_SETTING_FUNCTION_URL
 	} from '$env/static/public';
 	import { languageNames } from '$lib/utils/languageUtils'; // Import language support
+	import { MARKETPLACE_ICONS } from '$lib/utils/marketplaces';
 	import { resetDemoWorkspace } from '$lib/demo/demoStore';
 
 	// State variables
@@ -780,7 +781,7 @@
 						<div class="setting-item">
 							<div class="setting-item-left">
 								<div class="vendor-avatar ct-badge">
-									<i class="fa-solid fa-cube"></i>
+									<i class={MARKETPLACE_ICONS.cardtrader}></i>
 								</div>
 								<div class="setting-info">
 									<span class="setting-title">CardTrader</span>
@@ -804,7 +805,7 @@
 						<div class="setting-item">
 							<div class="setting-item-left">
 								<div class="vendor-avatar tcg-badge">
-									<i class="fa-solid fa-store"></i>
+									<i class={MARKETPLACE_ICONS.tcgplayer}></i>
 								</div>
 								<div class="setting-info">
 									<div class="label-with-tier">
@@ -830,7 +831,7 @@
 						<div class="setting-item">
 							<div class="setting-item-left">
 								<div class="vendor-avatar manapool-badge">
-									<i class="fa-solid fa-droplet"></i>
+									<i class={MARKETPLACE_ICONS.manapool}></i>
 								</div>
 								<div class="setting-info">
 									<div class="label-with-tier">
@@ -856,7 +857,7 @@
 						<div class="setting-item">
 							<div class="setting-item-left">
 								<div class="vendor-avatar ebay-badge">
-									<i class="fa-brands fa-ebay"></i>
+									<i class={MARKETPLACE_ICONS.ebay}></i>
 								</div>
 								<div class="setting-info">
 									<div class="label-with-tier">
@@ -892,7 +893,7 @@
 						<div class="setting-item">
 							<div class="setting-item-left">
 								<div class="vendor-avatar cardkingdom-badge">
-									<i class="fa-solid fa-chess-rook"></i>
+									<i class={MARKETPLACE_ICONS.cardkingdom}></i>
 								</div>
 								<div class="setting-info">
 									<div class="label-with-tier">
@@ -927,7 +928,7 @@
 						<div class="setting-item">
 							<div class="setting-item-left">
 								<div class="vendor-avatar himarket-badge">
-									<i class="fa-solid fa-earth-asia"></i>
+									<i class={MARKETPLACE_ICONS.himarket}></i>
 								</div>
 								<div class="setting-info">
 									<div class="label-with-tier">
@@ -962,7 +963,7 @@
 						<div class="setting-item">
 							<div class="setting-item-left">
 								<div class="vendor-avatar hareruya-badge">
-									<i class="fa-solid fa-sun"></i>
+									<i class={MARKETPLACE_ICONS.hareruya}></i>
 								</div>
 								<div class="setting-info">
 									<div class="label-with-tier">
@@ -997,7 +998,7 @@
 						<div class="setting-item">
 							<div class="setting-item-left">
 								<div class="vendor-avatar ruten-badge">
-									<i class="fa-solid fa-shop"></i>
+									<i class={MARKETPLACE_ICONS.ruten}></i>
 								</div>
 								<div class="setting-info">
 									<div class="label-with-tier">
@@ -1040,7 +1041,7 @@
 							<div class="setting-item">
 								<div class="setting-item-left">
 									<div class="vendor-avatar cardmarket-badge">
-										<i class="fa-solid fa-euro-sign"></i>
+										<i class={MARKETPLACE_ICONS.cardmarket}></i>
 									</div>
 									<div class="setting-info">
 										<div class="label-with-tier">
@@ -1719,34 +1720,27 @@
 		margin-top: 2px;
 	}
 
-	.ct-badge {
-		background: rgba(59, 130, 246, 0.12);
-		border: 1px solid rgba(59, 130, 246, 0.25);
-		color: #3b82f6;
-	}
-
-	.tcg-badge {
-		background: rgba(16, 185, 129, 0.12);
-		border: 1px solid rgba(16, 185, 129, 0.25);
-		color: #10b981;
-	}
-
-	.ebay-badge {
-		background: rgba(245, 158, 11, 0.12);
-		border: 1px solid rgba(245, 158, 11, 0.25);
-		color: #f59e0b;
-		font-size: 1.25rem;
-	}
-
+	.ct-badge,
+	.tcg-badge,
+	.ebay-badge,
 	.manapool-badge,
 	.cardkingdom-badge,
 	.himarket-badge,
 	.hareruya-badge,
-	.ruten-badge,
-	.cardmarket-badge {
+	.ruten-badge {
 		background: var(--color-bg-elevated);
 		border: 1px solid var(--color-border);
 		color: var(--color-primary);
+	}
+
+	.ebay-badge {
+		font-size: 1.25rem;
+	}
+
+	.cardmarket-badge {
+		background: var(--color-etherium-bg);
+		border: 1px solid var(--color-etherium-border);
+		color: var(--color-etherium);
 	}
 
 	.lang-scope-badge {
