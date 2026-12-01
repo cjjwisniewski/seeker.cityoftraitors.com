@@ -280,9 +280,7 @@ Create a `.env` file in the project root. Variables prefixed with `PUBLIC_` or `
 # Application Version
 PUBLIC_VERSION=1.0.0-dev
 
-# Discord OAuth2
-PUBLIC_DISCORD_CLIENT_ID=your_discord_client_id
-PUBLIC_DISCORD_REDIRECT_URI=http://localhost:5173/callback
+# Discord OAuth2 (Backend-Driven)
 VITE_LOGIN_URL=https://seeker.azure-api.net/api/login
 PUBLIC_LOGOUT_ENDPOINT=https://seeker.azure-api.net/api/logout
 VITE_USER_INFO_URL=https://seeker.azure-api.net/api/userinfo
