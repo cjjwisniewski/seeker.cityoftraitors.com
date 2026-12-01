@@ -1840,9 +1840,15 @@
 										</div>
 
 										<div class="user-actions">
-											<span class="item-count-chip">
+											<span
+												class="item-count-chip"
+												title="{table.itemCount} {table.itemCount === 1 ? 'card' : 'cards'} tracked"
+												aria-label="{table.itemCount} {table.itemCount === 1
+													? 'card'
+													: 'cards'} tracked"
+											>
 												<i class="fa-solid fa-layer-group"></i>
-												{table.itemCount} items
+												{table.itemCount}
 											</span>
 											<button
 												class="requeue-user-btn"
@@ -2755,6 +2761,7 @@
 		font-weight: 700;
 		letter-spacing: -0.01em;
 		flex-grow: 1;
+		min-width: 0;
 	}
 
 	.section-loading {
@@ -3454,10 +3461,18 @@
 
 	/* User Management */
 	.user-count-badge {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		text-align: center;
+		white-space: nowrap;
+		flex-shrink: 0;
+		font-variant-numeric: tabular-nums;
+		line-height: 1.2;
 		background: var(--color-bg-secondary);
 		border: 1px solid var(--color-border);
 		color: var(--color-text-secondary);
-		padding: 0.2rem 0.65rem;
+		padding: 0.25rem 0.65rem;
 		border-radius: 999px;
 		font-size: 0.8rem;
 		font-weight: 600;
@@ -3913,12 +3928,15 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 0.35rem;
+		height: 34px;
+		box-sizing: border-box;
 		background: var(--color-bg-elevated);
 		border: 1px solid var(--color-border);
-		padding: 0.4rem 0.75rem;
+		padding: 0 0.6rem;
 		border-radius: 8px;
 		font-size: 0.825rem;
 		font-weight: 600;
+		font-variant-numeric: tabular-nums;
 		color: var(--color-text-primary);
 		white-space: nowrap;
 	}
@@ -4858,6 +4876,18 @@
 		.user-actions {
 			width: 100%;
 			justify-content: flex-end;
+			flex-wrap: nowrap;
+			gap: 0.35rem;
+		}
+
+		.user-actions button {
+			flex-shrink: 0;
+		}
+
+		.item-count-chip {
+			margin-right: auto;
+			padding: 0 0.48rem;
+			gap: 0.28rem;
 		}
 
 		.user-table-wrapper {

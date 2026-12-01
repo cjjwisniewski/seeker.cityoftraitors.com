@@ -150,6 +150,20 @@
 	$: showCardmarket = isAdmin
 		? ($auth.user?.settings?.marketplaceCardmarketEnabled ?? false)
 		: false;
+	$: enabledVendorCount = isCondensed
+		? 1
+		: [
+				showCardTrader,
+				showTCGPlayer,
+				showManapool,
+				showCardkingdom,
+				showCardmarket,
+				showEbay,
+				showHimarket,
+				showHareruya,
+				showRuten
+			].filter(Boolean).length;
+	$: tableMinWidthPx = isCondensed ? 650 : 250 + 218 + enabledVendorCount * 97;
 
 	function openHistoricalModal(card) {
 		selectedCardForHistory = card;
@@ -1624,7 +1638,7 @@
 			class:is-pinned={isHeaderPinned}
 			bind:this={tableContainerEl}
 		>
-			<table>
+			<table class:is-condensed={isCondensed} style="--table-min-width: {tableMinWidthPx}px;">
 				<thead>
 					<tr>
 						<th
@@ -2756,40 +2770,43 @@
 	}
 
 	.col-card {
-		width: 24%;
-		min-width: 195px;
+		width: 21%;
+		min-width: 235px;
 		text-align: left;
 	}
 
+	table.is-condensed .col-card {
+		width: 44%;
+	}
+
 	.col-set {
-		width: 48px;
+		width: 46px;
 		min-width: 44px;
-		max-width: 52px;
+		max-width: 50px;
 		text-align: center;
 		padding: 0.6rem 0.2rem;
 	}
 
 	.col-lang {
-		width: 56px;
-		min-width: 52px;
-		max-width: 60px;
+		width: 52px;
+		min-width: 50px;
+		max-width: 58px;
 		text-align: center;
 		padding: 0.6rem 0.2rem;
 	}
 
 	.col-finish {
-		width: 78px;
+		width: 76px;
 		min-width: 72px;
-		max-width: 84px;
+		max-width: 82px;
 		text-align: center;
 		padding: 0.6rem 0.2rem;
 	}
 
 	.col-vendor {
-		min-width: 96px;
-		max-width: 135px;
+		min-width: 94px;
 		text-align: center;
-		padding: 0.55rem 0.35rem;
+		padding: 0.55rem 0.25rem;
 	}
 
 	.col-vendor.col-best-price {
@@ -2798,7 +2815,7 @@
 	}
 
 	.col-actions {
-		width: 46px;
+		width: 44px;
 		min-width: 42px;
 		max-width: 48px;
 		text-align: center;
@@ -2806,11 +2823,21 @@
 	}
 
 	@media (min-width: 769px) {
+		table {
+			min-width: max(100%, var(--table-min-width, 0px));
+		}
+
 		thead th {
 			position: sticky;
 			top: var(--nav-height, 64px);
 			z-index: 60;
 			box-shadow: var(--shadow-sm);
+		}
+
+		th.th-vendor {
+			font-size: 0.64rem;
+			letter-spacing: 0.015em;
+			padding: 0.55rem 0.15rem;
 		}
 
 		th.col-card {
@@ -2838,7 +2865,9 @@
 		}
 
 		tbody tr.selected td.col-card {
-			background: var(--color-primary-alpha) !important;
+			background:
+				linear-gradient(0deg, var(--color-primary-alpha), var(--color-primary-alpha)),
+				var(--color-bg-elevated) !important;
 		}
 
 		th.col-card::after,
@@ -2921,7 +2950,7 @@
 	}
 
 	.actions-header {
-		width: 50px;
+		width: 44px;
 	}
 
 	.text-success {
@@ -3040,6 +3069,7 @@
 			display: block;
 			margin-top: 0.5rem;
 			width: 100%;
+			min-width: 0;
 			table-layout: auto;
 		}
 
@@ -3139,7 +3169,7 @@
 	.th-vendor-title {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.25rem;
+		gap: 0.16rem;
 	}
 
 	.th-last-checked {

@@ -524,15 +524,17 @@
 							></i>
 							{#if getStockStatus(card.cardtrader_stock) === 'available' && card.cardtrader_low_price > 0}
 								<span class="price-text">
-									{formatPrice(card.cardtrader_low_price)}
+									<span class="price-value">{formatPrice(card.cardtrader_low_price)}</span>
 									{#if card.cardtrader_condition}
-										<span
-											class="condition-bubble cond-{getNormalizedConditionClass(
-												card.cardtrader_condition
-											)}"
-											title="Condition: {card.cardtrader_condition}"
-										>
-											{card.cardtrader_condition}
+										<span class="price-meta">
+											<span
+												class="condition-bubble cond-{getNormalizedConditionClass(
+													card.cardtrader_condition
+												)}"
+												title="Condition: {card.cardtrader_condition}"
+											>
+												{card.cardtrader_condition}
+											</span>
 										</span>
 									{/if}
 								</span>
@@ -569,15 +571,17 @@
 							></i>
 							{#if card.tcgplayer_low_price > 0 && getStockStatus(card.tcgplayer_stock) === 'available'}
 								<span class="price-text">
-									{formatPrice(card.tcgplayer_low_price)}
+									<span class="price-value">{formatPrice(card.tcgplayer_low_price)}</span>
 									{#if card.tcgplayer_condition}
-										<span
-											class="condition-bubble cond-{getNormalizedConditionClass(
-												card.tcgplayer_condition
-											)}"
-											title="Condition: {card.tcgplayer_condition}"
-										>
-											{card.tcgplayer_condition}
+										<span class="price-meta">
+											<span
+												class="condition-bubble cond-{getNormalizedConditionClass(
+													card.tcgplayer_condition
+												)}"
+												title="Condition: {card.tcgplayer_condition}"
+											>
+												{card.tcgplayer_condition}
+											</span>
 										</span>
 									{/if}
 								</span>
@@ -614,15 +618,17 @@
 							></i>
 							{#if card.manapool_low_price !== null && card.manapool_low_price !== undefined && getStockStatus(card.manapool_stock) === 'available'}
 								<span class="price-text">
-									{formatPrice(card.manapool_low_price)}
+									<span class="price-value">{formatPrice(card.manapool_low_price)}</span>
 									{#if card.manapool_condition}
-										<span
-											class="condition-bubble cond-{getNormalizedConditionClass(
-												card.manapool_condition
-											)}"
-											title="Condition: {card.manapool_condition}"
-										>
-											{card.manapool_condition}
+										<span class="price-meta">
+											<span
+												class="condition-bubble cond-{getNormalizedConditionClass(
+													card.manapool_condition
+												)}"
+												title="Condition: {card.manapool_condition}"
+											>
+												{card.manapool_condition}
+											</span>
 										</span>
 									{/if}
 								</span>
@@ -659,15 +665,17 @@
 							></i>
 							{#if card.cardkingdom_low_price !== null && card.cardkingdom_low_price !== undefined && getStockStatus(card.cardkingdom_stock) === 'available'}
 								<span class="price-text">
-									{formatPrice(card.cardkingdom_low_price)}
+									<span class="price-value">{formatPrice(card.cardkingdom_low_price)}</span>
 									{#if card.cardkingdom_condition}
-										<span
-											class="condition-bubble cond-{getNormalizedConditionClass(
-												card.cardkingdom_condition
-											)}"
-											title="Condition: {card.cardkingdom_condition}"
-										>
-											{card.cardkingdom_condition}
+										<span class="price-meta">
+											<span
+												class="condition-bubble cond-{getNormalizedConditionClass(
+													card.cardkingdom_condition
+												)}"
+												title="Condition: {card.cardkingdom_condition}"
+											>
+												{card.cardkingdom_condition}
+											</span>
 										</span>
 									{/if}
 								</span>
@@ -707,21 +715,25 @@
 							></i>
 							{#if card.cardmarket_low_price !== null && card.cardmarket_low_price !== undefined && getStockStatus(card.cardmarket_stock) === 'available'}
 								<span class="price-text" title={formatEurPrice(card.cardmarket_price_eur)}>
-									{formatPrice(card.cardmarket_low_price)}
-									{#if card.cardmarket_condition}
-										<span
-											class="condition-bubble cond-{getCardmarketConditionClass(
-												card.cardmarket_condition
-											)}"
-											title="Condition: {card.cardmarket_condition}{card.cardmarket_price_eur
-												? ` (${formatEurPrice(card.cardmarket_price_eur)})`
-												: ''}"
-										>
-											{card.cardmarket_condition}
+									<span class="price-value">{formatPrice(card.cardmarket_low_price)}</span>
+									{#if card.cardmarket_condition || card.cardmarket_price_eur}
+										<span class="price-meta">
+											{#if card.cardmarket_condition}
+												<span
+													class="condition-bubble cond-{getCardmarketConditionClass(
+														card.cardmarket_condition
+													)}"
+													title="Condition: {card.cardmarket_condition}{card.cardmarket_price_eur
+														? ` (${formatEurPrice(card.cardmarket_price_eur)})`
+														: ''}"
+												>
+													{card.cardmarket_condition}
+												</span>
+											{/if}
+											{#if card.cardmarket_price_eur}
+												<span class="currency-tag">EUR</span>
+											{/if}
 										</span>
-									{/if}
-									{#if card.cardmarket_price_eur}
-										<span class="currency-tag">EUR</span>
 									{/if}
 								</span>
 							{/if}
@@ -756,13 +768,17 @@
 						></i>
 						{#if card.ebay_low_price !== null && card.ebay_low_price !== undefined && getStockStatus(card.ebay_stock) === 'available'}
 							<span class="price-text">
-								{formatPrice(card.ebay_low_price)}
+								<span class="price-value">{formatPrice(card.ebay_low_price)}</span>
 								{#if card.ebay_condition}
-									<span
-										class="condition-bubble cond-{getNormalizedConditionClass(card.ebay_condition)}"
-										title="Condition: {card.ebay_condition}"
-									>
-										{card.ebay_condition}
+									<span class="price-meta">
+										<span
+											class="condition-bubble cond-{getNormalizedConditionClass(
+												card.ebay_condition
+											)}"
+											title="Condition: {card.ebay_condition}"
+										>
+											{card.ebay_condition}
+										</span>
 									</span>
 								{/if}
 							</span>
@@ -793,21 +809,25 @@
 							></i>
 							{#if card.himarket_low_price !== null && card.himarket_low_price !== undefined && getStockStatus(card.himarket_stock) === 'available'}
 								<span class="price-text" title={formatHkdPrice(card.himarket_price_hkd)}>
-									{formatPrice(card.himarket_low_price)}
-									{#if card.himarket_condition}
-										<span
-											class="condition-bubble cond-{getNormalizedConditionClass(
-												card.himarket_condition
-											)}"
-											title="Condition: {card.himarket_condition}{card.himarket_price_hkd
-												? ` (${formatHkdPrice(card.himarket_price_hkd)})`
-												: ''}"
-										>
-											{card.himarket_condition}
+									<span class="price-value">{formatPrice(card.himarket_low_price)}</span>
+									{#if card.himarket_condition || card.himarket_price_hkd}
+										<span class="price-meta">
+											{#if card.himarket_condition}
+												<span
+													class="condition-bubble cond-{getNormalizedConditionClass(
+														card.himarket_condition
+													)}"
+													title="Condition: {card.himarket_condition}{card.himarket_price_hkd
+														? ` (${formatHkdPrice(card.himarket_price_hkd)})`
+														: ''}"
+												>
+													{card.himarket_condition}
+												</span>
+											{/if}
+											{#if card.himarket_price_hkd}
+												<span class="currency-tag">HKD</span>
+											{/if}
 										</span>
-									{/if}
-									{#if card.himarket_price_hkd}
-										<span class="currency-tag">HKD</span>
 									{/if}
 								</span>
 							{/if}
@@ -849,21 +869,25 @@
 							></i>
 							{#if card.hareruya_low_price !== null && card.hareruya_low_price !== undefined && getStockStatus(card.hareruya_stock) === 'available'}
 								<span class="price-text" title={formatJpyPrice(card.hareruya_price_jpy)}>
-									{formatPrice(card.hareruya_low_price)}
-									{#if card.hareruya_condition}
-										<span
-											class="condition-bubble cond-{getNormalizedConditionClass(
-												card.hareruya_condition
-											)}"
-											title="Condition: {card.hareruya_condition}{card.hareruya_price_jpy
-												? ` (${formatJpyPrice(card.hareruya_price_jpy)})`
-												: ''}"
-										>
-											{card.hareruya_condition}
+									<span class="price-value">{formatPrice(card.hareruya_low_price)}</span>
+									{#if card.hareruya_condition || card.hareruya_price_jpy}
+										<span class="price-meta">
+											{#if card.hareruya_condition}
+												<span
+													class="condition-bubble cond-{getNormalizedConditionClass(
+														card.hareruya_condition
+													)}"
+													title="Condition: {card.hareruya_condition}{card.hareruya_price_jpy
+														? ` (${formatJpyPrice(card.hareruya_price_jpy)})`
+														: ''}"
+												>
+													{card.hareruya_condition}
+												</span>
+											{/if}
+											{#if card.hareruya_price_jpy}
+												<span class="currency-tag">JPY</span>
+											{/if}
 										</span>
-									{/if}
-									{#if card.hareruya_price_jpy}
-										<span class="currency-tag">JPY</span>
 									{/if}
 								</span>
 							{/if}
@@ -912,21 +936,25 @@
 							></i>
 							{#if card.ruten_low_price !== null && card.ruten_low_price !== undefined && getStockStatus(card.ruten_stock) === 'available'}
 								<span class="price-text" title={formatTwdPrice(card.ruten_price_twd)}>
-									{formatPrice(card.ruten_low_price)}
-									{#if card.ruten_condition}
-										<span
-											class="condition-bubble cond-{getNormalizedConditionClass(
-												card.ruten_condition
-											)}"
-											title="Condition: {card.ruten_condition}{card.ruten_price_twd
-												? ` (${formatTwdPrice(card.ruten_price_twd)})`
-												: ''}"
-										>
-											{card.ruten_condition}
+									<span class="price-value">{formatPrice(card.ruten_low_price)}</span>
+									{#if card.ruten_condition || card.ruten_price_twd}
+										<span class="price-meta">
+											{#if card.ruten_condition}
+												<span
+													class="condition-bubble cond-{getNormalizedConditionClass(
+														card.ruten_condition
+													)}"
+													title="Condition: {card.ruten_condition}{card.ruten_price_twd
+														? ` (${formatTwdPrice(card.ruten_price_twd)})`
+														: ''}"
+												>
+													{card.ruten_condition}
+												</span>
+											{/if}
+											{#if card.ruten_price_twd}
+												<span class="currency-tag">TWD</span>
+											{/if}
 										</span>
-									{/if}
-									{#if card.ruten_price_twd}
-										<span class="currency-tag">TWD</span>
 									{/if}
 								</span>
 							{/if}
@@ -1071,40 +1099,39 @@
 	}
 
 	.col-card {
-		width: 24%;
-		min-width: 195px;
+		width: 21%;
+		min-width: 235px;
 		text-align: left;
 	}
 
 	.col-set {
-		width: 48px;
+		width: 46px;
 		min-width: 44px;
-		max-width: 52px;
+		max-width: 50px;
 		text-align: center;
 		padding: 0.6rem 0.2rem;
 	}
 
 	.col-lang {
-		width: 56px;
-		min-width: 52px;
-		max-width: 60px;
+		width: 52px;
+		min-width: 50px;
+		max-width: 58px;
 		text-align: center;
 		padding: 0.6rem 0.2rem;
 	}
 
 	.col-finish {
-		width: 78px;
+		width: 76px;
 		min-width: 72px;
-		max-width: 84px;
+		max-width: 82px;
 		text-align: center;
 		padding: 0.6rem 0.2rem;
 	}
 
 	.col-vendor {
-		min-width: 96px;
-		max-width: 135px;
+		min-width: 94px;
 		text-align: center;
-		padding: 0.55rem 0.35rem;
+		padding: 0.5rem 0.25rem;
 	}
 
 	.col-best-price {
@@ -1113,7 +1140,7 @@
 	}
 
 	.actions-column {
-		width: 46px;
+		width: 44px;
 		min-width: 42px;
 		max-width: 48px;
 		text-align: center;
@@ -1184,7 +1211,9 @@
 		}
 
 		tr.selected td.col-card {
-			background: var(--color-primary-alpha) !important;
+			background:
+				linear-gradient(0deg, var(--color-primary-alpha), var(--color-primary-alpha)),
+				var(--color-bg-elevated) !important;
 			box-shadow: inset 3px 0 0 var(--color-primary);
 		}
 
@@ -1514,7 +1543,7 @@
 	.vendor-stock-cell {
 		text-align: center;
 		vertical-align: middle;
-		padding: 0.55rem 0.35rem;
+		padding: 0.5rem 0.25rem;
 	}
 
 	.stock-indicator {
@@ -1522,8 +1551,10 @@
 		flex-direction: column;
 		align-items: center;
 		justify-content: center;
-		gap: 0.18rem;
+		gap: 0.16rem;
 		min-width: 0;
+		max-width: 100%;
+		box-sizing: border-box;
 	}
 
 	.stock-indicator i {
@@ -1546,7 +1577,7 @@
 		background: var(--color-success-bg);
 		border: 1px solid var(--color-success-border);
 		border-radius: var(--radius-xs);
-		padding: 0.18rem 0.48rem;
+		padding: 0.2rem 0.4rem;
 	}
 
 	.stock-indicator.best-price .price-text {
@@ -1556,9 +1587,10 @@
 
 	.price-text {
 		display: inline-flex;
+		flex-direction: column;
 		align-items: center;
 		justify-content: center;
-		gap: 0.22rem;
+		gap: 0.14rem;
 		font-family: var(--font-mono);
 		font-variant-numeric: tabular-nums;
 		font-size: 0.75rem;
@@ -1566,6 +1598,18 @@
 		line-height: 1.15;
 		font-weight: 500;
 		white-space: nowrap;
+	}
+
+	.price-value {
+		line-height: 1.15;
+	}
+
+	.price-meta {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.18rem;
+		line-height: 1;
 	}
 
 	.currency-tag {
@@ -2270,6 +2314,7 @@
 
 		td.vendor-stock-cell .price-text {
 			display: inline-flex;
+			flex-direction: row;
 			align-items: center;
 			gap: 0.25rem;
 			font-size: 0.8rem;
@@ -2277,6 +2322,10 @@
 			white-space: nowrap;
 			min-width: 0;
 			flex-wrap: wrap;
+		}
+
+		td.vendor-stock-cell .price-meta {
+			gap: 0.22rem;
 		}
 
 		td.vendor-stock-cell .currency-tag {
