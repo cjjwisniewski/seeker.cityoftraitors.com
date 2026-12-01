@@ -3,7 +3,7 @@ body {
 	margin: 0;
 	background-color: var(--color-bg-primary);
 	background-image: var(--lattice-bg);
-	background-size: var(--lattice-size, 56px) var(--lattice-size, 56px);
+	background-size: var(--lattice-size, 64px) var(--lattice-size, 64px);
 	color: var(--color-text-primary);
 	transition:
 		background-color var(--transition-normal),
