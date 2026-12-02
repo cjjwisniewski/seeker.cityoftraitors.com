@@ -12,6 +12,7 @@
 <div class="theme-toggle" role="radiogroup" aria-label="Color theme selector">
 	{#each themes as { value, label, icon } (value)}
 		<button
+			type="button"
 			class="theme-option"
 			class:active={$theme === value}
 			role="radio"
@@ -20,7 +21,7 @@
 			aria-label="Set theme to {label}"
 			title="Set theme to {label}"
 		>
-			<i class={icon}></i>
+			<i class={icon} aria-hidden="true"></i>
 			<!-- <span class="theme-label">{label}</span> -->
 		</button>
 	{/each}
@@ -74,7 +75,7 @@
 
 	.theme-option.active {
 		background-color: var(--color-primary, #007bff);
-		color: white;
-		box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+		color: var(--color-text-on-primary);
+		box-shadow: var(--shadow-sm);
 	}
 </style>

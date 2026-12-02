@@ -172,7 +172,7 @@
 		justify-content: center;
 		gap: 0.45rem;
 		padding: 0.6rem 1.15rem;
-		border-radius: 8px;
+		border-radius: var(--radius-sm);
 		font-size: 0.9rem;
 		font-weight: 600;
 		text-decoration: none;

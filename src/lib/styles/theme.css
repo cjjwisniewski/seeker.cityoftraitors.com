@@ -10,6 +10,9 @@
 	--color-text-secondary: #475266;
 	--color-text-muted: #647085;
 	--color-text-on-primary: #ffffff;
+	--color-text-on-etherium: #ffffff;
+	--color-text-on-warning: #ffffff;
+	--color-text-on-error: #ffffff;
 
 	/* Machined hairline borders */
 	--color-border: #d4dce7;
@@ -89,6 +92,9 @@
 	--color-text-secondary: #475266;
 	--color-text-muted: #647085;
 	--color-text-on-primary: #ffffff;
+	--color-text-on-etherium: #ffffff;
+	--color-text-on-warning: #ffffff;
+	--color-text-on-error: #ffffff;
 
 	--color-border: #d4dce7;
 	--color-border-light: #e2e8f0;
@@ -136,6 +142,9 @@
 	--color-text-secondary: #9aa7bc;
 	--color-text-muted: #72829c;
 	--color-text-on-primary: #ffffff;
+	--color-text-on-etherium: #0b0f17;
+	--color-text-on-warning: #0b0f17;
+	--color-text-on-error: #0b0f17;
 
 	--color-border: #253044;
 	--color-border-light: #1e2738;

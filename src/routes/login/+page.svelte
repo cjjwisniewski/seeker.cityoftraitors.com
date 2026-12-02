@@ -60,6 +60,10 @@
 	});
 </script>
 
+<svelte:head>
+	<title>Login - Seeker</title>
+</svelte:head>
+
 <div class="login-container">
 	<div class="login-box">
 		<div class="login-logo">
@@ -69,13 +73,13 @@
 		<p class="subtitle">Track down your missing pieces.</p>
 
 		{#if errorMessage}
-			<div class="error">
+			<div class="error" role="alert">
 				{errorMessage}
 			</div>
 		{/if}
 
 		<button on:click={() => auth.login()} class="login-button">
-			<i class="fa-brands fa-discord"></i>
+			<i class="fa-brands fa-discord" aria-hidden="true"></i>
 			Login with Discord
 		</button>
 
@@ -89,7 +93,7 @@
 				goto('/seeking');
 			}}
 		>
-			<i class="fa-solid fa-flask"></i>
+			<i class="fa-solid fa-flask" aria-hidden="true"></i>
 			Try Interactive Demo (No Login Required)
 		</button>
 		<p class="demo-hint">
@@ -228,7 +232,7 @@
 	.demo-button:hover {
 		background: var(--color-etherium);
 		border-color: var(--color-etherium);
-		color: #ffffff;
+		color: var(--color-text-on-etherium);
 	}
 
 	.demo-hint {

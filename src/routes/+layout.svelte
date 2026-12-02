@@ -31,16 +31,12 @@
 	// Remove export let data; - Data now comes from the auth store
 
 	let showDropdown = false;
+	$: showChrome = $page.url.pathname !== '/login';
 
 	// Logout function now calls the auth store's logout method
 	const logout = () => {
 		showDropdown = false; // Close dropdown
 		auth.logout();
-	};
-
-	const goToAccount = () => {
-		showDropdown = false; // Close dropdown
-		goto('/account');
 	};
 
 	let bannerData = { message: '', type: 'info', enabled: false };
@@ -125,28 +121,28 @@
 	}}
 />
 
-<div class="layout">
-	<Banner {...bannerData} />
-	{#if $page.url.pathname !== '/login'}
-		<nav>
+<div class="layout" class:has-chrome={showChrome}>
+	{#if showChrome}
+		<Banner {...bannerData} />
+		<nav class="navbar" aria-label="Main navigation">
 			<div class="nav-content">
 				<div class="nav-left">
 					<a href="/" class="brand-link">
 						<Logo size="1.75rem" className="nav-logo" />
-						<h3>Seeker</h3>
+						<span class="brand-name">Seeker</span>
 					</a>
 				</div>
 				<div class="nav-right">
 					<a
-						href="/about"
-						class="nav-link about-link"
-						class:active={$page.url.pathname === '/about'}
-						aria-current={$page.url.pathname === '/about' ? 'page' : undefined}
-						title="About"
-						aria-label="About"
+						href="/"
+						class="nav-link search-link"
+						class:active={$page.url.pathname === '/'}
+						aria-current={$page.url.pathname === '/' ? 'page' : undefined}
+						title="Search Cards"
+						aria-label="Search Cards"
 					>
-						<i class="fa-solid fa-circle-info" aria-hidden="true"></i>
-						<span class="nav-label">About</span>
+						<i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+						<span class="nav-label">Search</span>
 					</a>
 					<a
 						href="/seeking"
@@ -160,15 +156,15 @@
 						<span class="nav-label">Seeking</span>
 					</a>
 					<a
-						href="/"
-						class="nav-link search-link"
-						class:active={$page.url.pathname === '/'}
-						aria-current={$page.url.pathname === '/' ? 'page' : undefined}
-						title="Search Cards"
-						aria-label="Search Cards"
+						href="/about"
+						class="nav-link about-link"
+						class:active={$page.url.pathname === '/about'}
+						aria-current={$page.url.pathname === '/about' ? 'page' : undefined}
+						title="About"
+						aria-label="About"
 					>
-						<i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-						<span class="nav-label">Search</span>
+						<i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+						<span class="nav-label">About</span>
 					</a>
 					{#if $auth.isAuthenticated && $auth.user}
 						<div class="user-dropdown">
@@ -193,36 +189,56 @@
 									</div>
 								{/if}
 								<span class="username">{$auth.user.username}</span>
-								<i class="fa-solid fa-chevron-down"></i>
+								<i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
 							</button>
 							{#if showDropdown}
-								<div
-									class="dropdown-menu"
-									role="menu"
-									tabindex="-1"
-									on:mouseleave={() => (showDropdown = false)}
-								>
-									<button class="dropdown-item" role="menuitem" tabindex="0" on:click={goToAccount}>
-										<i class="fa-solid fa-user"></i>
+								<div class="dropdown-menu" role="menu" tabindex="-1">
+									<a
+										href="/account"
+										class="dropdown-item"
+										class:active={$page.url.pathname === '/account'}
+										role="menuitem"
+										on:click={() => (showDropdown = false)}
+									>
+										<i class="fa-solid fa-user" aria-hidden="true"></i>
 										Account
-									</button>
+									</a>
+									<a
+										href="/about"
+										class="dropdown-item mobile-only-item"
+										class:active={$page.url.pathname === '/about'}
+										role="menuitem"
+										on:click={() => (showDropdown = false)}
+									>
+										<i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+										About
+									</a>
 									<!-- Check admin flag from the normalized auth store user object -->
 									{#if !$auth.isDemo && $auth.user?.isAdmin}
-										<button
+										<a
+											href="/admin"
+											class="dropdown-item"
+											class:active={$page.url.pathname === '/admin'}
+											role="menuitem"
+											on:click={() => (showDropdown = false)}
+										>
+											<i class="fa-solid fa-shield" aria-hidden="true"></i>
+											Admin
+										</a>
+									{/if}
+									{#if $auth.isDemo}
+										<a
+											href="/login"
 											class="dropdown-item"
 											role="menuitem"
-											tabindex="0"
-											on:click={() => {
-												showDropdown = false;
-												goto('/admin');
-											}}
+											on:click={() => (showDropdown = false)}
 										>
-											<i class="fa-solid fa-shield"></i>
-											Admin
-										</button>
+											<i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i>
+											Login with Discord
+										</a>
 									{/if}
-									<button on:click={logout} class="dropdown-item" role="menuitem" tabindex="0">
-										<i class="fa-solid fa-right-from-bracket"></i>
+									<button on:click={logout} class="dropdown-item" role="menuitem">
+										<i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
 										{$auth.isDemo ? 'Exit Demo' : 'Logout'}
 									</button>
 									<!-- Add Theme Toggle Here -->
@@ -256,7 +272,7 @@
 		<DemoBanner />
 	{/if}
 
-	<main class={$page.url.pathname === '/login' ? 'no-padding-top' : ''}>
+	<main class={!showChrome ? 'no-padding-top' : ''}>
 		{#if !$auth.isLoading}
 			<slot />
 		{:else}
@@ -265,13 +281,88 @@
 		{/if}
 	</main>
 	<DemoAlertPreviewModal />
-	<Footer />
+	{#if showChrome}
+		<nav class="mobile-bottom-nav" aria-label="Mobile navigation">
+			{#if $auth.isAuthenticated && $auth.user}
+				<a
+					href="/"
+					class="mob-tab"
+					class:active={$page.url.pathname === '/'}
+					aria-current={$page.url.pathname === '/' ? 'page' : undefined}
+				>
+					<i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+					<span>Search</span>
+				</a>
+				<a
+					href="/seeking"
+					class="mob-tab"
+					class:active={$page.url.pathname === '/seeking'}
+					aria-current={$page.url.pathname === '/seeking' ? 'page' : undefined}
+				>
+					<i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+					<span>Seeking</span>
+				</a>
+				<a
+					href="/account"
+					class="mob-tab"
+					class:active={$page.url.pathname === '/account'}
+					aria-current={$page.url.pathname === '/account' ? 'page' : undefined}
+				>
+					<i class="fa-solid fa-user" aria-hidden="true"></i>
+					<span>Account</span>
+				</a>
+			{:else if !$auth.isLoading}
+				<a
+					href="/"
+					class="mob-tab"
+					class:active={$page.url.pathname === '/'}
+					aria-current={$page.url.pathname === '/' ? 'page' : undefined}
+				>
+					<i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+					<span>Search</span>
+				</a>
+				<a href="/demo" data-sveltekit-preload-data="off" class="mob-tab mob-demo-tab">
+					<i class="fa-solid fa-flask" aria-hidden="true"></i>
+					<span>Demo</span>
+				</a>
+				<a
+					href="/about"
+					class="mob-tab"
+					class:active={$page.url.pathname === '/about'}
+					aria-current={$page.url.pathname === '/about' ? 'page' : undefined}
+				>
+					<i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+					<span>About</span>
+				</a>
+			{:else}
+				<a
+					href="/"
+					class="mob-tab"
+					class:active={$page.url.pathname === '/'}
+					aria-current={$page.url.pathname === '/' ? 'page' : undefined}
+				>
+					<i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+					<span>Search</span>
+				</a>
+				<a
+					href="/about"
+					class="mob-tab"
+					class:active={$page.url.pathname === '/about'}
+					aria-current={$page.url.pathname === '/about' ? 'page' : undefined}
+				>
+					<i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+					<span>About</span>
+				</a>
+			{/if}
+		</nav>
+		<Footer />
+	{/if}
 </div>
 
 <style>
 	/* Define nav height as variable (adjust value as needed) */
 
-	nav {
+	.navbar {
 		position: sticky;
 		top: 0;
 		left: 0;
@@ -311,7 +402,7 @@
 		color: var(--color-primary);
 	}
 
-	h3 {
+	.brand-name {
 		margin: 0;
 		font-size: 1.15rem;
 		font-weight: 700;
@@ -431,6 +522,10 @@
 		color: var(--color-text-primary);
 		font-size: 0.85rem;
 		font-weight: 600;
+		max-width: 140px;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
 	}
 
 	.dropdown-menu {
@@ -520,6 +615,16 @@
 		color: var(--color-primary);
 	}
 
+	.dropdown-item.active {
+		color: var(--color-primary);
+		background: var(--color-primary-alpha);
+		font-weight: 600;
+	}
+
+	.dropdown-item.active i {
+		color: var(--color-primary);
+	}
+
 	/* Public Auth / Demo CTAs — restrained primary & secondary hierarchy */
 	.login-button {
 		display: inline-flex;
@@ -555,7 +660,7 @@
 	.demo-nav-btn:hover {
 		background: var(--color-etherium);
 		border-color: var(--color-etherium);
-		color: #ffffff;
+		color: var(--color-text-on-etherium);
 	}
 
 	/* Layout structure */
@@ -585,9 +690,21 @@
 		color: var(--color-text-secondary);
 	}
 
+	.mobile-only-item {
+		display: none;
+	}
+
+	.mobile-bottom-nav {
+		display: none;
+	}
+
 	@media (max-width: 768px) {
-		nav {
+		.navbar {
 			padding: 0 0.75rem;
+		}
+
+		.layout.has-chrome {
+			padding-bottom: calc(60px + env(safe-area-inset-bottom));
 		}
 
 		.nav-content {
@@ -599,21 +716,19 @@
 		}
 
 		.nav-right {
-			gap: 0.3rem;
+			gap: 0.35rem;
 			min-width: 0;
 		}
 
+		.nav-link,
+		.demo-nav-btn,
 		.username,
 		.nav-label {
 			display: none;
 		}
 
-		.nav-link {
-			width: 34px;
-			height: 34px;
-			padding: 0;
-			border-radius: var(--radius-sm);
-			flex-shrink: 0;
+		.mobile-only-item {
+			display: flex;
 		}
 
 		.user-button {
@@ -625,16 +740,66 @@
 			padding: 0 0.72rem;
 			font-size: 0.8rem;
 		}
-	}
 
-	@media (max-width: 520px) {
-		.public-theme-toggle {
-			display: none;
+		.mobile-bottom-nav {
+			position: fixed;
+			bottom: 0;
+			left: 0;
+			right: 0;
+			z-index: 1000;
+			background: var(--color-bg-elevated);
+			border-top: 1px solid var(--color-border);
+			display: grid;
+			grid-auto-flow: column;
+			grid-auto-columns: minmax(0, 1fr);
+			padding: 0.25rem 0.25rem calc(0.25rem + env(safe-area-inset-bottom));
+			gap: 0.15rem;
+		}
+
+		.mob-tab {
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			justify-content: center;
+			gap: 0.2rem;
+			min-height: 50px;
+			padding: 0.3rem 0.2rem;
+			border: 1px solid transparent;
+			border-radius: var(--radius-sm);
+			background: transparent;
+			color: var(--color-text-secondary);
+			font-size: 0.69rem;
+			font-weight: 500;
+			text-decoration: none;
+			cursor: pointer;
+			line-height: 1.1;
+		}
+
+		.mob-tab i {
+			font-size: 0.96rem;
+		}
+
+		.mob-tab:hover {
+			text-decoration: none;
+			color: var(--color-text-primary);
+		}
+
+		.mob-tab.active {
+			color: var(--color-primary);
+			background: var(--color-primary-alpha);
+			font-weight: 600;
+		}
+
+		.mob-demo-tab {
+			color: var(--color-etherium);
+			border-color: var(--color-etherium-border);
+			background: var(--color-etherium-bg);
+			font-weight: 600;
 		}
 	}
 
 	@media (max-width: 480px) {
-		nav {
+		.navbar {
 			padding: 0 0.625rem;
 		}
 
@@ -642,7 +807,7 @@
 			gap: 0.35rem;
 		}
 
-		h3 {
+		.brand-name {
 			font-size: 1.02rem;
 		}
 
@@ -650,26 +815,10 @@
 			gap: 0.25rem;
 		}
 
-		.nav-link {
-			width: 32px;
-			height: 32px;
-			font-size: 0.82rem;
-		}
-
-		.demo-try-prefix {
-			display: none;
-		}
-
 		.login-button {
 			height: 32px;
 			padding: 0 0.6rem;
 			font-size: 0.78rem;
-		}
-	}
-
-	@media (max-width: 350px) {
-		nav h3 {
-			display: none;
 		}
 	}
 </style>

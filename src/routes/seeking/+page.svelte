@@ -3314,6 +3314,16 @@
 		bottom: 5.5rem;
 	}
 
+	@media (max-width: 768px) {
+		.scroll-top-btn {
+			bottom: calc(72px + env(safe-area-inset-bottom));
+			right: 1rem;
+		}
+		.scroll-top-btn.has-bulk-bar {
+			display: none;
+		}
+	}
+
 	.under-cap-summary {
 		color: #16a34a;
 		font-weight: 700;

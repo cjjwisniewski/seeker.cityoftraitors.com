@@ -1851,7 +1851,7 @@
 		gap: 0.4rem;
 		background-color: var(--color-bg-elevated);
 		border: 1px solid var(--color-border);
-		border-radius: 10px;
+		border-radius: var(--radius-sm);
 		padding: 0 0.75rem 0 0.5rem;
 		transition: all var(--transition-fast);
 		flex-shrink: 0;
@@ -1907,7 +1907,7 @@
 	.custom-select {
 		padding: 0.5rem 2.25rem 0.5rem 0.9rem;
 		border: 1px solid var(--color-border);
-		border-radius: 10px;
+		border-radius: var(--radius-sm);
 		background-color: var(--color-bg-elevated);
 		color: var(--color-text-primary);
 		font-size: 0.9rem;

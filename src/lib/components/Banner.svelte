@@ -38,16 +38,16 @@
 		<div class="banner-content">
 			<div class="banner-message">
 				{#if type === 'warning'}
-					<i class="fa-solid fa-triangle-exclamation"></i>
+					<i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
 				{:else if type === 'error'}
-					<i class="fa-solid fa-circle-exclamation"></i>
+					<i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
 				{:else}
-					<i class="fa-solid fa-circle-info"></i>
+					<i class="fa-solid fa-circle-info" aria-hidden="true"></i>
 				{/if}
 				<span>{message}</span>
 			</div>
-			<button class="dismiss-btn" on:click={dismiss} aria-label="Dismiss banner">
-				<i class="fa-solid fa-xmark"></i>
+			<button type="button" class="dismiss-btn" on:click={dismiss} aria-label="Dismiss banner">
+				<i class="fa-solid fa-xmark" aria-hidden="true"></i>
 			</button>
 		</div>
 	</div>
@@ -55,6 +55,7 @@
 
 <style>
 	.banner {
+		position: relative;
 		width: 100%;
 		padding: 0.75rem 1rem;
 		z-index: 1001;
@@ -113,17 +114,17 @@
 	/* Banner Types */
 	.banner-info {
 		background: var(--color-primary);
-		color: white;
+		color: var(--color-text-on-primary);
 	}
 
 	.banner-warning {
 		background: var(--color-warning);
-		color: #111827;
+		color: var(--color-text-on-warning);
 	}
 
 	.banner-error {
 		background: var(--color-error);
-		color: white;
+		color: var(--color-text-on-error);
 	}
 
 	@media (max-width: 768px) {

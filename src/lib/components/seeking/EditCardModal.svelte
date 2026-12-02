@@ -554,7 +554,7 @@
 	.modal-content {
 		background: var(--color-bg-primary);
 		border: 1px solid var(--color-border);
-		border-radius: 16px;
+		border-radius: var(--radius-md);
 		width: 100%;
 		max-width: 500px;
 		max-height: calc(100vh - 1.5rem);

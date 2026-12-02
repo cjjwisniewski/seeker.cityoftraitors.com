@@ -104,13 +104,17 @@ Maintain clear visual hierarchy on table rows (desktop) and card grids (mobile):
 ## 6. Navigation, Modals & Responsive Breakpoints
 
 - **Top Navbar** (`+layout.svelte`):
-  - Solid `var(--color-bg-elevated)` bar (`height: 58px`, `border-top: 2px solid var(--color-primary)`, `border-bottom: 1px solid var(--color-border)`, `z-index: 1000`).
-  - Route links use `var(--radius-sm)` rectangular buttons with `class:active` + `aria-current="page"`. At `<= 768px`, hide `.nav-label` and collapse links to `34px x 34px` icon buttons.
-- **Floating Action Bars** (`BulkActionModals.svelte`):
+  - Solid `var(--color-bg-elevated)` `.navbar` (`height: var(--nav-height)`, `border-top: 2px solid var(--color-primary)`, `border-bottom: 1px solid var(--color-border)`, `z-index: 1000`).
+  - Desktop route order: `Search` -> `Seeking` -> `About` using `var(--radius-sm)` rectangular links with `class:active` + `aria-current="page"`. Brand title uses `<span class="brand-name">` (non-heading) and `.username` truncates cleanly at `140px`. Theme toggle stays visible on mobile viewports for logged-out visitors.
+- **Mobile Bottom Navigation** (`+layout.svelte`, `<= 768px`):
+  - Hides desktop `.nav-link` links and renders `.mobile-bottom-nav` as a fixed 3-column bottom bar (`Search` | `Seeking` | `Account` when signed in, or `Search` | `Demo` | `About` for logged-out visitors), moving `About` into the signed-in account dropdown.
+  - `.layout.has-chrome` adds `padding-bottom: calc(60px + env(safe-area-inset-bottom))`; floating mobile controls (`.floating-bulk-bar`, `.scroll-top-btn`) offset to `calc(68px + env(safe-area-inset-bottom))` / `calc(72px + env(safe-area-inset-bottom))` to clear the bar.
+- **Floating Action Bars & Contrast** (`BulkActionModals.svelte`, `theme.css`):
   - Fixed centered bars using `left: 50%; transform: translateX(-50%);` **must** specify `width: max-content; max-width: calc(100vw - 2rem);`.
+  - Solid status/brand fills (`etherium`, `warning`, `error`) pair with `--color-text-on-etherium`, `--color-text-on-warning`, and `--color-text-on-error` instead of hardcoded white text.
 - **Breakpoints**:
   - `>= 769px`: Multi-column ledger `<table>` with sticky `col-card` and single-row toolbar/bulk bar.
-  - `<= 768px`: Rows transform into 6-column CSS Grid cards (`--color-bg-elevated`, `border-radius: var(--radius-md)`).
+  - `<= 768px`: Bottom tab navigation active; rows transform into 6-column CSS Grid cards (`--color-bg-elevated`, `border-radius: var(--radius-md)`).
   - `<= 640px`: Full-width stacked modal/action buttons with `>= 40px`–`44px` tap targets.
 
 ---
