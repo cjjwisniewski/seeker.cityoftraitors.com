@@ -627,6 +627,12 @@
 		}
 	}
 
+	@media (max-width: 520px) {
+		.public-theme-toggle {
+			display: none;
+		}
+	}
+
 	@media (max-width: 480px) {
 		nav {
 			padding: 0 0.625rem;

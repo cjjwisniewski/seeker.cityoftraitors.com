@@ -1237,8 +1237,8 @@
 
 	.profile-container {
 		max-width: 860px;
-		margin: 1.75rem auto;
-		padding: 0 1.25rem;
+		margin: 0 auto;
+		padding: 1.5rem 1.25rem;
 		animation: fadeIn 0.35s ease-out;
 	}
 
@@ -1273,7 +1273,7 @@
 	.suspended-icon {
 		width: 40px;
 		height: 40px;
-		border-radius: 10px;
+		border-radius: var(--radius-sm);
 		background: rgba(239, 68, 68, 0.2);
 		color: #ef4444;
 		display: flex;
@@ -1312,24 +1312,19 @@
 
 	.avatar-wrapper {
 		position: relative;
-		width: 76px;
-		height: 76px;
+		width: 72px;
+		height: 72px;
 		flex-shrink: 0;
 	}
 
 	.profile-avatar {
-		width: 76px;
-		height: 76px;
+		width: 72px;
+		height: 72px;
 		border-radius: 50%;
 		border: 2px solid var(--color-border);
-		box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+		box-shadow: var(--shadow-sm);
 		object-fit: cover;
 		background-color: var(--color-bg-secondary);
-		transition: transform var(--transition-fast);
-	}
-
-	.profile-avatar:hover {
-		transform: scale(1.04);
 	}
 
 	.placeholder-avatar {
@@ -1347,10 +1342,9 @@
 		right: 2px;
 		width: 14px;
 		height: 14px;
-		background-color: #22c55e;
-		border: 2.5px solid var(--color-bg-elevated);
+		background-color: var(--color-success);
+		border: 2px solid var(--color-bg-elevated);
 		border-radius: 50%;
-		box-shadow: 0 0 6px rgba(34, 197, 94, 0.6);
 	}
 
 	.profile-title {
@@ -1407,7 +1401,7 @@
 	.profile-section {
 		background: var(--color-bg-elevated);
 		border-radius: var(--radius-md);
-		padding: 1.45rem;
+		padding: 1.35rem;
 		box-shadow: var(--shadow-sm);
 		border: 1px solid var(--color-border);
 		transition: border-color var(--transition-fast);
@@ -1425,7 +1419,7 @@
 	.section-title-icon {
 		width: 32px;
 		height: 32px;
-		border-radius: var(--radius-md);
+		border-radius: var(--radius-sm);
 		background: var(--color-primary-alpha);
 		color: var(--color-primary);
 		display: flex;
@@ -1528,7 +1522,7 @@
 		font-size: 0.75rem;
 		font-weight: 600;
 		padding: 0.2rem 0.55rem;
-		border-radius: 6px;
+		border-radius: var(--radius-xs);
 		cursor: pointer;
 		transition: all var(--transition-fast);
 	}
@@ -1547,6 +1541,11 @@
 		margin-bottom: 1.5rem;
 		border-bottom: 1px solid var(--color-border);
 		overflow-x: auto;
+		scrollbar-width: none;
+	}
+
+	.account-tabs::-webkit-scrollbar {
+		display: none;
 	}
 
 	@media (max-width: 640px) {
@@ -1664,7 +1663,7 @@
 	.setting-icon-pill {
 		width: 36px;
 		height: 36px;
-		border-radius: 10px;
+		border-radius: var(--radius-sm);
 		background: var(--color-bg-hover, rgba(0, 0, 0, 0.04));
 		border: 1px solid var(--color-border);
 		color: var(--color-primary);
@@ -1699,7 +1698,7 @@
 	.vendor-avatar {
 		width: 36px;
 		height: 36px;
-		border-radius: 10px;
+		border-radius: var(--radius-sm);
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -1990,23 +1989,22 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 0.5rem;
-		background-color: var(--color-error);
-		color: white;
-		border: none;
-		padding: 0.65rem 1.25rem;
-		border-radius: 10px;
+		background-color: var(--color-error-bg);
+		color: var(--color-error);
+		border: 1px solid var(--color-error-border);
+		padding: 0.6rem 1.15rem;
+		border-radius: var(--radius-sm);
 		cursor: pointer;
 		transition: all var(--transition-fast);
 		white-space: nowrap;
 		font-weight: 600;
 		font-size: 0.9rem;
-		box-shadow: 0 2px 8px rgba(220, 38, 38, 0.3);
 	}
 
 	.delete-btn:hover:not(:disabled) {
-		background-color: #b91c1c;
-		transform: translateY(-1px);
-		box-shadow: 0 4px 12px rgba(220, 38, 38, 0.4);
+		background-color: var(--color-error);
+		border-color: var(--color-error);
+		color: #ffffff;
 	}
 
 	.delete-btn:disabled {
@@ -2031,9 +2029,7 @@
 		background: var(--color-bg-elevated);
 		padding: 2rem;
 		border-radius: var(--radius-md);
-		box-shadow:
-			var(--shadow-lg),
-			0 20px 30px rgba(0, 0, 0, 0.25);
+		box-shadow: var(--shadow-lg);
 		max-width: 480px;
 		width: 100%;
 		border: 1px solid var(--color-border);
@@ -2094,7 +2090,7 @@
 		color: var(--color-text-primary);
 		border: 1px solid var(--color-border);
 		padding: 0.65rem 1.25rem;
-		border-radius: 10px;
+		border-radius: var(--radius-sm);
 		cursor: pointer;
 		transition: all var(--transition-fast);
 		font-weight: 600;
@@ -2114,21 +2110,19 @@
 		gap: 0.5rem;
 		background: var(--color-error);
 		color: white;
-		border: none;
+		border: 1px solid var(--color-error);
 		padding: 0.65rem 1.25rem;
-		border-radius: 10px;
+		border-radius: var(--radius-sm);
 		cursor: pointer;
 		transition: all var(--transition-fast);
 		font-weight: 600;
 		font-size: 0.9rem;
 		flex: 1;
-		box-shadow: 0 2px 8px rgba(220, 38, 38, 0.3);
 	}
 
 	.confirm-btn:hover {
 		background-color: #b91c1c;
-		transform: translateY(-1px);
-		box-shadow: 0 4px 12px rgba(220, 38, 38, 0.4);
+		border-color: #b91c1c;
 	}
 
 	.error-message {
@@ -2152,16 +2146,40 @@
 	}
 
 	@media (max-width: 640px) {
+		.profile-container {
+			padding: 1rem 0.85rem;
+		}
+
 		.profile-header {
 			flex-direction: column;
 			align-items: flex-start;
-			gap: 1rem;
+			gap: 0.9rem;
+			padding: 1.05rem;
+		}
+
+		.avatar-wrapper,
+		.profile-avatar {
+			width: 56px;
+			height: 56px;
+		}
+
+		.profile-title h1 {
+			font-size: 1.25rem;
+		}
+
+		.profile-section {
+			padding: 1rem;
 		}
 
 		.setting-item {
 			flex-direction: column;
 			align-items: flex-start;
 			gap: 0.75rem;
+		}
+
+		.delete-btn {
+			width: 100%;
+			justify-content: center;
 		}
 
 		.setting-item > label.toggle-switch,
