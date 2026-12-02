@@ -387,13 +387,11 @@
 			<div class="profile-right">
 				{#if isDemo}
 					<div class="discord-status-badge">
-						<span class="discord-pulse-dot"></span>
 						<i class="fa-solid fa-flask"></i>
 						<span>Demo Sandbox</span>
 					</div>
 				{:else}
 					<div class="discord-status-badge">
-						<span class="discord-pulse-dot"></span>
 						<i class="fa-brands fa-discord"></i>
 						<span>Discord Connected</span>
 					</div>
@@ -1206,7 +1204,7 @@
 	.error-icon-box {
 		width: 56px;
 		height: 56px;
-		border-radius: 14px;
+		border-radius: var(--radius-md);
 		background: rgba(239, 68, 68, 0.12);
 		color: var(--color-error);
 		display: flex;
@@ -1266,7 +1264,7 @@
 		gap: 1rem;
 		background: rgba(239, 68, 68, 0.12);
 		border: 1px solid rgba(239, 68, 68, 0.35);
-		border-radius: 14px;
+		border-radius: var(--radius-md);
 		padding: 1.25rem 1.5rem;
 		margin-bottom: 2rem;
 		color: var(--color-text-primary);
@@ -1399,13 +1397,6 @@
 		letter-spacing: 0.02em;
 	}
 
-	.discord-pulse-dot {
-		width: 7px;
-		height: 7px;
-		border-radius: 50%;
-		background-color: var(--color-success);
-	}
-
 	/* Sections */
 	.profile-content {
 		display: flex;
@@ -1434,8 +1425,8 @@
 	.section-title-icon {
 		width: 32px;
 		height: 32px;
-		border-radius: 8px;
-		background: var(--color-primary-alpha, rgba(99, 102, 241, 0.12));
+		border-radius: var(--radius-md);
+		background: var(--color-primary-alpha);
 		color: var(--color-primary);
 		display: flex;
 		align-items: center;
@@ -1467,7 +1458,7 @@
 	.info-card {
 		background: var(--color-bg-secondary);
 		border: 1px solid var(--color-border);
-		border-radius: 12px;
+		border-radius: var(--radius-md);
 		padding: 0.85rem 1rem;
 		display: flex;
 		flex-direction: column;
@@ -1512,8 +1503,8 @@
 		background: var(--color-bg-hover, rgba(0, 0, 0, 0.05));
 		border: 1px solid var(--color-border);
 		padding: 0.35rem 0.75rem;
-		border-radius: 16px;
-		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+		border-radius: var(--radius-sm);
+		font-family: var(--font-mono);
 		font-size: 0.88rem;
 		font-weight: 600;
 		color: var(--color-text-primary);
@@ -1607,7 +1598,7 @@
 		min-width: 20px;
 		height: 19px;
 		padding: 0 0.45rem;
-		border-radius: var(--radius-full, 9999px);
+		border-radius: var(--radius-xs);
 		font-family: var(--font-mono);
 		font-variant-numeric: tabular-nums;
 		font-size: 0.72rem;
@@ -1653,7 +1644,7 @@
 		padding: 1rem;
 		background: var(--color-bg-secondary);
 		border: 1px solid var(--color-border);
-		border-radius: 12px;
+		border-radius: var(--radius-md);
 		transition:
 			border-color var(--transition-fast),
 			background-color var(--transition-fast);
@@ -2029,8 +2020,6 @@
 		z-index: 2000;
 		inset: 0;
 		background: rgba(0, 0, 0, 0.65);
-		backdrop-filter: blur(8px);
-		-webkit-backdrop-filter: blur(8px);
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -2041,7 +2030,7 @@
 	.modal {
 		background: var(--color-bg-elevated);
 		padding: 2rem;
-		border-radius: 16px;
+		border-radius: var(--radius-md);
 		box-shadow:
 			var(--shadow-lg),
 			0 20px 30px rgba(0, 0, 0, 0.25);
@@ -2151,7 +2140,7 @@
 		margin-top: 1rem;
 		padding: 0.9rem 1.2rem;
 		border: 1px solid rgba(239, 68, 68, 0.3);
-		border-radius: 12px;
+		border-radius: var(--radius-md);
 		font-size: 0.9rem;
 	}
 

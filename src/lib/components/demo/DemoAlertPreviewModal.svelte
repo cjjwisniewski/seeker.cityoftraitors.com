@@ -827,7 +827,6 @@
 		position: fixed;
 		inset: 0;
 		background: rgba(8, 10, 16, 0.74);
-		backdrop-filter: blur(4px);
 		z-index: 2500;
 		display: flex;
 		align-items: center;
@@ -844,7 +843,7 @@
 		background: #232428;
 		color: #f2f3f5;
 		border: 1px solid #3f4147;
-		border-radius: 14px;
+		border-radius: var(--radius-md);
 		box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
 		overflow: hidden;
 	}
@@ -1175,8 +1174,8 @@
 		background: #1e1f22;
 		color: #e3e5e8;
 		padding: 0.08rem 0.32rem;
-		border-radius: 3px;
-		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+		border-radius: var(--radius-xs);
+		font-family: var(--font-mono);
 		font-size: 0.78rem;
 	}
 

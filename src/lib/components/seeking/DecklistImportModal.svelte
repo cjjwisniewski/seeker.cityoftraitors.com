@@ -1178,7 +1178,7 @@
 	.modal-content {
 		background: var(--color-bg-primary);
 		border: 1px solid var(--color-border);
-		border-radius: 16px;
+		border-radius: var(--radius-md);
 		max-width: 620px;
 		width: 94%;
 		max-height: calc(100vh - 1.5rem);
@@ -1603,7 +1603,7 @@
 
 	.import-progress-track {
 		height: 8px;
-		border-radius: 999px;
+		border-radius: var(--radius-xs);
 		background: var(--color-bg-secondary);
 		overflow: hidden;
 	}

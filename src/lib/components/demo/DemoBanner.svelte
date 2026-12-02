@@ -43,7 +43,7 @@
 					DEMO
 				</span>
 				<span class="demo-copy">
-					Simulated stock seeded from live Scryfall prices &mdash; saved locally in your browser.
+					Sample watchlist seeded from Scryfall prices. Changes stay in your browser.
 				</span>
 			</div>
 

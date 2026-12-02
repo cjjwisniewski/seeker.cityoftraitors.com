@@ -2303,7 +2303,7 @@
 		padding: 0.85rem 1.25rem;
 		background: rgba(239, 68, 68, 0.12);
 		border: 1px solid rgba(239, 68, 68, 0.35);
-		border-radius: 12px;
+		border-radius: var(--radius-md);
 		display: flex;
 		align-items: center;
 		gap: 0.85rem;

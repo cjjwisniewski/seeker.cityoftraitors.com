@@ -80,8 +80,6 @@
 		justify-content: center;
 		padding: 1rem;
 		background: rgba(2, 6, 23, 0.72);
-		backdrop-filter: blur(8px);
-		-webkit-backdrop-filter: blur(8px);
 	}
 
 	.modal-card {

@@ -11,7 +11,7 @@
 
 This repository houses the public SvelteKit frontend client and interactive client-side demo. The complete platform spans four repositories:
 
-* **[seeker.cityoftraitors.com](https://github.com/cjjwisniewski/seeker.cityoftraitors.com)** *(This Repo — Public)*: SvelteKit + TypeScript SPA, custom glassmorphic CSS design system, Scryfall discovery & vector symbology, and isolated `/demo` mode.
+* **[seeker.cityoftraitors.com](https://github.com/cjjwisniewski/seeker.cityoftraitors.com)** *(This Repo — Public)*: SvelteKit + TypeScript SPA, Esper Etherium design system (light/dark tokens, self-hosted IBM Plex typography), Scryfall discovery & vector symbology, and isolated `/demo` mode.
 * **`seeker_functions`** *(Private)*: Azure Functions (Python 3.11) serverless backend handling Discord OAuth2, custom HS256 JWT issuance, `/seeker` Discord slash commands, user lifecycle & inactivity automation, and queue-driven marketplace workers.
 * **`seeker_checkCardmarketStock`** *(Private)*: Containerized European scraper worker routed behind a dedicated WireGuard EU VPN sidecar with persistent clearance session handling and atomic ETag storage updates.
 * **`seeker_infra`** *(Private)*: Terraform Infrastructure as Code provisioning Azure API Management (APIM), IP-restricted Function Apps, Table/Queue/Blob Storage, and Cloudflare edge security transform rules.

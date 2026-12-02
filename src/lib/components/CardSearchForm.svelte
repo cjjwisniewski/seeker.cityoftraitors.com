@@ -829,7 +829,6 @@
 		z-index: 1000;
 		box-shadow: var(--shadow-lg);
 		padding: 0.35rem;
-		backdrop-filter: blur(var(--backdrop-blur, 10px));
 	}
 
 	.suggestions-list {

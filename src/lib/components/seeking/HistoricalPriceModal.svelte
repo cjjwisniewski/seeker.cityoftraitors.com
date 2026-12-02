@@ -361,7 +361,7 @@
 	.modal-content {
 		background: var(--color-bg-primary);
 		border: 1px solid var(--color-border);
-		border-radius: 16px;
+		border-radius: var(--radius-md);
 		width: 100%;
 		max-width: 560px;
 		max-height: calc(100vh - 1.5rem);
@@ -575,7 +575,7 @@
 	.legend-dot {
 		width: 7px;
 		height: 7px;
-		border-radius: 999px;
+		border-radius: 50%;
 		display: inline-block;
 	}
 

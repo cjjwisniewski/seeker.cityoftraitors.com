@@ -55,18 +55,16 @@
 					<h3>
 						<span class="spec-diamond" aria-hidden="true">&#9670;</span> Discord Restock Alerts
 					</h3>
-					<p>
-						Direct messages with buy links, price-drop intelligence, and historical floor context.
-					</p>
+					<p>Direct messages with buy links, price-drop alerts, and historical floor context.</p>
 				</div>
 			</div>
 
 			{#if !$auth.isAuthenticated}
 				<div class="action-bar">
 					<div class="action-bar-copy">
-						<strong>Try the interactive demo &mdash; no login required.</strong>
+						<strong>Try the interactive demo without signing in.</strong>
 						<span>
-							Explore a 12-card watchlist across 8 marketplaces, test Moxfield import, and preview
+							Browse a 12-card watchlist across 8 marketplaces, test Moxfield import, and preview
 							Discord DM alerts locally.
 						</span>
 					</div>
