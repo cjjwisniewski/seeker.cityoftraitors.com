@@ -271,15 +271,15 @@
 						<div class="public-theme-toggle">
 							<ThemeToggle />
 						</div>
-						<!-- Offer both Demo Sandbox and Discord Login for public visitors -->
+						<!-- Offer both Demo and Discord Login for public visitors -->
 						<a
 							href="/demo"
 							data-sveltekit-preload-data="off"
 							class="login-button demo-nav-btn"
-							title="Try Demo"
-							aria-label="Try Demo"
+							title="Open Demo"
+							aria-label="Open Demo"
 						>
-							<span class="demo-try-prefix">Try</span>
+							<span class="demo-try-prefix">Open</span>
 							<span>Demo</span>
 						</a>
 						<a href="/login" class="login-button">Login</a>

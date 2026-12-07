@@ -36,7 +36,7 @@
 </script>
 
 {#if $auth.isDemo}
-	<div class="demo-banner" role="region" aria-label="Interactive Demo Sandbox Controls">
+	<div class="demo-banner" role="region" aria-label="Demo controls">
 		<div class="demo-banner-inner">
 			<div class="demo-banner-info">
 				<span class="demo-tag">
@@ -88,8 +88,8 @@
 					type="button"
 					class="demo-btn demo-btn-exit"
 					on:click={() => auth.logout()}
-					title="Exit Demo Sandbox"
-					aria-label="Exit Demo Sandbox"
+					title="Exit Demo"
+					aria-label="Exit Demo"
 				>
 					<Icon name="x" />
 				</button>

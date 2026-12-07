@@ -95,7 +95,7 @@
 			}}
 		>
 			<Icon name="flask" />
-			Try Interactive Demo
+			Open Demo
 		</button>
 		<p class="demo-hint">
 			Browse 12 sample cards across 8 marketplaces in demo mode, test live Scryfall search/import,

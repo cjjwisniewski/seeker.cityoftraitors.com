@@ -274,7 +274,7 @@
 				error: true,
 				success: false,
 				exists: false,
-				message: 'Login or try Demo'
+				message: 'Login or open Demo'
 			};
 			buttonStates = { ...buttonStates };
 			setTimeout(() => {

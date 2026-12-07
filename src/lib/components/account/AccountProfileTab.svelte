@@ -73,13 +73,13 @@
 	</div>
 </section>
 
-<!-- Section 4: Danger Zone / Demo Sandbox Reset -->
+<!-- Section 4: Danger Zone / Demo Mode Reset -->
 <section class="profile-section danger-zone">
 	<div class="section-title-row">
 		<div class="section-title-icon danger">
 			<Icon name="alert-triangle" />
 		</div>
-		<h2>{isDemo ? 'Demo Sandbox Controls' : 'Danger Zone'}</h2>
+		<h2>{isDemo ? 'Demo Mode Controls' : 'Danger Zone'}</h2>
 	</div>
 	<div class="danger-content">
 		{#if isDemo}
@@ -87,8 +87,8 @@
 				<div class="danger-info">
 					<span class="danger-title">Reset Demo Data</span>
 					<span class="danger-desc"
-						>Restore the 12 sample demo cards, sample Discord alerts, and default sandbox settings
-						in local storage.</span
+						>Restore the 12 sample demo cards, sample Discord alerts, and default demo settings in
+						local storage.</span
 					>
 				</div>
 				<button class="delete-btn" on:click={onResetDemo}>

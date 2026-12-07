@@ -14,15 +14,15 @@
 </script>
 
 <svelte:head>
-	<title>Seeker Demo Sandbox</title>
+	<title>Demo | Seeker</title>
 </svelte:head>
 
 <div class="demo-entry">
 	<div class="demo-entry-card">
 		<div class="spinner" aria-hidden="true"></div>
-		<h1>Launching Seeker Demo Sandbox</h1>
-		<p>Initializing sample multi-marketplace tracking data in your browser...</p>
-		<a href="/seeking" class="fallback-link">Continue to Demo Watchlist</a>
+		<h1>Opening Seeker Demo</h1>
+		<p>Loading sample tracking data in your browser…</p>
+		<a href="/seeking" class="fallback-link">Open Demo</a>
 	</div>
 </div>
 

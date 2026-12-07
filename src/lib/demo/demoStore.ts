@@ -1168,7 +1168,7 @@ export async function handleDemoApiRequest(
 	}
 
 	if (hasDisallowedQueryParams(url)) {
-		return jsonResponse({ error: 'Forbidden in Demo Sandbox.' }, 403);
+		return jsonResponse({ error: 'Forbidden in Demo Mode.' }, 403);
 	}
 
 	const lowerUrl = url.toLowerCase();
@@ -1269,7 +1269,7 @@ export async function handleDemoApiRequest(
 		if (currentCards.length >= DEMO_MAX_CARDS) {
 			return jsonResponse(
 				{
-					message: `Demo Sandbox limit reached (${DEMO_MAX_CARDS} cards max). Reset or delete cards to add more.`
+					message: `Demo Mode limit reached (${DEMO_MAX_CARDS} cards max). Reset or delete cards to add more.`
 				},
 				400
 			);
@@ -1442,7 +1442,7 @@ export async function handleDemoApiRequest(
 	if (matchesEndpoint(url, 'PUBLIC_UPDATE_USER_SETTING_FUNCTION_URL', 'updateusersetting')) {
 		const { settingName, settingValue } = bodyObj;
 		if (!validateSettingUpdate(settingName, settingValue)) {
-			return jsonResponse({ error: 'Setting not permitted in Demo Sandbox.' }, 403);
+			return jsonResponse({ error: 'Setting not permitted in Demo Mode.' }, 403);
 		}
 		const current = loadDemoSettings();
 		const normalizedValue =
@@ -1474,5 +1474,5 @@ export async function handleDemoApiRequest(
 	}
 
 	// Default Fail Closed
-	return jsonResponse({ error: 'Endpoint not allowed in Demo Sandbox.' }, 403);
+	return jsonResponse({ error: 'Endpoint not allowed in Demo Mode.' }, 403);
 }

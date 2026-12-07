@@ -111,7 +111,7 @@
 				{#if !$auth.isAuthenticated}
 					<a href="/demo" data-sveltekit-preload-data="off" class="about-demo-cta">
 						<Icon name="flask" />
-						<span>Try Interactive Demo</span>
+						<span>Open Demo</span>
 					</a>
 				{/if}
 			</div>
@@ -171,8 +171,8 @@
 			<h2>Supported Storefronts</h2>
 			<p>
 				Seeker monitors 9 domestic and international storefronts with exact set, finish, and
-				language matching (8 live stores included in the interactive demo; Cardmarket EU is
-				currently in limited beta):
+				language matching (8 live stores included in the demo; Cardmarket EU is currently in limited
+				beta):
 			</p>
 			<div class="storefronts-grid">
 				{#each supportedMarketplaces as mk}

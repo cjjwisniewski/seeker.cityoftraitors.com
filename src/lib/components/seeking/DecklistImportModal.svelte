@@ -831,9 +831,9 @@
 									<div>
 										<strong>Demo Sample Decks</strong>
 										<span
-											>Live Moxfield URL proxying is disabled in Demo Mode to keep the sandbox
-											strictly client-side. Pick a Sample Deck below (resolved live via Scryfall) or
-											switch to the <strong>Text / Clipboard</strong> tab!</span
+											>Live Moxfield URL proxying is disabled in Demo Mode to keep everything
+											client-side. Pick a Sample Deck below (resolved live via Scryfall) or switch
+											to the <strong>Text / Clipboard</strong> tab!</span
 										>
 									</div>
 								</div>

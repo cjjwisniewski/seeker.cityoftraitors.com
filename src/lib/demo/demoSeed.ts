@@ -57,7 +57,7 @@ export function createDemoUser(settings: DemoUserSettings): DemoSyntheticUser {
 		id: DEMO_USER_ID,
 		discordId: '000000000000000000',
 		username: 'Demo Seeker',
-		globalName: 'Demo Sandbox',
+		globalName: 'Demo Mode',
 		discriminator: '0',
 		avatar: null,
 		roles: [],

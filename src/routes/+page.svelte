@@ -49,7 +49,7 @@
 					<div class="utility-actions">
 						<a href="/demo" data-sveltekit-preload-data="off" class="action-btn-primary">
 							<Icon name="flask" />
-							<span>Open Demo Watchlist</span>
+							<span>Open Demo</span>
 						</a>
 					</div>
 				</div>
@@ -63,7 +63,7 @@
 					<div class="utility-actions">
 						<a href="/seeking" class="action-btn-primary">
 							<Icon name="layers" />
-							<span>Open Demo Watchlist</span>
+							<span>Open Demo</span>
 						</a>
 					</div>
 				</div>
