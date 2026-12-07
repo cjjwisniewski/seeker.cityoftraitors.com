@@ -77,20 +77,16 @@
 			clearTimeout(debounceTimer);
 		}
 
-		// Sanitize and validate input
-		const sanitizedTerm = sanitizeInput(searchTerm);
-		if (sanitizedTerm !== searchTerm) {
-			searchTerm = sanitizedTerm;
-		}
+		const trimmedTerm = searchTerm.trim();
 
-		if (searchTerm.length < 2) {
+		if (trimmedTerm.length < 2) {
 			suggestions = [];
 			showDropdown = false;
 			selectedIndex = -1;
 			return;
 		}
 
-		if (!validateSearchTerm(searchTerm)) {
+		if (!validateSearchTerm(trimmedTerm)) {
 			suggestions = [];
 			showDropdown = false;
 			selectedIndex = -1;
@@ -102,7 +98,7 @@
 			autocompleteAbortController = null;
 		}
 		const requestSeq = ++autocompleteRequestSeq;
-		const termSnapshot = searchTerm;
+		const termSnapshot = trimmedTerm;
 
 		debounceTimer = setTimeout(async () => {
 			const controller = new AbortController();
@@ -260,7 +256,8 @@
 	};
 
 	const performSearch = async () => {
-		if (!searchTerm.trim() || !validateSearchTerm(searchTerm.trim())) {
+		const trimmedTerm = searchTerm.trim();
+		if (!trimmedTerm || !validateSearchTerm(trimmedTerm)) {
 			return;
 		}
 		const seq = ++searchSeq;
@@ -271,7 +268,9 @@
 		const { signal } = searchAbortController;
 		isSearching = true;
 		try {
-			const response = await fetch(`${SEARCH_URL}?q=${encodeURIComponent(searchTerm)}`, { signal });
+			const response = await fetch(`${SEARCH_URL}?q=${encodeURIComponent(trimmedTerm)}`, {
+				signal
+			});
 			if (seq !== searchSeq) return;
 			if (!response.ok) {
 				if (response.status === 404) {
