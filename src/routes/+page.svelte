@@ -3,13 +3,11 @@
 	import { auth } from '$lib/stores/auth';
 	import CardSearchForm from '$lib/components/CardSearchForm.svelte';
 	import CardList from '$lib/components/CardList.svelte';
-	import DiscordInviteModal from '$lib/components/DiscordInviteModal.svelte';
 	import Icon from '$lib/components/Icon.svelte';
 
 	let cards = [];
 	let hasSearched = false;
 	let mounted = false;
-	let showDiscordModal = false;
 
 	onMount(() => {
 		mounted = true;
@@ -53,14 +51,6 @@
 							<Icon name="flask" />
 							<span>Open Demo Watchlist</span>
 						</a>
-						<button
-							type="button"
-							class="action-btn-secondary"
-							on:click={() => (showDiscordModal = true)}
-						>
-							<Icon name="discord" />
-							<span>Join Discord</span>
-						</button>
 					</div>
 				</div>
 			{:else if $auth.isDemo}
@@ -82,8 +72,6 @@
 
 		<CardList {cards} {hasSearched} />
 	</div>
-
-	<DiscordInviteModal open={showDiscordModal} on:close={() => (showDiscordModal = false)} />
 {/if}
 
 <style>
@@ -164,8 +152,7 @@
 		flex-wrap: wrap;
 	}
 
-	.action-btn-primary,
-	.action-btn-secondary {
+	.action-btn-primary {
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
@@ -178,32 +165,18 @@
 		text-decoration: none;
 		white-space: nowrap;
 		cursor: pointer;
+		background: var(--color-primary);
+		border: 1px solid var(--color-primary);
+		color: var(--color-text-on-primary);
 		transition:
 			background-color var(--transition-fast),
 			border-color var(--transition-fast),
 			color var(--transition-fast);
 	}
 
-	.action-btn-primary {
-		background: var(--color-primary);
-		border: 1px solid var(--color-primary);
-		color: var(--color-text-on-primary);
-	}
-
 	.action-btn-primary:hover {
 		background: var(--color-primary-dark);
 		border-color: var(--color-primary-dark);
-	}
-
-	.action-btn-secondary {
-		background: var(--color-bg-elevated);
-		border: 1px solid var(--color-border);
-		color: var(--color-text-primary);
-	}
-
-	.action-btn-secondary:hover {
-		background: var(--color-bg-hover);
-		border-color: var(--color-border-hover);
 	}
 
 	@media (max-width: 768px) {
@@ -217,8 +190,7 @@
 			width: 100%;
 		}
 
-		.action-btn-primary,
-		.action-btn-secondary {
+		.action-btn-primary {
 			flex: 1 1 auto;
 			min-height: 40px;
 		}

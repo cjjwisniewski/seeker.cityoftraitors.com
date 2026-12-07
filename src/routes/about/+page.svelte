@@ -58,66 +58,19 @@
 		name: string;
 		region: string;
 		icon: IconName;
-		notes: string;
 		beta?: boolean;
 	}
 
 	const supportedMarketplaces: StorefrontInfo[] = [
-		{
-			name: 'CardTrader',
-			region: 'Global',
-			icon: MARKETPLACE_ICONS.cardtrader,
-			notes: 'Deterministic catalog by printing, finish, and language'
-		},
-		{
-			name: 'TCGplayer',
-			region: 'US',
-			icon: MARKETPLACE_ICONS.tcgplayer,
-			notes: 'Deterministic catalog with condition & finish matching'
-		},
-		{
-			name: 'Mana Pool',
-			region: 'US',
-			icon: MARKETPLACE_ICONS.manapool,
-			notes: 'Deterministic US singles marketplace'
-		},
-		{
-			name: 'Card Kingdom',
-			region: 'US',
-			icon: MARKETPLACE_ICONS.cardkingdom,
-			notes: 'Single-retailer graded inventory (NM / EX / VG / G)'
-		},
-		{
-			name: 'eBay',
-			region: 'US',
-			icon: MARKETPLACE_ICONS.ebay,
-			notes: 'Seller-authored Buy It Now listings (24h scan cycle)'
-		},
-		{
-			name: 'HiMarket',
-			region: 'HK',
-			icon: MARKETPLACE_ICONS.himarket,
-			notes: 'Hong Kong storefront with HKD-to-USD conversion'
-		},
-		{
-			name: 'Hareruya',
-			region: 'JP',
-			icon: MARKETPLACE_ICONS.hareruya,
-			notes: 'Japanese retailer catalog with JPY-to-USD conversion'
-		},
-		{
-			name: 'Ruten',
-			region: 'TW',
-			icon: MARKETPLACE_ICONS.ruten,
-			notes: 'Taiwan seller-authored listings (Traditional Chinese & English)'
-		},
-		{
-			name: 'Cardmarket',
-			region: 'EU',
-			icon: MARKETPLACE_ICONS.cardmarket,
-			notes: 'European marketplace with EUR-to-USD conversion (limited rollout)',
-			beta: true
-		}
+		{ name: 'CardTrader', region: 'Global', icon: MARKETPLACE_ICONS.cardtrader },
+		{ name: 'TCGplayer', region: 'US', icon: MARKETPLACE_ICONS.tcgplayer },
+		{ name: 'Mana Pool', region: 'US', icon: MARKETPLACE_ICONS.manapool },
+		{ name: 'Card Kingdom', region: 'US', icon: MARKETPLACE_ICONS.cardkingdom },
+		{ name: 'eBay', region: 'US', icon: MARKETPLACE_ICONS.ebay },
+		{ name: 'HiMarket', region: 'HK', icon: MARKETPLACE_ICONS.himarket },
+		{ name: 'Hareruya', region: 'JP', icon: MARKETPLACE_ICONS.hareruya },
+		{ name: 'Ruten', region: 'TW', icon: MARKETPLACE_ICONS.ruten },
+		{ name: 'Cardmarket', region: 'EU', icon: MARKETPLACE_ICONS.cardmarket, beta: true }
 	];
 
 	const slashCommands = [
@@ -221,35 +174,19 @@
 				language matching (8 live stores included in the interactive demo; Cardmarket EU is
 				currently in limited beta):
 			</p>
-			<div class="storefronts-table-wrap">
-				<table class="storefronts-table">
-					<thead>
-						<tr>
-							<th>Storefront</th>
-							<th>Region</th>
-							<th>Notes</th>
-						</tr>
-					</thead>
-					<tbody>
-						{#each supportedMarketplaces as mk}
-							<tr class:beta-row={mk.beta}>
-								<td class="store-cell">
-									<span class="store-name-wrap">
-										<Icon name={mk.icon} class="store-icon" />
-										<span class="store-name">{mk.name}</span>
-										{#if mk.beta}
-											<span class="store-beta-tag" title="Currently in limited beta rollout">
-												Beta
-											</span>
-										{/if}
-									</span>
-								</td>
-								<td class="region-cell">{mk.region}</td>
-								<td class="notes-cell">{mk.notes}</td>
-							</tr>
-						{/each}
-					</tbody>
-				</table>
+			<div class="storefronts-grid">
+				{#each supportedMarketplaces as mk}
+					<div class="storefront-row" class:beta-row={mk.beta}>
+						<span class="store-name-wrap">
+							<Icon name={mk.icon} class="store-icon" />
+							<span class="store-name">{mk.name}</span>
+							{#if mk.beta}
+								<span class="store-beta-tag" title="Currently in limited beta rollout">Beta</span>
+							{/if}
+						</span>
+						<span class="region-cell">{mk.region}</span>
+					</div>
+				{/each}
 			</div>
 
 			<h2>Discord Bot Commands</h2>
@@ -517,60 +454,42 @@
 		display: none;
 	}
 
-	/* Supported Storefronts Reference Table */
-	.storefronts-table-wrap {
+	/* Supported Storefronts — Clean 2-col table/grid with zero horizontal scroll */
+	.storefronts-grid {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0.5rem 0.75rem;
 		margin: 1rem 0 1.75rem;
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-md);
-		overflow-x: auto;
 	}
 
-	.storefronts-table {
-		width: 100%;
-		border-collapse: collapse;
-		text-align: left;
-	}
-
-	.storefronts-table th {
+	.storefront-row {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
+		min-width: 0;
+		padding: 0.6rem 0.85rem;
 		background: var(--color-bg-secondary);
-		color: var(--color-text-secondary);
-		font-family: var(--font-mono);
-		font-size: 0.72rem;
-		font-weight: 600;
-		text-transform: uppercase;
-		letter-spacing: 0.06em;
-		padding: 0.65rem 0.9rem;
-		border-bottom: 1px solid var(--color-border);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-sm);
 	}
 
-	.storefronts-table td {
-		padding: 0.65rem 0.9rem;
-		border-bottom: 1px solid var(--color-border-light);
-		font-size: 0.86rem;
-		vertical-align: middle;
-	}
-
-	.storefronts-table tbody tr:last-child td {
-		border-bottom: none;
-	}
-
-	.storefronts-table tbody tr.beta-row {
+	.storefront-row.beta-row {
 		background: var(--color-etherium-bg);
-	}
-
-	.store-cell {
-		white-space: nowrap;
+		border-color: var(--color-etherium-border);
 	}
 
 	.store-name-wrap {
 		display: inline-flex;
 		align-items: center;
 		gap: 0.5rem;
+		min-width: 0;
 	}
 
 	.store-name-wrap :global(.store-icon) {
 		color: var(--color-text-muted);
 		font-size: 0.95rem;
+		flex-shrink: 0;
 	}
 
 	.beta-row .store-name-wrap :global(.store-icon) {
@@ -578,8 +497,12 @@
 	}
 
 	.store-name {
+		font-size: 0.88rem;
 		font-weight: 600;
 		color: var(--color-text-primary);
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
 	}
 
 	.store-beta-tag {
@@ -593,19 +516,15 @@
 		border: 1px solid var(--color-etherium-border);
 		border-radius: var(--radius-xs);
 		padding: 0.06rem 0.34rem;
+		flex-shrink: 0;
 	}
 
 	.region-cell {
 		font-family: var(--font-mono);
-		font-size: 0.76rem;
+		font-size: 0.74rem;
 		font-weight: 500;
 		color: var(--color-text-muted);
-		white-space: nowrap;
-	}
-
-	.notes-cell {
-		color: var(--color-text-secondary);
-		line-height: 1.45;
+		flex-shrink: 0;
 	}
 
 	/* Discord Commands */
@@ -698,19 +617,9 @@
 			justify-content: center;
 		}
 
-		.commands-grid {
+		.commands-grid,
+		.storefronts-grid {
 			grid-template-columns: 1fr;
-		}
-
-		.storefronts-table th,
-		.storefronts-table td {
-			padding: 0.55rem 0.65rem;
-			font-size: 0.8rem;
-		}
-
-		.storefronts-table th:last-child,
-		.notes-cell {
-			min-width: 180px;
 		}
 	}
 </style>

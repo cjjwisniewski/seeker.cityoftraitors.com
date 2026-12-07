@@ -340,19 +340,14 @@
 				</div>
 			</div>
 
-			<div class="profile-right">
-				{#if isDemo}
+			{#if isDemo}
+				<div class="profile-right">
 					<div class="discord-status-badge">
 						<Icon name="flask" />
-						<span>Demo Sandbox</span>
+						<span>Demo Mode</span>
 					</div>
-				{:else}
-					<div class="discord-status-badge">
-						<Icon name="discord" />
-						<span>Discord Connected</span>
-					</div>
-				{/if}
-			</div>
+				</div>
+			{/if}
 		</div>
 
 		{#if (user.membershipTier || '').toLowerCase() === 'banned'}
@@ -706,16 +701,11 @@
 
 	.account-tabs {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
-		gap: 0.35rem;
+		gap: 0.25rem 0.35rem;
 		margin-bottom: 1.5rem;
 		border-bottom: 1px solid var(--color-border);
-		overflow-x: auto;
-		scrollbar-width: none;
-	}
-
-	.account-tabs::-webkit-scrollbar {
-		display: none;
 	}
 
 	.account-tab {
@@ -806,12 +796,12 @@
 		}
 
 		.account-tabs {
-			gap: 0.2rem;
+			gap: 0.15rem 0.25rem;
 		}
 
 		.account-tab {
-			padding: 0.6rem 0.75rem;
-			font-size: 0.84rem;
+			padding: 0.55rem 0.65rem;
+			font-size: 0.82rem;
 		}
 	}
 </style>

@@ -1187,21 +1187,21 @@
 	/* Admin Navigation Tabs */
 	.admin-tabs {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
-		gap: 0.35rem;
+		gap: 0.25rem 0.35rem;
 		margin-bottom: 1.4rem;
 		border-bottom: 1px solid var(--color-border);
-		overflow-x: auto;
 	}
 
 	@media (max-width: 640px) {
 		.admin-tabs {
-			gap: 0.2rem;
+			gap: 0.15rem 0.25rem;
 		}
 
 		.admin-tab {
-			padding: 0.6rem 0.75rem;
-			font-size: 0.84rem;
+			padding: 0.55rem 0.65rem;
+			font-size: 0.82rem;
 		}
 	}
 
