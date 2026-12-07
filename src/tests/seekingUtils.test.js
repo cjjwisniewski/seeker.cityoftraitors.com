@@ -85,7 +85,7 @@ describe('seekingUtils core pricing, badges, decklist parser, and CSV export', (
 		);
 		assert.equal(bt.type, 'breakthrough');
 		assert.equal(bt.isAtLow, true);
-		assert.equal(bt.label, '🔥 Low $198.00');
+		assert.equal(bt.label, 'Low $198.00');
 
 		// 2. Active offer ($203.00) within 2% of NM floor ($200.00 * 1.02 = $204.00) -> at-floor
 		// Badge label MUST display active in-stock price ($203.00), never the past floor ($200.00)
@@ -106,7 +106,7 @@ describe('seekingUtils core pricing, badges, decklist parser, and CSV export', (
 		);
 		assert.equal(near.type, 'at-floor');
 		assert.equal(near.isAtLow, true);
-		assert.equal(near.label, '🔥 Low $203.00');
+		assert.equal(near.label, 'Low $203.00');
 
 		// 3. Active offer ($225.00) > 2% above NM floor -> standard floor reference
 		const highCard = { ...baseCard, cardtrader_low_price: 22500 };
