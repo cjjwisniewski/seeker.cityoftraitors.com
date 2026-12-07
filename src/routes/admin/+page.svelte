@@ -109,6 +109,25 @@
 		return Boolean(tableObj.marketplaces[mk]);
 	}
 
+	const ADMIN_STORE_LABELS = [
+		['cardtrader', 'CardTrader'],
+		['tcgplayer', 'TCGplayer'],
+		['manapool', 'Mana Pool'],
+		['cardkingdom', 'Card Kingdom'],
+		['ebay', 'eBay'],
+		['himarket', 'HiMarket'],
+		['hareruya', 'Hareruya'],
+		['ruten', 'Ruten'],
+		['cardmarket', 'Cardmarket']
+	];
+
+	function getEnabledStoresSummary(tableObj) {
+		const names = ADMIN_STORE_LABELS.filter(([key]) => isMarketplaceEnabled(tableObj, key)).map(
+			([, label]) => label
+		);
+		return { count: names.length, total: ADMIN_STORE_LABELS.length, names };
+	}
+
 	// Filtered & sorted users for admin management
 	$: filteredUserTables = userTables
 		.filter((table) => {
@@ -1755,54 +1774,15 @@
 															{table.userId}
 														</span>
 														<div class="user-marketplaces-row">
-															{#if isMarketplaceEnabled(table, 'cardtrader')}
-																<span class="mk-icon-badge ct" title="CardTrader: Enabled">
-																	<i class={MARKETPLACE_ICONS.cardtrader}></i> CT
-																</span>
-															{/if}
-															{#if isMarketplaceEnabled(table, 'tcgplayer')}
-																<span class="mk-icon-badge tcg" title="TCGPlayer: Enabled">
-																	<i class={MARKETPLACE_ICONS.tcgplayer}></i> TCG
-																</span>
-															{/if}
-															{#if isMarketplaceEnabled(table, 'manapool')}
-																<span class="mk-icon-badge manapool" title="Mana Pool: Enabled">
-																	<i class={MARKETPLACE_ICONS.manapool}></i> MP
-																</span>
-															{/if}
-															{#if isMarketplaceEnabled(table, 'cardkingdom')}
-																<span
-																	class="mk-icon-badge cardkingdom"
-																	title="Card Kingdom: Enabled"
-																>
-																	<i class={MARKETPLACE_ICONS.cardkingdom}></i> CK
-																</span>
-															{/if}
-															{#if isMarketplaceEnabled(table, 'ebay')}
-																<span class="mk-icon-badge ebay" title="eBay: Enabled">
-																	<i class={MARKETPLACE_ICONS.ebay}></i> EB
-																</span>
-															{/if}
-															{#if isMarketplaceEnabled(table, 'himarket')}
-																<span class="mk-icon-badge himarket" title="HiMarket: Enabled">
-																	<i class={MARKETPLACE_ICONS.himarket}></i> HM
-																</span>
-															{/if}
-															{#if isMarketplaceEnabled(table, 'hareruya')}
-																<span class="mk-icon-badge hareruya" title="Hareruya: Enabled">
-																	<i class={MARKETPLACE_ICONS.hareruya}></i> HR
-																</span>
-															{/if}
-															{#if isMarketplaceEnabled(table, 'ruten')}
-																<span class="mk-icon-badge ruten" title="Ruten: Enabled">
-																	<i class={MARKETPLACE_ICONS.ruten}></i> RT
-																</span>
-															{/if}
-															{#if isMarketplaceEnabled(table, 'cardmarket')}
-																<span class="mk-icon-badge cardmarket" title="CardMarket: Enabled">
-																	<i class={MARKETPLACE_ICONS.cardmarket}></i> CM
-																</span>
-															{/if}
+															{@const storeSummary = getEnabledStoresSummary(table)}
+															<span
+																class="mk-icon-badge"
+																title="Enabled stores ({storeSummary.count}/{storeSummary.total}): {storeSummary.names.join(
+																	', '
+																) || 'None'}"
+															>
+																{storeSummary.count}/{storeSummary.total} stores
+															</span>
 															{#if table.minCondition && table.minCondition !== 'ANY'}
 																<span
 																	class="user-cond-badge"

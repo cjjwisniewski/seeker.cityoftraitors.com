@@ -6,6 +6,11 @@
 	import { fetchWithAuth } from '$lib/utils/api';
 	import { parseManaCost } from '$lib/utils/cardSymbols';
 	import CardText from '$lib/components/CardText.svelte';
+	import {
+		getCardImageUri,
+		normalizePrint,
+		extractLocalizedCardData
+	} from '$lib/utils/scryfallUtils';
 
 	const dispatch = createEventDispatcher();
 
@@ -18,12 +23,6 @@
 	let buttonStates = {};
 	let faceIndices = {};
 	let variantReqSeq = {};
-
-	// Helper to resolve Scryfall WebP ('grid') image URI with fallbacks
-	function getCardImageUri(cardData) {
-		const uris = cardData?.image_uris || cardData?.card_faces?.[0]?.image_uris;
-		return uris?.grid || uris?.normal || uris?.jpeg;
-	}
 
 	function hasMultipleImageFaces(card) {
 		return !!(card?.card_faces?.[0]?.image_uris && card?.card_faces?.[1]?.image_uris);
@@ -71,101 +70,7 @@
 			if (!Array.isArray(printsData?.data)) return;
 
 			const prints = printsData.data
-				.map((print) => {
-					const cardFaces =
-						print.card_faces && print.card_faces.length > 0 ? print.card_faces : null;
-					const manaCost =
-						print.mana_cost ||
-						(cardFaces
-							? cardFaces
-									.map((f) => f.mana_cost || '')
-									.filter(Boolean)
-									.join(' // ')
-							: '') ||
-						'';
-					const typeLine =
-						print.type_line ||
-						(cardFaces
-							? cardFaces
-									.map((f) => f.type_line || '')
-									.filter(Boolean)
-									.join(' // ')
-							: '') ||
-						'';
-					const oracleText =
-						print.oracle_text ||
-						(cardFaces
-							? cardFaces
-									.map((f) =>
-										cardFaces.length > 1 && f.name
-											? `[${f.name}]\n${f.oracle_text || ''}`
-											: f.oracle_text || ''
-									)
-									.filter(Boolean)
-									.join('\n\n')
-							: '') ||
-						'';
-					const flavorText =
-						print.flavor_text ||
-						(cardFaces
-							? cardFaces
-									.map((f) => f.flavor_text)
-									.filter(Boolean)
-									.join('\n\n')
-							: '') ||
-						'';
-					const power =
-						print.power !== undefined
-							? print.power
-							: cardFaces
-								? cardFaces
-										.map((f) => f.power)
-										.filter((p) => p !== undefined)
-										.join(' // ')
-								: null;
-					const toughness =
-						print.toughness !== undefined
-							? print.toughness
-							: cardFaces
-								? cardFaces
-										.map((f) => f.toughness)
-										.filter((t) => t !== undefined)
-										.join(' // ')
-								: null;
-					const loyalty =
-						print.loyalty !== undefined
-							? print.loyalty
-							: cardFaces
-								? cardFaces
-										.map((f) => f.loyalty)
-										.filter((l) => l !== undefined)
-										.join(' // ')
-								: null;
-
-					return {
-						id: print.id,
-						set: print.set_name || print.set,
-						set_code: print.set || print.set_code,
-						lang: print.lang || 'en',
-						collector_number: print.collector_number,
-						image_uri: getCardImageUri(print),
-						flavor_text: flavorText,
-						oracle_text: oracleText,
-						type_line: typeLine,
-						mana_cost: manaCost,
-						power,
-						toughness,
-						loyalty,
-						rarity: print.rarity || card.rarity || 'common',
-						artist: print.artist || card.artist || '',
-						prices: print.prices || card.prices || null,
-						finishes: print.finishes || [],
-						tcgplayer_id: print.tcgplayer_id || null,
-						tcgplayer_etched_id: print.tcgplayer_etched_id || null,
-						cardmarket_id: print.cardmarket_id || null,
-						card_faces: cardFaces
-					};
-				})
+				.map((print) => normalizePrint(print, card))
 				.sort((a, b) => (a.set || '').localeCompare(b.set || ''));
 
 			card.all_prints = prints;
@@ -277,54 +182,21 @@
 			const cardData = await response.json();
 			if (variantReqSeq[card.id] !== seq) return;
 
-			const imageUri = getCardImageUri(cardData);
-			if (!imageUri) throw new Error('No image URI found');
+			const localized = extractLocalizedCardData(cardData);
+			if (!localized) throw new Error('No image URI found');
 
-			const cardFaces =
-				cardData.card_faces && cardData.card_faces.length > 0 ? cardData.card_faces : null;
-			const oracle_text =
-				cardData.oracle_text ||
-				(cardFaces
-					? cardFaces
-							.map((f) =>
-								cardFaces.length > 1 && (f.printed_name || f.name)
-									? `[${f.printed_name || f.name}]\n${f.printed_text || f.oracle_text || ''}`
-									: f.printed_text || f.oracle_text || ''
-							)
-							.filter(Boolean)
-							.join('\n\n')
-					: '') ||
-				currentPrint.oracle_text;
-			const flavor_text =
-				cardData.flavor_text ||
-				(cardFaces
-					? cardFaces
-							.map((f) => f.flavor_text)
-							.filter(Boolean)
-							.join('\n\n')
-					: '') ||
-				currentPrint.flavor_text;
-			const type_line =
-				cardData.printed_type_line ||
-				cardData.type_line ||
-				(cardFaces
-					? cardFaces
-							.map((f) => f.printed_type_line || f.type_line || '')
-							.filter(Boolean)
-							.join(' // ')
-					: '') ||
-				currentPrint.type_line;
-			const printed_name =
-				cardData.printed_name ||
-				(cardFaces ? cardFaces.map((f) => f.printed_name || f.name).join(' // ') : '') ||
-				card.name;
+			const oracle_text = localized.oracle_text || currentPrint.oracle_text;
+			const flavor_text = localized.flavor_text || currentPrint.flavor_text;
+			const type_line = localized.type_line || currentPrint.type_line;
+			const cardFaces = localized.card_faces;
+			const printed_name = localized.printed_name;
 
 			card.selected_language = language;
-			card.localized_id = cardData.id || null;
-			card.localized_tcgplayer_id = cardData.tcgplayer_id || null;
-			card.localized_tcgplayer_etched_id = cardData.tcgplayer_etched_id || null;
-			card.localized_cardmarket_id = cardData.cardmarket_id || null;
-			card.image_uris = { grid: imageUri, normal: imageUri };
+			card.localized_id = localized.localized_id;
+			card.localized_tcgplayer_id = localized.localized_tcgplayer_id;
+			card.localized_tcgplayer_etched_id = localized.localized_tcgplayer_etched_id;
+			card.localized_cardmarket_id = localized.localized_cardmarket_id;
+			card.image_uris = localized.image_uris;
 			card.flavor_text = flavor_text;
 			card.oracle_text = oracle_text;
 			card.type_line = type_line;
@@ -335,7 +207,7 @@
 				if (c.id === card.id) {
 					return {
 						...c,
-						image_uris: { grid: imageUri, normal: imageUri },
+						image_uris: localized.image_uris,
 						selected_language: language,
 						localized_id: card.localized_id,
 						localized_tcgplayer_id: card.localized_tcgplayer_id,

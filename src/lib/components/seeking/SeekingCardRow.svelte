@@ -2028,7 +2028,7 @@
 			min-width: 0 !important;
 			background: var(--color-bg-secondary);
 			border: 1px solid var(--color-border);
-			border-radius: 10px;
+			border-radius: var(--radius-md);
 			padding: 0.42rem 0.45rem;
 			display: flex;
 			flex-direction: column;
@@ -2101,7 +2101,7 @@
 			min-width: 0 !important;
 			background: var(--color-bg-secondary);
 			border: 1px solid var(--color-border);
-			border-radius: 10px;
+			border-radius: var(--radius-md);
 			padding: 0.45rem 0.65rem;
 			display: flex;
 			flex-direction: column;
@@ -2143,23 +2143,14 @@
 			justify-content: flex-start;
 		}
 
-		td[data-label='CardTrader'],
-		td[data-label='TCGPlayer'],
-		td[data-label='EBay'],
-		td[data-label='eBay'],
-		td[data-label='Mana Pool'],
-		td[data-label='Card Kingdom'],
-		td[data-label='CardMarket'],
-		td[data-label='HiMarket'],
-		td[data-label='Hareruya'],
-		td[data-label='Ruten'] {
+		td.vendor-stock-cell {
 			grid-column: span 3;
-			width: 100% !important;
-			max-width: none !important;
-			min-width: 0 !important;
+			width: 100%;
+			max-width: none;
+			min-width: 0;
 			background: var(--color-bg-secondary);
 			border: 1px solid var(--color-border);
-			border-radius: 10px;
+			border-radius: var(--radius-md);
 			padding: 0.42rem 0.55rem;
 			display: flex;
 			flex-direction: column;
@@ -2168,6 +2159,19 @@
 			gap: 0.25rem;
 			box-sizing: border-box;
 			transition: all var(--transition-fast);
+		}
+
+		/* Collapse out-of-stock vendor tiles on mobile so cards stay scannable */
+		td.vendor-stock-cell:not(:has(.text-success)) {
+			display: none;
+		}
+
+		tr:not(.in-stock):not(.condensed)::after {
+			content: 'Out of stock across enabled stores';
+			grid-column: 1 / -1;
+			font-size: 0.74rem;
+			color: var(--color-text-muted);
+			padding: 0.25rem 0.1rem 0;
 		}
 
 		td.vendor-stock-cell.is-best-price,
@@ -2197,16 +2201,7 @@
 		}
 
 		td[data-label='Best Price']::before,
-		td[data-label='CardTrader']::before,
-		td[data-label='TCGPlayer']::before,
-		td[data-label='EBay']::before,
-		td[data-label='eBay']::before,
-		td[data-label='Mana Pool']::before,
-		td[data-label='Card Kingdom']::before,
-		td[data-label='CardMarket']::before,
-		td[data-label='HiMarket']::before,
-		td[data-label='Hareruya']::before,
-		td[data-label='Ruten']::before {
+		td.vendor-stock-cell::before {
 			content: attr(data-label);
 			font-weight: 700;
 			color: var(--color-text-secondary);
