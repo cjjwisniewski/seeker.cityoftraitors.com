@@ -14,6 +14,9 @@ Future agents modifying or adding UI must follow these conventions so new featur
   - **No** cargo-cult `backdrop-filter: blur(...)` glassmorphism over flat solid backgrounds.
   - **No** `9999px` pill soup on nav links, search inputs, or data-table metadata; use crisp machined corners (`4px`–`8px`).
   - **No** rainbow feature-grid icon tiles or loud SaaS pricing gradients.
+  - **No** dark-only `rgba(255, 255, 255, 0.02–0.06)` or `rgba(0, 0, 0, 0.15)` washes — always use `theme.css` surface/border tokens so Light Mode stays crisp.
+  - **No** hardcoded Tailwind hexes (`#ef4444`, `#10b981`, `#22c55e`, `#34d399`, `#f59e0b`, `#a855f7`), neon glow `box-shadow`s, or icon-in-a-box badge spam on section headers and setting rows.
+  - **No** emoji (e.g., `🔥`) inside data-table cells or ledger badges — use concise monospace tags (`Low`, `ATL`, `UNDER CAP`).
 - **Theme Switching**: Driven by `document.documentElement.setAttribute('data-theme', 'light' | 'dark')` (initialized pre-paint in [`static/theme-init.js`](file:///home/cwisniewski/seeker/seeker.cityoftraitors.com/static/theme-init.js), respecting OS `prefers-color-scheme` by default). **Never** hardcode dark-only or light-only surface/text colors where a theme token exists.
 
 ---
@@ -89,7 +92,8 @@ Maintain clear visual hierarchy on table rows (desktop) and card grids (mobile):
 4. **Out of Stock** — Neutral `var(--color-bg-elevated)` surface with `fa-circle-xmark`.
 
 ### Badges, Finishes & Tiers
-- **Finishes**: `Nonfoil` (neutral), `✦ Foil` / `◈ Etched` (`.foil-variant` — etched etherium gold).
+- **Finishes**: `Nonfoil` (never `Non-Foil`), `✦ Foil`, `◈ Etched` (`.foil-variant` — etched etherium gold; never mix `◆` or `✦` on Etched).
+- **Marketplace Casing**: `CardTrader`, `TCGplayer`, `Mana Pool`, `Card Kingdom`, `eBay` (never `EBay`), `HiMarket`, `Hareruya`, `Ruten`, `Cardmarket` (never `CardMarket`).
 - **Condition Micro-Tags**: `4px`/`3px` mono tags (`NM` green, `SP`/`LP` blue, `MP` amber, `HP`/`PO`/`DMG` orange).
 - **Membership Tier Tags** (`global.css`):
   - `Basic`: Neutral secondary plate
