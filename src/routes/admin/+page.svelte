@@ -324,7 +324,7 @@
 			}
 			if (selectedTier === 'None') {
 				closeTierModal(true);
-				await fetchUserTables();
+				await loadUserTables();
 			} else {
 				userTables = userTables.map((u) => {
 					if (u.userId === userToEditTier.userId) {

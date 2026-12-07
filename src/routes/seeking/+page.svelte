@@ -560,8 +560,8 @@
 
 	function handleGlobalKeyDown(event) {
 		if (event.key === 'Escape') {
-			if (openCardMenuKey) {
-				openCardMenuKey = null;
+			if (activeMenuId) {
+				activeMenuId = null;
 			} else if (enlargedCardImage) {
 				enlargedCardImage = null;
 			} else if (showSettingsModal) {
