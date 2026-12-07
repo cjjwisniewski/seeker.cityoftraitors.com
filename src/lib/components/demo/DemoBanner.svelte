@@ -69,7 +69,7 @@
 					<i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
 					<span>
 						{#if resetSuccess}
-							Reset
+							Reset!
 						{:else if confirmReset}
 							Confirm?
 						{:else}

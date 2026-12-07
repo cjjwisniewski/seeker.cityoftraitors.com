@@ -46,8 +46,125 @@ h1 {
 	}
 }
 
+@keyframes scaleIn {
+	from {
+		opacity: 0;
+		transform: scale(0.97);
+	}
+
+	to {
+		opacity: 1;
+		transform: scale(1);
+	}
+}
+
 .fade-in {
 	animation: fadeIn 0.35s ease-out forwards;
+}
+
+/* Shared Condition Micro-Tags */
+.condition-bubble {
+	display: inline-flex;
+	align-items: center;
+	padding: 0.12rem 0.36rem;
+	border-radius: var(--radius-xs);
+	font-family: var(--font-mono);
+	font-size: 0.65rem;
+	font-weight: 700;
+	letter-spacing: 0.04em;
+	line-height: 1.25;
+	text-transform: uppercase;
+	background: var(--color-bg-secondary);
+	color: var(--color-text-secondary);
+	border: 1px solid var(--color-border);
+}
+
+.condition-bubble.cond-nm {
+	background: var(--color-success-bg);
+	color: var(--color-success);
+	border-color: var(--color-success-border);
+}
+
+.condition-bubble.cond-sp,
+.condition-bubble.cond-lp {
+	background: var(--color-primary-alpha);
+	color: var(--color-primary);
+	border-color: var(--color-primary);
+}
+
+.condition-bubble.cond-mp {
+	background: var(--color-warning-bg);
+	color: var(--color-warning);
+	border-color: var(--color-warning-border);
+}
+
+.condition-bubble.cond-hp,
+.condition-bubble.cond-po,
+.condition-bubble.cond-dmg {
+	background: var(--color-error-bg);
+	color: var(--color-error);
+	border-color: var(--color-error-border);
+}
+
+/* Shared Toggle Switch */
+.toggle-switch {
+	position: relative;
+	display: inline-block;
+	width: 44px;
+	height: 24px;
+	flex-shrink: 0;
+}
+
+.toggle-switch input {
+	opacity: 0;
+	width: 0;
+	height: 0;
+}
+
+.toggle-switch .slider {
+	position: absolute;
+	cursor: pointer;
+	inset: 0;
+	background-color: var(--color-bg-secondary);
+	border: 1px solid var(--color-border);
+	transition:
+		background-color var(--transition-fast),
+		border-color var(--transition-fast);
+	border-radius: var(--radius-md);
+}
+
+.toggle-switch .slider::before {
+	position: absolute;
+	content: '';
+	height: 16px;
+	width: 16px;
+	left: 3px;
+	top: 3px;
+	background-color: var(--color-text-secondary);
+	transition:
+		transform var(--transition-fast),
+		background-color var(--transition-fast);
+	border-radius: var(--radius-xs);
+}
+
+.toggle-switch input:checked + .slider {
+	background-color: var(--color-success-bg);
+	border-color: var(--color-success);
+}
+
+.toggle-switch input:checked + .slider::before {
+	transform: translateX(20px);
+	background-color: var(--color-success);
+}
+
+.toggle-switch input:focus-visible + .slider {
+	outline: 2px solid var(--color-primary);
+	outline-offset: 2px;
+}
+
+.toggle-switch input:disabled + .slider {
+	opacity: 0.45;
+	cursor: not-allowed;
 }
 
 /* Custom Scrollbar */

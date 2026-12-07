@@ -59,7 +59,7 @@ export function formatVendorDisplayName(vendor) {
 		tcgplayer: 'TCGPlayer',
 		manapool: 'Mana Pool',
 		cardkingdom: 'Card Kingdom',
-		cardmarket: 'CardMarket',
+		cardmarket: 'Cardmarket',
 		himarket: 'HiMarket',
 		hareruya: 'Hareruya',
 		ebay: 'eBay',
@@ -532,7 +532,7 @@ export function getBestOfferDetails(
 			displayName: 'HiMarket',
 			cents: Math.round(card.himarket_low_price),
 			condition: card.himarket_condition || '',
-			url: sanitizeExternalUrl(card.himarket_url, 'https://himarket.com.hk')
+			url: sanitizeExternalUrl(card.himarket_url, 'https://www.himarket.hk')
 		});
 	}
 	if (
@@ -699,7 +699,7 @@ export function getCardHistoricalBadgeInfo(
 			return {
 				type: isBreakthrough ? 'breakthrough' : 'at-floor',
 				isAtLow: true,
-				label: `🔥 Low ${formatPrice(lowestOffer.minPriceCents)}`,
+				label: `Low ${formatPrice(lowestOffer.minPriceCents)}`,
 				title: titleMsg
 			};
 		}

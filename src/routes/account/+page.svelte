@@ -360,12 +360,11 @@
 							<i class="fa-solid fa-user"></i>
 						</div>
 					{/if}
-					<div class="avatar-status-dot" title="Connected"></div>
 				</div>
 				<div class="profile-title">
 					<div class="username-wrapper">
 						<h1>{user.globalName || user.global_name || user.username || 'User'}</h1>
-						<span class="tier-badge tier-{(user.membershipTier || 'None').toLowerCase()}">
+						<span class="tier-badge tier-{(user.membershipTier || 'Basic').toLowerCase()}">
 							<i
 								class="fa-solid {user.membershipTier === 'Legacy'
 									? 'fa-crown'
@@ -550,6 +549,7 @@
 							<label class="toggle-switch">
 								<input
 									type="checkbox"
+									aria-label="Enable Stock Alerts"
 									checked={stockAlertEnabled}
 									on:change={() => updateSetting('stockAlertEnabled', !stockAlertEnabled)}
 									disabled={isUpdatingSetting}
@@ -573,6 +573,7 @@
 							<label class="toggle-switch">
 								<input
 									type="checkbox"
+									aria-label="Enable Daily Stock Digest"
 									checked={stockDigestEnabled}
 									on:change={() => updateSetting('stockDigestEnabled', !stockDigestEnabled)}
 									disabled={isUpdatingSetting}
@@ -597,6 +598,7 @@
 							<div class="select-wrapper">
 								<select
 									class="custom-select"
+									aria-label="Daily Digest Time"
 									value={stockDigestHourUtc}
 									on:change={(e) => updateSetting('stockDigestHourUtc', parseInt(e.target.value))}
 									disabled={isUpdatingSetting || !stockDigestEnabled}
@@ -625,6 +627,7 @@
 							<label class="toggle-switch">
 								<input
 									type="checkbox"
+									aria-label="Enable Price Drop Alerts"
 									checked={priceDropAlertEnabled}
 									on:change={() => updateSetting('priceDropAlertEnabled', !priceDropAlertEnabled)}
 									disabled={isUpdatingSetting}
@@ -657,6 +660,7 @@
 									max="99"
 									step="1"
 									class="threshold-input"
+									aria-label="Price Drop Threshold Percentage"
 									value={priceDropThreshold}
 									on:change={(e) => {
 										const parsed = parseInt(e.target.value, 10);
@@ -691,6 +695,7 @@
 							<div class="select-wrapper">
 								<select
 									class="custom-select"
+									aria-label="Preferred Card Language"
 									value={preferredLanguage}
 									on:change={(e) => updateSetting('preferredLanguage', e.target.value)}
 									disabled={isUpdatingSetting}
@@ -720,6 +725,7 @@
 							<div class="select-wrapper">
 								<select
 									class="custom-select"
+									aria-label="Preferred Card Finish"
 									value={preferredFinish}
 									on:change={(e) => updateSetting('preferredFinish', e.target.value)}
 									disabled={isUpdatingSetting}
@@ -749,6 +755,7 @@
 							<div class="select-wrapper">
 								<select
 									class="custom-select"
+									aria-label="Minimum Card Condition"
 									value={minCondition}
 									on:change={(e) => updateSetting('minCondition', e.target.value)}
 									disabled={isUpdatingSetting}
@@ -783,14 +790,13 @@
 								</div>
 								<div class="setting-info">
 									<span class="setting-title">CardTrader</span>
-									<span class="setting-desc"
-										>Enable/disable stock checks and price tracking on CardTrader.</span
-									>
+									<span class="setting-desc">Global storefront · USD/EUR · All languages.</span>
 								</div>
 							</div>
 							<label class="toggle-switch">
 								<input
 									type="checkbox"
+									aria-label="Enable CardTrader stock checks"
 									checked={marketplaceCardtraderEnabled}
 									on:change={() =>
 										updateSetting('marketplaceCardtraderEnabled', !marketplaceCardtraderEnabled)}
@@ -807,16 +813,15 @@
 								</div>
 								<div class="setting-info">
 									<div class="label-with-tier">
-										<span class="setting-title">TCGPlayer</span>
+										<span class="setting-title">TCGplayer</span>
 									</div>
-									<span class="setting-desc"
-										>Enable/disable stock checks and price tracking on TCGPlayer.</span
-									>
+									<span class="setting-desc">US storefront · USD · All languages.</span>
 								</div>
 							</div>
 							<label class="toggle-switch">
 								<input
 									type="checkbox"
+									aria-label="Enable TCGplayer stock checks"
 									checked={marketplaceTcgplayerEnabled}
 									on:change={() =>
 										updateSetting('marketplaceTcgplayerEnabled', !marketplaceTcgplayerEnabled)}
@@ -835,14 +840,13 @@
 									<div class="label-with-tier">
 										<span class="setting-title">Mana Pool</span>
 									</div>
-									<span class="setting-desc"
-										>Enable/disable stock checks and price tracking on Mana Pool.</span
-									>
+									<span class="setting-desc">US storefront · USD · All languages.</span>
 								</div>
 							</div>
 							<label class="toggle-switch">
 								<input
 									type="checkbox"
+									aria-label="Enable Mana Pool stock checks"
 									checked={marketplaceManapoolEnabled}
 									on:change={() =>
 										updateSetting('marketplaceManapoolEnabled', !marketplaceManapoolEnabled)}
@@ -870,16 +874,14 @@
 										{/if}
 									</div>
 									<span class="setting-desc"
-										>Enable/disable stock checks and price tracking on eBay. <em
-											>Note: Due to seller-authored listing titles on eBay, automated matching has a
-											higher rate of false positives.</em
-										></span
+										>US storefront · USD (24h cadence). <em>Seller-authored titles have a higher false-positive rate.</em></span
 									>
 								</div>
 							</div>
 							<label class="toggle-switch">
 								<input
 									type="checkbox"
+									aria-label="Enable eBay stock checks"
 									checked={marketplaceEbayEnabled}
 									on:change={() => updateSetting('marketplaceEbayEnabled', !marketplaceEbayEnabled)}
 									disabled={isUpdatingSetting || !isPremiumOrLegacy}
@@ -904,16 +906,15 @@
 										{/if}
 									</div>
 									<span class="setting-desc"
-										>Enable/disable stock checks on Card Kingdom (US). Primarily intended for <strong
-											>English</strong
-										>
-										singles and <strong>Japanese/Phyrexian specialty promos</strong>.</span
+										>US storefront · USD. Primarily <strong>English</strong> singles and
+										<strong>Japanese/Phyrexian specialty promos</strong>.</span
 									>
 								</div>
 							</div>
 							<label class="toggle-switch">
 								<input
 									type="checkbox"
+									aria-label="Enable Card Kingdom stock checks"
 									checked={marketplaceCardkingdomEnabled}
 									on:change={() =>
 										updateSetting('marketplaceCardkingdomEnabled', !marketplaceCardkingdomEnabled)}
@@ -939,16 +940,15 @@
 										{/if}
 									</div>
 									<span class="setting-desc"
-										>Enable/disable stock checks on HiMarket (Hong Kong). Primarily intended for <strong
-											>English</strong
-										>, <strong>Japanese</strong>, and
-										<strong>Chinese (Traditional &amp; Simplified)</strong> printings.</span
+										>Hong Kong · HKD. Primarily <strong>English</strong>, <strong>Japanese</strong>,
+										and <strong>Chinese (Traditional &amp; Simplified)</strong>.</span
 									>
 								</div>
 							</div>
 							<label class="toggle-switch">
 								<input
 									type="checkbox"
+									aria-label="Enable HiMarket stock checks"
 									checked={marketplaceHimarketEnabled}
 									on:change={() =>
 										updateSetting('marketplaceHimarketEnabled', !marketplaceHimarketEnabled)}
@@ -974,16 +974,15 @@
 										{/if}
 									</div>
 									<span class="setting-desc"
-										>Enable/disable stock checks on Hareruya (Japan). Primarily intended for <strong
-											>Japanese</strong
-										>
-										and <strong>English</strong> printings.</span
+										>Japan · JPY. Primarily <strong>Japanese</strong> and <strong>English</strong>
+										printings.</span
 									>
 								</div>
 							</div>
 							<label class="toggle-switch">
 								<input
 									type="checkbox"
+									aria-label="Enable Hareruya stock checks"
 									checked={marketplaceHareruyaEnabled}
 									on:change={() =>
 										updateSetting('marketplaceHareruyaEnabled', !marketplaceHareruyaEnabled)}
@@ -1012,20 +1011,15 @@
 										{/if}
 									</div>
 									<span class="setting-desc"
-										>Enable/disable stock checks on Ruten (Taiwan). Restricted strictly to <strong
-											>Traditional Chinese (ZHT)</strong
-										>
-										and <strong>English (EN)</strong> printings.
-										<em
-											>Note: Due to seller-authored listing titles on Ruten, automated matching has
-											a higher rate of false positives.</em
-										></span
+										>Taiwan · TWD. Strictly <strong>Traditional Chinese (ZHT)</strong> and
+										<strong>English (EN)</strong>. <em>Seller-authored titles have a higher false-positive rate.</em></span
 									>
 								</div>
 							</div>
 							<label class="toggle-switch">
 								<input
 									type="checkbox"
+									aria-label="Enable Ruten stock checks"
 									checked={marketplaceRutenEnabled}
 									on:change={() =>
 										updateSetting('marketplaceRutenEnabled', !marketplaceRutenEnabled)}
@@ -1043,18 +1037,16 @@
 									</div>
 									<div class="setting-info">
 										<div class="label-with-tier">
-											<span class="setting-title">CardMarket</span>
+											<span class="setting-title">Cardmarket</span>
 											<span class="lang-scope-badge">ADMIN ONLY</span>
 										</div>
-										<span class="setting-desc"
-											>Enable/disable stock checks and price tracking on CardMarket (EU). Visible to
-											admins only.</span
-										>
+										<span class="setting-desc">European Union · EUR · Admin-enabled beta.</span>
 									</div>
 								</div>
 								<label class="toggle-switch">
 									<input
 										type="checkbox"
+										aria-label="Enable Cardmarket stock checks"
 										checked={marketplaceCardmarketEnabled}
 										on:change={() =>
 											updateSetting('marketplaceCardmarketEnabled', !marketplaceCardmarketEnabled)}
@@ -1320,8 +1312,8 @@
 	.profile-avatar {
 		width: 72px;
 		height: 72px;
-		border-radius: 50%;
-		border: 2px solid var(--color-border);
+		border-radius: var(--radius-sm);
+		border: 1px solid var(--color-border);
 		box-shadow: var(--shadow-sm);
 		object-fit: cover;
 		background-color: var(--color-bg-secondary);
@@ -1334,17 +1326,6 @@
 		background-color: var(--color-bg-secondary);
 		color: var(--color-text-secondary);
 		font-size: 1.75rem;
-	}
-
-	.avatar-status-dot {
-		position: absolute;
-		bottom: 2px;
-		right: 2px;
-		width: 14px;
-		height: 14px;
-		background-color: var(--color-success);
-		border: 2px solid var(--color-bg-elevated);
-		border-radius: 50%;
 	}
 
 	.profile-title {
@@ -1782,68 +1763,6 @@
 		text-transform: uppercase;
 	}
 
-	/* Toggle Switch Styles */
-	.toggle-switch {
-		position: relative;
-		display: inline-block;
-		width: 48px;
-		height: 26px;
-		flex-shrink: 0;
-	}
-
-	.toggle-switch input {
-		opacity: 0;
-		width: 0;
-		height: 0;
-	}
-
-	.slider {
-		position: absolute;
-		cursor: pointer;
-		top: 0;
-		left: 0;
-		right: 0;
-		bottom: 0;
-		background-color: var(--color-bg-hover, #e2e8f0);
-		transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-		border: 1px solid var(--color-border);
-	}
-
-	.slider:before {
-		position: absolute;
-		content: '';
-		height: 18px;
-		width: 18px;
-		left: 3px;
-		bottom: 3px;
-		background-color: #ffffff;
-		transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-		box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-	}
-
-	input:checked + .slider {
-		background-color: var(--color-success);
-		border-color: var(--color-success);
-		box-shadow: 0 0 8px rgba(34, 197, 94, 0.25);
-	}
-
-	input:checked + .slider:before {
-		transform: translateX(22px);
-	}
-
-	input:disabled + .slider {
-		opacity: 0.45;
-		cursor: not-allowed;
-	}
-
-	.slider.round {
-		border-radius: 999px;
-	}
-
-	.slider.round:before {
-		border-radius: 50%;
-	}
-
 	/* Inputs & Selects */
 	.threshold-input-wrapper {
 		display: inline-flex;
@@ -2004,7 +1923,7 @@
 	.delete-btn:hover:not(:disabled) {
 		background-color: var(--color-error);
 		border-color: var(--color-error);
-		color: #ffffff;
+		color: var(--color-text-on-error);
 	}
 
 	.delete-btn:disabled {
@@ -2109,7 +2028,7 @@
 		justify-content: center;
 		gap: 0.5rem;
 		background: var(--color-error);
-		color: white;
+		color: var(--color-text-on-error);
 		border: 1px solid var(--color-error);
 		padding: 0.65rem 1.25rem;
 		border-radius: var(--radius-sm);
@@ -2121,8 +2040,7 @@
 	}
 
 	.confirm-btn:hover {
-		background-color: #b91c1c;
-		border-color: #b91c1c;
+		opacity: 0.9;
 	}
 
 	.error-message {
@@ -2130,7 +2048,7 @@
 		align-items: center;
 		gap: 0.75rem;
 		color: var(--color-error);
-		background-color: rgba(239, 68, 68, 0.1);
+		background-color: var(--color-error-bg);
 		margin-top: 1rem;
 		padding: 0.9rem 1.2rem;
 		border: 1px solid rgba(239, 68, 68, 0.3);

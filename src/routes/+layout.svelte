@@ -26,7 +26,6 @@
 	// Import global styles
 	import '$lib/styles/theme.css';
 	import '$lib/styles/global.css';
-	import '$lib/styles/components.css';
 
 	// Remove export let data; - Data now comes from the auth store
 
@@ -185,7 +184,7 @@
 								{:else}
 									<!-- Placeholder or default avatar if none exists -->
 									<div class="user-avatar default-avatar">
-										{$auth.user.username.charAt(0).toUpperCase()}
+										{($auth.user.username || 'U').charAt(0).toUpperCase()}
 									</div>
 								{/if}
 								<span class="username">{$auth.user.username}</span>

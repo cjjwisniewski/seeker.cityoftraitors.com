@@ -196,7 +196,7 @@
 					<select
 						id="bulk-min-condition"
 						bind:value={bulkConditionInput}
-						class="modal-input"
+						class="modal-select"
 						disabled={isProcessingBulkAction}
 					>
 						<option value="">Account Default (Clear Override)</option>
@@ -366,9 +366,9 @@
 
 	.bulk-btn.danger,
 	.modal-btn.danger {
-		background: var(--color-error, #ef4444);
-		color: white;
-		border: none;
+		background: var(--color-error);
+		color: var(--color-text-on-error);
+		border: 1px solid var(--color-error);
 	}
 
 	.bulk-btn.secondary {
@@ -484,6 +484,22 @@
 		font-size: 1rem;
 		width: 100%;
 		outline: none;
+	}
+
+	.modal-select {
+		width: 100%;
+		padding: 0.65rem 0.75rem;
+		font-size: 0.95rem;
+		color: var(--color-text-primary);
+		background: var(--color-bg-secondary);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-sm);
+		outline: none;
+		cursor: pointer;
+	}
+
+	.modal-select:focus {
+		border-color: var(--color-primary);
 	}
 
 	.bulk-progress-text {

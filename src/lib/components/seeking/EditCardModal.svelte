@@ -362,7 +362,7 @@
 							{card.set_code.toUpperCase()} #{card.collector_number}
 							• {editLanguageInput.toUpperCase()}
 							• {editFinishInput === 'etched'
-								? '✦ Etched'
+								? '◈ Etched'
 								: editFinishInput === 'foil'
 									? '✦ Foil'
 									: 'Nonfoil'}
@@ -406,7 +406,7 @@
 								disabled={isSavingSettings || !editAvailableFinishes.includes('nonfoil')}
 								on:click={() => (editFinishInput = 'nonfoil')}
 							>
-								Non-Foil
+								Nonfoil
 							</button>
 							<button
 								type="button"
@@ -738,12 +738,12 @@
 
 	.edit-finish-option.active {
 		background: var(--color-primary);
-		color: #fff;
+		color: var(--color-text-on-primary);
 	}
 
 	.edit-finish-option.foil.active {
-		background: #f59e0b;
-		color: #111827;
+		background: var(--color-etherium);
+		color: var(--color-text-on-etherium);
 	}
 
 	.edit-finish-option:disabled {
@@ -758,7 +758,7 @@
 		padding: 0.65rem 0.85rem;
 		border-radius: var(--radius-sm);
 		background: var(--color-primary-alpha);
-		border: 1px solid rgba(77, 136, 229, 0.32);
+		border: 1px solid var(--color-primary);
 		color: var(--color-text-secondary);
 		font-size: 0.8rem;
 		line-height: 1.4;

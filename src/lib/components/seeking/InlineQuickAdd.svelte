@@ -755,7 +755,7 @@
 
 	.quick-popover-close:hover {
 		color: var(--color-text-primary);
-		background: var(--glass-bg);
+		background: var(--color-bg-hover);
 	}
 
 	.quick-controls {

@@ -89,19 +89,18 @@
 			use:focusTrap
 			role="dialog"
 			aria-modal="true"
-			aria-label="Historical Price Intelligence"
+			aria-label="Price History"
 			on:click|stopPropagation
 		>
 			<div class="modal-header">
 				<div class="hist-modal-title-group">
 					<h2>
-						<i class="fa-solid fa-chart-line"></i>
-						Historical Price Intelligence
+						<i class="fa-solid fa-chart-line" aria-hidden="true"></i>
+						Price History
 					</h2>
 					{#if hp}
 						<span class="hist-status-pill" class:calibrated={hp.is_calibrated}>
-							<i class="fa-solid {hp.is_calibrated ? 'fa-shield-halved' : 'fa-hourglass-half'}"></i>
-							{hp.is_calibrated ? 'Verified Baseline' : 'Initial 48h Baseline Sweep'}
+							{hp.is_calibrated ? 'Active' : '48h Initial Sweep'}
 						</span>
 					{/if}
 				</div>
@@ -474,9 +473,9 @@
 	}
 
 	.hist-tier-card {
-		background: rgba(255, 255, 255, 0.03);
+		background: var(--color-bg-secondary);
 		border: 1px solid var(--color-border);
-		border-radius: 10px;
+		border-radius: var(--radius-md);
 		padding: 0.85rem;
 		display: flex;
 		flex-direction: column;
@@ -500,9 +499,11 @@
 	}
 
 	.hist-tier-main-price {
+		font-family: var(--font-mono);
+		font-variant-numeric: tabular-nums;
 		font-size: 1.35rem;
-		font-weight: 800;
-		color: #34d399;
+		font-weight: 700;
+		color: var(--color-success);
 		display: flex;
 		align-items: center;
 		gap: 0.4rem;
@@ -520,7 +521,7 @@
 	.hist-tier-foot {
 		margin-top: 0.25rem;
 		padding-top: 0.35rem;
-		border-top: 1px solid rgba(255, 255, 255, 0.06);
+		border-top: 1px solid var(--color-border);
 		font-size: 0.73rem;
 		color: var(--color-text-muted);
 	}
@@ -580,11 +581,11 @@
 	}
 
 	.legend-item.nm .legend-dot {
-		background: #10b981;
+		background: var(--color-success);
 	}
 
 	.legend-item.pl .legend-dot {
-		background: #f59e0b;
+		background: var(--color-warning);
 	}
 
 	.hist-sparkline-svg {
@@ -603,9 +604,9 @@
 	}
 
 	.hist-vendors-section {
-		background: rgba(255, 255, 255, 0.02);
+		background: var(--color-bg-secondary);
 		border: 1px solid var(--color-border);
-		border-radius: 10px;
+		border-radius: var(--radius-md);
 		padding: 0.75rem 0.9rem;
 		margin-bottom: 0.9rem;
 	}
@@ -630,7 +631,7 @@
 		align-items: center;
 		font-size: 0.82rem;
 		padding: 0.3rem 0;
-		border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+		border-bottom: 1px solid var(--color-border);
 	}
 
 	.hist-vendor-row:last-child {
@@ -658,9 +659,9 @@
 	.hist-empty-box {
 		text-align: center;
 		padding: 1.5rem 1rem;
-		background: rgba(255, 255, 255, 0.02);
+		background: var(--color-bg-secondary);
 		border: 1px dashed var(--color-border);
-		border-radius: 10px;
+		border-radius: var(--radius-md);
 		margin-bottom: 0.9rem;
 	}
 
@@ -683,80 +684,10 @@
 		font-size: 0.75rem;
 		color: var(--color-text-muted);
 		line-height: 1.4;
-		background: rgba(255, 255, 255, 0.02);
-		padding: 0.6rem 0.75rem;
-		border-radius: 8px;
-	}
-
-	.condition-bubble {
-		font-family: var(--font-mono);
-		font-size: 0.58rem;
-		font-weight: 600;
-		padding: 0.05rem 0.28rem;
-		border-radius: 3px;
-		letter-spacing: 0.03em;
-		display: inline-block;
-		vertical-align: middle;
-		line-height: 1.15;
 		background: var(--color-bg-secondary);
-		color: var(--color-text-secondary);
 		border: 1px solid var(--color-border);
-	}
-
-	:global([data-theme='dark']) .condition-bubble {
-		background: rgba(148, 163, 184, 0.16);
-		color: #cbd5e1;
-		border-color: rgba(148, 163, 184, 0.3);
-	}
-
-	.condition-bubble.cond-nm {
-		background: rgba(16, 185, 129, 0.16);
-		color: #065f46;
-		border-color: rgba(5, 150, 105, 0.4);
-	}
-
-	:global([data-theme='dark']) .condition-bubble.cond-nm {
-		color: #34d399;
-		border-color: rgba(16, 185, 129, 0.35);
-	}
-
-	.condition-bubble.cond-sp,
-	.condition-bubble.cond-lp {
-		background: rgba(56, 189, 248, 0.16);
-		color: #0369a1;
-		border-color: rgba(2, 132, 199, 0.4);
-	}
-
-	:global([data-theme='dark']) .condition-bubble.cond-sp,
-	:global([data-theme='dark']) .condition-bubble.cond-lp {
-		color: #38bdf8;
-		border-color: rgba(56, 189, 248, 0.35);
-	}
-
-	.condition-bubble.cond-mp {
-		background: rgba(245, 158, 11, 0.16);
-		color: #92400e;
-		border-color: rgba(217, 119, 6, 0.4);
-	}
-
-	:global([data-theme='dark']) .condition-bubble.cond-mp {
-		color: #fbbf24;
-		border-color: rgba(245, 158, 11, 0.35);
-	}
-
-	.condition-bubble.cond-hp,
-	.condition-bubble.cond-po,
-	.condition-bubble.cond-dmg {
-		background: rgba(249, 115, 22, 0.16);
-		color: #9a3412;
-		border-color: rgba(234, 88, 12, 0.4);
-	}
-
-	:global([data-theme='dark']) .condition-bubble.cond-hp,
-	:global([data-theme='dark']) .condition-bubble.cond-po,
-	:global([data-theme='dark']) .condition-bubble.cond-dmg {
-		color: #fb923c;
-		border-color: rgba(249, 115, 22, 0.35);
+		padding: 0.6rem 0.75rem;
+		border-radius: var(--radius-md);
 	}
 
 	.modal-footer {

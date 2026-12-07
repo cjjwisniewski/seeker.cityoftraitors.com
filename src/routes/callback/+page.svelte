@@ -100,19 +100,19 @@
 		text-align: center;
 	}
 	.error-message {
-		color: var(--color-error, red);
+		color: var(--color-error);
 		margin-top: 1rem;
-		padding: 0.5rem;
-		border: 1px solid var(--color-error, red);
-		border-radius: 4px;
-		background-color: var(--color-bg-error-light, #fdd);
+		padding: 0.65rem 1rem;
+		border: 1px solid var(--color-error-border);
+		border-radius: var(--radius-xs);
+		background-color: var(--color-error-bg);
 	}
 	.spinner {
-		border: 4px solid rgba(0, 0, 0, 0.1);
+		border: 4px solid var(--color-border);
 		width: 36px;
 		height: 36px;
 		border-radius: 50%;
-		border-left-color: var(--color-primary, blue);
+		border-left-color: var(--color-primary);
 		margin-top: 1rem;
 		animation: spin 1s ease infinite;
 	}

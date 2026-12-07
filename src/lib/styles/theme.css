@@ -1,4 +1,5 @@
-:root {
+:root,
+[data-theme='light'] {
 	/* Esper Etherium — Light ("Mineral Platinum & Etched Steel") */
 	--color-bg-primary: #f3f5f8;
 	--color-bg-secondary: #eaeef4;
@@ -11,6 +12,7 @@
 	--color-text-muted: #647085;
 	--color-text-on-primary: #ffffff;
 	--color-text-on-etherium: #ffffff;
+	--color-text-on-success: #ffffff;
 	--color-text-on-warning: #ffffff;
 	--color-text-on-error: #ffffff;
 
@@ -24,12 +26,11 @@
 	--shadow-md: 0 4px 12px rgba(17, 22, 34, 0.07), 0 1px 3px rgba(17, 22, 34, 0.05);
 	--shadow-lg: 0 12px 28px rgba(17, 22, 34, 0.12), 0 2px 6px rgba(17, 22, 34, 0.06);
 
-	/* Layout & Radii (Shared Seeker x Lattice geometry) */
+	/* Layout & Radii (3-token shape scale: 4px / 6px / 8px) */
 	--nav-height: 58px;
 	--radius-xs: 4px;
 	--radius-sm: 6px;
 	--radius-md: 8px;
-	--radius-lg: 10px;
 
 	/* Esper Cobalt primary + Etched Etherium accent */
 	--color-primary: #1d4f91;
@@ -45,11 +46,11 @@
 	--color-error: #c92a2a;
 	--color-error-bg: rgba(201, 42, 42, 0.09);
 	--color-error-border: rgba(201, 42, 42, 0.32);
-	--color-bg-error-light: rgba(201, 42, 42, 0.09);
-	--color-danger: #c92a2a;
 	--color-success: #16794c;
 	--color-success-bg: rgba(22, 121, 76, 0.1);
 	--color-success-border: rgba(22, 121, 76, 0.32);
+	--color-success-tint: rgba(22, 121, 76, 0.045);
+	--color-success-tint-strong: rgba(22, 121, 76, 0.085);
 	--color-warning: #b4690e;
 	--color-warning-bg: rgba(180, 105, 14, 0.1);
 	--color-warning-border: rgba(180, 105, 14, 0.34);
@@ -62,15 +63,9 @@
 		'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono',
 		monospace;
 
-	/* Faint machined diamond lattice backdrop (shared Seeker x Lattice motif, echoing City of Traitors) */
+	/* Shared City of Traitors suite diamond lattice backdrop */
 	--lattice-bg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cpath d='M32 0L64 32L32 64L0 32Z' fill='none' stroke='rgba(29,79,145,0.065)' stroke-width='1'/%3E%3C/svg%3E");
 	--lattice-size: 64px;
-
-	/* Solid elevated surface aliases (replaces legacy cargo-cult glassmorphism) */
-	--glass-bg: #ffffff;
-	--glass-border: #d4dce7;
-	--glass-shadow: 0 1px 3px rgba(17, 22, 34, 0.06);
-	--backdrop-blur: 0px;
 
 	/* Motion */
 	--transition-fast: 0.14s ease;
@@ -79,56 +74,6 @@
 
 	/* Set icon filter */
 	--set-icon-filter: none;
-}
-
-[data-theme='light'] {
-	--set-icon-filter: none;
-	--color-bg-primary: #f3f5f8;
-	--color-bg-secondary: #eaeef4;
-	--color-bg-elevated: #ffffff;
-	--color-bg-hover: #e4eaf3;
-
-	--color-text-primary: #111622;
-	--color-text-secondary: #475266;
-	--color-text-muted: #647085;
-	--color-text-on-primary: #ffffff;
-	--color-text-on-etherium: #ffffff;
-	--color-text-on-warning: #ffffff;
-	--color-text-on-error: #ffffff;
-
-	--color-border: #d4dce7;
-	--color-border-light: #e2e8f0;
-	--color-border-hover: #b2bfd2;
-
-	--shadow-sm: 0 1px 2px rgba(17, 22, 34, 0.05);
-	--shadow-md: 0 4px 12px rgba(17, 22, 34, 0.07), 0 1px 3px rgba(17, 22, 34, 0.05);
-	--shadow-lg: 0 12px 28px rgba(17, 22, 34, 0.12), 0 2px 6px rgba(17, 22, 34, 0.06);
-
-	--color-primary: #1d4f91;
-	--color-primary-dark: #163d73;
-	--color-primary-alpha: rgba(29, 79, 145, 0.12);
-	--color-accent: #2d6bc4;
-	--color-etherium: #9a7328;
-	--color-etherium-bg: rgba(154, 115, 40, 0.1);
-	--color-etherium-border: rgba(154, 115, 40, 0.34);
-	--color-disabled: #94a0b4;
-
-	--color-error: #c92a2a;
-	--color-error-bg: rgba(201, 42, 42, 0.09);
-	--color-error-border: rgba(201, 42, 42, 0.32);
-	--color-bg-error-light: rgba(201, 42, 42, 0.09);
-	--color-danger: #c92a2a;
-	--color-success: #16794c;
-	--color-success-bg: rgba(22, 121, 76, 0.1);
-	--color-success-border: rgba(22, 121, 76, 0.32);
-	--color-warning: #b4690e;
-	--color-warning-bg: rgba(180, 105, 14, 0.1);
-	--color-warning-border: rgba(180, 105, 14, 0.34);
-
-	--lattice-bg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cpath d='M32 0L64 32L32 64L0 32Z' fill='none' stroke='rgba(29,79,145,0.065)' stroke-width='1'/%3E%3C/svg%3E");
-	--glass-bg: #ffffff;
-	--glass-border: #d4dce7;
-	--glass-shadow: 0 1px 3px rgba(17, 22, 34, 0.06);
 }
 
 [data-theme='dark'] {
@@ -143,6 +88,7 @@
 	--color-text-muted: #72829c;
 	--color-text-on-primary: #ffffff;
 	--color-text-on-etherium: #0b0f17;
+	--color-text-on-success: #0b0f17;
 	--color-text-on-warning: #0b0f17;
 	--color-text-on-error: #0b0f17;
 
@@ -166,19 +112,16 @@
 	--color-error: #f06565;
 	--color-error-bg: rgba(240, 101, 101, 0.13);
 	--color-error-border: rgba(240, 101, 101, 0.36);
-	--color-bg-error-light: rgba(240, 101, 101, 0.13);
-	--color-danger: #f06565;
 	--color-success: #34c77b;
 	--color-success-bg: rgba(52, 199, 123, 0.13);
 	--color-success-border: rgba(52, 199, 123, 0.36);
+	--color-success-tint: rgba(52, 199, 123, 0.06);
+	--color-success-tint-strong: rgba(52, 199, 123, 0.11);
 	--color-warning: #e5a93c;
 	--color-warning-bg: rgba(229, 169, 60, 0.13);
 	--color-warning-border: rgba(229, 169, 60, 0.36);
 
 	--lattice-bg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cpath d='M32 0L64 32L32 64L0 32Z' fill='none' stroke='rgba(77,136,229,0.085)' stroke-width='1'/%3E%3C/svg%3E");
-	--glass-bg: #171f2e;
-	--glass-border: #253044;
-	--glass-shadow: 0 2px 8px rgba(0, 0, 0, 0.34);
 
 	--set-icon-filter: invert(0.9);
 }

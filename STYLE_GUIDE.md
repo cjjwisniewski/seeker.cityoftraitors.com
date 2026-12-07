@@ -9,14 +9,16 @@ Future agents modifying or adding UI must follow these conventions so new featur
 ## 1. Visual Identity & Core Principles
 
 - **Inspiration**: Precision artifact-smithing (*Tezzeret the Seeker* blue-steel & etherium filigree × *Mycosynth Lattice* machined geometric latticework) translated into a restrained, high-density collector's ledger.
-- **No Template Clutter**:
-  - **No** `background-clip: text` gradient headings.
-  - **No** cargo-cult `backdrop-filter: blur(...)` glassmorphism over flat solid backgrounds.
-  - **No** `9999px` pill soup on nav links, search inputs, or data-table metadata; use crisp machined corners (`4px`–`8px`).
-  - **No** rainbow feature-grid icon tiles or loud SaaS pricing gradients.
+- **No Template Clutter & Material Discipline**:
+  - **Keep Intentional Suite Identity**: Preserve the `64px` `--lattice-bg` diamond grid (shared through-line across `cityoftraitors.com`, Seeker, and Lattice) and the `{C}`-in-a-loupe `Logo.svelte` mark.
+  - **Tonal Surface Hierarchy**: Use explicit surface steps (`--color-bg-primary` canvas → `--color-bg-elevated` cards/tables → `--color-bg-secondary` recessed headers/inputs → `--color-bg-hover` state layer) with `1px` `--color-border` hairlines.
+  - **No** `background-clip: text` gradient headings, **no** `backdrop-filter: blur(...)` glassmorphism, and **no** `9999px` pill soup on nav links, inputs, or metadata.
+  - **No** rainbow feature-grid icon tiles, SaaS pricing gradients, or corner HUD reticles on marketing/OG graphics.
   - **No** dark-only `rgba(255, 255, 255, 0.02–0.06)` or `rgba(0, 0, 0, 0.15)` washes — always use `theme.css` surface/border tokens so Light Mode stays crisp.
-  - **No** hardcoded Tailwind hexes (`#ef4444`, `#10b981`, `#22c55e`, `#34d399`, `#f59e0b`, `#a855f7`), neon glow `box-shadow`s, or icon-in-a-box badge spam on section headers and setting rows.
+  - **No** hardcoded Tailwind hexes (`#ef4444`, `#10b981`, `#22c55e`, `#34d399`, `#f59e0b`, `#a855f7`), neon glow `box-shadow`s, `shake`/`pulse` button animations, or icon-in-a-box badge spam on section headers and setting rows.
   - **No** emoji (e.g., `🔥`) inside data-table cells or ledger badges — use concise monospace tags (`Low`, `ATL`, `UNDER CAP`).
+  - **Strict Color-Role Pairing**: Every solid status/brand fill (`primary`, `etherium`, `success`, `warning`, `error`) must pair with its corresponding `--color-text-on-*` ink token (never hardcoded `white`).
+  - **Consistent Shape Scale (3 Tokens)**: Use `--radius-xs` (`4px` chips/inputs/avatars), `--radius-sm` (`6px` buttons/nav), and `--radius-md` (`8px` cards/tables/modals). Do not mix `50%` circular avatars with square `4px` navbar avatars.
 - **Theme Switching**: Driven by `document.documentElement.setAttribute('data-theme', 'light' | 'dark')` (initialized pre-paint in [`static/theme-init.js`](file:///home/cwisniewski/seeker/seeker.cityoftraitors.com/static/theme-init.js), respecting OS `prefers-color-scheme` by default). **Never** hardcode dark-only or light-only surface/text colors where a theme token exists.
 
 ---

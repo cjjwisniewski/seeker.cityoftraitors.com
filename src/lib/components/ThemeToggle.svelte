@@ -22,7 +22,6 @@
 			title="Set theme to {label}"
 		>
 			<i class={icon} aria-hidden="true"></i>
-			<!-- <span class="theme-label">{label}</span> -->
 		</button>
 	{/each}
 </div>
@@ -60,12 +59,6 @@
 	.theme-option i {
 		width: 1em;
 		text-align: center;
-	}
-
-	/* Hide label by default, can be shown if needed */
-	.theme-label {
-		display: none;
-		margin-left: 0.5rem;
 	}
 
 	.theme-option:hover:not(.active) {

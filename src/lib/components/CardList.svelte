@@ -820,7 +820,7 @@
 								{/if}
 								{#if currentPrices?.usd_etched}
 									<span class="price-pill foil-price" title="Estimated Etched Market Price">
-										<span class="finish-glyph" aria-hidden="true">◆</span>
+										<span class="finish-glyph" aria-hidden="true">◈</span>
 										<span>Etched {formatCardPrice(currentPrices.usd_etched)}</span>
 									</span>
 								{/if}
@@ -1270,7 +1270,7 @@
 	.rarity-badge.uncommon {
 		background: var(--color-primary-alpha);
 		color: var(--color-primary);
-		border: 1px solid rgba(77, 136, 229, 0.3);
+		border: 1px solid var(--color-primary);
 	}
 	.rarity-badge.common {
 		background: var(--color-bg-secondary);
@@ -1623,39 +1623,19 @@
 	.add-to-seeking-btn.error {
 		background: var(--color-error);
 		border-color: var(--color-error);
-		animation: shake 0.5s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+		color: var(--color-text-on-error);
 	}
 
 	.add-to-seeking-btn.success {
 		background: var(--color-success);
 		border-color: var(--color-success);
-		animation: pulse 1.5s ease-in-out;
+		color: var(--color-text-on-success);
 	}
 
 	.add-to-seeking-btn.exists {
 		background: var(--color-warning);
 		border-color: var(--color-warning);
-		animation: pulse 1.5s ease-in-out;
-	}
-
-	@keyframes shake {
-		10%,
-		90% {
-			transform: translate3d(-1px, 0, 0);
-		}
-		20%,
-		80% {
-			transform: translate3d(2px, 0, 0);
-		}
-		30%,
-		50%,
-		70% {
-			transform: translate3d(-4px, 0, 0);
-		}
-		40%,
-		60% {
-			transform: translate3d(4px, 0, 0);
-		}
+		color: var(--color-text-on-warning);
 	}
 
 	@keyframes pulse {

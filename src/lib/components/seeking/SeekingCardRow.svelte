@@ -750,7 +750,7 @@
 
 		{#if showEbay}
 			<td
-				data-label="EBay"
+				data-label="eBay"
 				class="vendor-stock-cell col-vendor"
 				class:is-best-price={isBestVendor('ebay')}
 			>
@@ -1150,23 +1150,23 @@
 
 	@media (min-width: 769px) {
 		tr.in-stock:not(.selected) td {
-			background-color: rgba(22, 121, 76, 0.045);
+			background-color: var(--color-success-tint);
 		}
 
 		tr.in-stock:not(.selected):hover td {
-			background-color: rgba(22, 121, 76, 0.09);
+			background-color: var(--color-success-tint-strong);
 		}
 
 		tr.in-stock:not(.selected) {
-			box-shadow: inset 3px 0 0 rgba(22, 121, 76, 0.45);
+			box-shadow: inset 3px 0 0 var(--color-success-border);
 		}
 
 		tr.under-cap:not(.selected) td {
-			background-color: rgba(22, 121, 76, 0.075);
+			background-color: var(--color-success-tint-strong);
 		}
 
 		tr.under-cap:not(.selected):hover td {
-			background-color: rgba(22, 121, 76, 0.12);
+			background-color: var(--color-success-bg);
 		}
 
 		tr.under-cap:not(.selected) {
@@ -1186,27 +1186,27 @@
 
 		tr.in-stock:not(.selected) td.col-card {
 			background:
-				linear-gradient(0deg, rgba(22, 121, 76, 0.045), rgba(22, 121, 76, 0.045)),
+				linear-gradient(0deg, var(--color-success-tint), var(--color-success-tint)),
 				var(--color-bg-elevated);
-			box-shadow: inset 3px 0 0 rgba(22, 121, 76, 0.45);
+			box-shadow: inset 3px 0 0 var(--color-success-border);
 		}
 
 		tr.in-stock:not(.selected):hover td.col-card {
 			background:
-				linear-gradient(0deg, rgba(22, 121, 76, 0.09), rgba(22, 121, 76, 0.09)),
+				linear-gradient(0deg, var(--color-success-tint-strong), var(--color-success-tint-strong)),
 				var(--color-bg-elevated);
 		}
 
 		tr.under-cap:not(.selected) td.col-card {
 			background:
-				linear-gradient(0deg, rgba(22, 121, 76, 0.075), rgba(22, 121, 76, 0.075)),
+				linear-gradient(0deg, var(--color-success-tint-strong), var(--color-success-tint-strong)),
 				var(--color-bg-elevated);
 			box-shadow: inset 3px 0 0 var(--color-success);
 		}
 
 		tr.under-cap:not(.selected):hover td.col-card {
 			background:
-				linear-gradient(0deg, rgba(22, 121, 76, 0.12), rgba(22, 121, 76, 0.12)),
+				linear-gradient(0deg, var(--color-success-bg), var(--color-success-bg)),
 				var(--color-bg-elevated);
 		}
 
@@ -1333,10 +1333,16 @@
 		background: transparent;
 		border: 1px dashed var(--color-border-hover);
 		font-weight: 500;
-		opacity: 0.42;
+		opacity: 0;
+		transition:
+			opacity var(--transition-fast),
+			color var(--transition-fast),
+			border-color var(--transition-fast),
+			background-color var(--transition-fast);
 	}
 
 	tr:hover .cap-badge.quick-add-pill,
+	tr:focus-within .cap-badge.quick-add-pill,
 	.cap-badge.quick-add-pill:hover,
 	.cap-badge.quick-add-pill:focus-visible {
 		opacity: 1;
@@ -1637,77 +1643,6 @@
 		user-select: none;
 	}
 
-	.condition-bubble {
-		font-family: var(--font-mono);
-		font-size: 0.58rem;
-		font-weight: 600;
-		padding: 0.05rem 0.28rem;
-		border-radius: 3px;
-		letter-spacing: 0.03em;
-		display: inline-block;
-		vertical-align: middle;
-		line-height: 1.15;
-		background: var(--color-bg-secondary);
-		color: var(--color-text-secondary);
-		border: 1px solid var(--color-border);
-	}
-
-	:global([data-theme='dark']) .condition-bubble {
-		background: rgba(148, 163, 184, 0.16);
-		color: #cbd5e1;
-		border-color: rgba(148, 163, 184, 0.3);
-	}
-
-	.condition-bubble.cond-nm {
-		background: rgba(16, 185, 129, 0.16);
-		color: #065f46;
-		border-color: rgba(5, 150, 105, 0.4);
-	}
-
-	:global([data-theme='dark']) .condition-bubble.cond-nm {
-		color: #34d399;
-		border-color: rgba(16, 185, 129, 0.35);
-	}
-
-	.condition-bubble.cond-sp,
-	.condition-bubble.cond-lp {
-		background: rgba(56, 189, 248, 0.16);
-		color: #0369a1;
-		border-color: rgba(2, 132, 199, 0.4);
-	}
-
-	:global([data-theme='dark']) .condition-bubble.cond-sp,
-	:global([data-theme='dark']) .condition-bubble.cond-lp {
-		color: #38bdf8;
-		border-color: rgba(56, 189, 248, 0.35);
-	}
-
-	.condition-bubble.cond-mp {
-		background: rgba(245, 158, 11, 0.16);
-		color: #92400e;
-		border-color: rgba(217, 119, 6, 0.4);
-	}
-
-	:global([data-theme='dark']) .condition-bubble.cond-mp {
-		color: #fbbf24;
-		border-color: rgba(245, 158, 11, 0.35);
-	}
-
-	.condition-bubble.cond-hp,
-	.condition-bubble.cond-po,
-	.condition-bubble.cond-dmg {
-		background: rgba(249, 115, 22, 0.16);
-		color: #9a3412;
-		border-color: rgba(234, 88, 12, 0.4);
-	}
-
-	:global([data-theme='dark']) .condition-bubble.cond-hp,
-	:global([data-theme='dark']) .condition-bubble.cond-po,
-	:global([data-theme='dark']) .condition-bubble.cond-dmg {
-		color: #fb923c;
-		border-color: rgba(249, 115, 22, 0.35);
-	}
-
 	.best-offer-wrap {
 		position: relative;
 		display: inline-flex;
@@ -1944,12 +1879,12 @@
 	}
 
 	.dropdown-item.text-error {
-		color: var(--color-error, #ef4444);
+		color: var(--color-error);
 	}
 
 	.dropdown-item.text-error:hover:not(:disabled) {
-		background-color: var(--color-error, #ef4444);
-		color: white;
+		background-color: var(--color-error);
+		color: var(--color-text-on-error);
 	}
 
 	.text-muted {
@@ -1957,11 +1892,11 @@
 	}
 
 	:global(.text-danger) {
-		color: var(--color-error, #ef4444);
+		color: var(--color-error);
 	}
 
 	:global(.text-success) {
-		color: var(--color-success, #10b981);
+		color: var(--color-success);
 	}
 
 	@media (max-width: 768px) {
@@ -2237,19 +2172,18 @@
 
 		td.vendor-stock-cell.is-best-price,
 		td.vendor-stock-cell:has(.best-price) {
-			border-color: rgba(16, 185, 129, 0.7) !important;
-			background: rgba(16, 185, 129, 0.14) !important;
-			box-shadow: 0 0 12px rgba(16, 185, 129, 0.18);
+			border-color: var(--color-success) !important;
+			background: var(--color-success-bg) !important;
 		}
 
 		td.vendor-stock-cell.is-best-price::before,
 		td.vendor-stock-cell:has(.best-price)::before {
-			color: #10b981 !important;
+			color: var(--color-success) !important;
 		}
 
 		td.vendor-stock-cell.is-best-price .price-text,
 		td.vendor-stock-cell:has(.best-price) .price-text {
-			color: #10b981;
+			color: var(--color-success);
 			font-weight: 700;
 		}
 

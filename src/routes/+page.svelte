@@ -31,34 +31,15 @@
 				</p>
 			{/if}
 			<CardSearchForm on:search={handleSearch} />
+			{#if !hasSearched}
+				<p class="hero-coverage">
+					Monitors 9 US, EU, JP, HK &amp; TW storefronts for exact printings, finishes, and
+					languages with Discord DM alerts.
+				</p>
+			{/if}
 		</div>
 
 		{#if !hasSearched}
-			<div class="spec-grid">
-				<div class="spec-cell">
-					<h3>
-						<span class="spec-diamond" aria-hidden="true">&#9670;</span> Set, Finish &amp; Language
-					</h3>
-					<p>
-						Pin down exact printings, foils, etched variants, condition floors, and max price caps.
-					</p>
-				</div>
-				<div class="spec-cell">
-					<h3>
-						<span class="spec-diamond" aria-hidden="true">&#9670;</span> Global Store Coverage
-					</h3>
-					<p>
-						Automated sweeps across US, European, Japanese, Hong Kong, and Taiwanese marketplaces.
-					</p>
-				</div>
-				<div class="spec-cell">
-					<h3>
-						<span class="spec-diamond" aria-hidden="true">&#9670;</span> Discord Restock Alerts
-					</h3>
-					<p>Direct messages with buy links, price-drop alerts, and historical floor context.</p>
-				</div>
-			</div>
-
 			{#if !$auth.isAuthenticated}
 				<div class="action-bar">
 					<div class="action-bar-copy">
@@ -147,47 +128,11 @@
 		line-height: 1.5;
 	}
 
-	.spec-grid {
-		display: grid;
-		grid-template-columns: repeat(3, 1fr);
-		background: var(--color-bg-elevated);
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-md);
-		text-align: left;
-		overflow: hidden;
-		box-shadow: var(--shadow-sm);
-	}
-
-	.spec-cell {
-		padding: 1.15rem 1.25rem;
-		display: flex;
-		flex-direction: column;
-		gap: 0.4rem;
-	}
-
-	.spec-cell + .spec-cell {
-		border-left: 1px solid var(--color-border);
-	}
-
-	.spec-diamond {
-		color: var(--color-etherium);
-		font-size: 0.65rem;
-		margin-right: 0.35rem;
-		vertical-align: 0.1em;
-	}
-
-	.spec-cell h3 {
-		margin: 0;
-		font-size: 0.94rem;
-		font-weight: 700;
-		color: var(--color-text-primary);
-	}
-
-	.spec-cell p {
-		margin: 0;
-		font-size: 0.84rem;
-		color: var(--color-text-secondary);
-		line-height: 1.5;
+	.hero-coverage {
+		margin: 0.25rem 0 0;
+		font-size: 0.82rem;
+		color: var(--color-text-muted);
+		line-height: 1.45;
 	}
 
 	.action-bar {
@@ -274,15 +219,6 @@
 	@media (max-width: 768px) {
 		.home-container {
 			padding: 1.5rem 1rem 2.25rem;
-		}
-
-		.spec-grid {
-			grid-template-columns: 1fr;
-		}
-
-		.spec-cell + .spec-cell {
-			border-left: none;
-			border-top: 1px solid var(--color-border);
 		}
 	}
 
