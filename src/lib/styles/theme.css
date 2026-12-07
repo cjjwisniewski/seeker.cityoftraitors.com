@@ -56,6 +56,9 @@
 	--color-warning: #b4690e;
 	--color-warning-bg: rgba(180, 105, 14, 0.1);
 	--color-warning-border: rgba(180, 105, 14, 0.34);
+	--color-mythic: #b84214;
+	--color-mythic-bg: rgba(184, 66, 20, 0.11);
+	--color-mythic-border: rgba(184, 66, 20, 0.34);
 
 	/* Typography (Self-hosted IBM Plex Sans + Mono) */
 	--font-family:
@@ -126,6 +129,9 @@
 	--color-warning: #e5a93c;
 	--color-warning-bg: rgba(229, 169, 60, 0.13);
 	--color-warning-border: rgba(229, 169, 60, 0.36);
+	--color-mythic: #f07b42;
+	--color-mythic-bg: rgba(240, 123, 66, 0.14);
+	--color-mythic-border: rgba(240, 123, 66, 0.36);
 
 	--lattice-bg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cpath d='M32 0L64 32L32 64L0 32Z' fill='none' stroke='rgba(77,136,229,0.085)' stroke-width='1'/%3E%3C/svg%3E");
 

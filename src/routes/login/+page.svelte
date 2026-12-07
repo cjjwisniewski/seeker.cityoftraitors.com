@@ -4,6 +4,7 @@
 	import { page } from '$app/stores';
 	import { auth } from '$lib/stores/auth'; // Import the auth store
 	import Logo from '$lib/components/Logo.svelte'; // Import Logo component
+	import Icon from '$lib/components/Icon.svelte';
 
 	// Remove redirectTo logic - it's handled by auth store now
 	let errorMessage = '';
@@ -79,7 +80,7 @@
 		{/if}
 
 		<button on:click={() => auth.login()} class="login-button">
-			<i class="fa-brands fa-discord" aria-hidden="true"></i>
+			<Icon name="discord" />
 			Login with Discord
 		</button>
 
@@ -93,11 +94,11 @@
 				goto('/seeking');
 			}}
 		>
-			<i class="fa-solid fa-flask" aria-hidden="true"></i>
+			<Icon name="flask" />
 			Try Interactive Demo
 		</button>
 		<p class="demo-hint">
-			Browse 12 curated cards across 8 marketplaces in demo mode, test live Scryfall search/import,
+			Browse 12 sample cards across 8 marketplaces in demo mode, test live Scryfall search/import,
 			and preview Discord alerts locally.
 		</p>
 	</div>
@@ -125,7 +126,6 @@
 		width: 100%;
 		margin-bottom: 2rem;
 		border: 1px solid var(--color-border);
-		border-top: 2px solid var(--color-primary);
 	}
 
 	.login-logo {
@@ -172,8 +172,8 @@
 		background-color: #4752c4;
 	}
 
-	.login-button i {
-		font-size: 1.1rem;
+	.login-button :global(.cot-icon) {
+		font-size: 1.15rem;
 	}
 
 	.error {
@@ -249,10 +249,6 @@
 
 		.login-box {
 			padding: 1.5rem 1.15rem;
-		}
-
-		.login-box h2 {
-			font-size: 1.45rem;
 		}
 
 		.demo-button {

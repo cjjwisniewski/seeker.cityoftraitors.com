@@ -16,11 +16,12 @@
 		getSetIconCode
 	} from '$lib/utils/seekingUtils';
 	import { languageNames } from '$lib/utils/languageUtils';
+	import Icon from '$lib/components/Icon.svelte';
 
 	export let show = false;
 	export let cards = [];
 	export let setCodeToNameMap = {};
-	export let isPremiumOrLegacy = false;
+	export const isPremiumOrLegacy = false;
 	export let membershipTier = 'Basic';
 	export let preferredFinish = 'nonfoil';
 	export let preferredLanguage = 'en';
@@ -751,6 +752,7 @@
 	<!-- svelte-ignore a11y-click-events-have-key-events -->
 	<!-- svelte-ignore a11y-no-static-element-interactions -->
 	<div class="overlay-backdrop" on:click={handleClose}>
+		<!-- svelte-ignore a11y-no-noninteractive-element-interactions -->
 		<div
 			class="modal-content import-modal-content"
 			use:focusTrap
@@ -762,7 +764,7 @@
 			<div class="modal-header">
 				<div class="import-modal-title-group">
 					<h2>
-						<i class="fa-solid fa-file-import"></i>
+						<Icon name="file-import" />
 						{importStep === 'input' ? 'Import Decklist' : importedDeckName || 'Confirm Import'}
 					</h2>
 					{#if importStep === 'preview'}
@@ -779,14 +781,14 @@
 					on:click={handleClose}
 					disabled={isResolvingImport || isImportingCards}
 				>
-					<i class="fa-solid fa-times"></i>
+					<Icon name="x" />
 				</button>
 			</div>
 
 			<div class="modal-body import-modal-body">
 				{#if importError}
 					<div class="import-alert error">
-						<i class="fa-solid fa-circle-exclamation"></i>
+						<Icon name="alert-circle" />
 						<span>{importError}</span>
 					</div>
 				{/if}
@@ -803,7 +805,7 @@
 							}}
 							disabled={isResolvingImport}
 						>
-							<i class="fa-solid fa-link"></i>
+							<Icon name="link" />
 							Moxfield URL
 						</button>
 						<button
@@ -816,7 +818,7 @@
 							}}
 							disabled={isResolvingImport}
 						>
-							<i class="fa-solid fa-paste"></i>
+							<Icon name="clipboard" />
 							Text / Clipboard
 						</button>
 					</div>
@@ -825,7 +827,7 @@
 						<div class="settings-group">
 							{#if $auth.isDemo}
 								<div class="demo-moxfield-notice">
-									<i class="fa-solid fa-shield-halved"></i>
+									<Icon name="shield-halved" />
 									<div>
 										<strong>Demo Sample Decks</strong>
 										<span
@@ -849,7 +851,7 @@
 												<span>{preset.subtitle}</span>
 											</div>
 											<span class="sample-deck-cta">
-												Load Deck <i class="fa-solid fa-arrow-right"></i>
+												Load Deck <Icon name="arrow-right" />
 											</span>
 										</button>
 									{/each}
@@ -943,7 +945,7 @@
 
 					{#if isResolvingImport && importResolveStatus}
 						<div class="import-status-banner">
-							<i class="fa-solid fa-circle-notch fa-spin"></i>
+							<Icon name="loader" spin />
 							<span>{importResolveStatus}</span>
 						</div>
 					{/if}
@@ -993,7 +995,7 @@
 							class="import-slot-notice"
 							class:warning={remainingSlots === 0 || selectedImportCards.length >= remainingSlots}
 						>
-							<i class="fa-solid fa-circle-info"></i>
+							<Icon name="info" />
 							<span>
 								{membershipTier} Tier: <strong>{cards.length} / {tierLimit}</strong> slots used ({remainingSlots}
 								remaining).
@@ -1126,7 +1128,7 @@
 						}}
 						disabled={isImportingCards}
 					>
-						<i class="fa-solid fa-arrow-left"></i> Back
+						<Icon name="arrow-left" /> Back
 					</button>
 					<button
 						type="button"
@@ -1137,7 +1139,7 @@
 							(isCapped && remainingSlots === 0)}
 					>
 						{#if isImportingCards}
-							<i class="fa-solid fa-circle-notch fa-spin"></i> Importing...
+							<Icon name="loader" spin /> Importing...
 						{:else}
 							Import {isCapped
 								? Math.min(selectedImportCards.length, remainingSlots)
@@ -1165,9 +1167,9 @@
 							disabled={isResolvingImport}
 						>
 							{#if isResolvingImport}
-								<i class="fa-solid fa-circle-notch fa-spin"></i> Resolving...
+								<Icon name="loader" spin /> Resolving...
 							{:else}
-								Preview Cards <i class="fa-solid fa-arrow-right"></i>
+								Preview Cards <Icon name="arrow-right" />
 							{/if}
 						</button>
 					{/if}
@@ -1288,7 +1290,7 @@
 		justify-content: center;
 		gap: 0.45rem;
 		padding: 0.55rem 0.75rem;
-		border-radius: 7px;
+		border-radius: var(--radius-sm);
 		border: none;
 		background: transparent;
 		color: var(--color-text-secondary);
@@ -1300,8 +1302,8 @@
 
 	.import-tab-btn.active {
 		background: var(--color-primary);
-		color: #fff;
-		box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+		color: var(--color-text-on-primary);
+		box-shadow: var(--shadow-sm);
 	}
 
 	.settings-group {
@@ -1326,7 +1328,7 @@
 		width: 100%;
 		box-sizing: border-box;
 		padding: 0.7rem 0.85rem;
-		border-radius: 8px;
+		border-radius: var(--radius-sm);
 		border: 1px solid var(--color-border);
 		background: var(--color-bg-secondary);
 		color: var(--color-text-primary);
@@ -1338,7 +1340,7 @@
 		width: 100%;
 		box-sizing: border-box;
 		padding: 0.75rem 0.85rem;
-		border-radius: 8px;
+		border-radius: var(--radius-sm);
 		border: 1px solid var(--color-border);
 		background: var(--color-bg-secondary);
 		color: var(--color-text-primary);
@@ -1371,7 +1373,7 @@
 
 	.import-select {
 		padding: 0.5rem 0.65rem;
-		border-radius: 8px;
+		border-radius: var(--radius-sm);
 		border: 1px solid var(--color-border);
 		background: var(--color-bg-secondary);
 		color: var(--color-text-primary);
@@ -1401,7 +1403,7 @@
 		align-items: center;
 		gap: 0.6rem;
 		padding: 0.65rem 0.85rem;
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		background: var(--color-bg-secondary);
 		border: 1px solid var(--color-border);
 		color: var(--color-text-secondary);
@@ -1423,7 +1425,7 @@
 
 	.import-mini-btn {
 		padding: 0.3rem 0.65rem;
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		border: 1px solid var(--color-border);
 		background: var(--color-bg-secondary);
 		color: var(--color-text-primary);
@@ -1441,7 +1443,7 @@
 		align-items: center;
 		gap: 0.5rem;
 		padding: 0.55rem 0.8rem;
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		background: var(--color-bg-secondary);
 		border: 1px solid var(--color-border);
 		font-size: 0.8rem;
@@ -1468,7 +1470,7 @@
 		align-items: center;
 		gap: 0.65rem;
 		padding: 0.45rem 0.65rem;
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		border: 1px solid var(--color-border);
 		background: var(--color-bg-secondary);
 		transition:
@@ -1489,7 +1491,7 @@
 		width: 32px;
 		height: 44px;
 		object-fit: cover;
-		border-radius: 4px;
+		border-radius: var(--radius-xs);
 		flex-shrink: 0;
 	}
 
@@ -1555,7 +1557,7 @@
 		font-size: 0.72rem;
 		font-weight: 700;
 		padding: 0.18rem 0.4rem;
-		border-radius: 6px;
+		border-radius: var(--radius-xs);
 		background: var(--color-bg-hover);
 		color: var(--color-text-secondary);
 		border: 1px solid var(--color-border);
@@ -1567,7 +1569,7 @@
 		background: var(--color-bg-hover);
 		color: var(--color-text-primary);
 		border: 1px solid var(--color-border);
-		border-radius: 6px;
+		border-radius: var(--radius-xs);
 		font-size: 0.72rem;
 		font-weight: 700;
 		padding: 0.18rem 0.35rem;
@@ -1757,7 +1759,7 @@
 		margin-bottom: 0.85rem;
 	}
 
-	.demo-moxfield-notice i {
+	.demo-moxfield-notice :global(.cot-icon) {
 		color: var(--color-primary);
 		margin-top: 0.15rem;
 	}

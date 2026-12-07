@@ -1,5 +1,6 @@
 <script>
 	import { formatExactTimestamp, formatRelativeTime } from '$lib/utils/seekingUtils.js';
+	import Icon from '$lib/components/Icon.svelte';
 
 	export let sortKey = 'name';
 	export let sortDirection = 'asc';
@@ -108,8 +109,7 @@
 			<span class="th-header-wrap">
 				Card
 				{#if sortKey === 'name'}
-					<i class="sort-icon fa-solid {sortDirection === 'asc' ? 'fa-sort-up' : 'fa-sort-down'}"
-					></i>
+					<Icon name={sortDirection === 'asc' ? 'sort-up' : 'sort-down'} class="sort-icon" />
 				{/if}
 			</span>
 		</th>
@@ -130,8 +130,7 @@
 			<span class="th-header-wrap">
 				Set
 				{#if sortKey === 'set_code'}
-					<i class="sort-icon fa-solid {sortDirection === 'asc' ? 'fa-sort-up' : 'fa-sort-down'}"
-					></i>
+					<Icon name={sortDirection === 'asc' ? 'sort-up' : 'sort-down'} class="sort-icon" />
 				{/if}
 			</span>
 		</th>
@@ -152,8 +151,7 @@
 			<span class="th-header-wrap">
 				Lang
 				{#if sortKey === 'language'}
-					<i class="sort-icon fa-solid {sortDirection === 'asc' ? 'fa-sort-up' : 'fa-sort-down'}"
-					></i>
+					<Icon name={sortDirection === 'asc' ? 'sort-up' : 'sort-down'} class="sort-icon" />
 				{/if}
 			</span>
 		</th>
@@ -174,8 +172,7 @@
 			<span class="th-header-wrap">
 				Finish
 				{#if sortKey === 'finish'}
-					<i class="sort-icon fa-solid {sortDirection === 'asc' ? 'fa-sort-up' : 'fa-sort-down'}"
-					></i>
+					<Icon name={sortDirection === 'asc' ? 'sort-up' : 'sort-down'} class="sort-icon" />
 				{/if}
 			</span>
 		</th>
@@ -198,9 +195,7 @@
 					<span class="th-vendor-title">
 						Best Price
 						{#if sortKey === 'best_price'}
-							<i
-								class="sort-icon fa-solid {sortDirection === 'asc' ? 'fa-sort-up' : 'fa-sort-down'}"
-							></i>
+							<Icon name={sortDirection === 'asc' ? 'sort-up' : 'sort-down'} class="sort-icon" />
 						{/if}
 					</span>
 				</div>
@@ -229,16 +224,12 @@
 						<span class="th-vendor-title">
 							{vh.label}
 							{#if sortKey === vh.sortField}
-								<i
-									class="sort-icon fa-solid {sortDirection === 'asc'
-										? 'fa-sort-up'
-										: 'fa-sort-down'}"
-								></i>
+								<Icon name={sortDirection === 'asc' ? 'sort-up' : 'sort-down'} class="sort-icon" />
 							{/if}
 						</span>
 						{#if relTime}
 							<span class="th-last-checked">
-								<i class="fa-regular fa-clock"></i>
+								<Icon name="clock" />
 								{relTime}
 							</span>
 						{/if}
@@ -395,8 +386,8 @@
 		gap: 0.25rem;
 	}
 
-	.sort-icon {
-		font-size: 0.72rem;
+	:global(.sort-icon) {
+		font-size: 0.85rem;
 		color: var(--color-primary);
 		display: inline-block;
 		vertical-align: middle;

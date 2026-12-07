@@ -1,11 +1,12 @@
 <script>
 	import theme from '$lib/stores/theme'; // Import the theme store
+	import Icon from '$lib/components/Icon.svelte';
 
 	// Define the available theme options
 	const themes = [
-		{ value: 'light', label: 'Light', icon: 'fa-solid fa-sun' },
-		{ value: 'dark', label: 'Dark', icon: 'fa-solid fa-moon' },
-		{ value: 'system', label: 'System', icon: 'fa-solid fa-desktop' }
+		{ value: 'light', label: 'Light', icon: 'sun' },
+		{ value: 'dark', label: 'Dark', icon: 'moon' },
+		{ value: 'system', label: 'System', icon: 'monitor' }
 	];
 </script>
 
@@ -21,7 +22,7 @@
 			aria-label="Set theme to {label}"
 			title="Set theme to {label}"
 		>
-			<i class={icon} aria-hidden="true"></i>
+			<Icon name={icon} />
 		</button>
 	{/each}
 </div>
@@ -33,7 +34,7 @@
 		align-items: center;
 		gap: 0.25rem; /* Small gap between buttons */
 		background-color: var(--color-bg-secondary, #f0f0f0); /* Use theme variable */
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		padding: 0.2rem;
 		border: 1px solid var(--color-border, #ccc); /* Optional border */
 	}
@@ -57,9 +58,9 @@
 		align-items: center;
 	}
 
-	.theme-option i {
+	.theme-option :global(.cot-icon) {
 		width: 1em;
-		text-align: center;
+		height: 1em;
 	}
 
 	.theme-option:hover:not(.active) {

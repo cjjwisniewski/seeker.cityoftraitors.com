@@ -1,4 +1,6 @@
 <script>
+	import Icon from '$lib/components/Icon.svelte';
+
 	export let user;
 	export let token = null;
 	export let isDemo = false;
@@ -14,7 +16,7 @@
 <section class="profile-section">
 	<div class="section-title-row">
 		<div class="section-title-icon">
-			<i class="fa-solid fa-id-card"></i>
+			<Icon name="id-card" />
 		</div>
 		<h2>Account Information</h2>
 	</div>
@@ -33,15 +35,15 @@
 			<span class="info-label">Membership Tier</span>
 			<div class="info-value">
 				<span class="tier-badge tier-{(user.membershipTier || 'Basic').toLowerCase()}">
-					<i
-						class="fa-solid {user.membershipTier === 'Legacy'
-							? 'fa-crown'
+					<Icon
+						name={user.membershipTier === 'Legacy'
+							? 'crown'
 							: user.membershipTier === 'Premium'
-								? 'fa-gem'
+								? 'gem'
 								: (user.membershipTier || '').toLowerCase() === 'banned'
-									? 'fa-ban'
-									: 'fa-certificate'}"
-					></i>
+									? 'ban'
+									: 'award'}
+					/>
 					{user.membershipTier || 'Basic'}
 				</span>
 			</div>
@@ -55,7 +57,7 @@
 					on:click={copyUserId}
 					title="Copy Discord User ID"
 				>
-					<i class="fa-solid {copiedUserId ? 'fa-check' : 'fa-copy'}"></i>
+					<Icon name={copiedUserId ? 'check' : 'copy'} />
 					<span>{copiedUserId ? 'Copied' : 'Copy'}</span>
 				</button>
 			</div>
@@ -75,7 +77,7 @@
 <section class="profile-section danger-zone">
 	<div class="section-title-row">
 		<div class="section-title-icon danger">
-			<i class="fa-solid fa-triangle-exclamation"></i>
+			<Icon name="alert-triangle" />
 		</div>
 		<h2>{isDemo ? 'Demo Sandbox Controls' : 'Danger Zone'}</h2>
 	</div>
@@ -85,12 +87,12 @@
 				<div class="danger-info">
 					<span class="danger-title">Reset Demo Data</span>
 					<span class="danger-desc"
-						>Restore the 12 curated demo cards, sample Discord alerts, and default sandbox settings
+						>Restore the 12 sample demo cards, sample Discord alerts, and default sandbox settings
 						in local storage.</span
 					>
 				</div>
 				<button class="delete-btn" on:click={onResetDemo}>
-					<i class="fa-solid fa-rotate-left"></i>
+					<Icon name="rotate-ccw" />
 					<span>{demoResetDone ? 'Demo Reset!' : 'Reset Demo Data'}</span>
 				</button>
 			</div>
@@ -111,7 +113,7 @@
 						? 'Cannot delete account: Authentication missing.'
 						: 'Delete your account'}
 				>
-					<i class="fa-solid fa-trash-can"></i>
+					<Icon name="trash" />
 					<span>Delete Account</span>
 				</button>
 			</div>

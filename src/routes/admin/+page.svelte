@@ -8,6 +8,7 @@
 	import AdminBannerTab from '$lib/components/admin/AdminBannerTab.svelte';
 	import AdminHealthTab from '$lib/components/admin/AdminHealthTab.svelte';
 	import AdminUsersTab from '$lib/components/admin/AdminUsersTab.svelte';
+	import Icon from '$lib/components/Icon.svelte';
 	import {
 		MARKETPLACE_METRICS,
 		formatDuration,
@@ -779,12 +780,12 @@
 {:else if showUnauthorized}
 	<div class="unauthorized-container">
 		<div class="unauthorized-icon-badge">
-			<i class="fa-solid fa-lock"></i>
+			<Icon name="lock" />
 		</div>
 		<h2>Restricted Access</h2>
 		<p>You do not have administrative privileges to view this console.</p>
 		<a href="/" class="return-home-btn">
-			<i class="fa-solid fa-arrow-left"></i>
+			<Icon name="arrow-left" />
 			<span>Return to Home</span>
 		</a>
 	</div>
@@ -794,12 +795,12 @@
 		<div class="workspace-toolbar">
 			<div class="toolbar-left">
 				<h1 class="admin-badge">
-					<i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
+					<Icon name="shield-halved" />
 					<span>Admin Console</span>
 				</h1>
 				{#if user}
 					<span class="user-pill" title="Logged in as {user.username}">
-						<i class="fa-solid fa-user-gear"></i>
+						<Icon name="user-cog" />
 						<span>{user.username}</span>
 					</span>
 				{/if}
@@ -814,7 +815,9 @@
 						title="System Status: {systemStatus.state || 'Active'}"
 					>
 						<span
-							class="pulse-dot {systemStatus.state?.toLowerCase() === 'degraded' ? 'degraded' : ''}"
+							class="status-dot {systemStatus.state?.toLowerCase() === 'degraded'
+								? 'degraded'
+								: ''}"
 						></span>
 						<span
 							>{systemStatus.state?.toLowerCase() === 'degraded'
@@ -824,7 +827,7 @@
 					</div>
 				{/if}
 				<div class="card-counter" title="Total registered users">
-					<i class="fa-solid fa-users"></i>
+					<Icon name="users" />
 					<span><strong>{totalUsers}</strong> users</span>
 				</div>
 				<button
@@ -836,8 +839,7 @@
 					}}
 					title="Refresh All Admin Data"
 				>
-					<i class="fa-solid fa-rotate {loading || statusLoading || bannerLoading ? 'fa-spin' : ''}"
-					></i>
+					<Icon name="refresh" spin={loading || statusLoading || bannerLoading} />
 				</button>
 			</div>
 		</div>
@@ -861,7 +863,7 @@
 				class:active={activeTab === 'overview'}
 				on:click={() => (activeTab = 'overview')}
 			>
-				<i class="fa-solid fa-chart-pie"></i>
+				<Icon name="pie-chart" />
 				<span>Overview</span>
 			</button>
 			<button
@@ -875,7 +877,7 @@
 				class:active={activeTab === 'health'}
 				on:click={() => (activeTab = 'health')}
 			>
-				<i class="fa-solid fa-heart-pulse"></i>
+				<Icon name="activity" />
 				<span>System Health</span>
 				{#if totalPoisonMessages > 0}
 					<span class="tab-badge alert">{totalPoisonMessages}</span>
@@ -894,7 +896,7 @@
 				class:active={activeTab === 'users'}
 				on:click={() => (activeTab = 'users')}
 			>
-				<i class="fa-solid fa-users-gear"></i>
+				<Icon name="users-cog" />
 				<span>Users</span>
 				<span class="tab-badge">{totalUsers}</span>
 			</button>
@@ -909,7 +911,7 @@
 				class:active={activeTab === 'banner'}
 				on:click={() => (activeTab = 'banner')}
 			>
-				<i class="fa-solid fa-bullhorn"></i>
+				<Icon name="megaphone" />
 				<span>Banner &amp; Broadcast</span>
 				{#if bannerEnabled}
 					<span class="tab-live-dot" title="Banner is currently live"></span>
@@ -1147,7 +1149,7 @@
 		color: var(--color-text-primary);
 	}
 
-	.user-pill i {
+	.user-pill :global(.cot-icon) {
 		color: var(--color-text-secondary);
 	}
 
@@ -1165,7 +1167,7 @@
 		font-weight: 600;
 	}
 
-	.pulse-dot {
+	.status-dot {
 		width: 8px;
 		height: 8px;
 		border-radius: 50%;
@@ -1178,7 +1180,7 @@
 		background: var(--color-warning-bg);
 	}
 
-	.pulse-dot.degraded {
+	.status-dot.degraded {
 		background-color: var(--color-warning);
 	}
 

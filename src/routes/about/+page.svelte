@@ -2,6 +2,8 @@
 	import { onMount } from 'svelte';
 	import { auth } from '$lib/stores/auth';
 	import { MARKETPLACE_ICONS } from '$lib/utils/marketplaces';
+	import Icon from '$lib/components/Icon.svelte';
+	import type { IconName } from '$lib/components/Icon.svelte';
 
 	let mounted = false;
 
@@ -13,7 +15,7 @@
 		id: string;
 		name: string;
 		badgeClass: string;
-		icon: string;
+		icon: IconName;
 		premium?: boolean;
 		features: Record<string, string>;
 	}
@@ -23,7 +25,7 @@
 			id: 'basic',
 			name: 'Basic',
 			badgeClass: 'tier-basic',
-			icon: 'fa-certificate',
+			icon: 'award',
 			features: {
 				'Saved Cards': '25',
 				Marketplaces: 'CardTrader, TCGplayer, Mana Pool',
@@ -37,7 +39,7 @@
 			id: 'premium',
 			name: 'Premium',
 			badgeClass: 'tier-premium',
-			icon: 'fa-gem',
+			icon: 'gem',
 			premium: true,
 			features: {
 				'Saved Cards': '150',
@@ -52,23 +54,70 @@
 
 	const featureList = Object.keys(tiers[0].features);
 
-	interface MarketplaceInfo {
+	interface StorefrontInfo {
 		name: string;
 		region: string;
-		icon: string;
+		icon: IconName;
+		notes: string;
 		beta?: boolean;
 	}
 
-	const supportedMarketplaces: MarketplaceInfo[] = [
-		{ name: 'CardTrader', region: 'Global', icon: MARKETPLACE_ICONS.cardtrader },
-		{ name: 'TCGplayer', region: 'US', icon: MARKETPLACE_ICONS.tcgplayer },
-		{ name: 'Mana Pool', region: 'US', icon: MARKETPLACE_ICONS.manapool },
-		{ name: 'Card Kingdom', region: 'US', icon: MARKETPLACE_ICONS.cardkingdom },
-		{ name: 'eBay', region: 'US', icon: MARKETPLACE_ICONS.ebay },
-		{ name: 'HiMarket', region: 'HK', icon: MARKETPLACE_ICONS.himarket },
-		{ name: 'Hareruya', region: 'JP', icon: MARKETPLACE_ICONS.hareruya },
-		{ name: 'Ruten', region: 'TW', icon: MARKETPLACE_ICONS.ruten },
-		{ name: 'Cardmarket', region: 'EU', icon: MARKETPLACE_ICONS.cardmarket, beta: true }
+	const supportedMarketplaces: StorefrontInfo[] = [
+		{
+			name: 'CardTrader',
+			region: 'Global',
+			icon: MARKETPLACE_ICONS.cardtrader,
+			notes: 'Deterministic catalog by printing, finish, and language'
+		},
+		{
+			name: 'TCGplayer',
+			region: 'US',
+			icon: MARKETPLACE_ICONS.tcgplayer,
+			notes: 'Deterministic catalog with condition & finish matching'
+		},
+		{
+			name: 'Mana Pool',
+			region: 'US',
+			icon: MARKETPLACE_ICONS.manapool,
+			notes: 'Deterministic US singles marketplace'
+		},
+		{
+			name: 'Card Kingdom',
+			region: 'US',
+			icon: MARKETPLACE_ICONS.cardkingdom,
+			notes: 'Single-retailer graded inventory (NM / EX / VG / G)'
+		},
+		{
+			name: 'eBay',
+			region: 'US',
+			icon: MARKETPLACE_ICONS.ebay,
+			notes: 'Seller-authored Buy It Now listings (24h scan cycle)'
+		},
+		{
+			name: 'HiMarket',
+			region: 'HK',
+			icon: MARKETPLACE_ICONS.himarket,
+			notes: 'Hong Kong storefront with HKD-to-USD conversion'
+		},
+		{
+			name: 'Hareruya',
+			region: 'JP',
+			icon: MARKETPLACE_ICONS.hareruya,
+			notes: 'Japanese retailer catalog with JPY-to-USD conversion'
+		},
+		{
+			name: 'Ruten',
+			region: 'TW',
+			icon: MARKETPLACE_ICONS.ruten,
+			notes: 'Taiwan seller-authored listings (Traditional Chinese & English)'
+		},
+		{
+			name: 'Cardmarket',
+			region: 'EU',
+			icon: MARKETPLACE_ICONS.cardmarket,
+			notes: 'European marketplace with EUR-to-USD conversion (limited rollout)',
+			beta: true
+		}
 	];
 
 	const slashCommands = [
@@ -88,13 +137,13 @@
 			<p class="about-lead">
 				Seeker helps Magic: The Gathering collectors track down exact card printings across domestic
 				and international storefronts. Whether you're hunting an old-frame foil, a specific foreign
-				printing, or a missing Reserve List staple, Seeker polls marketplaces around the clock and
-				notifies you via Discord when matching stock appears.
+				printing, or a missing Reserve List staple, Seeker checks storefronts every 3 to 24 hours
+				and notifies you via Discord when matching stock appears.
 			</p>
 
 			<div class="contact-card">
 				<div class="contact-icon">
-					<i class="fa-brands fa-discord" aria-hidden="true"></i>
+					<Icon name="discord" />
 				</div>
 				<div class="contact-details">
 					<strong>Questions, feedback, or invite requests?</strong>
@@ -108,7 +157,7 @@
 				</div>
 				{#if !$auth.isAuthenticated}
 					<a href="/demo" data-sveltekit-preload-data="off" class="about-demo-cta">
-						<i class="fa-solid fa-flask" aria-hidden="true"></i>
+						<Icon name="flask" />
 						<span>Try Interactive Demo</span>
 					</a>
 				{/if}
@@ -125,7 +174,7 @@
 							{#each tiers as tier}
 								<th class={tier.premium ? 'premium-col' : ''}>
 									<span class="tier-badge {tier.badgeClass}">
-										<i class="fa-solid {tier.icon}" aria-hidden="true"></i>
+										<Icon name={tier.icon} />
 										{tier.name}
 									</span>
 								</th>
@@ -150,7 +199,7 @@
 					<div class="tier-card {tier.id} {tier.premium ? 'premium-col' : ''}">
 						<div class="tier-card-header">
 							<span class="tier-badge {tier.badgeClass}">
-								<i class="fa-solid {tier.icon}" aria-hidden="true"></i>
+								<Icon name={tier.icon} />
 								{tier.name}
 							</span>
 						</div>
@@ -166,25 +215,41 @@
 				{/each}
 			</div>
 
-			<h2>Supported Marketplaces</h2>
+			<h2>Supported Storefronts</h2>
 			<p>
 				Seeker monitors 9 domestic and international storefronts with exact set, finish, and
 				language matching (8 live stores included in the interactive demo; Cardmarket EU is
-				currently limited beta):
+				currently in limited beta):
 			</p>
-			<div class="marketplace-pills-grid">
-				{#each supportedMarketplaces as mk}
-					<div class="marketplace-pill" class:beta-store={mk.beta}>
-						<span class="mk-pill-icon">
-							<i class={mk.icon} aria-hidden="true"></i>
-						</span>
-						<span class="mk-pill-name">{mk.name}</span>
-						{#if mk.beta}
-							<span class="mk-pill-beta" title="Currently in limited beta rollout">Beta</span>
-						{/if}
-						<span class="mk-pill-region">{mk.region}</span>
-					</div>
-				{/each}
+			<div class="storefronts-table-wrap">
+				<table class="storefronts-table">
+					<thead>
+						<tr>
+							<th>Storefront</th>
+							<th>Region</th>
+							<th>Notes</th>
+						</tr>
+					</thead>
+					<tbody>
+						{#each supportedMarketplaces as mk}
+							<tr class:beta-row={mk.beta}>
+								<td class="store-cell">
+									<span class="store-name-wrap">
+										<Icon name={mk.icon} class="store-icon" />
+										<span class="store-name">{mk.name}</span>
+										{#if mk.beta}
+											<span class="store-beta-tag" title="Currently in limited beta rollout">
+												Beta
+											</span>
+										{/if}
+									</span>
+								</td>
+								<td class="region-cell">{mk.region}</td>
+								<td class="notes-cell">{mk.notes}</td>
+							</tr>
+						{/each}
+					</tbody>
+				</table>
 			</div>
 
 			<h2>Discord Bot Commands</h2>
@@ -219,7 +284,6 @@
 		border-radius: var(--radius-md);
 		box-shadow: var(--shadow-sm);
 		border: 1px solid var(--color-border);
-		border-top: 2px solid var(--color-primary);
 	}
 
 	.about-content h1 {
@@ -244,7 +308,6 @@
 		gap: 0.95rem;
 		background: var(--color-bg-secondary);
 		border: 1px solid var(--color-border);
-		border-left: 3px solid var(--color-primary);
 		border-radius: var(--radius-sm);
 		padding: 0.95rem 1.15rem;
 		margin: 1.4rem 0;
@@ -370,10 +433,6 @@
 		border-left: 1px solid var(--color-etherium-border);
 	}
 
-	.tier-comparison th.premium-col {
-		border-top: 2px solid var(--color-etherium);
-	}
-
 	.tier-comparison td.premium-col {
 		font-weight: 500;
 	}
@@ -396,7 +455,6 @@
 	.tier-card.premium-col {
 		background: var(--color-etherium-bg);
 		border: 1px solid var(--color-etherium-border);
-		border-top: 2px solid var(--color-etherium);
 	}
 
 	.tier-card-header {
@@ -459,83 +517,95 @@
 		display: none;
 	}
 
-	/* Supported Marketplaces — Unified monochrome steel grid */
-	.marketplace-pills-grid {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
-		gap: 0.55rem;
+	/* Supported Storefronts Reference Table */
+	.storefronts-table-wrap {
 		margin: 1rem 0 1.75rem;
-	}
-
-	.marketplace-pill {
-		display: flex;
-		align-items: center;
-		gap: 0.55rem;
-		padding: 0.55rem 0.7rem;
-		background: var(--color-bg-secondary);
 		border: 1px solid var(--color-border);
-		border-radius: var(--radius-sm);
+		border-radius: var(--radius-md);
+		overflow-x: auto;
 	}
 
-	.marketplace-pill.beta-store {
-		border-style: dashed;
-		border-color: var(--color-etherium-border);
+	.storefronts-table {
+		width: 100%;
+		border-collapse: collapse;
+		text-align: left;
 	}
 
-	.mk-pill-icon {
-		width: 26px;
-		height: 26px;
-		border-radius: var(--radius-xs);
+	.storefronts-table th {
+		background: var(--color-bg-secondary);
+		color: var(--color-text-secondary);
+		font-family: var(--font-mono);
+		font-size: 0.72rem;
+		font-weight: 600;
+		text-transform: uppercase;
+		letter-spacing: 0.06em;
+		padding: 0.65rem 0.9rem;
+		border-bottom: 1px solid var(--color-border);
+	}
+
+	.storefronts-table td {
+		padding: 0.65rem 0.9rem;
+		border-bottom: 1px solid var(--color-border-light);
+		font-size: 0.86rem;
+		vertical-align: middle;
+	}
+
+	.storefronts-table tbody tr:last-child td {
+		border-bottom: none;
+	}
+
+	.storefronts-table tbody tr.beta-row {
+		background: var(--color-etherium-bg);
+	}
+
+	.store-cell {
+		white-space: nowrap;
+	}
+
+	.store-name-wrap {
 		display: inline-flex;
 		align-items: center;
-		justify-content: center;
-		font-size: 0.8rem;
-		flex-shrink: 0;
-		background: var(--color-bg-elevated);
-		border: 1px solid var(--color-border);
-		color: var(--color-primary);
+		gap: 0.5rem;
 	}
 
-	.mk-pill-icon :global(.fa-ebay) {
-		font-size: 1.05rem;
+	.store-name-wrap :global(.store-icon) {
+		color: var(--color-text-muted);
+		font-size: 0.95rem;
 	}
 
-	.beta-store .mk-pill-icon {
-		background: var(--color-etherium-bg);
+	.beta-row .store-name-wrap :global(.store-icon) {
 		color: var(--color-etherium);
-		border-color: var(--color-etherium-border);
 	}
 
-	.mk-pill-name {
-		font-size: 0.86rem;
+	.store-name {
 		font-weight: 600;
 		color: var(--color-text-primary);
-		flex: 1;
-		min-width: 0;
 	}
 
-	.mk-pill-beta {
+	.store-beta-tag {
 		font-family: var(--font-mono);
 		font-size: 0.64rem;
 		font-weight: 600;
 		text-transform: uppercase;
-		letter-spacing: 0.04em;
+		letter-spacing: 0.05em;
 		color: var(--color-etherium);
-		background: var(--color-etherium-bg);
+		background: var(--color-bg-elevated);
 		border: 1px solid var(--color-etherium-border);
 		border-radius: var(--radius-xs);
-		padding: 0.08rem 0.34rem;
+		padding: 0.06rem 0.34rem;
 	}
 
-	.mk-pill-region {
+	.region-cell {
 		font-family: var(--font-mono);
-		font-size: 0.68rem;
+		font-size: 0.76rem;
 		font-weight: 500;
 		color: var(--color-text-muted);
-		background: var(--color-bg-elevated);
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-xs);
-		padding: 0.08rem 0.36rem;
+		white-space: nowrap;
+	}
+
+	.notes-cell {
+		color: var(--color-text-secondary);
+		line-height: 1.45;
 	}
 
 	/* Discord Commands */
@@ -632,8 +702,15 @@
 			grid-template-columns: 1fr;
 		}
 
-		.marketplace-pills-grid {
-			grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+		.storefronts-table th,
+		.storefronts-table td {
+			padding: 0.55rem 0.65rem;
+			font-size: 0.8rem;
+		}
+
+		.storefronts-table th:last-child,
+		.notes-cell {
+			min-width: 180px;
 		}
 	}
 </style>

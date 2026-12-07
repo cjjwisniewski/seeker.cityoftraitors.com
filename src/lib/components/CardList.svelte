@@ -6,6 +6,7 @@
 	import { fetchWithAuth } from '$lib/utils/api';
 	import { parseManaCost } from '$lib/utils/cardSymbols';
 	import CardText from '$lib/components/CardText.svelte';
+	import Icon from '$lib/components/Icon.svelte';
 	import {
 		getCardImageUri,
 		normalizePrint,
@@ -568,6 +569,7 @@
 				{@const cardImageUri = getActiveCardImage(card, currentPrint)}
 				{@const currentPrices = currentPrint?.prices || card.prices}
 
+				<!-- svelte-ignore a11y-no-static-element-interactions -->
 				<div
 					class="card-item"
 					on:mouseenter={() => ensureCardLanguages(card)}
@@ -585,7 +587,7 @@
 									on:click={() => toggleCardFace(card.id)}
 									title="Flip card to view opposite face"
 								>
-									<i class="fa-solid fa-arrows-rotate"></i>
+									<Icon name="refresh" />
 									<span>{faceIndices[card.id] === 1 ? 'Front Face' : 'Back Face'}</span>
 								</button>
 							{/if}
@@ -594,7 +596,7 @@
 						<div class="card-print-controls">
 							{#if card.all_prints}
 								<div class="select-wrapper">
-									<i class="fa-solid fa-layer-group select-icon"></i>
+									<Icon name="layers" class="select-icon" />
 									<select
 										value="{card.set}|{card.collector_number}"
 										on:focus={() => handleSetDropdownOpen(card)}
@@ -621,7 +623,7 @@
 
 							{#if card.available_languages?.length > 1}
 								<div class="select-wrapper">
-									<i class="fa-solid fa-globe select-icon"></i>
+									<Icon name="globe" class="select-icon" />
 									<select
 										id="language-{card.id}"
 										value={card.selected_language || 'en'}
@@ -680,7 +682,7 @@
 								{/if}
 								{#if currentPrices?.usd}
 									<span class="price-pill" title="Estimated Regular Market Price">
-										<i class="fa-solid fa-tag"></i>
+										<Icon name="tag" />
 										<span>{formatCardPrice(currentPrices.usd)}</span>
 									</span>
 								{/if}
@@ -750,7 +752,7 @@
 											{:else if face.loyalty}
 												<div class="stats-row">
 													<span class="loyalty-pill"
-														><i class="fa-solid fa-shield-halved"></i> Loyalty: {face.loyalty}</span
+														><Icon name="shield-halved" /> Loyalty: {face.loyalty}</span
 													>
 												</div>
 											{/if}
@@ -776,7 +778,7 @@
 									{:else if card.loyalty}
 										<div class="stats-row">
 											<span class="loyalty-pill"
-												><i class="fa-solid fa-shield-halved"></i> Loyalty: {card.loyalty}</span
+												><Icon name="shield-halved" /> Loyalty: {card.loyalty}</span
 											>
 										</div>
 									{/if}
@@ -785,7 +787,7 @@
 
 							{#if card.artist}
 								<div class="artist-line">
-									<i class="fa-solid fa-paintbrush"></i>
+									<Icon name="palette" />
 									<span>Illustrated by <strong>{card.artist}</strong></span>
 								</div>
 							{/if}
@@ -879,20 +881,20 @@
 										: 'Add to Seeking List'}
 							>
 								{#if buttonStates[card.id]?.error}
-									<i class="fa-solid fa-triangle-exclamation"></i>
+									<Icon name="alert-triangle" />
 									<span
 										>Error {buttonStates[card.id]?.message
 											? `(${buttonStates[card.id].message})`
 											: ''}</span
 									>
 								{:else if buttonStates[card.id]?.success}
-									<i class="fa-solid fa-circle-check"></i>
+									<Icon name="check-circle" />
 									<span>Added to Seeking</span>
 								{:else if buttonStates[card.id]?.exists}
-									<i class="fa-solid fa-check"></i>
+									<Icon name="check" />
 									<span>Already in Seeking</span>
 								{:else}
-									<i class="fa-solid fa-plus"></i>
+									<Icon name="plus" />
 									<span>Add to Seeking</span>
 								{/if}
 							</button>
@@ -903,9 +905,6 @@
 		</div>
 	{:else if hasSearched}
 		<div class="no-results-card">
-			<div class="no-results-icon">
-				<i class="fa-solid fa-magnifying-glass"></i>
-			</div>
 			<p class="no-results-title">No cards found matching your search</p>
 			<span class="no-results-hint"
 				>Check for typos or try searching with card names like <em>Fire // Ice</em> or
@@ -1012,10 +1011,10 @@
 		align-items: center;
 	}
 
-	.select-icon {
+	.select-wrapper :global(.select-icon) {
 		position: absolute;
 		left: 0.75rem;
-		font-size: 0.8rem;
+		font-size: 0.85rem;
 		color: var(--color-text-muted);
 		pointer-events: none;
 	}
@@ -1024,7 +1023,7 @@
 		width: 100%;
 		padding: 0.5rem 0.75rem 0.5rem 2.1rem;
 		border: 1px solid var(--color-border);
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		background: var(--color-bg-secondary);
 		color: var(--color-text-primary);
 		font-size: 0.85rem;
@@ -1130,9 +1129,9 @@
 	}
 
 	.rarity-badge.mythic {
-		background: rgba(234, 88, 12, 0.14);
-		color: #ea580c;
-		border: 1px solid rgba(234, 88, 12, 0.32);
+		background: var(--color-mythic-bg);
+		color: var(--color-mythic);
+		border: 1px solid var(--color-mythic-border);
 	}
 	.rarity-badge.rare {
 		background: var(--color-etherium-bg);
@@ -1235,7 +1234,7 @@
 		align-items: center;
 		gap: 0.35rem;
 		padding: 0.25rem 0.65rem;
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		background: var(--color-bg-secondary);
 		border: 1px solid var(--color-border);
 		color: var(--color-text-primary);
@@ -1356,7 +1355,7 @@
 		display: inline-flex;
 		background: var(--color-bg-secondary);
 		border: 1px solid var(--color-border);
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		padding: 2px;
 		gap: 2px;
 	}
@@ -1371,7 +1370,7 @@
 		color: var(--color-text-secondary);
 		font-size: 0.825rem;
 		font-weight: 600;
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		cursor: pointer;
 		transition: all var(--transition-fast);
 	}
@@ -1414,7 +1413,7 @@
 		display: inline-flex;
 		align-items: center;
 		height: 36px;
-		border-radius: 8px;
+		border-radius: var(--radius-sm);
 		border: 1px solid var(--color-border);
 		background: var(--color-bg-primary);
 		padding: 0 0.5rem;
@@ -1447,7 +1446,7 @@
 		height: 36px;
 		min-width: 96px;
 		padding: 0 0.65rem;
-		border-radius: 8px;
+		border-radius: var(--radius-sm);
 		border: 1px solid var(--color-border);
 		background: var(--color-bg-primary);
 		color: var(--color-text-primary);
@@ -1515,28 +1514,15 @@
 		background: var(--color-bg-elevated);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-md);
-		padding: 2.5rem 2rem;
+		padding: 2.25rem 1.75rem;
 		text-align: center;
 		box-shadow: var(--shadow-sm);
-		max-width: 500px;
+		max-width: 520px;
 		margin: 2rem auto;
 		display: flex;
 		flex-direction: column;
 		align-items: center;
 		gap: 0.5rem;
-	}
-
-	.no-results-icon {
-		width: 48px;
-		height: 48px;
-		border-radius: var(--radius-md);
-		background: var(--color-primary-alpha);
-		color: var(--color-primary);
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		font-size: 1.25rem;
-		margin-bottom: 0.5rem;
 	}
 
 	.no-results-title {

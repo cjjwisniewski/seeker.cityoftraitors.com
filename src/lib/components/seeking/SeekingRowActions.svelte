@@ -1,6 +1,7 @@
 <script>
 	import { createEventDispatcher } from 'svelte';
 	import { formatExactTimestamp, formatCooldownRemaining } from '$lib/utils/seekingUtils.js';
+	import Icon from '$lib/components/Icon.svelte';
 
 	const dispatch = createEventDispatcher();
 
@@ -25,7 +26,7 @@
 				dispatch('toggleMenu', e);
 			}}
 		>
-			<i class="fa-solid fa-ellipsis-vertical"></i>
+			<Icon name="more-vertical" />
 		</button>
 		{#if isMenuOpen}
 			<!-- svelte-ignore a11y-click-events-have-key-events -->
@@ -39,7 +40,7 @@
 						dispatch('closeMenu');
 					}}
 				>
-					<i class="fa-solid {isSelected ? 'fa-square-check' : 'fa-check-double'}"></i>
+					<Icon name={isSelected ? 'check-square' : 'check-double'} />
 					{isSelected ? 'Deselect' : 'Select'}
 				</button>
 				{#if canManualCheckStock}
@@ -56,11 +57,11 @@
 						}}
 					>
 						{#if isCheckingCard}
-							<i class="fa-solid fa-arrows-rotate fa-spin"></i> Checking...
+							<Icon name="refresh" spin /> Checking...
 						{:else if cooldownSec > 0}
-							<i class="fa-regular fa-clock"></i> Checked ({formatCooldownRemaining(cooldownSec)})
+							<Icon name="clock" /> Checked ({formatCooldownRemaining(cooldownSec)})
 						{:else}
-							<i class="fa-solid fa-arrows-rotate"></i> Check Stock Now
+							<Icon name="refresh" /> Check Stock Now
 						{/if}
 					</button>
 				{/if}
@@ -72,7 +73,7 @@
 						dispatch('closeMenu');
 					}}
 				>
-					<i class="fa-solid fa-copy"></i> Copy Line
+					<Icon name="copy" /> Copy Line
 				</button>
 				<button
 					type="button"
@@ -82,7 +83,7 @@
 						dispatch('closeMenu');
 					}}
 				>
-					<i class="fa-solid fa-chart-line"></i> Price History
+					<Icon name="line-chart" /> Price History
 				</button>
 				<button
 					type="button"
@@ -92,7 +93,7 @@
 						dispatch('closeMenu');
 					}}
 				>
-					<i class="fa-solid fa-pen-to-square"></i> Edit Card
+					<Icon name="edit" /> Edit Card
 				</button>
 				<button
 					type="button"
@@ -103,7 +104,7 @@
 					}}
 					disabled={!isAuthenticated}
 				>
-					<i class="fa-solid fa-trash"></i> Delete
+					<Icon name="trash" /> Delete
 				</button>
 			</div>
 		{/if}
@@ -186,9 +187,9 @@
 		width: 100%;
 	}
 
-	.dropdown-item i {
+	.dropdown-item :global(.cot-icon) {
 		width: 16px;
-		text-align: center;
+		height: 16px;
 	}
 
 	.dropdown-item:hover:not(:disabled) {

@@ -3,6 +3,7 @@
 	import { onMount } from 'svelte';
 	import { getAvailableLanguages } from '$lib/utils/languageUtils';
 	import { auth } from '$lib/stores/auth';
+	import Icon from '$lib/components/Icon.svelte';
 	import {
 		getCardImageUri,
 		normalizePrint,
@@ -390,7 +391,7 @@
 	<div class="search-container">
 		<div class="input-group">
 			<div class="search-icon-wrapper">
-				<i class="fa-solid fa-magnifying-glass search-icon"></i>
+				<Icon name="search" class="search-icon" />
 			</div>
 			<input
 				bind:this={searchInput}
@@ -419,12 +420,12 @@
 					}}
 					title="Clear search"
 				>
-					<i class="fa-solid fa-xmark"></i>
+					<Icon name="x" />
 				</button>
 			{/if}
 			<button class="search-submit-btn" on:click={performSearch} disabled={isSearching}>
 				{#if isSearching}
-					<i class="fa-solid fa-spinner fa-spin"></i>
+					<Icon name="loader" spin />
 					<span>Searching</span>
 				{:else}
 					<span>Search</span>
@@ -444,7 +445,7 @@
 								on:mouseenter={() => (selectedIndex = i)}
 								on:click={() => selectSuggestion(suggestion)}
 							>
-								<i class="fa-solid fa-magnifying-glass suggestion-icon"></i>
+								<Icon name="search" class="suggestion-icon" />
 								<span class="suggestion-text">{suggestion}</span>
 							</button>
 						</li>
@@ -457,11 +458,9 @@
 
 <style>
 	.search-form {
-		margin-bottom: 1rem;
+		margin-bottom: 0.75rem;
 		width: 100%;
-		max-width: 580px;
-		margin-left: auto;
-		margin-right: auto;
+		max-width: 680px;
 	}
 
 	.search-container {
@@ -599,7 +598,7 @@
 		padding: 0.6rem 0.85rem;
 		border: none;
 		background: none;
-		border-radius: 8px;
+		border-radius: var(--radius-sm);
 		cursor: pointer;
 		color: var(--color-text-primary);
 		font-size: 0.9rem;
@@ -609,8 +608,8 @@
 			color var(--transition-fast);
 	}
 
-	.suggestion-icon {
-		font-size: 0.75rem;
+	.suggestion-button :global(.suggestion-icon) {
+		font-size: 0.82rem;
 		color: var(--color-text-muted);
 	}
 
@@ -620,8 +619,8 @@
 		color: var(--color-primary);
 	}
 
-	.suggestion-button:hover .suggestion-icon,
-	.suggestion-button.selected .suggestion-icon {
+	.suggestion-button:hover :global(.suggestion-icon),
+	.suggestion-button.selected :global(.suggestion-icon) {
 		color: var(--color-primary);
 	}
 </style>

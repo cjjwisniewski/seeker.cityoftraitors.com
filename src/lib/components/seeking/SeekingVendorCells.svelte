@@ -17,6 +17,7 @@
 		formatTwdPrice,
 		formatEurPrice
 	} from '$lib/stores/exchangeRate';
+	import Icon from '$lib/components/Icon.svelte';
 
 	export let card;
 	export let setCodeToNameMap = {};
@@ -251,7 +252,7 @@
 		{:else if v.url}
 			<a href={v.url} target="_blank" rel="noopener noreferrer" class="vendor-link">
 				<div class="stock-indicator" class:best-price={v.isBest}>
-					<i class="{getStockIcon(v.status)} {getStockColor(v.status)}"></i>
+					<Icon name={getStockIcon(v.status)} class={getStockColor(v.status)} />
 					{#if v.showPrice}
 						<span class="price-text" title={v.nativeTitle || undefined}>
 							<span class="price-value">{formatPrice(v.priceCents)}</span>
@@ -276,14 +277,15 @@
 			</a>
 		{:else if v.fallbackUseStatus}
 			<div class="stock-indicator {v.fallbackContainerClass || ''}">
-				<i
-					class="{getStockIcon(v.status)} {getStockColor(v.status)}"
+				<Icon
+					name={getStockIcon(v.status)}
+					class={getStockColor(v.status)}
 					title={v.fallbackTitle || undefined}
-				></i>
+				/>
 			</div>
 		{:else}
 			<div class="stock-indicator">
-				<i class="fa-solid fa-circle-question text-muted" title={v.missingTitle}></i>
+				<Icon name="help-circle" class="text-muted" title={v.missingTitle} />
 			</div>
 		{/if}
 	</td>
@@ -312,8 +314,8 @@
 		box-sizing: border-box;
 	}
 
-	.stock-indicator i {
-		font-size: 0.96rem;
+	.stock-indicator :global(.cot-icon) {
+		font-size: 1rem;
 		transition: transform var(--transition-fast);
 		line-height: 1;
 	}
@@ -324,7 +326,7 @@
 		display: inline-block;
 	}
 
-	.vendor-link:hover .stock-indicator i {
+	.vendor-link:hover .stock-indicator :global(.cot-icon) {
 		transform: scale(1.1);
 	}
 
@@ -375,7 +377,7 @@
 		padding: 0.04rem 0.22rem;
 		background: var(--color-bg-secondary);
 		border: 1px solid var(--color-border);
-		border-radius: 3px;
+		border-radius: var(--radius-xs);
 		letter-spacing: 0.03em;
 		display: inline-block;
 		vertical-align: middle;
@@ -392,7 +394,7 @@
 		user-select: none;
 	}
 
-	.text-muted {
+	.stock-indicator :global(.text-muted) {
 		color: var(--color-text-muted);
 	}
 
@@ -479,9 +481,9 @@
 			justify-content: flex-start;
 		}
 
-		td.vendor-stock-cell .stock-indicator i {
+		td.vendor-stock-cell .stock-indicator :global(.cot-icon) {
 			display: inline-block;
-			font-size: 0.95rem;
+			font-size: 1rem;
 			margin-bottom: 0;
 			flex-shrink: 0;
 		}

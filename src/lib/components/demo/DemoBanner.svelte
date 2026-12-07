@@ -2,6 +2,7 @@
 	import { onDestroy } from 'svelte';
 	import { auth } from '$lib/stores/auth';
 	import { demoAlertsStore, openDemoAlertPreviews, resetDemoWorkspace } from '$lib/demo/demoStore';
+	import Icon from '$lib/components/Icon.svelte';
 
 	let confirmReset = false;
 	let resetSuccess = false;
@@ -39,7 +40,7 @@
 		<div class="demo-banner-inner">
 			<div class="demo-banner-info">
 				<span class="demo-tag">
-					<i class="fa-solid fa-flask" aria-hidden="true"></i>
+					<Icon name="flask" />
 					DEMO
 				</span>
 				<span class="demo-copy">
@@ -53,7 +54,7 @@
 					class="demo-btn demo-btn-alerts"
 					on:click={() => openDemoAlertPreviews(null)}
 				>
-					<i class="fa-brands fa-discord" aria-hidden="true"></i>
+					<Icon name="discord" />
 					<span>Alert Previews</span>
 					{#if $demoAlertsStore.length > 0}
 						<span class="alert-count">{$demoAlertsStore.length}</span>
@@ -66,7 +67,7 @@
 					class:confirm-active={confirmReset}
 					on:click={handleResetClick}
 				>
-					<i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
+					<Icon name="rotate-ccw" />
 					<span>
 						{#if resetSuccess}
 							Reset!
@@ -79,7 +80,7 @@
 				</button>
 
 				<button type="button" class="demo-btn demo-btn-primary" on:click={() => auth.login()}>
-					<i class="fa-brands fa-discord" aria-hidden="true"></i>
+					<Icon name="discord" />
 					<span>Login</span>
 				</button>
 
@@ -90,7 +91,7 @@
 					title="Exit Demo Sandbox"
 					aria-label="Exit Demo Sandbox"
 				>
-					<i class="fa-solid fa-xmark" aria-hidden="true"></i>
+					<Icon name="x" />
 				</button>
 			</div>
 		</div>
@@ -189,7 +190,7 @@
 
 	.demo-btn-alerts:hover .alert-count {
 		background: rgba(255, 255, 255, 0.22);
-		color: #ffffff;
+		color: var(--color-text-on-primary);
 	}
 
 	.alert-count {
@@ -199,9 +200,9 @@
 		min-width: 1.15rem;
 		height: 1.1rem;
 		padding: 0 0.28rem;
-		border-radius: var(--radius-xs, 4px);
+		border-radius: var(--radius-xs);
 		background: var(--color-primary);
-		color: #ffffff;
+		color: var(--color-text-on-primary);
 		font-family: var(--font-mono);
 		font-variant-numeric: tabular-nums;
 		font-size: 0.68rem;

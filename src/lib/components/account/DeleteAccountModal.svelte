@@ -1,5 +1,6 @@
 <script>
 	import { focusTrap } from '$lib/actions/focusTrap';
+	import Icon from '$lib/components/Icon.svelte';
 
 	export let show = false;
 	export let onCancel = () => {};
@@ -20,7 +21,7 @@
 			tabindex="-1"
 		>
 			<div class="modal-icon-badge danger">
-				<i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+				<Icon name="alert-triangle" />
 			</div>
 			<h3 id="dialog-title">Confirm Account Deletion</h3>
 			<p>Are you sure you want to delete your account? This action cannot be undone.</p>
@@ -31,7 +32,7 @@
 			<div class="modal-buttons">
 				<button type="button" class="cancel-btn" on:click={onCancel}>Cancel</button>
 				<button type="button" class="confirm-btn" on:click={onConfirm}>
-					<i class="fa-solid fa-trash-can" aria-hidden="true"></i>
+					<Icon name="trash" />
 					<span>Yes, Delete Account</span>
 				</button>
 			</div>

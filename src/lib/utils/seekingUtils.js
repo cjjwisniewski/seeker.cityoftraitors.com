@@ -107,11 +107,11 @@ export function formatCooldownRemaining(seconds) {
 export function getStockIcon(status) {
 	switch (status) {
 		case 'available':
-			return 'fa-solid fa-circle-check';
+			return 'check-circle';
 		case 'unavailable':
-			return 'fa-solid fa-circle-xmark';
+			return 'x-circle';
 		default:
-			return 'fa-solid fa-circle-question';
+			return 'help-circle';
 	}
 }
 

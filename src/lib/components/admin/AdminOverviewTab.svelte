@@ -1,4 +1,6 @@
 <script>
+	import Icon from '$lib/components/Icon.svelte';
+
 	export let loading = true;
 	export let totalUsers = 0;
 	export let totalItems = 0;
@@ -11,7 +13,7 @@
 
 <section class="admin-section">
 	<div class="section-title-row">
-		<i class="fa-solid fa-chart-pie section-title-icon" aria-hidden="true"></i>
+		<Icon name="pie-chart" class="section-title-icon" />
 		<h2>Overview Statistics</h2>
 	</div>
 
@@ -25,7 +27,7 @@
 			<div class="stat-card">
 				<div class="stat-card-header">
 					<span class="stat-title">Total Users</span>
-					<i class="fa-solid fa-users stat-icon" aria-hidden="true"></i>
+					<Icon name="users" class="stat-icon" />
 				</div>
 				<div class="stat-value">{totalUsers}</div>
 				<div class="stat-sub">Registered accounts</div>
@@ -34,7 +36,7 @@
 			<div class="stat-card">
 				<div class="stat-card-header">
 					<span class="stat-title">Tracked Cards</span>
-					<i class="fa-solid fa-layer-group stat-icon" aria-hidden="true"></i>
+					<Icon name="layers" class="stat-icon" />
 				</div>
 				<div class="stat-value">{totalItems}</div>
 				<div class="stat-sub">Across all seeking lists</div>
@@ -43,7 +45,7 @@
 			<div class="stat-card">
 				<div class="stat-card-header">
 					<span class="stat-title">Queued Checks</span>
-					<i class="fa-solid fa-list-check stat-icon" aria-hidden="true"></i>
+					<Icon name="list-checks" class="stat-icon" />
 				</div>
 				<div class="stat-value">{totalQueuedMessages}</div>
 				<div class="stat-sub">Active across {systemStatus?.queues?.length || 0} queues</div>
@@ -52,12 +54,10 @@
 			<div class="stat-card">
 				<div class="stat-card-header">
 					<span class="stat-title">Poison Queue</span>
-					<i
-						class="fa-solid {totalPoisonMessages > 0
-							? 'fa-skull-crossbones stat-icon poison'
-							: 'fa-shield-halved stat-icon health'}"
-						aria-hidden="true"
-					></i>
+					<Icon
+						name={totalPoisonMessages > 0 ? 'skull' : 'shield-halved'}
+						class="stat-icon {totalPoisonMessages > 0 ? 'poison' : 'health'}"
+					/>
 				</div>
 				<div class="stat-value">{totalPoisonMessages}</div>
 				<div class="stat-sub">
@@ -76,7 +76,7 @@
 					<div class="mk-stat-card">
 						<div class="mk-stat-top">
 							<div class="mk-stat-identity">
-								<i class="{mk.iconClass} mk-icon {mk.badgeClass}" aria-hidden="true"></i>
+								<Icon name={mk.iconClass} class="mk-icon {mk.badgeClass}" />
 								<span class="mk-stat-name">{mk.label}</span>
 							</div>
 							<span class="mk-stat-time">{formatDuration(mk.estSeconds)}</span>
@@ -148,13 +148,13 @@
 		min-width: 0;
 	}
 
-	.mk-icon {
-		font-size: 0.9rem;
+	.mk-stat-identity :global(.mk-icon) {
+		font-size: 0.95rem;
 		color: var(--color-primary);
 		flex-shrink: 0;
 	}
 
-	.mk-icon.cardmarket {
+	.mk-stat-identity :global(.mk-icon.cardmarket) {
 		color: var(--color-etherium);
 	}
 
@@ -212,16 +212,16 @@
 		letter-spacing: 0.05em;
 	}
 
-	.stat-icon {
-		font-size: 0.9rem;
+	.stat-card-header :global(.stat-icon) {
+		font-size: 0.95rem;
 		color: var(--color-text-muted);
 	}
 
-	.stat-icon.health {
+	.stat-card-header :global(.stat-icon.health) {
 		color: var(--color-success);
 	}
 
-	.stat-icon.poison {
+	.stat-card-header :global(.stat-icon.poison) {
 		color: var(--color-error);
 	}
 

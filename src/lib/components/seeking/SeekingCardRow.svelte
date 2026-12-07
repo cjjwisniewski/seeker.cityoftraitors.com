@@ -12,6 +12,7 @@
 	import SeekingVendorCells from './SeekingVendorCells.svelte';
 	import SeekingCondensedOfferCell from './SeekingCondensedOfferCell.svelte';
 	import SeekingRowActions from './SeekingRowActions.svelte';
+	import Icon from '$lib/components/Icon.svelte';
 
 	const dispatch = createEventDispatcher();
 
@@ -191,7 +192,7 @@
 				on:click|stopPropagation={(e) => dispatch('toggleSelect', e)}
 			>
 				{#if isSelected}
-					<i class="fa-solid fa-check" aria-hidden="true"></i>
+					<Icon name="check" />
 				{/if}
 			</button>
 			{#if !isCondensed}
@@ -216,7 +217,7 @@
 								card.max_price_cap
 							)} cap)"
 						>
-							<i class="fa-solid fa-tag"></i> UNDER CAP
+							<Icon name="tag" /> UNDER CAP
 						</span>
 					{/if}
 					{#if histBadge}
@@ -555,10 +556,10 @@
 		height: 18px;
 		min-width: 18px;
 		padding: 0;
-		border-radius: 5px;
+		border-radius: var(--radius-xs);
 		border: 1.5px solid var(--color-border-hover, var(--color-border));
 		background: transparent;
-		color: #fff;
+		color: var(--color-text-on-primary);
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
@@ -589,7 +590,7 @@
 	.card-thumbnail {
 		width: 36px;
 		height: auto;
-		border-radius: 4px;
+		border-radius: var(--radius-xs);
 		cursor: zoom-in;
 		transition: transform var(--transition-fast);
 		flex-shrink: 0;
@@ -860,7 +861,8 @@
 		color: var(--color-etherium);
 	}
 
-	:global(.text-danger) {
+	:global(.text-danger),
+	:global(.text-error) {
 		color: var(--color-error);
 	}
 
@@ -959,7 +961,7 @@
 			margin-right: 0;
 			width: 48px;
 			height: auto;
-			border-radius: 6px;
+			border-radius: var(--radius-sm);
 			flex-shrink: 0;
 		}
 
@@ -1034,7 +1036,7 @@
 			justify-content: center;
 			gap: 0.35rem;
 			box-sizing: border-box;
-			border-radius: 6px;
+			border-radius: var(--radius-sm);
 			background: var(--color-bg-elevated);
 			border: 1px solid var(--color-border);
 			white-space: nowrap;

@@ -1,6 +1,7 @@
 <script>
 	import { focusTrap } from '$lib/actions/focusTrap';
 	import { formatPrice } from '$lib/utils/seekingUtils';
+	import Icon from '$lib/components/Icon.svelte';
 
 	export let selectedCount = 0;
 	export let totalFilteredCount = 0;
@@ -34,7 +35,7 @@
 					class="bulk-cost-pill"
 					title="Estimated lowest total for {selectedCostSummary.inStockCount} in-stock selected card(s)"
 				>
-					<i class="fa-solid fa-sack-dollar"></i>
+					<Icon name="dollar-circle" />
 					Est. {formatPrice(selectedCostSummary.totalLowestCents)} ({selectedCostSummary.inStockCount}
 					in stock)
 				</span>
@@ -46,20 +47,20 @@
 				on:click={onCopySelected}
 				title="Copy selected cards as Decklist (Moxfield / Text format)"
 			>
-				<i class="fa-solid fa-copy"></i> Copy ({selectedCount})
+				<Icon name="copy" /> Copy ({selectedCount})
 			</button>
 			<button
 				class="bulk-btn secondary"
 				on:click={onExportCsvSelected}
 				title="Export selected cards as CSV"
 			>
-				<i class="fa-solid fa-file-csv"></i> CSV ({selectedCount})
+				<Icon name="file-csv" /> CSV ({selectedCount})
 			</button>
 			<button class="bulk-btn" on:click={() => (showBulkPriceCapModal = true)}>
-				<i class="fa-solid fa-tag"></i> Price Cap
+				<Icon name="tag" /> Price Cap
 			</button>
 			<button class="bulk-btn" on:click={() => (showBulkConditionModal = true)}>
-				<i class="fa-solid fa-shield-halved"></i> Min Cond
+				<Icon name="shield-halved" /> Min Cond
 			</button>
 			{#if canManualCheckStock}
 				<button
@@ -68,11 +69,11 @@
 					disabled={isProcessingBulkAction}
 					title="Queue on-demand stock checks for selected cards not on cooldown"
 				>
-					<i class="fa-solid fa-arrows-rotate"></i> Check Stock
+					<Icon name="refresh" /> Check Stock
 				</button>
 			{/if}
 			<button class="bulk-btn danger" on:click={() => (showBulkDeleteModal = true)}>
-				<i class="fa-solid fa-trash"></i> Delete
+				<Icon name="trash" /> Delete
 			</button>
 			<button class="bulk-btn secondary" on:click={onSelectAllFiltered}>
 				Select All ({totalFilteredCount})
@@ -83,7 +84,7 @@
 				title="Clear selection (Esc)"
 				aria-label="Clear selection"
 			>
-				<i class="fa-solid fa-xmark"></i>
+				<Icon name="x" />
 			</button>
 		</div>
 	</aside>
@@ -96,6 +97,7 @@
 		class="overlay-backdrop"
 		on:click={() => !isProcessingBulkAction && (showBulkPriceCapModal = false)}
 	>
+		<!-- svelte-ignore a11y-no-noninteractive-element-interactions -->
 		<div
 			class="modal-content"
 			use:focusTrap
@@ -111,7 +113,7 @@
 					aria-label="Close modal"
 					on:click={() => !isProcessingBulkAction && (showBulkPriceCapModal = false)}
 				>
-					<i class="fa-solid fa-times"></i>
+					<Icon name="x" />
 				</button>
 			</div>
 			<div class="modal-body">
@@ -168,6 +170,7 @@
 		class="overlay-backdrop"
 		on:click={() => !isProcessingBulkAction && (showBulkConditionModal = false)}
 	>
+		<!-- svelte-ignore a11y-no-noninteractive-element-interactions -->
 		<div
 			class="modal-content"
 			use:focusTrap
@@ -183,7 +186,7 @@
 					aria-label="Close modal"
 					on:click={() => !isProcessingBulkAction && (showBulkConditionModal = false)}
 				>
-					<i class="fa-solid fa-times"></i>
+					<Icon name="x" />
 				</button>
 			</div>
 			<div class="modal-body">
@@ -240,6 +243,7 @@
 		class="overlay-backdrop"
 		on:click={() => !isProcessingBulkAction && (showBulkDeleteModal = false)}
 	>
+		<!-- svelte-ignore a11y-no-noninteractive-element-interactions -->
 		<div
 			class="modal-content"
 			use:focusTrap
@@ -255,7 +259,7 @@
 					aria-label="Close modal"
 					on:click={() => !isProcessingBulkAction && (showBulkDeleteModal = false)}
 				>
-					<i class="fa-solid fa-times"></i>
+					<Icon name="x" />
 				</button>
 			</div>
 			<div class="modal-body">
@@ -298,7 +302,7 @@
 		width: max-content;
 		max-width: calc(100vw - 2rem);
 		box-sizing: border-box;
-		background: var(--color-bg-elevated, #1e1e2d);
+		background: var(--color-bg-elevated);
 		border: 1px solid var(--color-border);
 		box-shadow: var(--shadow-lg);
 		border-radius: var(--radius-md);
@@ -459,7 +463,7 @@
 		align-items: center;
 		background: var(--color-bg-secondary);
 		border: 1px solid var(--color-border);
-		border-radius: 8px;
+		border-radius: var(--radius-sm);
 		padding: 0 0.75rem;
 		transition: border-color 0.2s;
 	}
@@ -486,7 +490,7 @@
 	.modal-select {
 		width: 100%;
 		padding: 0.65rem 0.75rem;
-		font-size: 0.95rem;
+		font-size: 0.92rem;
 		color: var(--color-text-primary);
 		background: var(--color-bg-secondary);
 		border: 1px solid var(--color-border);
@@ -497,6 +501,7 @@
 
 	.modal-select:focus {
 		border-color: var(--color-primary);
+		box-shadow: 0 0 0 2px var(--color-primary-alpha);
 	}
 
 	.bulk-progress-text {
@@ -517,7 +522,7 @@
 
 	.modal-btn {
 		padding: 0.75rem 1.5rem;
-		border-radius: 8px;
+		border-radius: var(--radius-sm);
 		cursor: pointer;
 		font-weight: 600;
 		transition: all 0.2s;
@@ -595,23 +600,6 @@
 			padding: 0.42rem 0.6rem;
 			font-size: 0.78rem;
 		}
-	}
-
-	.modal-select {
-		width: 100%;
-		padding: 0.6rem 0.75rem;
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-sm);
-		background: var(--color-bg-secondary);
-		color: var(--color-text-primary);
-		font-size: 0.9rem;
-		outline: none;
-		cursor: pointer;
-	}
-
-	.modal-select:focus {
-		border-color: var(--color-primary);
-		box-shadow: 0 0 0 2px var(--color-primary-alpha);
 	}
 
 	@media (max-width: 580px) {

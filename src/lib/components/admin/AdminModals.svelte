@@ -1,5 +1,6 @@
 <script>
 	import { focusTrap } from '$lib/actions/focusTrap';
+	import Icon from '$lib/components/Icon.svelte';
 
 	export let showDeleteModal = false;
 	export let userToDelete = null;
@@ -52,7 +53,7 @@
 			tabindex="-1"
 		>
 			<div class="modal-icon-badge danger">
-				<i class="fa-solid fa-triangle-exclamation"></i>
+				<Icon name="alert-triangle" />
 			</div>
 			<h3 id="admin-delete-dialog-title">Confirm User Account Deletion</h3>
 			<p>
@@ -69,7 +70,7 @@
 					Cancel
 				</button>
 				<button class="confirm-btn" on:click={handleDeleteAccount} disabled={isDeletingUser}>
-					<i class="fa-solid {isDeletingUser ? 'fa-spinner fa-spin' : 'fa-trash-can'}"></i>
+					<Icon name={isDeletingUser ? 'loader' : 'trash'} spin={isDeletingUser} />
 					<span>{isDeletingUser ? 'Deleting...' : 'Yes, Delete Account'}</span>
 				</button>
 			</div>
@@ -92,7 +93,7 @@
 			tabindex="-1"
 		>
 			<div class="modal-icon-badge tier">
-				<i class="fa-solid fa-crown"></i>
+				<Icon name="crown" />
 			</div>
 			<h3 id="admin-tier-dialog-title">Override Membership Tier</h3>
 			<p>
@@ -105,20 +106,20 @@
 			</p>
 
 			<div class="tier-select-options">
-				{#each [{ id: 'Basic', label: 'Basic', desc: 'Standard free tier (25 cards)', icon: 'fa-certificate' }, { id: 'Premium', label: 'Premium', desc: 'Premium tier (150 cards, all marketplaces)', icon: 'fa-gem' }, { id: 'Legacy', label: 'Legacy', desc: 'Legacy supporter (unlimited cards)', icon: 'fa-crown' }, { id: 'Banned', label: 'Banned', desc: 'Suspended (cannot add cards, checks disabled)', icon: 'fa-ban' }, { id: 'None', label: 'Reset (Discord Sync)', desc: 'Remove manual override, sync with Discord roles', icon: 'fa-rotate' }] as opt}
+				{#each [{ id: 'Basic', label: 'Basic', desc: 'Standard free tier (25 cards)', icon: 'award' }, { id: 'Premium', label: 'Premium', desc: 'Premium tier (150 cards, all marketplaces)', icon: 'gem' }, { id: 'Legacy', label: 'Legacy', desc: 'Legacy supporter (unlimited cards)', icon: 'crown' }, { id: 'Banned', label: 'Banned', desc: 'Suspended (cannot add cards, checks disabled)', icon: 'ban' }, { id: 'None', label: 'Reset (Discord Sync)', desc: 'Remove manual override, sync with Discord roles', icon: 'refresh' }] as opt}
 					<button
 						type="button"
 						class="tier-choice-btn tier-btn-{opt.id.toLowerCase()}"
 						class:selected={selectedTier.toLowerCase() === opt.id.toLowerCase()}
 						on:click={() => (selectedTier = opt.id)}
 					>
-						<i class="fa-solid {opt.icon}"></i>
+						<Icon name={opt.icon} class="tier-choice-icon" />
 						<div class="tier-choice-label">
 							<span class="tier-choice-name">{opt.label}</span>
 							<span class="tier-choice-desc">{opt.desc}</span>
 						</div>
 						{#if selectedTier.toLowerCase() === opt.id.toLowerCase()}
-							<i class="fa-solid fa-circle-check check-icon"></i>
+							<Icon name="check-circle" class="check-icon" />
 						{/if}
 					</button>
 				{/each}
@@ -133,7 +134,7 @@
 					on:click={handleSaveTier}
 					disabled={isUpdatingTier}
 				>
-					<i class="fa-solid {isUpdatingTier ? 'fa-spinner fa-spin' : 'fa-check'}"></i>
+					<Icon name={isUpdatingTier ? 'loader' : 'check'} spin={isUpdatingTier} />
 					<span>{isUpdatingTier ? 'Saving...' : 'Save Tier'}</span>
 				</button>
 			</div>
@@ -156,7 +157,7 @@
 			tabindex="-1"
 		>
 			<div class="modal-icon-badge tier">
-				<i class="fa-regular fa-note-sticky"></i>
+				<Icon name="sticky-note" />
 			</div>
 			<h3 id="admin-notes-dialog-title">Admin User Notes</h3>
 			<p>
@@ -185,7 +186,7 @@
 					on:click={handleSaveNotes}
 					disabled={isUpdatingNotes}
 				>
-					<i class="fa-solid {isUpdatingNotes ? 'fa-spinner fa-spin' : 'fa-check'}"></i>
+					<Icon name={isUpdatingNotes ? 'loader' : 'check'} spin={isUpdatingNotes} />
 					<span>{isUpdatingNotes ? 'Saving...' : 'Save Note'}</span>
 				</button>
 			</div>
@@ -210,7 +211,7 @@
 			<div class="modal-header-row">
 				<div class="modal-header-title">
 					<div class="modal-icon-badge danger small">
-						<i class="fa-solid fa-skull"></i>
+						<Icon name="skull" />
 					</div>
 					<div>
 						<h3 id="admin-poison-dialog-title">Poison Queue: {activePoisonQueue.name}-poison</h3>
@@ -220,17 +221,13 @@
 					</div>
 				</div>
 				<button class="modal-close-icon-btn" on:click={closePoisonModal} title="Close">
-					<i class="fa-solid fa-xmark"></i>
+					<Icon name="x" />
 				</button>
 			</div>
 
 			{#if poisonFeedback}
 				<div class="poison-feedback-banner {poisonFeedback.type}">
-					<i
-						class="fa-solid {poisonFeedback.type === 'error'
-							? 'fa-circle-exclamation'
-							: 'fa-circle-check'}"
-					></i>
+					<Icon name={poisonFeedback.type === 'error' ? 'alert-circle' : 'check-circle'} />
 					<span>{poisonFeedback.text}</span>
 				</div>
 			{/if}
@@ -242,7 +239,7 @@
 				</div>
 			{:else if poisonMessages.length === 0}
 				<div class="poison-empty-wrap">
-					<i class="fa-solid fa-shield-halved"></i>
+					<Icon name="shield-halved" class="poison-empty-icon" />
 					<p>No messages currently in poison queue.</p>
 				</div>
 			{:else}
@@ -251,7 +248,7 @@
 						<div class="poison-message-card">
 							<div class="poison-msg-header">
 								<span class="poison-msg-id"
-									><i class="fa-solid fa-envelope"></i> Msg #{idx + 1} ({msg.id || 'N/A'})</span
+									><Icon name="mail" /> Msg #{idx + 1} ({msg.id || 'N/A'})</span
 								>
 								<span class="poison-msg-time"
 									>{msg.inserted_on ? new Date(msg.inserted_on).toLocaleString() : ''} (Deq: {msg.dequeue_count ??
@@ -277,7 +274,7 @@
 						disabled={poisonActionLoading || poisonMessages.length === 0}
 						title="Permanently remove all poison messages"
 					>
-						<i class="fa-solid {poisonActionLoading ? 'fa-spinner fa-spin' : 'fa-trash'}"></i>
+						<Icon name={poisonActionLoading ? 'loader' : 'trash'} spin={poisonActionLoading} />
 						<span>Purge All</span>
 					</button>
 					<button
@@ -286,11 +283,7 @@
 						disabled={poisonActionLoading || poisonMessages.length === 0}
 						title="Re-enqueue all poison messages back to active queue"
 					>
-						<i
-							class="fa-solid {poisonActionLoading
-								? 'fa-spinner fa-spin'
-								: 'fa-arrow-rotate-right'}"
-						></i>
+						<Icon name={poisonActionLoading ? 'loader' : 'refresh'} spin={poisonActionLoading} />
 						<span>Replay All</span>
 					</button>
 				</div>
@@ -314,7 +307,7 @@
 			tabindex="-1"
 		>
 			<div class="modal-icon-badge danger">
-				<i class="fa-solid fa-trash-can"></i>
+				<Icon name="trash" />
 			</div>
 			<h3 id="admin-clear-poison-dialog-title">Purge Poison Queue</h3>
 			<p>
@@ -335,7 +328,7 @@
 					on:click={() => handleClearPoison(poisonQueueToClear)}
 					disabled={poisonActionLoading}
 				>
-					<i class="fa-solid {poisonActionLoading ? 'fa-spinner fa-spin' : 'fa-trash-can'}"></i>
+					<Icon name={poisonActionLoading ? 'loader' : 'trash'} spin={poisonActionLoading} />
 					<span>{poisonActionLoading ? 'Purging...' : 'Yes, Purge Queue'}</span>
 				</button>
 			</div>
@@ -500,10 +493,10 @@
 		width: 100%;
 	}
 
-	.tier-choice-btn i {
+	.tier-choice-btn :global(.tier-choice-icon) {
 		font-size: 1.2rem;
 		width: 24px;
-		text-align: center;
+		height: 24px;
 	}
 
 	.tier-choice-label {
@@ -523,7 +516,7 @@
 		color: var(--color-text-secondary);
 	}
 
-	.tier-choice-btn .check-icon {
+	.tier-choice-btn :global(.check-icon) {
 		color: var(--color-primary);
 		font-size: 1.1rem;
 		margin-left: auto;
@@ -544,7 +537,7 @@
 		background: var(--color-primary-alpha);
 	}
 
-	.tier-choice-btn.tier-btn-legacy i {
+	.tier-choice-btn.tier-btn-legacy :global(.tier-choice-icon) {
 		color: var(--color-primary);
 	}
 
@@ -553,7 +546,7 @@
 		background: var(--color-etherium-bg);
 	}
 
-	.tier-choice-btn.tier-btn-premium i {
+	.tier-choice-btn.tier-btn-premium :global(.tier-choice-icon) {
 		color: var(--color-etherium);
 	}
 
@@ -562,7 +555,7 @@
 		background: var(--color-bg-hover);
 	}
 
-	.tier-choice-btn.tier-btn-basic i {
+	.tier-choice-btn.tier-btn-basic :global(.tier-choice-icon) {
 		color: var(--color-text-secondary);
 	}
 
@@ -571,7 +564,7 @@
 		background: var(--color-error-bg);
 	}
 
-	.tier-choice-btn.tier-btn-banned i {
+	.tier-choice-btn.tier-btn-banned :global(.tier-choice-icon) {
 		color: var(--color-error);
 	}
 
@@ -707,7 +700,7 @@
 		text-align: center;
 	}
 
-	.poison-empty-wrap i {
+	.poison-empty-wrap :global(.poison-empty-icon) {
 		font-size: 2.25rem;
 		color: var(--color-success);
 	}

@@ -4,6 +4,7 @@
 	import { fetchWithAuth } from '$lib/utils/api';
 	import { PUBLIC_ADD_TO_SEEKING_FUNCTION_URL } from '$env/static/public';
 	import { getLanguageName } from '$lib/utils/languageUtils';
+	import Icon from '$lib/components/Icon.svelte';
 
 	export let disabled = false;
 
@@ -367,7 +368,7 @@
 <div class="quick-add-wrapper" bind:this={containerEl}>
 	<div class="quick-add-bar">
 		<div class="quick-add-input-wrap">
-			<i class="fa-solid fa-plus quick-add-icon"></i>
+			<Icon name="plus" class="quick-add-icon" />
 			<input
 				bind:this={inputEl}
 				type="text"
@@ -394,7 +395,7 @@
 					aria-label="Clear quick-add"
 					title="Clear"
 				>
-					<i class="fa-solid fa-xmark"></i>
+					<Icon name="x" />
 				</button>
 			{/if}
 		</div>
@@ -415,7 +416,7 @@
 							on:mouseenter={() => (selectedIndex = i)}
 							on:click={() => selectCardName(suggestion)}
 						>
-							<i class="fa-solid fa-magnifying-glass"></i>
+							<Icon name="search" />
 							<span>{suggestion}</span>
 						</button>
 					</li>
@@ -427,7 +428,7 @@
 	{#if isLoadingPrints}
 		<div class="quick-add-confirm">
 			<span class="quick-loading">
-				<i class="fa-solid fa-spinner fa-spin"></i> Loading printings for {selectedCardName}...
+				<Icon name="loader" spin /> Loading printings for {selectedCardName}...
 			</span>
 		</div>
 	{:else if selectedPrint}
@@ -449,7 +450,7 @@
 					aria-label="Close quick-add"
 					title="Cancel"
 				>
-					<i class="fa-solid fa-xmark"></i>
+					<Icon name="x" />
 				</button>
 			</div>
 
@@ -479,7 +480,7 @@
 
 					<label class="quick-field">
 						<span class="quick-field-label">
-							Language {#if isLoadingLanguages}<i class="fa-solid fa-spinner fa-spin"></i>{/if}
+							Language {#if isLoadingLanguages}<Icon name="loader" spin />{/if}
 						</span>
 						<select
 							bind:value={selectedLanguage}
@@ -535,9 +536,9 @@
 					disabled={isAdding || disabled}
 				>
 					{#if isAdding}
-						<i class="fa-solid fa-spinner fa-spin"></i> Adding...
+						<Icon name="loader" spin /> Adding...
 					{:else}
-						<i class="fa-solid fa-plus"></i> Add to Seeking List
+						<Icon name="plus" /> Add to Seeking List
 					{/if}
 				</button>
 			</div>
@@ -546,7 +547,7 @@
 
 	{#if inlineError}
 		<div class="quick-add-error" role="alert">
-			<i class="fa-solid fa-circle-exclamation"></i>
+			<Icon name="alert-circle" />
 			<span>{inlineError}</span>
 		</div>
 	{/if}
@@ -596,9 +597,9 @@
 		box-shadow: 0 0 0 2px var(--color-primary-alpha);
 	}
 
-	.quick-add-icon {
+	.quick-add-input-wrap :global(.quick-add-icon) {
 		color: var(--color-primary);
-		font-size: 0.85rem;
+		font-size: 0.9rem;
 		flex-shrink: 0;
 	}
 
@@ -660,21 +661,21 @@
 		padding: 0.5rem 0.75rem;
 		border: none;
 		background: transparent;
-		border-radius: 7px;
+		border-radius: var(--radius-sm);
 		color: var(--color-text-primary);
 		font-size: 0.86rem;
 		text-align: left;
 		cursor: pointer;
 	}
 
-	.quick-suggestion-btn i {
-		font-size: 0.75rem;
+	.quick-suggestion-btn :global(.cot-icon) {
+		font-size: 0.82rem;
 		color: var(--color-text-muted);
 	}
 
 	.quick-suggestion-btn:hover,
 	.quick-suggestion-btn.selected {
-		background: var(--color-primary-alpha, rgba(99, 102, 241, 0.14));
+		background: var(--color-primary-alpha);
 		color: var(--color-primary);
 	}
 
@@ -722,7 +723,7 @@
 		width: 40px;
 		height: 56px;
 		object-fit: cover;
-		border-radius: 5px;
+		border-radius: var(--radius-xs);
 		box-shadow: var(--shadow-sm);
 		flex-shrink: 0;
 	}
@@ -758,7 +759,7 @@
 		color: var(--color-text-muted);
 		cursor: pointer;
 		padding: 0.25rem;
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
@@ -801,7 +802,7 @@
 		height: 36px;
 		width: 100%;
 		padding: 0 0.6rem;
-		border-radius: 8px;
+		border-radius: var(--radius-sm);
 		border: 1px solid var(--color-border);
 		background: var(--color-bg-secondary);
 		color: var(--color-text-primary);
@@ -818,7 +819,7 @@
 		align-items: center;
 		gap: 0.25rem;
 		padding: 0 0.5rem;
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		border: 1px solid var(--color-border);
 		background: var(--color-bg-primary);
 		height: 33px;
@@ -853,9 +854,9 @@
 		width: 100%;
 		padding: 0 1rem;
 		border: none;
-		border-radius: 8px;
+		border-radius: var(--radius-sm);
 		background: var(--color-primary);
-		color: #ffffff;
+		color: var(--color-text-on-primary);
 		font-size: 0.86rem;
 		font-weight: 600;
 		cursor: pointer;
@@ -863,13 +864,11 @@
 		align-items: center;
 		justify-content: center;
 		gap: 0.45rem;
-		transition:
-			filter var(--transition-fast),
-			transform var(--transition-fast);
+		transition: background-color var(--transition-fast);
 	}
 
 	.quick-submit-btn:hover:not(:disabled) {
-		filter: brightness(1.08);
+		background: var(--color-primary-dark);
 	}
 
 	.quick-submit-btn:disabled {
@@ -892,9 +891,9 @@
 		min-width: 280px;
 		max-width: min(480px, 90vw);
 		padding: 0.5rem 0.75rem;
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		background: var(--color-bg-elevated);
-		border: 1px solid rgba(239, 68, 68, 0.45);
+		border: 1px solid var(--color-error-border);
 		box-shadow: var(--shadow-md);
 		color: var(--color-error);
 		font-size: 0.82rem;

@@ -197,7 +197,7 @@ h1 {
 
 ::-webkit-scrollbar-thumb {
 	background: var(--color-border-hover);
-	border-radius: 4px;
+	border-radius: var(--radius-xs);
 }
 
 ::-webkit-scrollbar-thumb:hover {
@@ -250,8 +250,8 @@ h1 {
 	border: 1px solid var(--color-error-border);
 }
 
-.tier-badge i {
-	font-size: 0.72rem;
+.tier-badge .cot-icon {
+	font-size: 0.78rem;
 }
 
 /* Accessible keyboard focus indicator across all interactive elements */

@@ -12,6 +12,7 @@
 	import AccountPreferencesTab from '$lib/components/account/AccountPreferencesTab.svelte';
 	import AccountMarketplacesTab from '$lib/components/account/AccountMarketplacesTab.svelte';
 	import AccountProfileTab from '$lib/components/account/AccountProfileTab.svelte';
+	import Icon from '$lib/components/Icon.svelte';
 
 	// State variables
 	let showConfirmDialog = false;
@@ -288,11 +289,11 @@
 {:else if !user}
 	<div class="error-container">
 		<div class="error-icon-box">
-			<i class="fa-solid fa-user-xmark"></i>
+			<Icon name="user-x" />
 		</div>
 		<p>Could not load user account. You may need to log in again.</p>
 		<button class="primary-btn" on:click={() => auth.login()}>
-			<i class="fa-solid fa-right-to-bracket"></i>
+			<Icon name="log-in" />
 			<span>Login</span>
 		</button>
 	</div>
@@ -313,7 +314,7 @@
 						/>
 					{:else}
 						<div class="profile-avatar placeholder-avatar">
-							<i class="fa-solid fa-user"></i>
+							<Icon name="user" />
 						</div>
 					{/if}
 				</div>
@@ -321,15 +322,15 @@
 					<div class="username-wrapper">
 						<h1>{user.globalName || user.global_name || user.username || 'User'}</h1>
 						<span class="tier-badge tier-{(user.membershipTier || 'Basic').toLowerCase()}">
-							<i
-								class="fa-solid {user.membershipTier === 'Legacy'
-									? 'fa-crown'
+							<Icon
+								name={user.membershipTier === 'Legacy'
+									? 'crown'
 									: user.membershipTier === 'Premium'
-										? 'fa-gem'
+										? 'gem'
 										: (user.membershipTier || '').toLowerCase() === 'banned'
-											? 'fa-ban'
-											: 'fa-certificate'}"
-							></i>
+											? 'ban'
+											: 'award'}
+							/>
 							{user.membershipTier || 'Basic'}
 						</span>
 					</div>
@@ -342,12 +343,12 @@
 			<div class="profile-right">
 				{#if isDemo}
 					<div class="discord-status-badge">
-						<i class="fa-solid fa-flask"></i>
+						<Icon name="flask" />
 						<span>Demo Sandbox</span>
 					</div>
 				{:else}
 					<div class="discord-status-badge">
-						<i class="fa-brands fa-discord"></i>
+						<Icon name="discord" />
 						<span>Discord Connected</span>
 					</div>
 				{/if}
@@ -357,7 +358,7 @@
 		{#if (user.membershipTier || '').toLowerCase() === 'banned'}
 			<div class="account-suspended-banner">
 				<div class="suspended-icon">
-					<i class="fa-solid fa-triangle-exclamation"></i>
+					<Icon name="alert-triangle" />
 				</div>
 				<div class="suspended-text">
 					<h3>Account Suspended</h3>
@@ -388,7 +389,7 @@
 				class:active={activeTab === 'preferences'}
 				on:click={() => (activeTab = 'preferences')}
 			>
-				<i class="fa-solid fa-sliders"></i>
+				<Icon name="sliders" />
 				<span>Preferences</span>
 			</button>
 			<button
@@ -402,7 +403,7 @@
 				class:active={activeTab === 'marketplaces'}
 				on:click={() => (activeTab = 'marketplaces')}
 			>
-				<i class="fa-solid fa-store"></i>
+				<Icon name="store" />
 				<span>Marketplaces</span>
 				<span class="tab-badge">{enabledMarketplaceCount}/{totalMarketplaceCount}</span>
 			</button>
@@ -417,7 +418,7 @@
 				class:active={activeTab === 'profile'}
 				on:click={() => (activeTab = 'profile')}
 			>
-				<i class="fa-solid fa-id-card"></i>
+				<Icon name="id-card" />
 				<span>Account</span>
 			</button>
 		</div>
@@ -480,7 +481,7 @@
 
 			{#if deleteError}
 				<div class="error-message" role="alert">
-					<i class="fa-solid fa-circle-exclamation"></i>
+					<Icon name="alert-circle" />
 					<div>
 						<strong>Error:</strong>
 						{deleteError}
@@ -572,7 +573,6 @@
 		margin-bottom: 1.5rem;
 		background: var(--color-bg-elevated);
 		border: 1px solid var(--color-border);
-		border-top: 2px solid var(--color-primary);
 		border-radius: var(--radius-md);
 		padding: 1.35rem 1.5rem;
 		box-shadow: var(--shadow-sm);
@@ -778,7 +778,7 @@
 		background-color: var(--color-error-bg);
 		margin-top: 1rem;
 		padding: 0.9rem 1.2rem;
-		border: 1px solid rgba(239, 68, 68, 0.3);
+		border: 1px solid var(--color-error-border);
 		border-radius: var(--radius-md);
 		font-size: 0.9rem;
 	}

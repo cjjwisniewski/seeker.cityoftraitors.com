@@ -1,4 +1,6 @@
 <script>
+	import Icon from '$lib/components/Icon.svelte';
+
 	export let statusLoading = true;
 	export let statusError = null;
 	export let systemStatus = null;
@@ -13,7 +15,7 @@
 <section class="admin-section">
 	<div class="section-title-row">
 		<div class="section-title-icon">
-			<i class="fa-solid fa-heart-pulse"></i>
+			<Icon name="activity" />
 		</div>
 		<h2>System Status &amp; Microservices</h2>
 		<button
@@ -22,7 +24,7 @@
 			disabled={statusLoading}
 			title="Refresh system status"
 		>
-			<i class="fa-solid fa-arrows-rotate {statusLoading ? 'fa-spin' : ''}"></i>
+			<Icon name="refresh" spin={statusLoading} />
 		</button>
 	</div>
 
@@ -33,7 +35,7 @@
 		</div>
 	{:else if statusError}
 		<div class="error-banner">
-			<i class="fa-solid fa-triangle-exclamation"></i>
+			<Icon name="alert-triangle" />
 			<span>{statusError}</span>
 		</div>
 	{:else if systemStatus}
@@ -55,7 +57,7 @@
 			<div class="status-chip">
 				<span class="chip-label">Last Checked</span>
 				<span class="chip-value">
-					<i class="fa-regular fa-clock"></i>
+					<Icon name="clock" />
 					{formatLocalDate(systemStatus.last_checked)}
 				</span>
 			</div>
@@ -78,19 +80,19 @@
 								<div class="func-details">
 									{#if func.response_time}
 										<span class="metric-pill">
-											<i class="fa-solid fa-stopwatch"></i>
+											<Icon name="timer" />
 											{func.response_time}
 										</span>
 									{/if}
 									{#if func.status_code}
 										<span class="metric-pill">
-											<i class="fa-solid fa-signal"></i>
+											<Icon name="signal" />
 											{func.status_code}
 										</span>
 									{/if}
 									{#if func.error}
 										<span class="error-pill">
-											<i class="fa-solid fa-triangle-exclamation"></i>
+											<Icon name="alert-triangle" />
 											{func.error}
 										</span>
 									{/if}
@@ -117,12 +119,12 @@
 							</div>
 							<div class="func-details">
 								<span class="metric-pill">
-									<i class="fa-solid fa-layer-group"></i>
+									<Icon name="layers" />
 									Queued: {q.active_messages}
 								</span>
 								{#if q.poison_messages > 0}
 									<span class="error-pill">
-										<i class="fa-solid fa-skull-crossbones"></i>
+										<Icon name="skull" />
 										Poison: {q.poison_messages}
 									</span>
 								{/if}
@@ -134,7 +136,7 @@
 									on:click={() => openPoisonInspectModal(q)}
 									title="Inspect messages in poison queue"
 								>
-									<i class="fa-solid fa-eye"></i>
+									<Icon name="eye" />
 									<span>Inspect</span>
 								</button>
 								{#if q.poison_messages > 0}
@@ -145,7 +147,7 @@
 										disabled={poisonActionLoading}
 										title="Replay all poison messages back to active queue"
 									>
-										<i class="fa-solid fa-rotate-left"></i>
+										<Icon name="rotate-ccw" />
 										<span>Replay All</span>
 									</button>
 									<button
@@ -155,7 +157,7 @@
 										disabled={poisonActionLoading}
 										title="Permanently purge poison messages"
 									>
-										<i class="fa-solid fa-trash-can"></i>
+										<Icon name="trash" />
 										<span>Purge</span>
 									</button>
 								{/if}
@@ -182,12 +184,12 @@
 							<div class="func-details">
 								{#if worker.egress_ip}
 									<span class="metric-pill" title="VPN Egress Location">
-										<i class="fa-solid fa-shield-halved"></i>
+										<Icon name="shield-halved" />
 										{worker.egress_country ? `${worker.egress_country} • ` : ''}{worker.egress_ip}
 									</span>
 								{/if}
 								<span class="metric-pill" title="Last Heartbeat">
-									<i class="fa-regular fa-clock"></i>
+									<Icon name="clock" />
 									{#if worker.minutes_since_heartbeat !== null && worker.minutes_since_heartbeat !== undefined}
 										Heartbeat: {worker.minutes_since_heartbeat}m ago
 									{:else if worker.last_heartbeat}
@@ -198,25 +200,25 @@
 								</span>
 								{#if worker.total_processed !== undefined && worker.total_processed !== null}
 									<span class="metric-pill" title="Total processed cards this run">
-										<i class="fa-solid fa-check-double"></i>
+										<Icon name="check-double" />
 										Processed: {worker.total_processed}
 									</span>
 								{/if}
 								{#if worker.last_card_name}
 									<span class="metric-pill" title="Last processed card">
-										<i class="fa-solid fa-bullseye"></i>
+										<Icon name="target" />
 										Last: {worker.last_card_name}
 									</span>
 								{/if}
 								{#if worker.active_queue_messages > 0}
 									<span class="metric-pill" title="Active messages queued for this worker">
-										<i class="fa-solid fa-layer-group"></i>
+										<Icon name="layers" />
 										Queued: {worker.active_queue_messages}
 									</span>
 								{/if}
 								{#if worker.details}
 									<span class="metric-pill" title={worker.details}>
-										<i class="fa-solid fa-circle-info"></i>
+										<Icon name="info" />
 										{worker.details}
 									</span>
 								{/if}

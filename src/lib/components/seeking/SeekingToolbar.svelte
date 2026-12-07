@@ -2,6 +2,7 @@
 	import { createEventDispatcher } from 'svelte';
 	import InlineQuickAdd from '$lib/components/seeking/InlineQuickAdd.svelte';
 	import { formatPrice } from '$lib/utils/seekingUtils.js';
+	import Icon from '$lib/components/Icon.svelte';
 
 	const dispatch = createEventDispatcher();
 
@@ -31,7 +32,7 @@
 		{/if}
 
 		<div class="search-box">
-			<i class="fa-solid fa-magnifying-glass search-icon"></i>
+			<Icon name="search" class="search-icon" />
 			<input
 				type="text"
 				bind:value={searchQuery}
@@ -40,7 +41,7 @@
 			/>
 			{#if searchQuery}
 				<button class="clear-btn" on:click={() => (searchQuery = '')} title="Clear filter">
-					<i class="fa-solid fa-times"></i>
+					<Icon name="x" />
 				</button>
 			{/if}
 		</div>
@@ -52,7 +53,7 @@
 				class:active={filterInStockOnly}
 				on:click={() => (filterInStockOnly = !filterInStockOnly)}
 			>
-				<i class="fa-solid fa-circle-check"></i> In Stock
+				<Icon name="check-circle" /> In Stock
 			</button>
 			<button
 				type="button"
@@ -78,7 +79,7 @@
 					on:click={() => dispatch('resetFilters')}
 					title="Reset all filters"
 				>
-					<i class="fa-solid fa-xmark"></i>
+					<Icon name="x" />
 				</button>
 			{/if}
 		</div>
@@ -93,7 +94,7 @@
 				on:click={() => (filterInStockOnly = !filterInStockOnly)}
 				title="Estimated lowest total across {inStockSummary.inStockCount} in-stock card(s) in current view. Click to toggle In Stock filter."
 			>
-				<i class="fa-solid fa-sack-dollar"></i>
+				<Icon name="dollar-circle" />
 				<span>
 					Est. <strong>{formatPrice(inStockSummary.totalLowestCents)}</strong>
 					<small>
@@ -106,7 +107,7 @@
 		{/if}
 
 		<div class="card-counter" title="Total sought cards">
-			<i class="fa-solid fa-layer-group"></i>
+			<Icon name="layers" />
 			<span>
 				{#if isBanned}
 					<span class="suspended-tag">Suspended</span>
@@ -128,7 +129,7 @@
 				disabled={isBanned}
 				title="Import cards from a Moxfield deck URL or text decklist"
 			>
-				<i class="fa-solid fa-file-import"></i>
+				<Icon name="file-import" />
 				<span>Import</span>
 			</button>
 			<button
@@ -142,7 +143,7 @@
 						? `Copy ${sortedCardsCount} filtered cards as Decklist (Moxfield / Text format)`
 						: 'Copy as Decklist (Moxfield / Text format)'}
 			>
-				<i class="fa-solid {isCopiedDecklist ? 'fa-check' : 'fa-copy'}"></i>
+				<Icon name={isCopiedDecklist ? 'check' : 'copy'} />
 			</button>
 			<button
 				type="button"
@@ -154,7 +155,7 @@
 						? `Export ${sortedCardsCount} filtered cards as CSV`
 						: 'Export CSV'}
 			>
-				<i class="fa-solid fa-file-csv"></i>
+				<Icon name="file-csv" />
 			</button>
 			<button
 				type="button"
@@ -165,7 +166,7 @@
 					? 'Switch to expanded view (all stores)'
 					: 'Switch to compact view (best price)'}
 			>
-				<i class="fa-solid {isCondensed ? 'fa-table-columns' : 'fa-compress'}"></i>
+				<Icon name={isCondensed ? 'columns' : 'minimize'} />
 			</button>
 		</div>
 	</div>
@@ -225,8 +226,8 @@
 		box-shadow: 0 0 0 2px var(--color-primary-alpha);
 	}
 
-	.search-icon {
-		font-size: 0.82rem;
+	.search-box :global(.search-icon) {
+		font-size: 0.88rem;
 		color: var(--color-text-muted);
 		flex-shrink: 0;
 	}
@@ -447,7 +448,7 @@
 			border-color var(--transition-fast);
 	}
 
-	.cost-summary-badge i {
+	.cost-summary-badge :global(.cot-icon) {
 		color: var(--color-success);
 	}
 

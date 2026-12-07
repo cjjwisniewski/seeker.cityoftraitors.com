@@ -33,6 +33,7 @@
 	import SeekingCardRow from '$lib/components/seeking/SeekingCardRow.svelte';
 	import SeekingToolbar from '$lib/components/seeking/SeekingToolbar.svelte';
 	import SeekingTableHeader from '$lib/components/seeking/SeekingTableHeader.svelte';
+	import Icon from '$lib/components/Icon.svelte';
 	import CardLightboxModal from '$lib/components/seeking/CardLightboxModal.svelte';
 
 	let cards = [];
@@ -1376,7 +1377,7 @@
 
 {#if ($auth.user?.membershipTier || '').toLowerCase() === 'banned'}
 	<div class="seeking-suspended-banner">
-		<i class="fa-solid fa-triangle-exclamation"></i>
+		<Icon name="alert-triangle" />
 		<div class="suspended-banner-content">
 			<strong>Account Suspended</strong>
 			<span
@@ -1419,17 +1420,18 @@
 
 {#if stockCheckToast}
 	<div class="stock-check-toast {stockCheckToast.type}" role="status">
-		<i
-			class="fa-solid {stockCheckToast.type === 'success'
-				? 'fa-circle-check'
+		<Icon
+			name={stockCheckToast.type === 'success'
+				? 'check-circle'
 				: stockCheckToast.type === 'warning'
-					? 'fa-clock'
-					: 'fa-circle-exclamation'}"
-		></i>
+					? 'clock'
+					: 'alert-circle'}
+			class="toast-status-icon"
+		/>
 		<span>{stockCheckToast.message}</span>
 		{#if stockCheckToast.showUndoDeleteAction && pendingDelete}
 			<button type="button" class="toast-preview-btn" on:click={undoPendingDelete}>
-				<i class="fa-solid fa-rotate-left"></i>
+				<Icon name="rotate-ccw" />
 				Undo
 			</button>
 		{/if}
@@ -1442,7 +1444,7 @@
 					stockCheckToast = null;
 				}}
 			>
-				<i class="fa-brands fa-discord"></i>
+				<Icon name="discord" />
 				Preview Alert
 			</button>
 		{/if}
@@ -1452,7 +1454,7 @@
 			aria-label="Dismiss notification"
 			on:click={() => (stockCheckToast = null)}
 		>
-			<i class="fa-solid fa-xmark"></i>
+			<Icon name="x" />
 		</button>
 	</div>
 {/if}
@@ -1471,12 +1473,12 @@
 	<div class="seeking-list">
 		<div class="empty-filter-state">
 			<div class="empty-filter-icon">
-				<i class="fa-solid fa-filter-circle-xmark"></i>
+				<Icon name="filter-x" />
 			</div>
 			<h3>No matching cards found</h3>
 			<p>No cards on your seeking list match your active search or filter settings.</p>
 			<button type="button" class="clear-filters-btn" on:click={resetFilters}>
-				<i class="fa-solid fa-rotate-left"></i> Reset Filters
+				<Icon name="rotate-ccw" /> Reset Filters
 			</button>
 		</div>
 	</div>
@@ -1595,7 +1597,7 @@
 		title="Scroll to top"
 		aria-label="Scroll to top"
 	>
-		<i class="fa-solid fa-arrow-up"></i>
+		<Icon name="arrow-up" />
 	</button>
 {/if}
 
@@ -1700,7 +1702,7 @@
 		color: var(--color-text-primary);
 	}
 
-	.seeking-suspended-banner i {
+	.seeking-suspended-banner :global(.cot-icon) {
 		font-size: 1.35rem;
 		color: var(--color-error);
 		flex-shrink: 0;
@@ -1901,7 +1903,7 @@
 		color: var(--color-text-primary);
 	}
 
-	.stock-check-toast.success > i {
+	.stock-check-toast.success :global(.toast-status-icon) {
 		color: var(--color-success);
 	}
 
@@ -1911,7 +1913,7 @@
 		color: var(--color-text-primary);
 	}
 
-	.stock-check-toast.warning > i {
+	.stock-check-toast.warning :global(.toast-status-icon) {
 		color: var(--color-warning);
 	}
 
@@ -1921,7 +1923,7 @@
 		color: var(--color-text-primary);
 	}
 
-	.stock-check-toast.error > i {
+	.stock-check-toast.error :global(.toast-status-icon) {
 		color: var(--color-error);
 	}
 
@@ -1932,7 +1934,7 @@
 		color: var(--color-text-secondary);
 		cursor: pointer;
 		padding: 0.2rem 0.35rem;
-		border-radius: 4px;
+		border-radius: var(--radius-xs);
 	}
 
 	.toast-dismiss-btn:hover {

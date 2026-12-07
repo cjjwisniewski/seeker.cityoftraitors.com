@@ -1,5 +1,6 @@
 <script>
 	import { focusTrap } from '$lib/actions/focusTrap';
+	import Icon from '$lib/components/Icon.svelte';
 
 	export let enlargedCardImage = null;
 
@@ -28,7 +29,7 @@
 				aria-label="Close enlarged card preview"
 				on:click={close}
 			>
-				<i class="fa-solid fa-xmark"></i>
+				<Icon name="x" />
 			</button>
 			<img src={enlargedCardImage} alt="Enlarged card" class="enlarged-card" />
 		</div>
@@ -42,7 +43,7 @@
 		left: 0;
 		width: 100%;
 		height: 100%;
-		background-color: rgba(0, 0, 0, 0.85);
+		background-color: var(--color-backdrop);
 		z-index: 1100;
 		display: flex;
 		align-items: center;
@@ -68,19 +69,22 @@
 		width: 34px;
 		height: 34px;
 		border-radius: 50%;
-		border: 1px solid rgba(255, 255, 255, 0.25);
-		background: rgba(15, 23, 42, 0.9);
-		color: #ffffff;
+		border: 1px solid #253044;
+		background: #171f2e;
+		color: #e8edf5;
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
 		cursor: pointer;
 		z-index: 1102;
-		transition: background-color var(--transition-fast);
+		transition:
+			background-color var(--transition-fast),
+			border-color var(--transition-fast);
 	}
 
 	.lightbox-close-btn:hover {
-		background: rgba(30, 41, 59, 1);
+		background: #1f2a3d;
+		border-color: #384763;
 	}
 
 	.enlarged-card {

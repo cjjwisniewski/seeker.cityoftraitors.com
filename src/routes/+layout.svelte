@@ -6,12 +6,13 @@
 	import { browser } from '$app/environment'; // Import browser check
 	import ThemeToggle from '$lib/components/ThemeToggle.svelte'; // Import the theme toggle
 	import Logo from '$lib/components/Logo.svelte'; // Import Logo component
+	import Icon from '$lib/components/Icon.svelte';
 	import Banner from '$lib/components/Banner.svelte'; // Import Banner component
 	import DemoBanner from '$lib/components/demo/DemoBanner.svelte';
 	import DemoAlertPreviewModal from '$lib/components/demo/DemoAlertPreviewModal.svelte';
 	import { PUBLIC_GET_BANNER_FUNCTION_URL } from '$env/static/public';
 
-	// Self-hosted fonts & icons (GDPR-compliant, no external font/icon CDNs)
+	// Self-hosted fonts (GDPR-compliant, no external font/icon CDNs)
 	import '@fontsource/ibm-plex-sans/400.css';
 	import '@fontsource/ibm-plex-sans/500.css';
 	import '@fontsource/ibm-plex-sans/600.css';
@@ -19,7 +20,6 @@
 	import '@fontsource/ibm-plex-mono/400.css';
 	import '@fontsource/ibm-plex-mono/500.css';
 	import '@fontsource/ibm-plex-mono/600.css';
-	import '@fortawesome/fontawesome-free/css/all.min.css';
 
 	// Import global styles
 	import '$lib/styles/theme.css';
@@ -129,7 +129,7 @@
 						title="Search Cards"
 						aria-label="Search Cards"
 					>
-						<i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+						<Icon name="search" />
 						<span class="nav-label">Search</span>
 					</a>
 					<a
@@ -140,7 +140,7 @@
 						title="Seeking List"
 						aria-label="Seeking List"
 					>
-						<i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+						<Icon name="layers" />
 						<span class="nav-label">Seeking</span>
 					</a>
 					<a
@@ -151,7 +151,7 @@
 						title="About"
 						aria-label="About"
 					>
-						<i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+						<Icon name="info" />
 						<span class="nav-label">About</span>
 					</a>
 					{#if $auth.isAuthenticated && $auth.user}
@@ -177,7 +177,7 @@
 									</div>
 								{/if}
 								<span class="username">{$auth.user.username}</span>
-								<i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+								<Icon name="chevron-down" class="dropdown-chevron" />
 							</button>
 							{#if showDropdown}
 								<div class="dropdown-menu" role="menu" tabindex="-1">
@@ -188,7 +188,7 @@
 										role="menuitem"
 										on:click={() => (showDropdown = false)}
 									>
-										<i class="fa-solid fa-user" aria-hidden="true"></i>
+										<Icon name="user" />
 										Account
 									</a>
 									<a
@@ -198,7 +198,7 @@
 										role="menuitem"
 										on:click={() => (showDropdown = false)}
 									>
-										<i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+										<Icon name="info" />
 										About
 									</a>
 									<!-- Check admin flag from the normalized auth store user object -->
@@ -210,7 +210,7 @@
 											role="menuitem"
 											on:click={() => (showDropdown = false)}
 										>
-											<i class="fa-solid fa-shield" aria-hidden="true"></i>
+											<Icon name="shield" />
 											Admin
 										</a>
 									{/if}
@@ -221,12 +221,12 @@
 											role="menuitem"
 											on:click={() => (showDropdown = false)}
 										>
-											<i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i>
+											<Icon name="log-in" />
 											Login with Discord
 										</a>
 									{/if}
 									<button on:click={logout} class="dropdown-item" role="menuitem">
-										<i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
+										<Icon name="log-out" />
 										{$auth.isDemo ? 'Exit Demo' : 'Logout'}
 									</button>
 									<!-- Add Theme Toggle Here -->
@@ -278,7 +278,7 @@
 					class:active={$page.url.pathname === '/'}
 					aria-current={$page.url.pathname === '/' ? 'page' : undefined}
 				>
-					<i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+					<Icon name="search" />
 					<span>Search</span>
 				</a>
 				<a
@@ -287,7 +287,7 @@
 					class:active={$page.url.pathname === '/seeking'}
 					aria-current={$page.url.pathname === '/seeking' ? 'page' : undefined}
 				>
-					<i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+					<Icon name="layers" />
 					<span>Seeking</span>
 				</a>
 				<a
@@ -296,7 +296,7 @@
 					class:active={$page.url.pathname === '/account'}
 					aria-current={$page.url.pathname === '/account' ? 'page' : undefined}
 				>
-					<i class="fa-solid fa-user" aria-hidden="true"></i>
+					<Icon name="user" />
 					<span>Account</span>
 				</a>
 			{:else if !$auth.isLoading}
@@ -306,11 +306,11 @@
 					class:active={$page.url.pathname === '/'}
 					aria-current={$page.url.pathname === '/' ? 'page' : undefined}
 				>
-					<i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+					<Icon name="search" />
 					<span>Search</span>
 				</a>
 				<a href="/demo" data-sveltekit-preload-data="off" class="mob-tab mob-demo-tab">
-					<i class="fa-solid fa-flask" aria-hidden="true"></i>
+					<Icon name="flask" />
 					<span>Demo</span>
 				</a>
 				<a
@@ -319,7 +319,7 @@
 					class:active={$page.url.pathname === '/about'}
 					aria-current={$page.url.pathname === '/about' ? 'page' : undefined}
 				>
-					<i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+					<Icon name="info" />
 					<span>About</span>
 				</a>
 			{:else}
@@ -329,7 +329,7 @@
 					class:active={$page.url.pathname === '/'}
 					aria-current={$page.url.pathname === '/' ? 'page' : undefined}
 				>
-					<i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+					<Icon name="search" />
 					<span>Search</span>
 				</a>
 				<a
@@ -338,7 +338,7 @@
 					class:active={$page.url.pathname === '/about'}
 					aria-current={$page.url.pathname === '/about' ? 'page' : undefined}
 				>
-					<i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+					<Icon name="info" />
 					<span>About</span>
 				</a>
 			{/if}
@@ -425,8 +425,8 @@
 		white-space: nowrap;
 	}
 
-	.nav-link i {
-		font-size: 0.8rem;
+	.nav-link :global(.cot-icon) {
+		font-size: 0.92rem;
 		opacity: 0.82;
 	}
 
@@ -442,7 +442,7 @@
 		font-weight: 600;
 	}
 
-	.nav-link.active i {
+	.nav-link.active :global(.cot-icon) {
 		opacity: 1;
 	}
 
@@ -473,13 +473,13 @@
 		border-color: var(--color-border);
 	}
 
-	.user-button i.fa-chevron-down {
-		font-size: 0.68em;
-		margin-left: 0.15rem;
+	.user-button :global(.dropdown-chevron) {
+		font-size: 0.85em;
+		margin-left: 0.1rem;
 		transition: transform var(--transition-fast);
 		color: var(--color-text-muted);
 	}
-	.user-button[aria-expanded='true'] i.fa-chevron-down {
+	.user-button[aria-expanded='true'] :global(.dropdown-chevron) {
 		transform: rotate(180deg);
 	}
 
@@ -587,9 +587,9 @@
 		font-weight: 500;
 	}
 
-	.dropdown-item i {
-		width: 1.15em;
-		text-align: center;
+	.dropdown-item :global(.cot-icon) {
+		width: 1.05em;
+		height: 1.05em;
 		color: var(--color-text-muted);
 		transition: color var(--transition-fast);
 	}
@@ -599,7 +599,7 @@
 		color: var(--color-text-primary);
 	}
 
-	.dropdown-item:hover i {
+	.dropdown-item:hover :global(.cot-icon) {
 		color: var(--color-primary);
 	}
 
@@ -609,7 +609,7 @@
 		font-weight: 600;
 	}
 
-	.dropdown-item.active i {
+	.dropdown-item.active :global(.cot-icon) {
 		color: var(--color-primary);
 	}
 
@@ -763,8 +763,8 @@
 			line-height: 1.1;
 		}
 
-		.mob-tab i {
-			font-size: 0.96rem;
+		.mob-tab :global(.cot-icon) {
+			font-size: 1.08rem;
 		}
 
 		.mob-tab:hover {

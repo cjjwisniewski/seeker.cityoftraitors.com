@@ -1,5 +1,6 @@
 <script>
 	import { languageNames } from '$lib/utils/languageUtils';
+	import Icon from '$lib/components/Icon.svelte';
 
 	export let settingsError = null;
 	export let isUpdatingSetting = false;
@@ -18,14 +19,14 @@
 <section class="profile-section">
 	<div class="section-title-row">
 		<div class="section-title-icon">
-			<i class="fa-solid fa-sliders"></i>
+			<Icon name="sliders" />
 		</div>
 		<h2>Notification &amp; Search Preferences</h2>
 	</div>
 	<div class="settings-content">
 		{#if settingsError}
 			<div class="error-message mini" role="alert">
-				<i class="fa-solid fa-triangle-exclamation"></i>
+				<Icon name="alert-triangle" />
 				<span>{settingsError}</span>
 			</div>
 		{/if}
@@ -33,7 +34,7 @@
 		<div class="setting-item">
 			<div class="setting-item-left">
 				<div class="setting-icon-pill">
-					<i class="fa-solid fa-bell"></i>
+					<Icon name="bell" />
 				</div>
 				<div class="setting-info">
 					<span class="setting-title">Stock Alerts</span>
@@ -58,7 +59,7 @@
 		<div class="setting-item">
 			<div class="setting-item-left">
 				<div class="setting-icon-pill">
-					<i class="fa-solid fa-envelope-open-text"></i>
+					<Icon name="mail" />
 				</div>
 				<div class="setting-info">
 					<span class="setting-title">Stock Digest</span>
@@ -82,7 +83,7 @@
 		<div class="setting-item">
 			<div class="setting-item-left">
 				<div class="setting-icon-pill">
-					<i class="fa-solid fa-clock"></i>
+					<Icon name="clock" />
 				</div>
 				<div class="setting-info">
 					<span class="setting-title">Daily Digest Time</span>
@@ -104,14 +105,14 @@
 						<option value={opt.utcHour}>{opt.label}</option>
 					{/each}
 				</select>
-				<i class="fa-solid fa-chevron-down select-chevron"></i>
+				<Icon name="chevron-down" class="select-chevron" />
 			</div>
 		</div>
 
 		<div class="setting-item">
 			<div class="setting-item-left">
 				<div class="setting-icon-pill">
-					<i class="fa-solid fa-arrow-trend-down"></i>
+					<Icon name="trending-down" />
 				</div>
 				<div class="setting-info">
 					<span class="setting-title">Price Drop Alerts</span>
@@ -136,7 +137,7 @@
 		<div class="setting-item">
 			<div class="setting-item-left">
 				<div class="setting-icon-pill">
-					<i class="fa-solid fa-percent"></i>
+					<Icon name="percent" />
 				</div>
 				<div class="setting-info">
 					<span class="setting-title">Price Drop Threshold %</span>
@@ -177,7 +178,7 @@
 		<div class="setting-item">
 			<div class="setting-item-left">
 				<div class="setting-icon-pill">
-					<i class="fa-solid fa-language"></i>
+					<Icon name="languages" />
 				</div>
 				<div class="setting-info">
 					<span class="setting-title">Preferred Language</span>
@@ -199,14 +200,14 @@
 						<option value={code}>{name}</option>
 					{/each}
 				</select>
-				<i class="fa-solid fa-chevron-down select-chevron"></i>
+				<Icon name="chevron-down" class="select-chevron" />
 			</div>
 		</div>
 
 		<div class="setting-item">
 			<div class="setting-item-left">
 				<div class="setting-icon-pill">
-					<i class="fa-solid fa-wand-magic-sparkles"></i>
+					<Icon name="sparkles" />
 				</div>
 				<div class="setting-info">
 					<span class="setting-title">Preferred Finish</span>
@@ -227,14 +228,14 @@
 					<option value="foil">Foil</option>
 					<option value="etched">Etched</option>
 				</select>
-				<i class="fa-solid fa-chevron-down select-chevron"></i>
+				<Icon name="chevron-down" class="select-chevron" />
 			</div>
 		</div>
 
 		<div class="setting-item">
 			<div class="setting-item-left">
 				<div class="setting-icon-pill">
-					<i class="fa-solid fa-certificate"></i>
+					<Icon name="award" />
 				</div>
 				<div class="setting-info">
 					<span class="setting-title">Minimum Card Condition</span>
@@ -258,7 +259,7 @@
 					<option value="SP">Slightly / Lightly Played or Better (SP+)</option>
 					<option value="NM">Near Mint Only (NM)</option>
 				</select>
-				<i class="fa-solid fa-chevron-down select-chevron"></i>
+				<Icon name="chevron-down" class="select-chevron" />
 			</div>
 		</div>
 	</div>
@@ -370,11 +371,11 @@
 		cursor: not-allowed;
 	}
 
-	.select-chevron {
+	.select-wrapper :global(.select-chevron) {
 		position: absolute;
 		right: 0.75rem;
 		pointer-events: none;
-		font-size: 0.75rem;
+		font-size: 0.85rem;
 		color: var(--color-text-secondary);
 	}
 

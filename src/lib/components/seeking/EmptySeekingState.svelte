@@ -1,5 +1,6 @@
 <script>
 	import { createEventDispatcher } from 'svelte';
+	import Icon from '$lib/components/Icon.svelte';
 
 	const dispatch = createEventDispatcher();
 
@@ -17,11 +18,11 @@
 
 	<div class="empty-actions">
 		<button type="button" class="empty-btn primary" on:click={handleOpenImport}>
-			<i class="fa-solid fa-file-import" aria-hidden="true"></i>
+			<Icon name="file-import" />
 			<span>Import Decklist</span>
 		</button>
 		<a href="/" class="empty-btn secondary">
-			<i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+			<Icon name="search" />
 			<span>Search Cards</span>
 		</a>
 	</div>
@@ -42,7 +43,6 @@
 		margin: 2rem auto 3rem;
 		background: var(--color-bg-elevated);
 		border: 1px solid var(--color-border);
-		border-top: 2px solid var(--color-primary);
 		border-radius: var(--radius-md);
 		box-shadow: var(--shadow-sm);
 		text-align: center;

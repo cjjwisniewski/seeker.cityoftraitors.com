@@ -1,4 +1,6 @@
 <script>
+	import Icon from '$lib/components/Icon.svelte';
+
 	export let bannerLoading = false;
 	export let bannerSaving = false;
 	export let bannerMessage = '';
@@ -13,7 +15,7 @@
 <section class="admin-section">
 	<div class="section-title-row">
 		<div class="section-title-icon">
-			<i class="fa-solid fa-bullhorn"></i>
+			<Icon name="megaphone" />
 		</div>
 		<h2>Notification Banner</h2>
 	</div>
@@ -45,7 +47,7 @@
 							<option value="warning">Warning (Amber)</option>
 							<option value="error">Error (Red)</option>
 						</select>
-						<i class="fa-solid fa-chevron-down select-chevron"></i>
+						<Icon name="chevron-down" class="select-chevron" />
 					</div>
 				</div>
 
@@ -78,17 +80,13 @@
 
 			<div class="banner-actions">
 				<button class="save-btn" on:click={saveBanner} disabled={bannerSaving}>
-					<i class="fa-solid {bannerSaving ? 'fa-spinner fa-spin' : 'fa-floppy-disk'}"></i>
+					<Icon name={bannerSaving ? 'loader' : 'save'} spin={bannerSaving} />
 					<span>{bannerSaving ? 'Saving...' : 'Save Banner'}</span>
 				</button>
 
 				{#if bannerStatusMessage}
 					<div class="banner-feedback {bannerStatusType}" role="status">
-						<i
-							class="fa-solid {bannerStatusType === 'success'
-								? 'fa-circle-check'
-								: 'fa-circle-exclamation'}"
-						></i>
+						<Icon name={bannerStatusType === 'success' ? 'check-circle' : 'alert-circle'} />
 						<span>{bannerStatusMessage}</span>
 					</div>
 				{/if}
@@ -165,11 +163,11 @@
 		box-shadow: 0 0 0 2px var(--color-primary-alpha);
 	}
 
-	.select-chevron {
+	.select-wrapper :global(.select-chevron) {
 		position: absolute;
 		right: 1rem;
 		pointer-events: none;
-		font-size: 0.8rem;
+		font-size: 0.85rem;
 		color: var(--color-text-secondary);
 	}
 

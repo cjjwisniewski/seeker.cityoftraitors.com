@@ -2,6 +2,7 @@
 	import { createEventDispatcher } from 'svelte';
 	import { focusTrap } from '$lib/actions/focusTrap';
 	import { sanitizeExternalUrl } from '$lib/utils/seekingUtils';
+	import Icon from '$lib/components/Icon.svelte';
 
 	const DEFAULT_DISCORD_INVITE = 'https://discord.gg/a5Kyrfekxd';
 	export let open = false;
@@ -38,11 +39,11 @@
 	>
 		<div class="modal-card" use:focusTrap>
 			<button type="button" class="modal-close" aria-label="Close dialog" on:click={close}>
-				<i class="fa-solid fa-xmark"></i>
+				<Icon name="x" />
 			</button>
 
 			<div class="modal-badge">
-				<i class="fa-brands fa-discord"></i>
+				<Icon name="discord" />
 				<span>Temporary Invite</span>
 			</div>
 
@@ -62,7 +63,7 @@
 					rel="noopener noreferrer"
 					on:click={close}
 				>
-					<i class="fa-brands fa-discord"></i>
+					<Icon name="discord" />
 					<span>Continue to Discord</span>
 				</a>
 			</div>
@@ -79,7 +80,7 @@
 		align-items: center;
 		justify-content: center;
 		padding: 1rem;
-		background: rgba(2, 6, 23, 0.72);
+		background: var(--color-backdrop);
 	}
 
 	.modal-card {
@@ -88,7 +89,6 @@
 		max-width: 460px;
 		background: var(--color-bg-elevated);
 		border: 1px solid var(--color-border);
-		border-top: 2px solid var(--color-primary);
 		border-radius: var(--radius-md);
 		padding: 1.6rem;
 		box-shadow: var(--shadow-lg);

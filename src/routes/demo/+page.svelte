@@ -38,7 +38,6 @@
 	.demo-entry-card {
 		background: var(--color-bg-elevated);
 		border: 1px solid var(--color-border);
-		border-top: 2px solid var(--color-primary);
 		border-radius: var(--radius-md);
 		padding: 2rem 2.25rem;
 		text-align: center;
@@ -78,9 +77,9 @@
 	.fallback-link {
 		display: inline-block;
 		padding: 0.6rem 1.15rem;
-		border-radius: 8px;
+		border-radius: var(--radius-sm);
 		background: var(--color-primary);
-		color: #fff;
+		color: var(--color-text-on-primary);
 		text-decoration: none;
 		font-weight: 600;
 		font-size: 0.9rem;

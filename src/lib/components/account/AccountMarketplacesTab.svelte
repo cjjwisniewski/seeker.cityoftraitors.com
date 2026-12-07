@@ -1,5 +1,6 @@
 <script>
 	import { MARKETPLACE_ICONS } from '$lib/utils/marketplaces';
+	import Icon from '$lib/components/Icon.svelte';
 
 	export let isUpdatingSetting = false;
 	export let isPremiumOrLegacy = false;
@@ -19,7 +20,7 @@
 <section class="profile-section">
 	<div class="section-title-row">
 		<div class="section-title-icon">
-			<i class="fa-solid fa-store"></i>
+			<Icon name="store" />
 		</div>
 		<h2>Marketplace Integrations</h2>
 	</div>
@@ -27,7 +28,7 @@
 		<div class="setting-item">
 			<div class="setting-item-left">
 				<div class="vendor-avatar ct-badge">
-					<i class={MARKETPLACE_ICONS.cardtrader}></i>
+					<Icon name={MARKETPLACE_ICONS.cardtrader} />
 				</div>
 				<div class="setting-info">
 					<span class="setting-title">CardTrader</span>
@@ -50,7 +51,7 @@
 		<div class="setting-item">
 			<div class="setting-item-left">
 				<div class="vendor-avatar tcg-badge">
-					<i class={MARKETPLACE_ICONS.tcgplayer}></i>
+					<Icon name={MARKETPLACE_ICONS.tcgplayer} />
 				</div>
 				<div class="setting-info">
 					<div class="label-with-tier">
@@ -75,7 +76,7 @@
 		<div class="setting-item">
 			<div class="setting-item-left">
 				<div class="vendor-avatar manapool-badge">
-					<i class={MARKETPLACE_ICONS.manapool}></i>
+					<Icon name={MARKETPLACE_ICONS.manapool} />
 				</div>
 				<div class="setting-info">
 					<div class="label-with-tier">
@@ -99,17 +100,17 @@
 		<div class="setting-item">
 			<div class="setting-item-left">
 				<div class="vendor-avatar ebay-badge">
-					<i class={MARKETPLACE_ICONS.ebay}></i>
+					<Icon name={MARKETPLACE_ICONS.ebay} />
 				</div>
 				<div class="setting-info">
 					<div class="label-with-tier">
 						<span class="setting-title">eBay</span>
 						<span class="ebay-warn-badge">
-							<i class="fa-solid fa-triangle-exclamation"></i> High False-Positive Rate
+							<Icon name="alert-triangle" /> High False-Positive Rate
 						</span>
 						{#if !isPremiumOrLegacy}
 							<span class="tier-pill-locked">
-								<i class="fa-solid fa-lock"></i> Premium
+								<Icon name="lock" /> Premium
 							</span>
 						{/if}
 					</div>
@@ -135,7 +136,7 @@
 		<div class="setting-item">
 			<div class="setting-item-left">
 				<div class="vendor-avatar cardkingdom-badge">
-					<i class={MARKETPLACE_ICONS.cardkingdom}></i>
+					<Icon name={MARKETPLACE_ICONS.cardkingdom} />
 				</div>
 				<div class="setting-info">
 					<div class="label-with-tier">
@@ -143,7 +144,7 @@
 						<span class="lang-scope-badge">EN · SPECIALTY PROMOS</span>
 						{#if !isPremiumOrLegacy}
 							<span class="tier-pill-locked">
-								<i class="fa-solid fa-lock"></i> Premium
+								<Icon name="lock" /> Premium
 							</span>
 						{/if}
 					</div>
@@ -169,7 +170,7 @@
 		<div class="setting-item">
 			<div class="setting-item-left">
 				<div class="vendor-avatar himarket-badge">
-					<i class={MARKETPLACE_ICONS.himarket}></i>
+					<Icon name={MARKETPLACE_ICONS.himarket} />
 				</div>
 				<div class="setting-info">
 					<div class="label-with-tier">
@@ -177,7 +178,7 @@
 						<span class="lang-scope-badge">EN · JA · ZHT · ZHS</span>
 						{#if !isPremiumOrLegacy}
 							<span class="tier-pill-locked">
-								<i class="fa-solid fa-lock"></i> Premium
+								<Icon name="lock" /> Premium
 							</span>
 						{/if}
 					</div>
@@ -202,7 +203,7 @@
 		<div class="setting-item">
 			<div class="setting-item-left">
 				<div class="vendor-avatar hareruya-badge">
-					<i class={MARKETPLACE_ICONS.hareruya}></i>
+					<Icon name={MARKETPLACE_ICONS.hareruya} />
 				</div>
 				<div class="setting-info">
 					<div class="label-with-tier">
@@ -210,7 +211,7 @@
 						<span class="lang-scope-badge">JA · EN</span>
 						{#if !isPremiumOrLegacy}
 							<span class="tier-pill-locked">
-								<i class="fa-solid fa-lock"></i> Premium
+								<Icon name="lock" /> Premium
 							</span>
 						{/if}
 					</div>
@@ -234,17 +235,17 @@
 		<div class="setting-item">
 			<div class="setting-item-left">
 				<div class="vendor-avatar ruten-badge">
-					<i class={MARKETPLACE_ICONS.ruten}></i>
+					<Icon name={MARKETPLACE_ICONS.ruten} />
 				</div>
 				<div class="setting-info">
 					<div class="label-with-tier">
 						<span class="setting-title">Ruten</span>
 						<span class="ebay-warn-badge">
-							<i class="fa-solid fa-triangle-exclamation"></i> High False-Positive Rate
+							<Icon name="alert-triangle" /> High False-Positive Rate
 						</span>
 						{#if !isPremiumOrLegacy}
 							<span class="tier-pill-locked">
-								<i class="fa-solid fa-lock"></i> Premium
+								<Icon name="lock" /> Premium
 							</span>
 						{/if}
 					</div>
@@ -271,7 +272,7 @@
 			<div class="setting-item">
 				<div class="setting-item-left">
 					<div class="vendor-avatar cardmarket-badge">
-						<i class={MARKETPLACE_ICONS.cardmarket}></i>
+						<Icon name={MARKETPLACE_ICONS.cardmarket} />
 					</div>
 					<div class="setting-info">
 						<div class="label-with-tier">

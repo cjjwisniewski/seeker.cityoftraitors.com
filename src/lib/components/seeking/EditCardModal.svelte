@@ -12,6 +12,7 @@
 		formatRelativeTime,
 		formatCooldownRemaining
 	} from '$lib/utils/seekingUtils';
+	import Icon from '$lib/components/Icon.svelte';
 
 	export let show = false;
 	export let card = null;
@@ -326,6 +327,7 @@
 	<!-- svelte-ignore a11y-click-events-have-key-events -->
 	<!-- svelte-ignore a11y-no-static-element-interactions -->
 	<div class="overlay-backdrop" on:click={() => !isSavingSettings && onClose()}>
+		<!-- svelte-ignore a11y-no-noninteractive-element-interactions -->
 		<div
 			class="modal-content"
 			use:focusTrap
@@ -341,13 +343,13 @@
 					aria-label="Close modal"
 					on:click={() => !isSavingSettings && onClose()}
 				>
-					<i class="fa-solid fa-times"></i>
+					<Icon name="x" />
 				</button>
 			</div>
 			<div class="modal-body">
 				{#if settingsModalError}
 					<div class="import-alert error" style="margin-bottom: 1rem;">
-						<i class="fa-solid fa-circle-exclamation"></i>
+						<Icon name="alert-circle" />
 						<span>{settingsModalError}</span>
 					</div>
 				{/if}
@@ -373,10 +375,7 @@
 						<label for="edit-card-language">
 							Language
 							{#if isLoadingCardPrintInfo}
-								<i
-									class="fa-solid fa-circle-notch fa-spin"
-									style="font-size: 0.75rem; margin-left: 0.35rem;"
-								></i>
+								<Icon name="loader" spin size="0.8em" class="inline-spinner" />
 							{/if}
 						</label>
 						<select
@@ -432,12 +431,12 @@
 
 				{#if isEditVariantDuplicate}
 					<div class="import-alert error" style="margin-bottom: 1rem;">
-						<i class="fa-solid fa-triangle-exclamation"></i>
+						<Icon name="alert-triangle" />
 						<span>This language and finish combination is already in your Seeking list.</span>
 					</div>
 				{:else if isEditVariantChanged}
 					<div class="edit-rekey-notice">
-						<i class="fa-solid fa-arrows-rotate"></i>
+						<Icon name="refresh" />
 						<span
 							>Switching language or finish will reset current stock statuses for this card and
 							trigger a fresh stock check.</span
@@ -494,7 +493,7 @@
 					<div class="manual-check-box">
 						<div class="manual-check-info">
 							<span class="manual-check-title">
-								<i class="fa-solid fa-bolt"></i> On-Demand Stock Check
+								<Icon name="zap" /> On-Demand Stock Check
 							</span>
 							<span class="manual-check-sub">
 								{#if card.last_manual_check}
@@ -520,13 +519,11 @@
 							on:click={() => onManualStockCheck(card)}
 						>
 							{#if isModalChecking}
-								<i class="fa-solid fa-arrows-rotate fa-spin"></i> Checking...
+								<Icon name="refresh" spin /> Checking...
 							{:else if modalCooldownSec > 0}
-								<i class="fa-regular fa-clock"></i> Cooldown ({formatCooldownRemaining(
-									modalCooldownSec
-								)})
+								<Icon name="clock" /> Cooldown ({formatCooldownRemaining(modalCooldownSec)})
 							{:else}
-								<i class="fa-solid fa-arrows-rotate"></i> Check Now
+								<Icon name="refresh" /> Check Now
 							{/if}
 						</button>
 					</div>
@@ -610,13 +607,13 @@
 		margin-bottom: 1.5rem;
 		padding: 1rem;
 		background: var(--color-bg-secondary);
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 	}
 
 	.card-details-mini img {
 		width: 60px;
 		height: auto;
-		border-radius: 4px;
+		border-radius: var(--radius-xs);
 	}
 
 	.card-details-mini h3 {
@@ -653,7 +650,7 @@
 		align-items: center;
 		background: var(--color-bg-secondary);
 		border: 1px solid var(--color-border);
-		border-radius: 8px;
+		border-radius: var(--radius-sm);
 		padding: 0 0.75rem;
 		transition: border-color 0.2s;
 	}
@@ -694,7 +691,7 @@
 		width: 100%;
 		box-sizing: border-box;
 		padding: 0.6rem 0.75rem;
-		border-radius: 8px;
+		border-radius: var(--radius-sm);
 		border: 1px solid var(--color-border);
 		background: var(--color-bg-secondary);
 		color: var(--color-text-primary);
@@ -715,7 +712,7 @@
 		gap: 0.35rem;
 		background: var(--color-bg-secondary);
 		padding: 0.25rem;
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		border: 1px solid var(--color-border);
 		height: 40px;
 		box-sizing: border-box;
@@ -723,7 +720,7 @@
 
 	.edit-finish-option {
 		border: none;
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		background: transparent;
 		color: var(--color-text-secondary);
 		font-size: 0.82rem;
@@ -763,9 +760,13 @@
 		margin-bottom: 1rem;
 	}
 
-	.edit-rekey-notice i {
+	.edit-rekey-notice :global(.cot-icon) {
 		color: var(--color-primary);
 		margin-top: 0.15rem;
+	}
+
+	.settings-group :global(.inline-spinner) {
+		margin-left: 0.35rem;
 	}
 
 	.import-alert.error {
@@ -808,7 +809,7 @@
 		gap: 0.4rem;
 	}
 
-	.manual-check-title i {
+	.manual-check-title :global(.cot-icon) {
 		color: var(--color-primary);
 	}
 

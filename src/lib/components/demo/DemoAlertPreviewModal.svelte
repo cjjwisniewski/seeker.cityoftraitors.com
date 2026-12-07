@@ -16,6 +16,7 @@
 		getWebpImageUri,
 		sanitizeExternalUrl
 	} from '$lib/utils/seekingUtils';
+	import Icon from '$lib/components/Icon.svelte';
 
 	let activeTab: 'alerts' | 'digest' = 'alerts';
 	let alertViewMode: 'single' | 'batched' = 'single';
@@ -357,7 +358,7 @@
 		<div class="preview-modal" use:focusTrap>
 			<div class="preview-header">
 				<div class="preview-title">
-					<i class="fa-brands fa-discord discord-icon" aria-hidden="true"></i>
+					<Icon name="discord" class="discord-icon" />
 					<div>
 						<h2>Simulated Discord DM Previews</h2>
 						<p>
@@ -372,7 +373,7 @@
 					aria-label="Close alert previews"
 					on:click={closeDemoAlertPreviews}
 				>
-					<i class="fa-solid fa-xmark"></i>
+					<Icon name="x" />
 				</button>
 			</div>
 
@@ -412,7 +413,7 @@
 						class:active={activeTab === 'alerts'}
 						on:click={() => (activeTab = 'alerts')}
 					>
-						<i class="fa-solid fa-bolt" aria-hidden="true"></i>
+						<Icon name="zap" />
 						DM Stock Alerts ({orderedAlerts.length})
 					</button>
 					<button
@@ -425,7 +426,7 @@
 						class:active={activeTab === 'digest'}
 						on:click={() => (activeTab = 'digest')}
 					>
-						<i class="fa-solid fa-box-open" aria-hidden="true"></i>
+						<Icon name="package" />
 						Daily Stock Digest ({digestEntries.length})
 					</button>
 				</div>
@@ -477,7 +478,7 @@
 								<div class="author-row">
 									<span class="bot-name">Seeker Stock Alert</span>
 									<span class="bot-tag">
-										<i class="fa-solid fa-check bot-check" aria-hidden="true"></i>
+										<Icon name="check" class="bot-check" />
 										APP
 									</span>
 									<span class="msg-time">{formatDiscordTimestamp(orderedAlerts[0]?.createdAt)}</span
@@ -573,7 +574,7 @@
 									<div class="author-row">
 										<span class="bot-name">Seeker Stock Alert</span>
 										<span class="bot-tag">
-											<i class="fa-solid fa-check bot-check" aria-hidden="true"></i>
+											<Icon name="check" class="bot-check" />
 											APP
 										</span>
 										<span class="msg-time">{formatDiscordTimestamp(alert.createdAt)}</span>
@@ -780,7 +781,7 @@
 								<div class="author-row">
 									<span class="bot-name">Seeker Stock Digest</span>
 									<span class="bot-tag">
-										<i class="fa-solid fa-check bot-check" aria-hidden="true"></i>
+										<Icon name="check" class="bot-check" />
 										APP
 									</span>
 									<span class="msg-time">
@@ -899,7 +900,7 @@
 		gap: 0.85rem;
 	}
 
-	.discord-icon {
+	.preview-title :global(.discord-icon) {
 		font-size: 1.65rem;
 		color: #5865f2;
 	}
@@ -1076,8 +1077,8 @@
 		line-height: 1.2;
 	}
 
-	.bot-check {
-		font-size: 0.56rem;
+	.bot-tag :global(.bot-check) {
+		font-size: 0.68rem;
 	}
 
 	.msg-time {

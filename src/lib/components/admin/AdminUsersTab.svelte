@@ -6,6 +6,7 @@
 		getAdminInStockOffers,
 		getEnabledStoresSummary
 	} from '$lib/utils/adminUtils';
+	import Icon from '$lib/components/Icon.svelte';
 
 	export let loading = true;
 	export let error = null;
@@ -40,7 +41,7 @@
 <section class="admin-section">
 	<div class="section-title-row">
 		<div class="section-title-icon">
-			<i class="fa-solid fa-users-gear"></i>
+			<Icon name="users-cog" />
 		</div>
 		<h2>User Management</h2>
 		<span class="user-count-badge">
@@ -53,7 +54,7 @@
 	<div class="user-toolbar-card">
 		<div class="toolbar-top-row">
 			<div class="search-input-wrapper">
-				<i class="fa-solid fa-magnifying-glass search-icon"></i>
+				<Icon name="search" class="search-icon" />
 				<input
 					type="text"
 					bind:value={userSearchQuery}
@@ -66,14 +67,14 @@
 						on:click={() => (userSearchQuery = '')}
 						title="Clear search"
 					>
-						<i class="fa-solid fa-xmark"></i>
+						<Icon name="x" />
 					</button>
 				{/if}
 			</div>
 
 			<!-- Sort Controls -->
 			<div class="sort-controls-wrapper">
-				<span class="sort-label"><i class="fa-solid fa-arrow-down-short-wide"></i> Sort:</span>
+				<span class="sort-label"><Icon name="sort-desc" /> Sort:</span>
 				<button
 					type="button"
 					class="sort-pill"
@@ -83,7 +84,7 @@
 				>
 					<span>User</span>
 					{#if sortBy === 'username'}
-						<i class="fa-solid fa-arrow-{sortDirection === 'asc' ? 'up' : 'down'}"></i>
+						<Icon name={sortDirection === 'asc' ? 'arrow-up' : 'arrow-down'} />
 					{/if}
 				</button>
 				<button
@@ -95,7 +96,7 @@
 				>
 					<span>Cards</span>
 					{#if sortBy === 'itemCount'}
-						<i class="fa-solid fa-arrow-{sortDirection === 'asc' ? 'up' : 'down'}"></i>
+						<Icon name={sortDirection === 'asc' ? 'arrow-up' : 'arrow-down'} />
 					{/if}
 				</button>
 				<button
@@ -107,7 +108,7 @@
 				>
 					<span>Tier</span>
 					{#if sortBy === 'tier'}
-						<i class="fa-solid fa-arrow-{sortDirection === 'asc' ? 'up' : 'down'}"></i>
+						<Icon name={sortDirection === 'asc' ? 'arrow-up' : 'arrow-down'} />
 					{/if}
 				</button>
 				<button
@@ -119,7 +120,7 @@
 				>
 					<span>Activity</span>
 					{#if sortBy === 'lastAccessed'}
-						<i class="fa-solid fa-arrow-{sortDirection === 'asc' ? 'up' : 'down'}"></i>
+						<Icon name={sortDirection === 'asc' ? 'arrow-up' : 'arrow-down'} />
 					{/if}
 				</button>
 			</div>
@@ -127,7 +128,7 @@
 
 		<!-- Tier Filter Pills -->
 		<div class="tier-pills-row">
-			<span class="filter-pills-label"><i class="fa-solid fa-filter"></i> Tier:</span>
+			<span class="filter-pills-label"><Icon name="filter" /> Tier:</span>
 			<button
 				type="button"
 				class="tier-filter-pill"
@@ -182,7 +183,7 @@
 	{#if actionError}
 		<div class="error-banner" style="margin-bottom: 1rem; justify-content: space-between;">
 			<div style="display: flex; align-items: center; gap: 0.65rem;">
-				<i class="fa-solid fa-triangle-exclamation"></i>
+				<Icon name="alert-triangle" />
 				<span>{actionError}</span>
 			</div>
 			<button
@@ -192,7 +193,7 @@
 				aria-label="Dismiss error"
 				title="Dismiss"
 			>
-				<i class="fa-solid fa-xmark"></i>
+				<Icon name="x" />
 			</button>
 		</div>
 	{/if}
@@ -204,12 +205,12 @@
 		</div>
 	{:else if error}
 		<div class="error-banner">
-			<i class="fa-solid fa-triangle-exclamation"></i>
+			<Icon name="alert-triangle" />
 			<span>{error}</span>
 		</div>
 	{:else if filteredUserTables.length === 0}
 		<div class="empty-state">
-			<i class="fa-solid fa-user-slash"></i>
+			<Icon name="user-x" />
 			<p>No user accounts found matching "{userSearchQuery}".</p>
 		</div>
 	{:else}
@@ -232,7 +233,7 @@
 										}}
 									/>
 								{:else}
-									<i class="fa-solid fa-user"></i>
+									<Icon name="user" />
 								{/if}
 							</div>
 							<div class="user-titles">
@@ -242,20 +243,20 @@
 										<span class="user-handle">@{table.username}</span>
 									{/if}
 									<span class="tier-badge tier-{(table.membershipTier || 'Basic').toLowerCase()}">
-										<i
-											class="fa-solid {table.membershipTier === 'Legacy'
-												? 'fa-crown'
+										<Icon
+											name={table.membershipTier === 'Legacy'
+												? 'crown'
 												: table.membershipTier === 'Premium'
-													? 'fa-gem'
+													? 'gem'
 													: table.membershipTier === 'Banned'
-														? 'fa-ban'
-														: 'fa-certificate'}"
-										></i>
+														? 'ban'
+														: 'award'}
+										/>
 										{table.membershipTier || 'Basic'}
 									</span>
 									{#if table.tierOverride}
 										<span class="override-pill" title="Tier manually overridden by administrator">
-											<i class="fa-solid fa-user-pen"></i> Override
+											<Icon name="user-edit" /> Override
 										</span>
 									{/if}
 									<button
@@ -264,7 +265,7 @@
 										on:click|stopPropagation={() => openTierModal(table)}
 										title="Change or override membership tier"
 									>
-										<i class="fa-solid fa-pen-to-square"></i>
+										<Icon name="edit" />
 										<span>Edit Tier</span>
 									</button>
 									<button
@@ -274,7 +275,7 @@
 										on:click|stopPropagation={() => openNotesModal(table)}
 										title={table.adminNotes ? 'Edit admin note' : 'Add admin note'}
 									>
-										<i class="fa-regular fa-note-sticky"></i>
+										<Icon name="sticky-note" />
 										<span>{table.adminNotes ? 'Edit Note' : 'Add Note'}</span>
 									</button>
 									{#if table.scanningPaused}
@@ -284,7 +285,7 @@
 												? ` since ${formatLocalDate(table.scanningPausedAt)}`
 												: ''}"
 										>
-											<i class="fa-solid fa-moon"></i> Paused
+											<Icon name="moon" /> Paused
 										</span>
 									{:else if table.inactivityWarningSentAt}
 										<span
@@ -293,14 +294,14 @@
 												table.inactivityWarningSentAt
 											)}"
 										>
-											<i class="fa-solid fa-hourglass-half"></i> Warned
+											<Icon name="hourglass" /> Warned
 										</span>
 									{/if}
 								</div>
 								<div class="user-meta-column">
 									<div class="user-meta-line">
 										<span class="user-id-chip" title="User ID: {table.userId}">
-											<i class="fa-solid fa-id-badge"></i>
+											<Icon name="id-card" />
 											{table.userId}
 										</span>
 										<div class="user-marketplaces-row">
@@ -317,7 +318,7 @@
 													class="user-cond-badge"
 													title="Account Default Minimum Condition: {table.minCondition}+"
 												>
-													<i class="fa-solid fa-certificate"></i>
+													<Icon name="award" />
 													{table.minCondition === 'NM' ? 'NM' : `${table.minCondition}+`}
 												</span>
 											{:else if table.minCondition === 'ANY'}
@@ -325,20 +326,20 @@
 													class="user-cond-badge any"
 													title="Account Default Minimum Condition: Any Condition"
 												>
-													<i class="fa-solid fa-certificate"></i> ANY
+													<Icon name="award" /> ANY
 												</span>
 											{/if}
 										</div>
 									</div>
 									<div class="user-meta-subline">
 										<span class="user-activity-timestamp">
-											<i class="fa-regular fa-clock"></i>
+											<Icon name="clock" />
 											Last Login: {formatLocalDate(table.lastAccessed)}
 										</span>
 									</div>
 									{#if table.adminNotes}
 										<div class="admin-note-preview" title="Admin Note (click Edit Note to modify)">
-											<i class="fa-regular fa-note-sticky"></i>
+											<Icon name="sticky-note" />
 											<span>{table.adminNotes}</span>
 										</div>
 									{/if}
@@ -352,7 +353,7 @@
 								title="{table.itemCount} {table.itemCount === 1 ? 'card' : 'cards'} tracked"
 								aria-label="{table.itemCount} {table.itemCount === 1 ? 'card' : 'cards'} tracked"
 							>
-								<i class="fa-solid fa-layer-group"></i>
+								<Icon name="layers" />
 								{table.itemCount}
 							</span>
 							<button
@@ -363,9 +364,9 @@
 								aria-label="Requeue all stock checks for this user"
 							>
 								{#if requeuingUser === table.userId}
-									<i class="fa-solid fa-spinner fa-spin"></i>
+									<Icon name="loader" spin />
 								{:else}
-									<i class="fa-solid fa-paper-plane"></i>
+									<Icon name="send" />
 								{/if}
 							</button>
 							<button
@@ -377,11 +378,7 @@
 									? 'Collapse card list'
 									: 'Expand card list'}
 							>
-								<i
-									class="fa-solid {expandedTable === table.userId
-										? 'fa-chevron-up'
-										: 'fa-chevron-down'}"
-								></i>
+								<Icon name={expandedTable === table.userId ? 'chevron-up' : 'chevron-down'} />
 							</button>
 							<button
 								type="button"
@@ -396,13 +393,14 @@
 									? 'Resume automated scanning & digests'
 									: 'Pause automated scanning & digests'}
 							>
-								<i
-									class="fa-solid {togglingPauseUserId === table.userId
-										? 'fa-spinner fa-spin'
+								<Icon
+									name={togglingPauseUserId === table.userId
+										? 'loader'
 										: table.scanningPaused
-											? 'fa-play'
-											: 'fa-pause'}"
-								></i>
+											? 'play'
+											: 'pause'}
+									spin={togglingPauseUserId === table.userId}
+								/>
 							</button>
 							<button
 								class="delete-user-btn"
@@ -411,18 +409,14 @@
 								title="Delete user account and all wishlist data"
 								aria-label="Delete user account and all wishlist data"
 							>
-								<i class="fa-solid fa-trash-can"></i>
+								<Icon name="trash" />
 							</button>
 						</div>
 					</div>
 
 					{#if requeueFeedback && requeueFeedback.userId === table.userId}
 						<div class="requeue-feedback-banner {requeueFeedback.type}">
-							<i
-								class="fa-solid {requeueFeedback.type === 'success'
-									? 'fa-circle-check'
-									: 'fa-circle-exclamation'}"
-							></i>
+							<Icon name={requeueFeedback.type === 'success' ? 'check-circle' : 'alert-circle'} />
 							<span>{requeueFeedback.text}</span>
 						</div>
 					{/if}
@@ -437,12 +431,12 @@
 								</div>
 							{:else if tableDataError && expandedTable === table.userId}
 								<div class="error-banner">
-									<i class="fa-solid fa-triangle-exclamation"></i>
+									<Icon name="alert-triangle" />
 									<span>{tableDataError}</span>
 								</div>
 							{:else if expandedTableData.length === 0}
 								<div class="empty-table-state">
-									<i class="fa-solid fa-box-open"></i>
+									<Icon name="package" />
 									<p>No cards found in this user's seeking list.</p>
 								</div>
 							{:else}
@@ -587,7 +581,7 @@
 		max-width: 480px;
 	}
 
-	.search-icon {
+	.search-input-wrapper :global(.search-icon) {
 		position: absolute;
 		left: 0.85rem;
 		color: var(--color-text-muted);
@@ -1000,7 +994,7 @@
 		white-space: nowrap;
 	}
 
-	.item-count-chip i {
+	.item-count-chip :global(.cot-icon) {
 		color: var(--color-text-secondary);
 	}
 
@@ -1332,7 +1326,7 @@
 		font-size: 0.62rem;
 		font-weight: 600;
 		padding: 0.04rem 0.28rem;
-		border-radius: 3px;
+		border-radius: var(--radius-xs);
 		background: var(--color-bg-elevated);
 		border: 1px solid var(--color-border);
 		color: var(--color-text-secondary);
@@ -1413,8 +1407,8 @@
 		color: var(--color-text-muted);
 	}
 
-	.empty-state i,
-	.empty-table-state i {
+	.empty-state :global(.cot-icon),
+	.empty-table-state :global(.cot-icon) {
 		font-size: 2rem;
 		opacity: 0.5;
 	}
@@ -1485,7 +1479,7 @@
 		word-break: break-word;
 	}
 
-	.admin-note-preview i {
+	.admin-note-preview :global(.cot-icon) {
 		color: var(--color-warning);
 		margin-top: 0.15rem;
 		flex-shrink: 0;

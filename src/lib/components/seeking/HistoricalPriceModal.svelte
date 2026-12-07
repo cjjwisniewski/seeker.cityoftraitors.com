@@ -8,6 +8,7 @@
 		formatVendorDisplayName,
 		formatRelativeTime
 	} from '$lib/utils/seekingUtils';
+	import Icon from '$lib/components/Icon.svelte';
 
 	export let show = false;
 	export let card = null;
@@ -84,6 +85,7 @@
 	<!-- svelte-ignore a11y-click-events-have-key-events -->
 	<!-- svelte-ignore a11y-no-static-element-interactions -->
 	<div class="overlay-backdrop" on:click={onClose}>
+		<!-- svelte-ignore a11y-no-noninteractive-element-interactions -->
 		<div
 			class="modal-content hist-modal-content"
 			use:focusTrap
@@ -95,7 +97,7 @@
 			<div class="modal-header">
 				<div class="hist-modal-title-group">
 					<h2>
-						<i class="fa-solid fa-chart-line" aria-hidden="true"></i>
+						<Icon name="line-chart" />
 						Price History
 					</h2>
 					{#if hp}
@@ -105,7 +107,7 @@
 					{/if}
 				</div>
 				<button class="close-modal-btn" aria-label="Close modal" on:click={onClose}>
-					<i class="fa-solid fa-times"></i>
+					<Icon name="x" />
 				</button>
 			</div>
 
@@ -134,7 +136,7 @@
 
 				{#if !hp || (!hp.nm_low_cents && !hp.played_low_cents && !hp.last_seen_cents)}
 					<div class="hist-empty-box">
-						<i class="fa-solid fa-satellite-dish"></i>
+						<Icon name="radar" size="1.5rem" />
 						<h4>No Verified In-Stock History Yet</h4>
 						<p>
 							This printing has not yet been observed in stock on a catalog-verified marketplace
@@ -220,7 +222,7 @@
 						<div class="hist-sparkline-section">
 							<div class="hist-sparkline-header">
 								<span class="hist-sparkline-title">
-									<i class="fa-solid fa-wave-square"></i>
+									<Icon name="wave" />
 									Observed Floor Trend
 								</span>
 								<div class="hist-sparkline-legend">
@@ -314,7 +316,7 @@
 				{/if}
 
 				<div class="hist-footnote">
-					<i class="fa-solid fa-circle-info"></i>
+					<Icon name="info" />
 					<span>
 						Out-of-stock scarce cards never lose their historical memory. Only deterministic catalog
 						stores contribute to floors (eBay &amp; Ruten are excluded to prevent keyword noise).
@@ -332,7 +334,7 @@
 						onEditCard(target);
 					}}
 				>
-					<i class="fa-solid fa-sliders"></i> Edit Card Settings
+					<Icon name="sliders" /> Edit Card Settings
 				</button>
 				<button type="button" class="modal-btn primary" on:click={onClose}> Done </button>
 			</div>
@@ -438,13 +440,13 @@
 		margin-bottom: 1.5rem;
 		padding: 1rem;
 		background: var(--color-bg-secondary);
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 	}
 
 	.card-details-mini img {
 		width: 60px;
 		height: auto;
-		border-radius: 4px;
+		border-radius: var(--radius-xs);
 	}
 
 	.card-details-mini h3 {

@@ -1,6 +1,7 @@
 <script>
 	import { createEventDispatcher } from 'svelte';
 	import { formatPrice, sanitizeExternalUrl } from '$lib/utils/seekingUtils.js';
+	import Icon from '$lib/components/Icon.svelte';
 
 	const dispatch = createEventDispatcher();
 
@@ -111,15 +112,14 @@
 			title="Out of stock. Last seen on {card.historical_pricing.last_seen_vendor ||
 				'vendor'} at ${(card.historical_pricing.last_seen_cents / 100).toFixed(2)}"
 		>
-			<i class="fa-solid fa-circle-xmark text-danger"></i>
+			<Icon name="x-circle" class="text-danger" />
 			<span class="last-seen-text"
 				>Last: ${(card.historical_pricing.last_seen_cents / 100).toFixed(2)}</span
 			>
 		</div>
 	{:else}
 		<div class="stock-indicator">
-			<i class="fa-solid fa-circle-xmark text-danger" title="Out of stock across all enabled stores"
-			></i>
+			<Icon name="x-circle" class="text-danger" title="Out of stock across all enabled stores" />
 		</div>
 	{/if}
 </td>

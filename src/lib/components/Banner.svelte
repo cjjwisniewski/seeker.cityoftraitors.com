@@ -1,5 +1,6 @@
 <script>
 	import { browser } from '$app/environment';
+	import Icon from '$lib/components/Icon.svelte';
 
 	export let message = '';
 	export let type = 'info'; // info, warning, error
@@ -38,16 +39,16 @@
 		<div class="banner-content">
 			<div class="banner-message">
 				{#if type === 'warning'}
-					<i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+					<Icon name="alert-triangle" />
 				{:else if type === 'error'}
-					<i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
+					<Icon name="alert-circle" />
 				{:else}
-					<i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+					<Icon name="info" />
 				{/if}
 				<span>{message}</span>
 			</div>
 			<button type="button" class="dismiss-btn" on:click={dismiss} aria-label="Dismiss banner">
-				<i class="fa-solid fa-xmark" aria-hidden="true"></i>
+				<Icon name="x" />
 			</button>
 		</div>
 	</div>
@@ -87,7 +88,7 @@
 		line-height: 1.4;
 	}
 
-	.banner-message i {
+	.banner-message :global(.cot-icon) {
 		font-size: 1.1rem;
 		flex-shrink: 0;
 	}

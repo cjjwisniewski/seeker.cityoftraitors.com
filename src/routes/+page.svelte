@@ -4,6 +4,7 @@
 	import CardSearchForm from '$lib/components/CardSearchForm.svelte';
 	import CardList from '$lib/components/CardList.svelte';
 	import DiscordInviteModal from '$lib/components/DiscordInviteModal.svelte';
+	import Icon from '$lib/components/Icon.svelte';
 
 	let cards = [];
 	let hasSearched = false;
@@ -41,17 +42,15 @@
 
 		{#if !hasSearched}
 			{#if !$auth.isAuthenticated}
-				<div class="action-bar">
-					<div class="action-bar-copy">
-						<strong>Try the interactive demo without signing in.</strong>
-						<span>
-							Browse a 12-card watchlist across 8 marketplaces, test Moxfield import, and preview
-							Discord DM alerts locally.
-						</span>
-					</div>
-					<div class="action-bar-buttons">
+				<div class="utility-strip">
+					<p class="utility-copy">
+						<strong>Try the demo without signing in.</strong>
+						Browse a 12-card sample watchlist across 8 storefronts, test Moxfield import, and preview
+						Discord DM alerts locally.
+					</p>
+					<div class="utility-actions">
 						<a href="/demo" data-sveltekit-preload-data="off" class="action-btn-primary">
-							<i class="fa-solid fa-flask" aria-hidden="true"></i>
+							<Icon name="flask" />
 							<span>Open Demo Watchlist</span>
 						</a>
 						<button
@@ -59,23 +58,21 @@
 							class="action-btn-secondary"
 							on:click={() => (showDiscordModal = true)}
 						>
-							<i class="fa-brands fa-discord" aria-hidden="true"></i>
+							<Icon name="discord" />
 							<span>Join Discord</span>
 						</button>
 					</div>
 				</div>
 			{:else if $auth.isDemo}
-				<div class="action-bar">
-					<div class="action-bar-copy">
+				<div class="utility-strip">
+					<p class="utility-copy">
 						<strong>Demo mode active.</strong>
-						<span>
-							Search any card above and click <strong>Add to Seeking</strong> to test adding it with
-							live Scryfall pricing, or return to your demo watchlist.
-						</span>
-					</div>
-					<div class="action-bar-buttons">
+						Search any card above and click <strong>Add to Seeking</strong> to test adding it with live
+						Scryfall pricing, or return to your demo watchlist.
+					</p>
+					<div class="utility-actions">
 						<a href="/seeking" class="action-btn-primary">
-							<i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+							<Icon name="layers" />
 							<span>Open Demo Watchlist</span>
 						</a>
 					</div>
@@ -91,8 +88,8 @@
 
 <style>
 	.home-container {
-		text-align: center;
-		padding: 2.5rem 1.25rem 3rem;
+		text-align: left;
+		padding: 2rem 1.25rem 3rem;
 		max-width: 920px;
 		margin: 0 auto;
 		animation: fadeIn 0.35s ease-out;
@@ -101,9 +98,9 @@
 	.search-hero {
 		display: flex;
 		flex-direction: column;
-		align-items: center;
-		gap: 0.6rem;
-		margin-bottom: 2.25rem;
+		align-items: flex-start;
+		gap: 0.5rem;
+		margin-bottom: 1.5rem;
 		transition: margin-bottom var(--transition-normal);
 	}
 
@@ -113,7 +110,7 @@
 
 	.hero-title {
 		margin: 0;
-		font-size: clamp(1.65rem, 3.2vw, 2.2rem);
+		font-size: clamp(1.55rem, 3vw, 2.05rem);
 		font-weight: 700;
 		letter-spacing: -0.03em;
 		line-height: 1.15;
@@ -121,53 +118,46 @@
 	}
 
 	.hero-prompt {
-		margin: 0 0 0.9rem;
+		margin: 0 0 0.75rem;
 		color: var(--color-text-secondary);
-		font-size: 0.96rem;
-		max-width: 560px;
+		font-size: 0.94rem;
+		max-width: 600px;
 		line-height: 1.5;
 	}
 
 	.hero-coverage {
-		margin: 0.25rem 0 0;
-		font-size: 0.82rem;
+		margin: 0.2rem 0 0;
+		font-size: 0.8rem;
 		color: var(--color-text-muted);
 		line-height: 1.45;
 	}
 
-	.action-bar {
-		margin-top: 1.15rem;
-		padding: 1.1rem 1.25rem;
-		border-radius: var(--radius-md);
-		background: var(--color-bg-elevated);
-		border: 1px solid var(--color-border);
-		border-left: 3px solid var(--color-etherium);
-		box-shadow: var(--shadow-sm);
+	.utility-strip {
+		margin-top: 1rem;
+		padding-top: 1rem;
+		border-top: 1px solid var(--color-border);
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 1.15rem;
+		gap: 0.85rem 1.25rem;
 		text-align: left;
 		flex-wrap: wrap;
 	}
 
-	.action-bar-copy {
-		display: flex;
-		flex-direction: column;
-		gap: 0.22rem;
-		flex: 1 1 300px;
-		font-size: 0.85rem;
+	.utility-copy {
+		margin: 0;
+		flex: 1 1 320px;
+		font-size: 0.84rem;
 		color: var(--color-text-secondary);
-		line-height: 1.45;
+		line-height: 1.5;
 	}
 
-	.action-bar-copy strong {
+	.utility-copy strong {
 		color: var(--color-text-primary);
-		font-size: 0.94rem;
 		font-weight: 600;
 	}
 
-	.action-bar-buttons {
+	.utility-actions {
 		display: flex;
 		align-items: center;
 		gap: 0.5rem;
@@ -180,10 +170,10 @@
 		align-items: center;
 		justify-content: center;
 		gap: 0.45rem;
-		height: 36px;
-		padding: 0 0.95rem;
+		height: 34px;
+		padding: 0 0.85rem;
 		border-radius: var(--radius-sm);
-		font-size: 0.84rem;
+		font-size: 0.82rem;
 		font-weight: 600;
 		text-decoration: none;
 		white-space: nowrap;
@@ -206,7 +196,7 @@
 	}
 
 	.action-btn-secondary {
-		background: var(--color-bg-secondary);
+		background: var(--color-bg-elevated);
 		border: 1px solid var(--color-border);
 		color: var(--color-text-primary);
 	}
@@ -218,12 +208,12 @@
 
 	@media (max-width: 768px) {
 		.home-container {
-			padding: 1.5rem 1rem 2.25rem;
+			padding: 1.4rem 1rem 2.25rem;
 		}
 	}
 
 	@media (max-width: 640px) {
-		.action-bar-buttons {
+		.utility-actions {
 			width: 100%;
 		}
 
