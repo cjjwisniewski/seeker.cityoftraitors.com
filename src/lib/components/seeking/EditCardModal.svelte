@@ -186,10 +186,26 @@
 
 			const min_condition = minConditionInput ? minConditionInput : null;
 			const variantMeta = editLanguageMetaMap[editLanguageInput] || null;
-			const rawTcgId =
-				editFinishInput === 'etched' ? variantMeta?.tcgplayer_etched_id : variantMeta?.tcgplayer_id;
-			const resolvedTcgId = rawTcgId ?? null;
-			const resolvedCmId = variantMeta?.cardmarket_id ?? null;
+			const sameLangAsSaved = editLanguageInput === card.language;
+			let resolvedTcgId = null;
+			if (variantMeta) {
+				const rawTcgId =
+					editFinishInput === 'etched'
+						? variantMeta.tcgplayer_etched_id
+						: variantMeta.tcgplayer_id;
+				resolvedTcgId = rawTcgId ?? null;
+			} else if (
+				sameLangAsSaved &&
+				(editFinishInput === card.finish ||
+					(editFinishInput !== 'etched' && card.finish !== 'etched'))
+			) {
+				resolvedTcgId = card.tcgplayer_id ?? null;
+			}
+			const resolvedCmId = variantMeta
+				? (variantMeta.cardmarket_id ?? null)
+				: sameLangAsSaved
+					? (card.cardmarket_id ?? null)
+					: null;
 
 			const requestBody = {
 				partitionKey: card.set_code,

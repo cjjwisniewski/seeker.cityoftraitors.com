@@ -293,16 +293,14 @@
 		}
 	};
 
-	// Sanitize input to prevent XSS
 	const sanitizeInput = (input: string): string => {
-		// Remove any HTML tags
-		return input.replace(/<[^>]*>/g, '');
+		return input.trim();
 	};
 
 	// Validate search term
 	const validateSearchTerm = (term: string): boolean => {
-		// Allow Unicode letters/numbers, spaces, and valid MTG card name / Scryfall query characters
-		return /^[\p{L}\p{N}\s\-'.,/:&!?"()+]+$/u.test(term);
+		// Allow Unicode letters/numbers, spaces, and valid MTG card name / Scryfall query operators
+		return /^[\p{L}\p{N}\s\-'.,/:&!?"()+=<>{}*~[\]]+$/u.test(term);
 	};
 
 	onMount(() => {

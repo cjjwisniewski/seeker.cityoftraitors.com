@@ -234,10 +234,12 @@
 				)
 				.join('+OR+');
 			try {
-				const res = await fetch(
-					`https://api.scryfall.com/cards/search?q=${query}&include_multilingual=true&unique=prints`
-				);
-				if (res.ok) {
+				let nextUrl = `https://api.scryfall.com/cards/search?q=${query}&include_multilingual=true&unique=prints`;
+				let pages = 0;
+				while (nextUrl && pages < 5) {
+					pages += 1;
+					const res = await fetch(nextUrl);
+					if (!res.ok) break;
 					const data = await res.json();
 					if (Array.isArray(data?.data)) {
 						for (const card of data.data) {
@@ -249,6 +251,10 @@
 								printingsMap.get(key).add(card.lang.toLowerCase());
 							}
 						}
+					}
+					nextUrl = data?.has_more && data?.next_page ? data.next_page : null;
+					if (nextUrl) {
+						await new Promise((r) => setTimeout(r, 80));
 					}
 				}
 			} catch (e) {
@@ -334,6 +340,10 @@
 							: ['nonfoil', 'foil'],
 					oracle_id,
 					image_uri,
+					base_tcgplayer_id: sameLang ? scry.tcgplayer_id || item.tcgplayer_id || null : null,
+					etched_tcgplayer_id: sameLang ? scry.tcgplayer_etched_id || null : null,
+					demo_base_tcgplayer_id: scry.tcgplayer_id || item.tcgplayer_id || null,
+					demo_etched_tcgplayer_id: scry.tcgplayer_etched_id || scry.tcgplayer_id || item.tcgplayer_id || null,
 					tcgplayer_id: sameLang
 						? finish === 'etched'
 							? scry.tcgplayer_etched_id || null
@@ -580,7 +590,15 @@
 					finish: newFinish,
 					previewKey: newKey,
 					alreadyExists: exists,
-					selected: exists ? false : c.selected
+					selected: exists ? false : c.selected,
+					tcgplayer_id:
+						newFinish === 'etched'
+							? (c.etched_tcgplayer_id ?? null)
+							: (c.base_tcgplayer_id ?? c.tcgplayer_id ?? null),
+					demo_tcgplayer_id:
+						newFinish === 'etched'
+							? (c.demo_etched_tcgplayer_id ?? c.demo_tcgplayer_id ?? null)
+							: (c.demo_base_tcgplayer_id ?? c.demo_tcgplayer_id ?? null)
 				};
 			}
 			return c;
