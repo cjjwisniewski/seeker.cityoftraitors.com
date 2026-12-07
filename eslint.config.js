@@ -12,6 +12,7 @@ const browserAndNodeGlobals = {
 	Event: 'readonly',
 	File: 'readonly',
 	FileReader: 'readonly',
+	HTMLDivElement: 'readonly',
 	HTMLElement: 'readonly',
 	HTMLInputElement: 'readonly',
 	Headers: 'readonly',
@@ -19,6 +20,9 @@ const browserAndNodeGlobals = {
 	Intl: 'readonly',
 	KeyboardEvent: 'readonly',
 	MouseEvent: 'readonly',
+	Node: 'readonly',
+	RequestInfo: 'readonly',
+	RequestInit: 'readonly',
 	Response: 'readonly',
 	URL: 'readonly',
 	URLSearchParams: 'readonly',
@@ -74,7 +78,6 @@ export default [
 			'@typescript-eslint': tsPlugin
 		},
 		rules: {
-			'no-undef': 'off',
 			'no-unused-vars': 'off',
 			'@typescript-eslint/no-unused-vars': [
 				'error',
@@ -94,7 +97,6 @@ export default [
 			'@typescript-eslint': tsPlugin
 		},
 		rules: {
-			'no-undef': 'off',
 			'no-unused-vars': 'off',
 			'@typescript-eslint/no-unused-vars': [
 				'error',

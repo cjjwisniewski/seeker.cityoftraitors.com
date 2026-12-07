@@ -511,7 +511,7 @@
 			>
 				{#if card.cardtrader_id}
 					<a
-						href="https://www.cardtrader.com/cards/{card.cardtrader_id}"
+						href="https://www.cardtrader.com/cards/{encodeURIComponent(String(card.cardtrader_id))}"
 						target="_blank"
 						rel="noopener noreferrer"
 						class="vendor-link"

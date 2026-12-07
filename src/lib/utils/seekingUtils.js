@@ -226,7 +226,7 @@ export function sanitizeExternalUrl(url, fallback = null) {
 	if (!trimmed) return fallback;
 	try {
 		const parsed = new URL(trimmed);
-		if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+		if (parsed.protocol === 'https:') {
 			return parsed.toString();
 		}
 	} catch {
@@ -239,7 +239,7 @@ export function getCardmarketUrl(card) {
 	if (card.cardmarket_url)
 		return sanitizeExternalUrl(card.cardmarket_url, 'https://www.cardmarket.com');
 	if (!card.cardmarket_id) return 'https://www.cardmarket.com';
-	let url = `https://www.cardmarket.com/en/Magic/Products?idProduct=${card.cardmarket_id}`;
+	let url = `https://www.cardmarket.com/en/Magic/Products?idProduct=${encodeURIComponent(String(card.cardmarket_id))}`;
 	const params = [];
 	const langMap = {
 		en: 1,
@@ -458,7 +458,9 @@ export function getBestOfferDetails(
 			displayName: 'CardTrader',
 			cents: Math.round(card.cardtrader_low_price),
 			condition: card.cardtrader_condition || '',
-			url: card.cardtrader_id ? `https://www.cardtrader.com/cards/${card.cardtrader_id}` : null
+			url: card.cardtrader_id
+				? `https://www.cardtrader.com/cards/${encodeURIComponent(String(card.cardtrader_id))}`
+				: null
 		});
 	}
 	if (
