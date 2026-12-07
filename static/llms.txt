@@ -1,0 +1,26 @@
+# Seeker
+
+> Multi-marketplace Magic: The Gathering card stock tracker, historical pricing engine, and Discord DM alert platform for the City of Traitors community.
+
+## Public Pages
+
+- [Home / Card Search](https://seeker.cityoftraitors.com/): Search cards and printings across US, European, and Asian storefronts.
+- [Interactive Demo](https://seeker.cityoftraitors.com/demo): Explore a seeded watchlist, price floors, and alert previews without signing in.
+- [About](https://seeker.cityoftraitors.com/about): Platform overview, supported storefronts, and Discord community info.
+- [Sitemap](https://seeker.cityoftraitors.com/sitemap.xml): XML sitemap of public routes.
+
+## Monitored Storefronts
+
+- CardTrader
+- TCGplayer
+- ManaPool
+- Card Kingdom
+- eBay
+- HiMarket
+- Hareruya
+- Ruten
+- Cardmarket
+
+## Authentication & Private Routes
+
+Authenticated Discord OAuth routes (`/seeking`, `/account`, `/admin`, `/callback`, `/login`) are disallowed from indexing in `robots.txt` and marked `noindex`.
