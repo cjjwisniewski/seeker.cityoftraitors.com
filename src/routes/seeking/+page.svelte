@@ -1702,7 +1702,7 @@
 
 	.seeking-suspended-banner i {
 		font-size: 1.35rem;
-		color: #ef4444;
+		color: var(--color-error);
 		flex-shrink: 0;
 	}
 
@@ -1714,7 +1714,7 @@
 	}
 
 	.suspended-banner-content strong {
-		color: #ef4444;
+		color: var(--color-error);
 	}
 
 	.suspended-banner-content span {

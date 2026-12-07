@@ -10,7 +10,7 @@ export const MARKETPLACE_METRICS = [
 	},
 	{
 		key: 'tcgplayer',
-		label: 'TCGPlayer',
+		label: 'TCGplayer',
 		badgeClass: 'tcg',
 		iconClass: MARKETPLACE_ICONS.tcgplayer,
 		secPerCard: 2
@@ -59,7 +59,7 @@ export const MARKETPLACE_METRICS = [
 	},
 	{
 		key: 'cardmarket',
-		label: 'CardMarket',
+		label: 'Cardmarket',
 		badgeClass: 'cardmarket',
 		iconClass: MARKETPLACE_ICONS.cardmarket,
 		secPerCard: 12
@@ -144,7 +144,7 @@ export function getAdminInStockOffers(card, tableObj) {
 	);
 	pushOffer(
 		'tcgplayer',
-		'TCGPlayer',
+		'TCGplayer',
 		card.tcgplayer_stock,
 		card.tcgplayer_low_price,
 		card.tcgplayer_condition

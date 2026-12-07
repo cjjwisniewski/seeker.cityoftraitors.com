@@ -1253,7 +1253,7 @@
 	.face-panel {
 		background: var(--color-bg-secondary);
 		border: 1px solid var(--color-border);
-		border-radius: 10px;
+		border-radius: var(--radius-md);
 		padding: 0.85rem 1rem;
 		display: flex;
 		flex-direction: column;

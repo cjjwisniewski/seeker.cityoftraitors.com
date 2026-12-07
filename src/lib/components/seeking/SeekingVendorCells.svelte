@@ -65,7 +65,7 @@
 			const status = getStockStatus(c.tcgplayer_stock);
 			cells.push({
 				key: 'tcgplayer',
-				label: 'TCGPlayer',
+				label: 'TCGplayer',
 				isBest: isBestVendor('tcgplayer'),
 				url: c.tcgplayer_id ? getTCGPlayerUrl(c) : '',
 				status,
@@ -76,7 +76,7 @@
 					? getNormalizedConditionClass(c.tcgplayer_condition)
 					: '',
 				missingIconOnly: true,
-				missingTitle: 'Card not found on TCGPlayer'
+				missingTitle: 'Card not found on TCGplayer'
 			});
 		}
 
@@ -88,10 +88,7 @@
 				isBest: isBestVendor('manapool'),
 				url: sanitizeExternalUrl(c.manapool_url),
 				status,
-				showPrice:
-					status === 'available' &&
-					c.manapool_low_price !== null &&
-					c.manapool_low_price !== undefined,
+				showPrice: status === 'available' && c.manapool_low_price > 0,
 				priceCents: c.manapool_low_price,
 				condition: c.manapool_condition,
 				conditionClass: c.manapool_condition
@@ -110,10 +107,7 @@
 				isBest: isBestVendor('cardkingdom'),
 				url: sanitizeExternalUrl(c.cardkingdom_url),
 				status,
-				showPrice:
-					status === 'available' &&
-					c.cardkingdom_low_price !== null &&
-					c.cardkingdom_low_price !== undefined,
+				showPrice: status === 'available' && c.cardkingdom_low_price > 0,
 				priceCents: c.cardkingdom_low_price,
 				condition: c.cardkingdom_condition,
 				conditionClass: c.cardkingdom_condition
@@ -129,14 +123,11 @@
 			const nativeFormatted = c.cardmarket_price_eur ? formatEurPrice(c.cardmarket_price_eur) : '';
 			cells.push({
 				key: 'cardmarket',
-				label: 'CardMarket',
+				label: 'Cardmarket',
 				isBest: isBestVendor('cardmarket'),
 				url: c.cardmarket_id ? getCardmarketUrl(c) : '',
 				status,
-				showPrice:
-					status === 'available' &&
-					c.cardmarket_low_price !== null &&
-					c.cardmarket_low_price !== undefined,
+				showPrice: status === 'available' && c.cardmarket_low_price > 0,
 				priceCents: c.cardmarket_low_price,
 				condition: c.cardmarket_condition,
 				conditionClass: c.cardmarket_condition
@@ -145,7 +136,7 @@
 				nativeTitle: nativeFormatted,
 				currencyTag: c.cardmarket_price_eur ? 'EUR' : '',
 				missingIconOnly: true,
-				missingTitle: 'Card not found on CardMarket'
+				missingTitle: 'Card not found on Cardmarket'
 			});
 		}
 
@@ -157,8 +148,7 @@
 				isBest: isBestVendor('ebay'),
 				url: getEbayUrl(c, setCodeToNameMap),
 				status,
-				showPrice:
-					status === 'available' && c.ebay_low_price !== null && c.ebay_low_price !== undefined,
+				showPrice: status === 'available' && c.ebay_low_price > 0,
 				priceCents: c.ebay_low_price,
 				condition: c.ebay_condition,
 				conditionClass: c.ebay_condition ? getNormalizedConditionClass(c.ebay_condition) : ''
@@ -174,10 +164,7 @@
 				isBest: isBestVendor('himarket'),
 				url: sanitizeExternalUrl(c.himarket_url),
 				status,
-				showPrice:
-					status === 'available' &&
-					c.himarket_low_price !== null &&
-					c.himarket_low_price !== undefined,
+				showPrice: status === 'available' && c.himarket_low_price > 0,
 				priceCents: c.himarket_low_price,
 				condition: c.himarket_condition,
 				conditionClass: c.himarket_condition
@@ -200,10 +187,7 @@
 				isBest: isBestVendor('hareruya'),
 				url: sanitizeExternalUrl(c.hareruya_url),
 				status,
-				showPrice:
-					status === 'available' &&
-					c.hareruya_low_price !== null &&
-					c.hareruya_low_price !== undefined,
+				showPrice: status === 'available' && c.hareruya_low_price > 0,
 				priceCents: c.hareruya_low_price,
 				condition: c.hareruya_condition,
 				conditionClass: c.hareruya_condition
@@ -228,8 +212,7 @@
 				unsupportedTitle: 'Ruten only checks Traditional Chinese (ZHT) and English (EN) cards',
 				url: sanitizeExternalUrl(c.ruten_url),
 				status,
-				showPrice:
-					status === 'available' && c.ruten_low_price !== null && c.ruten_low_price !== undefined,
+				showPrice: status === 'available' && c.ruten_low_price > 0,
 				priceCents: c.ruten_low_price,
 				condition: c.ruten_condition,
 				conditionClass: c.ruten_condition ? getNormalizedConditionClass(c.ruten_condition) : '',

@@ -153,7 +153,7 @@ const createAuthStore = () => {
 			if (expectedUserId && parsed && parsed.id !== expectedUserId) {
 				return null;
 			}
-			return parsed;
+			return parsed ? { ...parsed, isAdmin: false } : null;
 		} catch {
 			return null;
 		}
@@ -431,20 +431,30 @@ const createAuthStore = () => {
 		},
 		updateSettings: (newSettings: Partial<NonNullable<User['settings']>>) => {
 			update((state) => {
-				if (state.user) {
-					const merged = {
-						...state.user.settings,
-						...newSettings
+				if (!state.user) return state;
+				const merged = {
+					...state.user.settings,
+					...newSettings
+				};
+				if (state.isDemo) {
+					const sanitized = saveDemoSettings(merged as DemoUserSettings);
+					return {
+						...state,
+						user: {
+							...state.user,
+							settings: sanitized
+						}
 					};
-					if (state.isDemo) {
-						const sanitized = saveDemoSettings(merged as DemoUserSettings);
-						state.user.settings = sanitized;
-					} else {
-						state.user.settings = merged;
-						safeStorageSet('cachedUserInfo', JSON.stringify(state.user));
-					}
 				}
-				return state;
+				const nextUser = {
+					...state.user,
+					settings: merged
+				};
+				safeStorageSet('cachedUserInfo', JSON.stringify(nextUser));
+				return {
+					...state,
+					user: nextUser
+				};
 			});
 		}
 	};

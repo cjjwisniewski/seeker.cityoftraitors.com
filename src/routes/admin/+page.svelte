@@ -551,6 +551,22 @@
 		}
 	}
 
+	const ADMIN_TABS = ['overview', 'health', 'users', 'banner'];
+
+	function handleAdminTabKeydown(event) {
+		const idx = ADMIN_TABS.indexOf(activeTab);
+		if (idx === -1) return;
+		let nextIdx = idx;
+		if (event.key === 'ArrowRight') nextIdx = (idx + 1) % ADMIN_TABS.length;
+		else if (event.key === 'ArrowLeft') nextIdx = (idx - 1 + ADMIN_TABS.length) % ADMIN_TABS.length;
+		else if (event.key === 'Home') nextIdx = 0;
+		else if (event.key === 'End') nextIdx = ADMIN_TABS.length - 1;
+		else return;
+		event.preventDefault();
+		activeTab = ADMIN_TABS[nextIdx];
+		document.getElementById(`admin-tab-${activeTab}`)?.focus();
+	}
+
 	function handleKeydown(event) {
 		if (event.key === 'Escape') {
 			if (showClearPoisonModal) {
@@ -827,11 +843,20 @@
 		</div>
 
 		<!-- Admin Navigation Tabs -->
-		<div class="admin-tabs" role="tablist" aria-label="Admin Console Sections">
+		<div
+			class="admin-tabs"
+			role="tablist"
+			tabindex="-1"
+			aria-label="Admin Console Sections"
+			on:keydown={handleAdminTabKeydown}
+		>
 			<button
+				id="admin-tab-overview"
 				type="button"
 				role="tab"
 				aria-selected={activeTab === 'overview'}
+				aria-controls="admin-panel-overview"
+				tabindex={activeTab === 'overview' ? 0 : -1}
 				class="admin-tab"
 				class:active={activeTab === 'overview'}
 				on:click={() => (activeTab = 'overview')}
@@ -840,9 +865,12 @@
 				<span>Overview</span>
 			</button>
 			<button
+				id="admin-tab-health"
 				type="button"
 				role="tab"
 				aria-selected={activeTab === 'health'}
+				aria-controls="admin-panel-health"
+				tabindex={activeTab === 'health' ? 0 : -1}
 				class="admin-tab"
 				class:active={activeTab === 'health'}
 				on:click={() => (activeTab = 'health')}
@@ -856,9 +884,12 @@
 				{/if}
 			</button>
 			<button
+				id="admin-tab-users"
 				type="button"
 				role="tab"
 				aria-selected={activeTab === 'users'}
+				aria-controls="admin-panel-users"
+				tabindex={activeTab === 'users' ? 0 : -1}
 				class="admin-tab"
 				class:active={activeTab === 'users'}
 				on:click={() => (activeTab = 'users')}
@@ -868,9 +899,12 @@
 				<span class="tab-badge">{totalUsers}</span>
 			</button>
 			<button
+				id="admin-tab-banner"
 				type="button"
 				role="tab"
 				aria-selected={activeTab === 'banner'}
+				aria-controls="admin-panel-banner"
+				tabindex={activeTab === 'banner' ? 0 : -1}
 				class="admin-tab"
 				class:active={activeTab === 'banner'}
 				on:click={() => (activeTab = 'banner')}
@@ -883,7 +917,12 @@
 			</button>
 		</div>
 
-		<div class="admin-content">
+		<div
+			class="admin-content"
+			role="tabpanel"
+			id="admin-panel-{activeTab}"
+			aria-labelledby="admin-tab-{activeTab}"
+		>
 			{#if activeTab === 'overview'}
 				<AdminOverviewTab
 					{loading}

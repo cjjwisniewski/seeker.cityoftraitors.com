@@ -376,7 +376,14 @@
 				on:keydown={handleKeyDown}
 				placeholder="Quick-add card..."
 				class="quick-add-input"
+				role="combobox"
 				aria-label="Quick-add card to seeking list"
+				aria-autocomplete="list"
+				aria-expanded={showSuggestions && suggestions.length > 0}
+				aria-controls="quick-add-suggestions"
+				aria-activedescendant={showSuggestions && selectedIndex >= 0
+					? `quick-add-option-${selectedIndex}`
+					: undefined}
 				{disabled}
 			/>
 			{#if query || selectedCardName}
@@ -393,9 +400,14 @@
 		</div>
 
 		{#if showSuggestions && suggestions.length > 0}
-			<ul class="quick-suggestions" role="listbox" aria-label="Card suggestions">
+			<ul
+				id="quick-add-suggestions"
+				class="quick-suggestions"
+				role="listbox"
+				aria-label="Card suggestions"
+			>
 				{#each suggestions as suggestion, i}
-					<li role="option" aria-selected={i === selectedIndex}>
+					<li id="quick-add-option-{i}" role="option" aria-selected={i === selectedIndex}>
 						<button
 							type="button"
 							class="quick-suggestion-btn"
@@ -632,7 +644,7 @@
 		list-style: none;
 		background: var(--color-bg-elevated);
 		border: 1px solid var(--color-border);
-		border-radius: 10px;
+		border-radius: var(--radius-md);
 		box-sizing: border-box;
 		box-shadow: var(--shadow-lg);
 		max-height: 280px;
@@ -675,7 +687,7 @@
 		padding: 0.9rem;
 		background: var(--color-bg-elevated);
 		border: 1px solid var(--color-border);
-		border-radius: 12px;
+		border-radius: var(--radius-md);
 		box-sizing: border-box;
 		box-shadow: var(--shadow-lg);
 		display: flex;
@@ -884,7 +896,7 @@
 		background: var(--color-bg-elevated);
 		border: 1px solid rgba(239, 68, 68, 0.45);
 		box-shadow: var(--shadow-md);
-		color: #ef4444;
+		color: var(--color-error);
 		font-size: 0.82rem;
 		display: flex;
 		align-items: center;

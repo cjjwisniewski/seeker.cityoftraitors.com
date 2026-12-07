@@ -103,10 +103,7 @@
 
 	function startEditCap() {
 		editingCond = false;
-		capDraft =
-			card.max_price_cap !== null && card.max_price_cap !== undefined
-				? (card.max_price_cap / 100).toFixed(2)
-				: '';
+		capDraft = card.max_price_cap > 0 ? (card.max_price_cap / 100).toFixed(2) : '';
 		editingCap = true;
 	}
 
@@ -120,10 +117,11 @@
 				editingCap = false;
 				return;
 			}
-			nextCap = parsed;
+			nextCap = parsed > 0 ? parsed : null;
 		}
 		editingCap = false;
-		if (nextCap !== (card.max_price_cap ?? null)) {
+		const currentCap = card.max_price_cap > 0 ? card.max_price_cap : null;
+		if (nextCap !== currentCap) {
 			dispatch('quickUpdate', { card, patch: { max_price_cap: nextCap } });
 		}
 	}
@@ -248,7 +246,7 @@
 								use:focusOnMount
 							/>
 						</div>
-					{:else if card.max_price_cap !== null && card.max_price_cap !== undefined}
+					{:else if card.max_price_cap > 0}
 						<button
 							type="button"
 							class="cap-badge"

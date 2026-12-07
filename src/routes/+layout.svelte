@@ -1,6 +1,5 @@
 <script>
 	import { onMount } from 'svelte'; // Import onMount
-	import { goto } from '$app/navigation';
 	import Footer from '$lib/components/Footer.svelte';
 	import { page } from '$app/stores'; // Import the page store
 	import { auth } from '$lib/stores/auth'; // Import the auth store
@@ -11,7 +10,6 @@
 	import DemoBanner from '$lib/components/demo/DemoBanner.svelte';
 	import DemoAlertPreviewModal from '$lib/components/demo/DemoAlertPreviewModal.svelte';
 	import { PUBLIC_GET_BANNER_FUNCTION_URL } from '$env/static/public';
-	import { sanitizeInternalRedirect } from '$lib/utils/redirectUtils';
 
 	// Self-hosted fonts & icons (GDPR-compliant, no external font/icon CDNs)
 	import '@fontsource/ibm-plex-sans/400.css';
@@ -39,9 +37,12 @@
 	};
 
 	let bannerData = { message: '', type: 'info', enabled: false };
+	let layoutMounted = false;
+	let lastBannerDemoState = null;
 
 	const fetchBanner = async () => {
 		if ($auth.isDemo || (browser && window.location.pathname.startsWith('/demo'))) {
+			bannerData = { message: '', type: 'info', enabled: false };
 			return;
 		}
 		try {
@@ -54,8 +55,17 @@
 		}
 	};
 
-	// Handle token from URL fragment after component mounts
-	onMount(async () => {
+	$: if (layoutMounted && browser) {
+		const isDemoCtx = Boolean($auth.isDemo || $page.url.pathname.startsWith('/demo'));
+		if (isDemoCtx !== lastBannerDemoState) {
+			lastBannerDemoState = isDemoCtx;
+			fetchBanner();
+		}
+	}
+
+	onMount(() => {
+		layoutMounted = true;
+		lastBannerDemoState = Boolean($auth.isDemo || window.location.pathname.startsWith('/demo'));
 		fetchBanner();
 		if (browser) {
 			// Remove the static loading spinner
@@ -63,45 +73,6 @@
 			if (loader) {
 				loader.style.opacity = '0';
 				setTimeout(() => loader.remove(), 300);
-			}
-
-			// Skip layout fragment handling on /callback where callback/+page.svelte handles it
-			if (window.location.pathname === '/callback') {
-				return;
-			}
-
-			const hashParams = new URLSearchParams(window.location.hash.substring(1));
-			const token = hashParams.get('token');
-			const rawState = hashParams.get('state') || '/';
-			const state = sanitizeInternalRedirect(rawState, window.location.origin);
-
-			if (token) {
-				console.log('Layout onMount: Found token in URL fragment. Handling callback...');
-				// Always strip the sensitive #token=... fragment immediately from the URL.
-				// Use native history.replaceState here because SvelteKit's replaceState()
-				// throws "Cannot call replaceState(...) before router is initialized"
-				// when called synchronously inside root onMount on initial page load.
-				window.history.replaceState(
-					window.history.state,
-					'',
-					window.location.pathname + window.location.search
-				);
-
-				const callbackResult = await auth.handleCallback(token);
-
-				if (callbackResult.success) {
-					console.log('Layout onMount: Callback successful, navigating to state:', state);
-					// Use goto for client-side navigation after successful callback
-					await goto(state, { replaceState: true, invalidateAll: true });
-				} else {
-					console.error(
-						'Layout onMount: Callback token handling failed, redirecting to login with error.'
-					);
-					// Redirect to login page with error
-					// Use the specific error from the callback result if available
-					const errorCode = encodeURIComponent(callbackResult.error || 'callback_failed');
-					await goto(`/login?error=${errorCode}`, { replaceState: true });
-				}
 			}
 		}
 	});

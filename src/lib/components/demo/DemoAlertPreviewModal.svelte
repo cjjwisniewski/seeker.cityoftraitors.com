@@ -377,11 +377,38 @@
 			</div>
 
 			<div class="preview-tabs-bar">
-				<div class="preview-tabs" role="tablist">
+				<div
+					class="preview-tabs"
+					role="tablist"
+					tabindex="-1"
+					aria-label="Discord Alert Preview Sections"
+					on:keydown={(e) => {
+						if (
+							e.key === 'ArrowRight' ||
+							e.key === 'ArrowLeft' ||
+							e.key === 'Home' ||
+							e.key === 'End'
+						) {
+							e.preventDefault();
+							activeTab =
+								e.key === 'Home'
+									? 'alerts'
+									: e.key === 'End'
+										? 'digest'
+										: activeTab === 'alerts'
+											? 'digest'
+											: 'alerts';
+							document.getElementById(`demo-preview-tab-${activeTab}`)?.focus();
+						}
+					}}
+				>
 					<button
+						id="demo-preview-tab-alerts"
 						type="button"
 						role="tab"
 						aria-selected={activeTab === 'alerts'}
+						aria-controls="demo-preview-panel-{activeTab}"
+						tabindex={activeTab === 'alerts' ? 0 : -1}
 						class:active={activeTab === 'alerts'}
 						on:click={() => (activeTab = 'alerts')}
 					>
@@ -389,9 +416,12 @@
 						DM Stock Alerts ({orderedAlerts.length})
 					</button>
 					<button
+						id="demo-preview-tab-digest"
 						type="button"
 						role="tab"
 						aria-selected={activeTab === 'digest'}
+						aria-controls="demo-preview-panel-{activeTab}"
+						tabindex={activeTab === 'digest' ? 0 : -1}
 						class:active={activeTab === 'digest'}
 						on:click={() => (activeTab = 'digest')}
 					>
@@ -420,7 +450,12 @@
 				{/if}
 			</div>
 
-			<div class="discord-chat-surface">
+			<div
+				class="discord-chat-surface"
+				role="tabpanel"
+				id="demo-preview-panel-{activeTab}"
+				aria-labelledby="demo-preview-tab-{activeTab}"
+			>
 				{#if activeTab === 'alerts'}
 					{#if currentSettings && !currentSettings.stockAlertEnabled}
 						<div class="paused-note">

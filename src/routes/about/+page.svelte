@@ -26,7 +26,7 @@
 			icon: 'fa-certificate',
 			features: {
 				'Saved Cards': '25',
-				Marketplaces: 'CardTrader, TCGPlayer, Mana Pool',
+				Marketplaces: 'CardTrader, TCGplayer, Mana Pool',
 				'Scan Frequency': 'Once per day',
 				'On-Demand Checks': '—',
 				'Max Price Caps': 'Included',
@@ -61,7 +61,7 @@
 
 	const supportedMarketplaces: MarketplaceInfo[] = [
 		{ name: 'CardTrader', region: 'Global', icon: MARKETPLACE_ICONS.cardtrader },
-		{ name: 'TCGPlayer', region: 'US', icon: MARKETPLACE_ICONS.tcgplayer },
+		{ name: 'TCGplayer', region: 'US', icon: MARKETPLACE_ICONS.tcgplayer },
 		{ name: 'Mana Pool', region: 'US', icon: MARKETPLACE_ICONS.manapool },
 		{ name: 'Card Kingdom', region: 'US', icon: MARKETPLACE_ICONS.cardkingdom },
 		{ name: 'eBay', region: 'US', icon: MARKETPLACE_ICONS.ebay },

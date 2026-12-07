@@ -56,7 +56,7 @@ export function formatVendorDisplayName(vendor) {
 	if (!vendor) return 'Unknown';
 	const map = {
 		cardtrader: 'CardTrader',
-		tcgplayer: 'TCGPlayer',
+		tcgplayer: 'TCGplayer',
 		manapool: 'Mana Pool',
 		cardkingdom: 'Card Kingdom',
 		cardmarket: 'Cardmarket',
@@ -470,7 +470,7 @@ export function getBestOfferDetails(
 	) {
 		offers.push({
 			vendor: 'tcgplayer',
-			displayName: 'TCGPlayer',
+			displayName: 'TCGplayer',
 			cents: Math.round(Number(card.tcgplayer_low_price)),
 			condition: card.tcgplayer_condition || '',
 			url: card.tcgplayer_id ? getTCGPlayerUrl(card) : null
@@ -875,9 +875,9 @@ export function buildSeekingCsvString(targetCards) {
 		'CardTrader Stock',
 		'CardTrader Price',
 		'CardTrader Condition',
-		'TCGPlayer Stock',
-		'TCGPlayer Price',
-		'TCGPlayer Condition',
+		'TCGplayer Stock',
+		'TCGplayer Price',
+		'TCGplayer Condition',
 		'Mana Pool Stock',
 		'Mana Pool Price',
 		'Mana Pool Condition',

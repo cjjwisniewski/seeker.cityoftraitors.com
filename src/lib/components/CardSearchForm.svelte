@@ -399,8 +399,13 @@
 				on:input={handleInput}
 				on:keydown={handleKeyDown}
 				placeholder="Search MTG cards..."
+				role="combobox"
 				aria-autocomplete="list"
 				aria-expanded={showDropdown && suggestions.length > 0}
+				aria-controls="card-search-suggestions"
+				aria-activedescendant={showDropdown && selectedIndex >= 0
+					? `card-search-option-${selectedIndex}`
+					: undefined}
 			/>
 			{#if searchTerm}
 				<button
@@ -429,9 +434,9 @@
 
 		{#if showDropdown && suggestions.length > 0}
 			<div class="dropdown-container" bind:this={dropdownContainer}>
-				<ul class="suggestions-list" role="listbox">
+				<ul id="card-search-suggestions" class="suggestions-list" role="listbox">
 					{#each suggestions as suggestion, i}
-						<li role="option" aria-selected={i === selectedIndex}>
+						<li id="card-search-option-{i}" role="option" aria-selected={i === selectedIndex}>
 							<button
 								type="button"
 								class="suggestion-button"

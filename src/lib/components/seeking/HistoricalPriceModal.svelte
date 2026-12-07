@@ -138,7 +138,7 @@
 						<h4>No Verified In-Stock History Yet</h4>
 						<p>
 							This printing has not yet been observed in stock on a catalog-verified marketplace
-							(CardTrader, TCGPlayer, Mana Pool, Card Kingdom, HiMarket, or Hareruya). As soon as a
+							(CardTrader, TCGplayer, Mana Pool, Card Kingdom, HiMarket, or Hareruya). As soon as a
 							copy appears during any user's scan, Seeker will permanently record its price and date
 							here.
 						</p>
@@ -246,7 +246,7 @@
 									<path
 										d={sparkline.plPath}
 										fill="none"
-										stroke="#f59e0b"
+										stroke="var(--color-warning)"
 										stroke-width="2"
 										stroke-linejoin="round"
 										stroke-linecap="round"
@@ -256,19 +256,19 @@
 									<path
 										d={sparkline.nmPath}
 										fill="none"
-										stroke="#10b981"
+										stroke="var(--color-success)"
 										stroke-width="2.2"
 										stroke-linejoin="round"
 										stroke-linecap="round"
 									/>
 								{/if}
 								{#each sparkline.plPts as pt}
-									<circle cx={pt.x} cy={pt.y} r="3" fill="#f59e0b">
+									<circle cx={pt.x} cy={pt.y} r="3" fill="var(--color-warning)">
 										<title>{pt.date}: Played {formatPrice(pt.cents)}</title>
 									</circle>
 								{/each}
 								{#each sparkline.nmPts as pt}
-									<circle cx={pt.x} cy={pt.y} r="3" fill="#10b981">
+									<circle cx={pt.x} cy={pt.y} r="3" fill="var(--color-success)">
 										<title>{pt.date}: NM/LP {formatPrice(pt.cents)}</title>
 									</circle>
 								{/each}
@@ -536,7 +536,7 @@
 	.hist-sparkline-section {
 		margin-top: 1rem;
 		padding: 0.75rem 0.9rem;
-		border-radius: 10px;
+		border-radius: var(--radius-md);
 		border: 1px solid var(--color-border);
 		background: var(--color-bg-secondary);
 	}

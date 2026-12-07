@@ -54,12 +54,6 @@ self.addEventListener('fetch', (event) => {
 	// Never cache or intercept OAuth callback / auth routes.
 	if (BYPASS_PATH_PREFIXES.some((prefix) => url.pathname.startsWith(prefix))) return;
 
-	// Cache-first for immutable versioned build assets and precached static files.
-	if (PRECACHE_SET.has(url.pathname)) {
-		event.respondWith(caches.match(request).then((cached) => cached || fetch(request)));
-		return;
-	}
-
 	// Network-first for SPA navigations, falling back to cached app shell when offline.
 	if (request.mode === 'navigate') {
 		event.respondWith(
@@ -85,5 +79,12 @@ self.addEventListener('fetch', (event) => {
 					);
 				})
 		);
+		return;
+	}
+
+	// Cache-first for immutable versioned build assets and precached static files.
+	if (PRECACHE_SET.has(url.pathname)) {
+		event.respondWith(caches.match(url.pathname).then((cached) => cached || fetch(request)));
+		return;
 	}
 });

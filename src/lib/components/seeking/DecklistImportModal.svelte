@@ -1267,7 +1267,7 @@
 		border-radius: 8px;
 		background: rgba(239, 68, 68, 0.12);
 		border: 1px solid rgba(239, 68, 68, 0.35);
-		color: #ef4444;
+		color: var(--color-error);
 		font-size: 0.85rem;
 		line-height: 1.4;
 	}
@@ -1278,7 +1278,7 @@
 		gap: 0.5rem;
 		background: var(--color-bg-secondary);
 		padding: 0.3rem;
-		border-radius: 10px;
+		border-radius: var(--radius-md);
 		border: 1px solid var(--color-border);
 	}
 
@@ -1449,9 +1449,9 @@
 	}
 
 	.import-slot-notice.warning {
-		border-color: rgba(245, 158, 11, 0.45);
-		background: rgba(245, 158, 11, 0.1);
-		color: #f59e0b;
+		border-color: var(--color-warning-border);
+		background: var(--color-warning-bg);
+		color: var(--color-warning);
 	}
 
 	.import-preview-list {
@@ -1782,7 +1782,7 @@
 		justify-content: space-between;
 		gap: 0.75rem;
 		padding: 0.75rem 0.9rem;
-		border-radius: 9px;
+		border-radius: var(--radius-md);
 		background: var(--color-bg-secondary);
 		border: 1px solid var(--color-border);
 		cursor: pointer;

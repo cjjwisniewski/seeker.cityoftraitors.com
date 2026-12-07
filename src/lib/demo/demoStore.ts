@@ -520,7 +520,7 @@ function getBestQualifiedOffer(
 		},
 		{
 			vendor: 'tcgplayer',
-			label: 'TCGPlayer',
+			label: 'TCGplayer',
 			enabled: settings.marketplaceTcgplayerEnabled,
 			stock: card.tcgplayer_stock,
 			price: card.tcgplayer_low_price,
@@ -1348,8 +1348,7 @@ export async function handleDemoApiRequest(
 		if ('min_condition' in bodyObj) {
 			nextMinCond =
 				typeof bodyObj.min_condition === 'string' &&
-				ALLOWED_CONDITIONS.has(bodyObj.min_condition.toUpperCase()) &&
-				bodyObj.min_condition.toUpperCase() !== 'ANY'
+				ALLOWED_CONDITIONS.has(bodyObj.min_condition.toUpperCase())
 					? bodyObj.min_condition.toUpperCase()
 					: null;
 		}

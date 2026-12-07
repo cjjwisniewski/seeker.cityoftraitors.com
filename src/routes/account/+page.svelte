@@ -250,6 +250,23 @@
 		setTimeout(() => (demoResetDone = false), 3000);
 	}
 
+	const ACCOUNT_TABS = ['preferences', 'marketplaces', 'profile'];
+
+	function handleAccountTabKeydown(event) {
+		const idx = ACCOUNT_TABS.indexOf(activeTab);
+		if (idx === -1) return;
+		let nextIdx = idx;
+		if (event.key === 'ArrowRight') nextIdx = (idx + 1) % ACCOUNT_TABS.length;
+		else if (event.key === 'ArrowLeft')
+			nextIdx = (idx - 1 + ACCOUNT_TABS.length) % ACCOUNT_TABS.length;
+		else if (event.key === 'Home') nextIdx = 0;
+		else if (event.key === 'End') nextIdx = ACCOUNT_TABS.length - 1;
+		else return;
+		event.preventDefault();
+		activeTab = ACCOUNT_TABS[nextIdx];
+		document.getElementById(`account-tab-${activeTab}`)?.focus();
+	}
+
 	function handleKeydown(event) {
 		if (event.key === 'Escape') {
 			showConfirmDialog = false;
@@ -353,11 +370,20 @@
 		{/if}
 
 		<!-- Account Navigation Tabs -->
-		<div class="account-tabs" role="tablist" aria-label="Account Settings Sections">
+		<div
+			class="account-tabs"
+			role="tablist"
+			tabindex="-1"
+			aria-label="Account Settings Sections"
+			on:keydown={handleAccountTabKeydown}
+		>
 			<button
+				id="account-tab-preferences"
 				type="button"
 				role="tab"
 				aria-selected={activeTab === 'preferences'}
+				aria-controls="account-panel-preferences"
+				tabindex={activeTab === 'preferences' ? 0 : -1}
 				class="account-tab"
 				class:active={activeTab === 'preferences'}
 				on:click={() => (activeTab = 'preferences')}
@@ -366,9 +392,12 @@
 				<span>Preferences</span>
 			</button>
 			<button
+				id="account-tab-marketplaces"
 				type="button"
 				role="tab"
 				aria-selected={activeTab === 'marketplaces'}
+				aria-controls="account-panel-marketplaces"
+				tabindex={activeTab === 'marketplaces' ? 0 : -1}
 				class="account-tab"
 				class:active={activeTab === 'marketplaces'}
 				on:click={() => (activeTab = 'marketplaces')}
@@ -378,9 +407,12 @@
 				<span class="tab-badge">{enabledMarketplaceCount}/{totalMarketplaceCount}</span>
 			</button>
 			<button
+				id="account-tab-profile"
 				type="button"
 				role="tab"
 				aria-selected={activeTab === 'profile'}
+				aria-controls="account-panel-profile"
+				tabindex={activeTab === 'profile' ? 0 : -1}
 				class="account-tab"
 				class:active={activeTab === 'profile'}
 				on:click={() => (activeTab = 'profile')}
@@ -391,7 +423,12 @@
 		</div>
 
 		<!-- Profile Sections Grid -->
-		<div class="profile-content">
+		<div
+			class="profile-content"
+			role="tabpanel"
+			id="account-panel-{activeTab}"
+			aria-labelledby="account-tab-{activeTab}"
+		>
 			{#if activeTab === 'preferences'}
 				<AccountPreferencesTab
 					{settingsError}

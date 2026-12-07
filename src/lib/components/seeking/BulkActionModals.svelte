@@ -300,8 +300,8 @@
 		box-sizing: border-box;
 		background: var(--color-bg-elevated, #1e1e2d);
 		border: 1px solid var(--color-border);
-		box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
-		border-radius: 12px;
+		box-shadow: var(--shadow-lg);
+		border-radius: var(--radius-md);
 		padding: 0.65rem 1rem;
 		display: flex;
 		align-items: center;
@@ -599,6 +599,23 @@
 			padding: 0.42rem 0.6rem;
 			font-size: 0.78rem;
 		}
+	}
+
+	.modal-select {
+		width: 100%;
+		padding: 0.6rem 0.75rem;
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-sm);
+		background: var(--color-bg-secondary);
+		color: var(--color-text-primary);
+		font-size: 0.9rem;
+		outline: none;
+		cursor: pointer;
+	}
+
+	.modal-select:focus {
+		border-color: var(--color-primary);
+		box-shadow: 0 0 0 2px var(--color-primary-alpha);
 	}
 
 	@media (max-width: 580px) {

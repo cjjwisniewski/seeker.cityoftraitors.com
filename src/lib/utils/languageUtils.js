@@ -18,6 +18,7 @@ export const languageNames = {
 };
 
 export function getLanguageName(code) {
+	if (!code || typeof code !== 'string') return 'Unknown';
 	return languageNames[code] || code.toUpperCase();
 }
 

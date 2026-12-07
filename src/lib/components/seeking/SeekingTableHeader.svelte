@@ -28,8 +28,8 @@
 		{
 			key: 'tcgplayer',
 			sortField: 'tcgplayer_low_price',
-			label: 'TCGPlayer',
-			fallbackTitle: 'TCGPlayer stock & lowest price'
+			label: 'TCGplayer',
+			fallbackTitle: 'TCGplayer stock & lowest price'
 		},
 		{
 			key: 'manapool',
@@ -46,8 +46,8 @@
 		{
 			key: 'cardmarket',
 			sortField: 'cardmarket_low_price',
-			label: 'CardMarket',
-			fallbackTitle: 'CardMarket stock & lowest price'
+			label: 'Cardmarket',
+			fallbackTitle: 'Cardmarket stock & lowest price'
 		},
 		{
 			key: 'ebay',
