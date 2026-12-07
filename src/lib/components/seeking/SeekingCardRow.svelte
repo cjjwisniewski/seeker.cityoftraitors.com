@@ -7,30 +7,16 @@
 		formatMinConditionLabel,
 		getLowestOffer,
 		getBestOfferDetails,
-		hasEnabledStock,
-		formatExactTimestamp,
-		formatCooldownRemaining,
-		getStockIcon,
-		getStockColor,
-		getStockStatus,
-		getTCGPlayerUrl,
-		getEbayUrl,
-		getCardmarketUrl,
-		getCardmarketConditionClass,
-		getNormalizedConditionClass,
-		sanitizeExternalUrl
+		hasEnabledStock
 	} from '$lib/utils/seekingUtils.js';
-	import {
-		formatHkdPrice,
-		formatJpyPrice,
-		formatTwdPrice,
-		formatEurPrice
-	} from '$lib/stores/exchangeRate';
+	import SeekingVendorCells from './SeekingVendorCells.svelte';
+	import SeekingCondensedOfferCell from './SeekingCondensedOfferCell.svelte';
+	import SeekingRowActions from './SeekingRowActions.svelte';
 
 	const dispatch = createEventDispatcher();
 
 	export let card;
-	export let index = 0;
+	export const index = 0;
 	export let isCondensed = false;
 	export let isSelected = false;
 	export let hasAnySelected = false;
@@ -48,7 +34,7 @@
 	export let showCardmarket = true;
 	export let setCodeToNameMap = {};
 	export let canManualCheckStock = false;
-	export let isAdmin = false;
+	export const isAdmin = false;
 	export let isCheckingCard = false;
 	export let cooldownSec = 0;
 	export let isAuthenticated = true;
@@ -85,12 +71,6 @@
 				showCardkingdom
 			)
 		: null;
-
-	function isBestVendor(vendor) {
-		return Boolean(
-			lowestOffer && lowestOffer.offerCount >= 2 && lowestOffer.bestVendors.has(vendor)
-		);
-	}
 
 	$: hasStock = hasEnabledStock(
 		card,
@@ -384,693 +364,49 @@
 	</td>
 
 	{#if isCondensed}
-		<td data-label="Best Price" class="vendor-stock-cell col-vendor col-best-price">
-			{#if bestOffer && bestOffer.inStock}
-				<div class="best-offer-wrap">
-					<div class="best-offer-row">
-						{#if bestOffer.url}
-							<a
-								href={sanitizeExternalUrl(bestOffer.url) || undefined}
-								target="_blank"
-								rel="noopener noreferrer"
-								class="vendor-link best-primary-link"
-								title="Buy on {bestOffer.vendorDisplayName}"
-							>
-								<span class="best-price-badge">{bestOffer.priceFormatted}</span>
-								<span class="best-vendor-pill">{bestOffer.vendorDisplayName}</span>
-								{#if bestOffer.condition}
-									<span
-										class="condition-bubble cond-{bestOffer.conditionClass}"
-										title="Condition: {bestOffer.condition}"
-									>
-										{bestOffer.condition}
-									</span>
-								{/if}
-							</a>
-						{:else}
-							<div class="best-primary-link">
-								<span class="best-price-badge">{bestOffer.priceFormatted}</span>
-								<span class="best-vendor-pill">{bestOffer.vendorDisplayName}</span>
-								{#if bestOffer.condition}
-									<span
-										class="condition-bubble cond-{bestOffer.conditionClass}"
-										title="Condition: {bestOffer.condition}"
-									>
-										{bestOffer.condition}
-									</span>
-								{/if}
-							</div>
-						{/if}
-						{#if bestOffer.otherOffersCount > 0}
-							<button
-								type="button"
-								class="other-stores-chip"
-								class:open={showOtherOffers}
-								aria-expanded={showOtherOffers}
-								aria-label="Show {bestOffer.otherOffersCount} other in-stock offer{bestOffer.otherOffersCount >
-								1
-									? 's'
-									: ''}"
-								title="Other in-stock stores: {otherOffersTooltip}"
-								on:click|stopPropagation={() => dispatch('toggleOtherOffers')}
-							>
-								+{bestOffer.otherOffersCount}
-							</button>
-						{/if}
-					</div>
-
-					{#if showOtherOffers && bestOffer.otherOffers?.length}
-						<!-- svelte-ignore a11y-click-events-have-key-events -->
-						<!-- svelte-ignore a11y-no-static-element-interactions -->
-						<div class="other-offers-popover" class:drop-up={isDropUp} on:click|stopPropagation>
-							<div class="other-offers-header">
-								<span>Other in-stock stores</span>
-							</div>
-							{#each bestOffer.otherOffers as alt (`${alt.vendor}-${alt.cents}`)}
-								{@const safeAltUrl = sanitizeExternalUrl(alt.url, '')}
-								{#if safeAltUrl}
-									<a
-										href={safeAltUrl}
-										target="_blank"
-										rel="noopener noreferrer"
-										class="other-offer-item"
-									>
-										<span class="other-offer-store">{alt.displayName}</span>
-										<span class="other-offer-meta">
-											{#if alt.condition}
-												<span class="condition-bubble cond-{alt.conditionClass}"
-													>{alt.condition}</span
-												>
-											{/if}
-											<strong>{formatPrice(alt.cents)}</strong>
-										</span>
-									</a>
-								{:else}
-									<div class="other-offer-item">
-										<span class="other-offer-store">{alt.displayName}</span>
-										<span class="other-offer-meta">
-											{#if alt.condition}
-												<span class="condition-bubble cond-{alt.conditionClass}"
-													>{alt.condition}</span
-												>
-											{/if}
-											<strong>{formatPrice(alt.cents)}</strong>
-										</span>
-									</div>
-								{/if}
-							{/each}
-						</div>
-					{/if}
-				</div>
-			{:else if card?.historical_pricing?.last_seen_cents}
-				<div
-					class="oos-compact"
-					title="Out of stock. Last seen on {card.historical_pricing.last_seen_vendor ||
-						'vendor'} at ${(card.historical_pricing.last_seen_cents / 100).toFixed(2)}"
-				>
-					<i class="fa-solid fa-circle-xmark text-danger"></i>
-					<span class="last-seen-text"
-						>Last: ${(card.historical_pricing.last_seen_cents / 100).toFixed(2)}</span
-					>
-				</div>
-			{:else}
-				<div class="stock-indicator">
-					<i
-						class="fa-solid fa-circle-xmark text-danger"
-						title="Out of stock across all enabled stores"
-					></i>
-				</div>
-			{/if}
-		</td>
+		<SeekingCondensedOfferCell
+			{card}
+			{bestOffer}
+			{showOtherOffers}
+			{isDropUp}
+			{otherOffersTooltip}
+			on:toggleOtherOffers
+		/>
 	{:else}
-		{#if showCardTrader}
-			<td
-				data-label="CardTrader"
-				class="vendor-stock-cell col-vendor"
-				class:is-best-price={isBestVendor('cardtrader')}
-			>
-				{#if card.cardtrader_id}
-					<a
-						href="https://www.cardtrader.com/cards/{encodeURIComponent(String(card.cardtrader_id))}"
-						target="_blank"
-						rel="noopener noreferrer"
-						class="vendor-link"
-					>
-						<div class="stock-indicator" class:best-price={isBestVendor('cardtrader')}>
-							<i
-								class="{getStockIcon(getStockStatus(card.cardtrader_stock))} {getStockColor(
-									getStockStatus(card.cardtrader_stock)
-								)}"
-							></i>
-							{#if getStockStatus(card.cardtrader_stock) === 'available' && card.cardtrader_low_price > 0}
-								<span class="price-text">
-									<span class="price-value">{formatPrice(card.cardtrader_low_price)}</span>
-									{#if card.cardtrader_condition}
-										<span class="price-meta">
-											<span
-												class="condition-bubble cond-{getNormalizedConditionClass(
-													card.cardtrader_condition
-												)}"
-												title="Condition: {card.cardtrader_condition}"
-											>
-												{card.cardtrader_condition}
-											</span>
-										</span>
-									{/if}
-								</span>
-							{/if}
-						</div>
-					</a>
-				{:else}
-					<div class="stock-indicator">
-						<i class="fa-solid fa-circle-question text-muted" title="Card not found on CardTrader"
-						></i>
-					</div>
-				{/if}
-			</td>
-		{/if}
-
-		{#if showTCGPlayer}
-			<td
-				data-label="TCGPlayer"
-				class="vendor-stock-cell col-vendor"
-				class:is-best-price={isBestVendor('tcgplayer')}
-			>
-				{#if card.tcgplayer_id}
-					<a
-						href={getTCGPlayerUrl(card)}
-						target="_blank"
-						rel="noopener noreferrer"
-						class="vendor-link"
-					>
-						<div class="stock-indicator" class:best-price={isBestVendor('tcgplayer')}>
-							<i
-								class="{getStockIcon(getStockStatus(card.tcgplayer_stock))} {getStockColor(
-									getStockStatus(card.tcgplayer_stock)
-								)}"
-							></i>
-							{#if card.tcgplayer_low_price > 0 && getStockStatus(card.tcgplayer_stock) === 'available'}
-								<span class="price-text">
-									<span class="price-value">{formatPrice(card.tcgplayer_low_price)}</span>
-									{#if card.tcgplayer_condition}
-										<span class="price-meta">
-											<span
-												class="condition-bubble cond-{getNormalizedConditionClass(
-													card.tcgplayer_condition
-												)}"
-												title="Condition: {card.tcgplayer_condition}"
-											>
-												{card.tcgplayer_condition}
-											</span>
-										</span>
-									{/if}
-								</span>
-							{/if}
-						</div>
-					</a>
-				{:else}
-					<div class="stock-indicator">
-						<i class="fa-solid fa-circle-question text-muted" title="Card not found on TCGPlayer"
-						></i>
-					</div>
-				{/if}
-			</td>
-		{/if}
-
-		{#if showManapool}
-			<td
-				data-label="Mana Pool"
-				class="vendor-stock-cell col-vendor"
-				class:is-best-price={isBestVendor('manapool')}
-			>
-				{#if sanitizeExternalUrl(card.manapool_url)}
-					<a
-						href={sanitizeExternalUrl(card.manapool_url)}
-						target="_blank"
-						rel="noopener noreferrer"
-						class="vendor-link"
-					>
-						<div class="stock-indicator" class:best-price={isBestVendor('manapool')}>
-							<i
-								class="{getStockIcon(getStockStatus(card.manapool_stock))} {getStockColor(
-									getStockStatus(card.manapool_stock)
-								)}"
-							></i>
-							{#if card.manapool_low_price !== null && card.manapool_low_price !== undefined && getStockStatus(card.manapool_stock) === 'available'}
-								<span class="price-text">
-									<span class="price-value">{formatPrice(card.manapool_low_price)}</span>
-									{#if card.manapool_condition}
-										<span class="price-meta">
-											<span
-												class="condition-bubble cond-{getNormalizedConditionClass(
-													card.manapool_condition
-												)}"
-												title="Condition: {card.manapool_condition}"
-											>
-												{card.manapool_condition}
-											</span>
-										</span>
-									{/if}
-								</span>
-							{/if}
-						</div>
-					</a>
-				{:else}
-					<div class="stock-indicator">
-						<i class="fa-solid fa-circle-question text-muted" title="Card not found on Mana Pool"
-						></i>
-					</div>
-				{/if}
-			</td>
-		{/if}
-
-		{#if showCardkingdom}
-			<td
-				data-label="Card Kingdom"
-				class="vendor-stock-cell col-vendor"
-				class:is-best-price={isBestVendor('cardkingdom')}
-			>
-				{#if sanitizeExternalUrl(card.cardkingdom_url)}
-					<a
-						href={sanitizeExternalUrl(card.cardkingdom_url)}
-						target="_blank"
-						rel="noopener noreferrer"
-						class="vendor-link"
-					>
-						<div class="stock-indicator" class:best-price={isBestVendor('cardkingdom')}>
-							<i
-								class="{getStockIcon(getStockStatus(card.cardkingdom_stock))} {getStockColor(
-									getStockStatus(card.cardkingdom_stock)
-								)}"
-							></i>
-							{#if card.cardkingdom_low_price !== null && card.cardkingdom_low_price !== undefined && getStockStatus(card.cardkingdom_stock) === 'available'}
-								<span class="price-text">
-									<span class="price-value">{formatPrice(card.cardkingdom_low_price)}</span>
-									{#if card.cardkingdom_condition}
-										<span class="price-meta">
-											<span
-												class="condition-bubble cond-{getNormalizedConditionClass(
-													card.cardkingdom_condition
-												)}"
-												title="Condition: {card.cardkingdom_condition}"
-											>
-												{card.cardkingdom_condition}
-											</span>
-										</span>
-									{/if}
-								</span>
-							{/if}
-						</div>
-					</a>
-				{:else}
-					<div class="stock-indicator {getStockColor(getStockStatus(card.cardkingdom_stock))}">
-						<i
-							class="{getStockIcon(getStockStatus(card.cardkingdom_stock))} {getStockColor(
-								getStockStatus(card.cardkingdom_stock)
-							)}"
-						></i>
-					</div>
-				{/if}
-			</td>
-		{/if}
-
-		{#if showCardmarket}
-			<td
-				data-label="CardMarket"
-				class="vendor-stock-cell col-vendor"
-				class:is-best-price={isBestVendor('cardmarket')}
-			>
-				{#if card.cardmarket_id}
-					<a
-						href={getCardmarketUrl(card)}
-						target="_blank"
-						rel="noopener noreferrer"
-						class="vendor-link"
-					>
-						<div class="stock-indicator" class:best-price={isBestVendor('cardmarket')}>
-							<i
-								class="{getStockIcon(getStockStatus(card.cardmarket_stock))} {getStockColor(
-									getStockStatus(card.cardmarket_stock)
-								)}"
-							></i>
-							{#if card.cardmarket_low_price !== null && card.cardmarket_low_price !== undefined && getStockStatus(card.cardmarket_stock) === 'available'}
-								<span class="price-text" title={formatEurPrice(card.cardmarket_price_eur)}>
-									<span class="price-value">{formatPrice(card.cardmarket_low_price)}</span>
-									{#if card.cardmarket_condition || card.cardmarket_price_eur}
-										<span class="price-meta">
-											{#if card.cardmarket_condition}
-												<span
-													class="condition-bubble cond-{getCardmarketConditionClass(
-														card.cardmarket_condition
-													)}"
-													title="Condition: {card.cardmarket_condition}{card.cardmarket_price_eur
-														? ` (${formatEurPrice(card.cardmarket_price_eur)})`
-														: ''}"
-												>
-													{card.cardmarket_condition}
-												</span>
-											{/if}
-											{#if card.cardmarket_price_eur}
-												<span class="currency-tag">EUR</span>
-											{/if}
-										</span>
-									{/if}
-								</span>
-							{/if}
-						</div>
-					</a>
-				{:else}
-					<div class="stock-indicator">
-						<i class="fa-solid fa-circle-question text-muted" title="Card not found on CardMarket"
-						></i>
-					</div>
-				{/if}
-			</td>
-		{/if}
-
-		{#if showEbay}
-			<td
-				data-label="eBay"
-				class="vendor-stock-cell col-vendor"
-				class:is-best-price={isBestVendor('ebay')}
-			>
-				<a
-					href={getEbayUrl(card, setCodeToNameMap)}
-					target="_blank"
-					rel="noopener noreferrer"
-					class="vendor-link"
-				>
-					<div class="stock-indicator" class:best-price={isBestVendor('ebay')}>
-						<i
-							class="{getStockIcon(getStockStatus(card.ebay_stock))} {getStockColor(
-								getStockStatus(card.ebay_stock)
-							)}"
-						></i>
-						{#if card.ebay_low_price !== null && card.ebay_low_price !== undefined && getStockStatus(card.ebay_stock) === 'available'}
-							<span class="price-text">
-								<span class="price-value">{formatPrice(card.ebay_low_price)}</span>
-								{#if card.ebay_condition}
-									<span class="price-meta">
-										<span
-											class="condition-bubble cond-{getNormalizedConditionClass(
-												card.ebay_condition
-											)}"
-											title="Condition: {card.ebay_condition}"
-										>
-											{card.ebay_condition}
-										</span>
-									</span>
-								{/if}
-							</span>
-						{/if}
-					</div>
-				</a>
-			</td>
-		{/if}
-
-		{#if showHimarket}
-			<td
-				data-label="HiMarket"
-				class="vendor-stock-cell col-vendor"
-				class:is-best-price={isBestVendor('himarket')}
-			>
-				{#if sanitizeExternalUrl(card.himarket_url)}
-					<a
-						href={sanitizeExternalUrl(card.himarket_url)}
-						target="_blank"
-						rel="noopener noreferrer"
-						class="vendor-link"
-					>
-						<div class="stock-indicator" class:best-price={isBestVendor('himarket')}>
-							<i
-								class="{getStockIcon(getStockStatus(card.himarket_stock))} {getStockColor(
-									getStockStatus(card.himarket_stock)
-								)}"
-							></i>
-							{#if card.himarket_low_price !== null && card.himarket_low_price !== undefined && getStockStatus(card.himarket_stock) === 'available'}
-								<span class="price-text" title={formatHkdPrice(card.himarket_price_hkd)}>
-									<span class="price-value">{formatPrice(card.himarket_low_price)}</span>
-									{#if card.himarket_condition || card.himarket_price_hkd}
-										<span class="price-meta">
-											{#if card.himarket_condition}
-												<span
-													class="condition-bubble cond-{getNormalizedConditionClass(
-														card.himarket_condition
-													)}"
-													title="Condition: {card.himarket_condition}{card.himarket_price_hkd
-														? ` (${formatHkdPrice(card.himarket_price_hkd)})`
-														: ''}"
-												>
-													{card.himarket_condition}
-												</span>
-											{/if}
-											{#if card.himarket_price_hkd}
-												<span class="currency-tag">HKD</span>
-											{/if}
-										</span>
-									{/if}
-								</span>
-							{/if}
-						</div>
-					</a>
-				{:else}
-					<div class="stock-indicator">
-						<i
-							class="{getStockIcon(getStockStatus(card.himarket_stock))} {getStockColor(
-								getStockStatus(card.himarket_stock)
-							)}"
-							title={getStockStatus(card.himarket_stock) === 'unavailable'
-								? 'Out of stock on HiMarket'
-								: 'Not searched on HiMarket'}
-						></i>
-					</div>
-				{/if}
-			</td>
-		{/if}
-
-		{#if showHareruya}
-			<td
-				data-label="Hareruya"
-				class="vendor-stock-cell col-vendor"
-				class:is-best-price={isBestVendor('hareruya')}
-			>
-				{#if sanitizeExternalUrl(card.hareruya_url)}
-					<a
-						href={sanitizeExternalUrl(card.hareruya_url)}
-						target="_blank"
-						rel="noopener noreferrer"
-						class="vendor-link"
-					>
-						<div class="stock-indicator" class:best-price={isBestVendor('hareruya')}>
-							<i
-								class="{getStockIcon(getStockStatus(card.hareruya_stock))} {getStockColor(
-									getStockStatus(card.hareruya_stock)
-								)}"
-							></i>
-							{#if card.hareruya_low_price !== null && card.hareruya_low_price !== undefined && getStockStatus(card.hareruya_stock) === 'available'}
-								<span class="price-text" title={formatJpyPrice(card.hareruya_price_jpy)}>
-									<span class="price-value">{formatPrice(card.hareruya_low_price)}</span>
-									{#if card.hareruya_condition || card.hareruya_price_jpy}
-										<span class="price-meta">
-											{#if card.hareruya_condition}
-												<span
-													class="condition-bubble cond-{getNormalizedConditionClass(
-														card.hareruya_condition
-													)}"
-													title="Condition: {card.hareruya_condition}{card.hareruya_price_jpy
-														? ` (${formatJpyPrice(card.hareruya_price_jpy)})`
-														: ''}"
-												>
-													{card.hareruya_condition}
-												</span>
-											{/if}
-											{#if card.hareruya_price_jpy}
-												<span class="currency-tag">JPY</span>
-											{/if}
-										</span>
-									{/if}
-								</span>
-							{/if}
-						</div>
-					</a>
-				{:else}
-					<div class="stock-indicator">
-						<i
-							class="{getStockIcon(getStockStatus(card.hareruya_stock))} {getStockColor(
-								getStockStatus(card.hareruya_stock)
-							)}"
-							title={getStockStatus(card.hareruya_stock) === 'unavailable'
-								? 'Out of stock on Hareruya'
-								: 'Not searched on Hareruya'}
-						></i>
-					</div>
-				{/if}
-			</td>
-		{/if}
-
-		{#if showRuten}
-			<td
-				data-label="Ruten"
-				class="vendor-stock-cell col-vendor"
-				class:is-best-price={isBestVendor('ruten')}
-			>
-				{#if !['zht', 'en'].includes((card.language || '').toLowerCase())}
-					<div class="stock-indicator">
-						<span
-							class="unsupported-lang-dash"
-							title="Ruten only checks Traditional Chinese (ZHT) and English (EN) cards">—</span
-						>
-					</div>
-				{:else if sanitizeExternalUrl(card.ruten_url)}
-					<a
-						href={sanitizeExternalUrl(card.ruten_url)}
-						target="_blank"
-						rel="noopener noreferrer"
-						class="vendor-link"
-					>
-						<div class="stock-indicator" class:best-price={isBestVendor('ruten')}>
-							<i
-								class="{getStockIcon(getStockStatus(card.ruten_stock))} {getStockColor(
-									getStockStatus(card.ruten_stock)
-								)}"
-							></i>
-							{#if card.ruten_low_price !== null && card.ruten_low_price !== undefined && getStockStatus(card.ruten_stock) === 'available'}
-								<span class="price-text" title={formatTwdPrice(card.ruten_price_twd)}>
-									<span class="price-value">{formatPrice(card.ruten_low_price)}</span>
-									{#if card.ruten_condition || card.ruten_price_twd}
-										<span class="price-meta">
-											{#if card.ruten_condition}
-												<span
-													class="condition-bubble cond-{getNormalizedConditionClass(
-														card.ruten_condition
-													)}"
-													title="Condition: {card.ruten_condition}{card.ruten_price_twd
-														? ` (${formatTwdPrice(card.ruten_price_twd)})`
-														: ''}"
-												>
-													{card.ruten_condition}
-												</span>
-											{/if}
-											{#if card.ruten_price_twd}
-												<span class="currency-tag">TWD</span>
-											{/if}
-										</span>
-									{/if}
-								</span>
-							{/if}
-						</div>
-					</a>
-				{:else}
-					<div class="stock-indicator">
-						<i
-							class="{getStockIcon(getStockStatus(card.ruten_stock))} {getStockColor(
-								getStockStatus(card.ruten_stock)
-							)}"
-							title={getStockStatus(card.ruten_stock) === 'unavailable'
-								? 'Out of stock on Ruten'
-								: 'Not searched on Ruten'}
-						></i>
-					</div>
-				{/if}
-			</td>
-		{/if}
+		<SeekingVendorCells
+			{card}
+			{setCodeToNameMap}
+			{lowestOffer}
+			{showCardTrader}
+			{showTCGPlayer}
+			{showEbay}
+			{showManapool}
+			{showCardkingdom}
+			{showHimarket}
+			{showHareruya}
+			{showRuten}
+			{showCardmarket}
+		/>
 	{/if}
 
-	<td data-label="Actions" class="actions-column col-actions">
-		<div class="kebab-menu-container">
-			<button
-				type="button"
-				class="kebab-button"
-				aria-label="Actions menu"
-				on:click={(e) => {
-					e.stopPropagation();
-					dispatch('toggleMenu', e);
-				}}
-			>
-				<i class="fa-solid fa-ellipsis-vertical"></i>
-			</button>
-			{#if isMenuOpen}
-				<!-- svelte-ignore a11y-click-events-have-key-events -->
-				<!-- svelte-ignore a11y-no-static-element-interactions -->
-				<div class="kebab-dropdown" class:drop-up={isDropUp} on:click|stopPropagation>
-					<button
-						type="button"
-						class="dropdown-item"
-						on:click={() => {
-							dispatch('toggleSelect');
-							dispatch('closeMenu');
-						}}
-					>
-						<i class="fa-solid {isSelected ? 'fa-square-check' : 'fa-check-double'}"></i>
-						{isSelected ? 'Deselect' : 'Select'}
-					</button>
-					{#if canManualCheckStock}
-						<button
-							type="button"
-							class="dropdown-item"
-							disabled={isCheckingCard || cooldownSec > 0}
-							title={cooldownSec > 0
-								? `Checked recently (${formatExactTimestamp(card?.last_manual_check)}). Available again in ${formatCooldownRemaining(cooldownSec)}.`
-								: 'Queue an on-demand stock check across enabled marketplaces'}
-							on:click={() => {
-								dispatch('manualStockCheck');
-								dispatch('closeMenu');
-							}}
-						>
-							{#if isCheckingCard}
-								<i class="fa-solid fa-arrows-rotate fa-spin"></i> Checking...
-							{:else if cooldownSec > 0}
-								<i class="fa-regular fa-clock"></i> Checked ({formatCooldownRemaining(cooldownSec)})
-							{:else}
-								<i class="fa-solid fa-arrows-rotate"></i> Check Stock Now
-							{/if}
-						</button>
-					{/if}
-					<button
-						type="button"
-						class="dropdown-item"
-						on:click={() => {
-							dispatch('copyLine');
-							dispatch('closeMenu');
-						}}
-					>
-						<i class="fa-solid fa-copy"></i> Copy Line
-					</button>
-					<button
-						type="button"
-						class="dropdown-item"
-						on:click={() => {
-							dispatch('openHistory');
-							dispatch('closeMenu');
-						}}
-					>
-						<i class="fa-solid fa-chart-line"></i> Price History
-					</button>
-					<button
-						type="button"
-						class="dropdown-item"
-						on:click={() => {
-							dispatch('openSettings');
-							dispatch('closeMenu');
-						}}
-					>
-						<i class="fa-solid fa-pen-to-square"></i> Edit Card
-					</button>
-					<button
-						type="button"
-						class="dropdown-item text-error"
-						on:click={() => {
-							dispatch('deleteCard');
-							dispatch('closeMenu');
-						}}
-						disabled={!isAuthenticated}
-					>
-						<i class="fa-solid fa-trash"></i> Delete
-					</button>
-				</div>
-			{/if}
-		</div>
-	</td>
+	<SeekingRowActions
+		{card}
+		{isMenuOpen}
+		{isDropUp}
+		{isSelected}
+		{canManualCheckStock}
+		{isCheckingCard}
+		{cooldownSec}
+		{isAuthenticated}
+		on:toggleMenu
+		on:closeMenu
+		on:toggleSelect
+		on:manualStockCheck
+		on:copyLine
+		on:openHistory
+		on:openSettings
+		on:deleteCard
+	/>
 </tr>
 
 <style>
@@ -1079,11 +415,11 @@
 		transition: background-color var(--transition-fast);
 	}
 
-	tr:hover td {
+	tr:hover :global(td) {
 		background-color: var(--color-bg-hover);
 	}
 
-	tr.selected td {
+	tr.selected :global(td) {
 		background-color: var(--color-primary-alpha) !important;
 	}
 
@@ -1091,7 +427,7 @@
 		box-shadow: inset 3px 0 0 var(--color-primary);
 	}
 
-	td {
+	tr :global(td) {
 		padding: 0.6rem 0.4rem;
 		text-align: center;
 		border-bottom: 1px solid var(--color-border);
@@ -1128,32 +464,12 @@
 		padding: 0.6rem 0.2rem;
 	}
 
-	.col-vendor {
-		min-width: 94px;
-		text-align: center;
-		padding: 0.5rem 0.25rem;
-	}
-
-	.col-best-price {
-		min-width: 170px;
-		max-width: 250px;
-	}
-
-	.actions-column {
-		width: 44px;
-		min-width: 42px;
-		max-width: 48px;
-		text-align: center;
-		padding: 0.6rem 0.2rem;
-		position: relative;
-	}
-
 	@media (min-width: 769px) {
-		tr.in-stock:not(.selected) td {
+		tr.in-stock:not(.selected) :global(td) {
 			background-color: var(--color-success-tint);
 		}
 
-		tr.in-stock:not(.selected):hover td {
+		tr.in-stock:not(.selected):hover :global(td) {
 			background-color: var(--color-success-tint-strong);
 		}
 
@@ -1161,11 +477,11 @@
 			box-shadow: inset 3px 0 0 var(--color-success-border);
 		}
 
-		tr.under-cap:not(.selected) td {
+		tr.under-cap:not(.selected) :global(td) {
 			background-color: var(--color-success-tint-strong);
 		}
 
-		tr.under-cap:not(.selected):hover td {
+		tr.under-cap:not(.selected):hover :global(td) {
 			background-color: var(--color-success-bg);
 		}
 
@@ -1546,351 +862,6 @@
 		color: var(--color-etherium);
 	}
 
-	.vendor-stock-cell {
-		text-align: center;
-		vertical-align: middle;
-		padding: 0.5rem 0.25rem;
-	}
-
-	.stock-indicator {
-		display: inline-flex;
-		flex-direction: column;
-		align-items: center;
-		justify-content: center;
-		gap: 0.16rem;
-		min-width: 0;
-		max-width: 100%;
-		box-sizing: border-box;
-	}
-
-	.stock-indicator i {
-		font-size: 0.96rem;
-		transition: transform var(--transition-fast);
-		line-height: 1;
-	}
-
-	.vendor-link {
-		color: inherit;
-		text-decoration: none;
-		display: inline-block;
-	}
-
-	.vendor-link:hover .stock-indicator i {
-		transform: scale(1.1);
-	}
-
-	.stock-indicator.best-price {
-		background: var(--color-success-bg);
-		border: 1px solid var(--color-success-border);
-		border-radius: var(--radius-xs);
-		padding: 0.2rem 0.4rem;
-	}
-
-	.stock-indicator.best-price .price-text {
-		color: var(--color-success);
-		font-weight: 600;
-	}
-
-	.price-text {
-		display: inline-flex;
-		flex-direction: column;
-		align-items: center;
-		justify-content: center;
-		gap: 0.14rem;
-		font-family: var(--font-mono);
-		font-variant-numeric: tabular-nums;
-		font-size: 0.75rem;
-		color: var(--color-text-secondary);
-		line-height: 1.15;
-		font-weight: 500;
-		white-space: nowrap;
-	}
-
-	.price-value {
-		line-height: 1.15;
-	}
-
-	.price-meta {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		gap: 0.18rem;
-		line-height: 1;
-	}
-
-	.currency-tag {
-		font-family: var(--font-mono);
-		font-size: 0.58rem;
-		font-weight: 600;
-		color: var(--color-text-muted);
-		padding: 0.04rem 0.22rem;
-		background: var(--color-bg-secondary);
-		border: 1px solid var(--color-border);
-		border-radius: 3px;
-		letter-spacing: 0.03em;
-		display: inline-block;
-		vertical-align: middle;
-		line-height: 1.1;
-	}
-
-	.unsupported-lang-dash {
-		font-family: var(--font-mono);
-		font-size: 0.85rem;
-		font-weight: 500;
-		color: var(--color-text-muted);
-		opacity: 0.45;
-		cursor: help;
-		user-select: none;
-	}
-
-	.best-offer-wrap {
-		position: relative;
-		display: inline-flex;
-		flex-direction: column;
-		align-items: center;
-	}
-
-	.best-offer-row {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		gap: 0.35rem;
-		padding: 0.22rem 0.48rem;
-		background: var(--color-success-bg);
-		border: 1px solid var(--color-success-border);
-		border-radius: var(--radius-xs);
-		transition:
-			background-color var(--transition-fast),
-			border-color var(--transition-fast);
-	}
-
-	.best-primary-link {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.35rem;
-		text-decoration: none;
-	}
-
-	.best-offer-row:has(.best-primary-link:hover) {
-		border-color: var(--color-success);
-	}
-
-	.best-price-badge {
-		font-family: var(--font-mono);
-		font-variant-numeric: tabular-nums;
-		font-weight: 600;
-		font-size: 0.82rem;
-		color: var(--color-success);
-		line-height: 1.1;
-	}
-
-	.best-vendor-pill {
-		font-size: 0.72rem;
-		font-weight: 600;
-		color: var(--color-text-primary);
-		line-height: 1.1;
-	}
-
-	.other-stores-chip {
-		font-family: var(--font-mono);
-		font-variant-numeric: tabular-nums;
-		font-size: 0.64rem;
-		font-weight: 600;
-		padding: 0.1rem 0.34rem;
-		border-radius: var(--radius-xs);
-		background: var(--color-bg-secondary);
-		color: var(--color-text-primary);
-		border: 1px solid var(--color-border);
-		line-height: 1.1;
-		cursor: pointer;
-		transition:
-			background-color var(--transition-fast),
-			border-color var(--transition-fast),
-			color var(--transition-fast);
-	}
-
-	.other-stores-chip:hover,
-	.other-stores-chip.open {
-		background: var(--color-primary-alpha);
-		color: var(--color-primary);
-		border-color: var(--color-primary);
-	}
-
-	.other-offers-popover {
-		position: absolute;
-		top: calc(100% + 0.35rem);
-		right: 0;
-		min-width: 210px;
-		max-width: 260px;
-		background: var(--color-bg-elevated);
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-md);
-		box-shadow: var(--shadow-lg);
-		padding: 0.35rem;
-		z-index: 90;
-		display: flex;
-		flex-direction: column;
-		gap: 0.2rem;
-		text-align: left;
-	}
-
-	.other-offers-popover.drop-up {
-		top: auto;
-		bottom: calc(100% + 0.35rem);
-	}
-
-	.other-offers-header {
-		font-family: var(--font-mono);
-		font-size: 0.66rem;
-		font-weight: 600;
-		text-transform: uppercase;
-		letter-spacing: 0.05em;
-		color: var(--color-text-muted);
-		padding: 0.2rem 0.45rem;
-		border-bottom: 1px solid var(--color-border);
-		margin-bottom: 0.1rem;
-	}
-
-	.other-offer-item {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.5rem;
-		padding: 0.35rem 0.45rem;
-		border-radius: var(--radius-xs);
-		text-decoration: none;
-		color: var(--color-text-primary);
-		font-size: 0.78rem;
-		transition: background var(--transition-fast);
-	}
-
-	a.other-offer-item:hover {
-		background: var(--color-bg-hover);
-	}
-
-	.other-offer-store {
-		font-weight: 600;
-	}
-
-	.other-offer-meta {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.3rem;
-		font-family: var(--font-mono);
-		font-variant-numeric: tabular-nums;
-		color: var(--color-success);
-	}
-
-	.oos-compact {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		gap: 0.35rem;
-		color: var(--color-text-muted);
-		font-size: 0.74rem;
-	}
-
-	.oos-compact .last-seen-text {
-		font-family: var(--font-mono);
-		font-variant-numeric: tabular-nums;
-		font-size: 0.68rem;
-		opacity: 0.85;
-	}
-
-	.kebab-menu-container {
-		position: relative;
-		display: inline-block;
-	}
-
-	.kebab-button {
-		background: none;
-		border: none;
-		color: var(--color-text-muted);
-		cursor: pointer;
-		padding: 0.45rem;
-		border-radius: var(--radius-xs);
-		transition:
-			background-color var(--transition-fast),
-			color var(--transition-fast);
-		text-align: center;
-		width: 30px;
-		height: 30px;
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-	}
-
-	.kebab-button:hover {
-		background-color: var(--color-bg-hover);
-		color: var(--color-text-primary);
-	}
-
-	.kebab-dropdown {
-		position: absolute;
-		right: 0;
-		top: 100%;
-		background: var(--color-bg-elevated);
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-sm);
-		box-shadow: var(--shadow-lg);
-		min-width: 150px;
-		z-index: 50;
-		display: flex;
-		flex-direction: column;
-		padding: 0.35rem;
-		margin-top: 0.25rem;
-		animation: fadeIn 0.14s ease-out;
-	}
-
-	.kebab-dropdown.drop-up {
-		top: auto;
-		bottom: 100%;
-		margin-top: 0;
-		margin-bottom: 0.25rem;
-	}
-
-	.dropdown-item {
-		background: none;
-		border: none;
-		padding: 0.75rem 1rem;
-		text-align: left;
-		cursor: pointer;
-		color: var(--color-text-primary);
-		font-size: 0.9rem;
-		transition: background-color var(--transition-fast);
-		display: flex;
-		align-items: center;
-		gap: 0.5rem;
-		width: 100%;
-	}
-
-	.dropdown-item i {
-		width: 16px;
-		text-align: center;
-	}
-
-	.dropdown-item:hover:not(:disabled) {
-		background-color: var(--color-bg-hover);
-	}
-
-	.dropdown-item:disabled {
-		opacity: 0.5;
-		cursor: not-allowed;
-	}
-
-	.dropdown-item.text-error {
-		color: var(--color-error);
-	}
-
-	.dropdown-item.text-error:hover:not(:disabled) {
-		background-color: var(--color-error);
-		color: var(--color-text-on-error);
-	}
-
-	.text-muted {
-		color: var(--color-text-muted);
-	}
-
 	:global(.text-danger) {
 		color: var(--color-error);
 	}
@@ -1915,7 +886,7 @@
 			box-sizing: border-box;
 		}
 
-		tr:hover td {
+		tr:hover :global(td) {
 			background-color: transparent;
 		}
 
@@ -1939,13 +910,11 @@
 				var(--shadow-sm);
 		}
 
-		td,
+		tr :global(td),
 		td.col-set,
 		td.col-lang,
 		td.col-finish,
-		td.col-vendor,
-		td.col-card,
-		td.col-actions {
+		td.col-card {
 			border: none;
 			padding: 0.35rem;
 			text-align: center;
@@ -2082,191 +1051,12 @@
 			flex-shrink: 0;
 		}
 
-		td[data-label='Actions'] {
-			position: absolute;
-			top: 0.65rem;
-			right: 0.6rem;
-			border-top: none;
-			padding: 0;
-			margin: 0;
-			background: none;
-			width: auto !important;
-			max-width: none !important;
-		}
-
-		td[data-label='Best Price'] {
-			grid-column: 1 / -1;
-			width: 100% !important;
-			max-width: none !important;
-			min-width: 0 !important;
-			background: var(--color-bg-secondary);
-			border: 1px solid var(--color-border);
-			border-radius: var(--radius-md);
-			padding: 0.45rem 0.65rem;
-			display: flex;
-			flex-direction: column;
-			align-items: stretch;
-			justify-content: flex-start;
-			gap: 0.25rem;
-			box-sizing: border-box;
-			transition: all var(--transition-fast);
-		}
-
-		td[data-label='Best Price'] .best-offer-wrap {
-			width: 100%;
-			align-items: flex-start;
-		}
-
-		td[data-label='Best Price'] .best-offer-row {
-			justify-content: flex-start;
-			background: transparent;
-			border: none;
-			padding: 0;
-			flex-wrap: wrap;
-		}
-
-		td[data-label='Best Price'] .best-primary-link {
-			width: auto;
-			flex: 0 1 auto;
-		}
-
-		td[data-label='Best Price'] .other-offers-popover {
-			position: static;
-			width: 100%;
-			max-width: none;
-			min-width: 0;
-			margin-top: 0.35rem;
-			box-shadow: none;
-		}
-
-		td[data-label='Best Price'] .oos-compact {
-			justify-content: flex-start;
-		}
-
-		td.vendor-stock-cell {
-			grid-column: span 3;
-			width: 100%;
-			max-width: none;
-			min-width: 0;
-			background: var(--color-bg-secondary);
-			border: 1px solid var(--color-border);
-			border-radius: var(--radius-md);
-			padding: 0.42rem 0.55rem;
-			display: flex;
-			flex-direction: column;
-			align-items: stretch;
-			justify-content: flex-start;
-			gap: 0.25rem;
-			box-sizing: border-box;
-			transition: all var(--transition-fast);
-		}
-
-		/* Collapse out-of-stock vendor tiles on mobile so cards stay scannable */
-		td.vendor-stock-cell:not(:has(.text-success)) {
-			display: none;
-		}
-
 		tr:not(.in-stock):not(.condensed)::after {
 			content: 'Out of stock across enabled stores';
 			grid-column: 1 / -1;
 			font-size: 0.74rem;
 			color: var(--color-text-muted);
 			padding: 0.25rem 0.1rem 0;
-		}
-
-		td.vendor-stock-cell.is-best-price,
-		td.vendor-stock-cell:has(.best-price) {
-			border-color: var(--color-success) !important;
-			background: var(--color-success-bg) !important;
-		}
-
-		td.vendor-stock-cell.is-best-price::before,
-		td.vendor-stock-cell:has(.best-price)::before {
-			color: var(--color-success) !important;
-		}
-
-		td.vendor-stock-cell.is-best-price .price-text,
-		td.vendor-stock-cell:has(.best-price) .price-text {
-			color: var(--color-success);
-			font-weight: 700;
-		}
-
-		td.vendor-stock-cell .stock-indicator.best-price {
-			background: transparent !important;
-			border: none !important;
-			box-shadow: none !important;
-			padding: 0 !important;
-			border-radius: 0 !important;
-			width: 100% !important;
-		}
-
-		td[data-label='Best Price']::before,
-		td.vendor-stock-cell::before {
-			content: attr(data-label);
-			font-weight: 700;
-			color: var(--color-text-secondary);
-			display: block;
-			font-size: 0.68rem;
-			text-transform: uppercase;
-			letter-spacing: 0.04em;
-			text-align: left;
-			white-space: nowrap;
-			overflow: hidden;
-			text-overflow: ellipsis;
-			line-height: 1.2;
-		}
-
-		td.vendor-stock-cell .vendor-link {
-			display: flex;
-			align-items: center;
-			min-width: 0;
-			width: 100%;
-			justify-content: flex-start;
-		}
-
-		td.vendor-stock-cell .stock-indicator {
-			display: flex;
-			align-items: center;
-			gap: 0.35rem;
-			min-width: 0;
-			width: 100%;
-			flex-wrap: wrap;
-			justify-content: flex-start;
-		}
-
-		td.vendor-stock-cell .stock-indicator i {
-			display: inline-block;
-			font-size: 0.95rem;
-			margin-bottom: 0;
-			flex-shrink: 0;
-		}
-
-		td.vendor-stock-cell .price-text {
-			display: inline-flex;
-			flex-direction: row;
-			align-items: center;
-			gap: 0.25rem;
-			font-size: 0.8rem;
-			font-weight: 700;
-			white-space: nowrap;
-			min-width: 0;
-			flex-wrap: wrap;
-		}
-
-		td.vendor-stock-cell .price-meta {
-			gap: 0.22rem;
-		}
-
-		td.vendor-stock-cell .currency-tag {
-			font-size: 0.62rem;
-			padding: 0.04rem 0.22rem;
-			margin-left: 0.1rem;
-		}
-
-		td.vendor-stock-cell .condition-bubble {
-			font-size: 0.62rem;
-			padding: 0.06rem 0.3rem;
-			margin-left: 0.1rem;
 		}
 	}
 </style>

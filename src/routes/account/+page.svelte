@@ -1,15 +1,17 @@
 <script>
 	import { onMount } from 'svelte';
-	import { auth } from '$lib/stores/auth'; // Import the auth store
-	import { fetchWithAuth } from '$lib/utils/api'; // Import fetch helper
+	import { auth } from '$lib/stores/auth';
+	import { fetchWithAuth } from '$lib/utils/api';
+	import '$lib/styles/account.css';
 	import {
 		PUBLIC_DELETE_USER_ACCOUNT_FUNCTION_URL,
 		PUBLIC_UPDATE_USER_SETTING_FUNCTION_URL
 	} from '$env/static/public';
-	import { languageNames } from '$lib/utils/languageUtils'; // Import language support
-	import { MARKETPLACE_ICONS } from '$lib/utils/marketplaces';
 	import { resetDemoWorkspace } from '$lib/demo/demoStore';
 	import DeleteAccountModal from '$lib/components/account/DeleteAccountModal.svelte';
+	import AccountPreferencesTab from '$lib/components/account/AccountPreferencesTab.svelte';
+	import AccountMarketplacesTab from '$lib/components/account/AccountMarketplacesTab.svelte';
+	import AccountProfileTab from '$lib/components/account/AccountProfileTab.svelte';
 
 	// State variables
 	let showConfirmDialog = false;
@@ -56,61 +58,67 @@
 		(Boolean($auth.user?.isAdmin) || ($auth.user?.roles?.includes('1352632325640294411') ?? false));
 	$: isPremiumOrLegacy =
 		$auth.user?.membershipTier === 'Premium' || $auth.user?.membershipTier === 'Legacy';
-	let stockAlertEnabled = true;
-	let stockDigestEnabled = true;
-	let stockDigestHourUtc = 13;
-	let priceDropAlertEnabled = true;
-	let priceDropThreshold = 5;
-	let preferredLanguage = 'en';
-	let preferredFinish = 'nonfoil';
-	let minCondition = 'ANY';
-	let marketplaceCardtraderEnabled = true;
-	let marketplaceTcgplayerEnabled = true;
-	let marketplaceEbayEnabled = false;
-	let marketplaceManapoolEnabled = true;
-	let marketplaceCardkingdomEnabled = false;
-	let marketplaceHimarketEnabled = false;
-	let marketplaceHareruyaEnabled = false;
-	let marketplaceRutenEnabled = false;
-	let marketplaceCardmarketEnabled = false;
+
+	let settings = {
+		stockAlertEnabled: true,
+		stockDigestEnabled: true,
+		stockDigestHourUtc: 13,
+		priceDropAlertEnabled: true,
+		priceDropThreshold: 5,
+		preferredLanguage: 'en',
+		preferredFinish: 'nonfoil',
+		minCondition: 'ANY',
+		marketplaceCardtraderEnabled: true,
+		marketplaceTcgplayerEnabled: true,
+		marketplaceEbayEnabled: false,
+		marketplaceManapoolEnabled: true,
+		marketplaceCardkingdomEnabled: false,
+		marketplaceHimarketEnabled: false,
+		marketplaceHareruyaEnabled: false,
+		marketplaceRutenEnabled: false,
+		marketplaceCardmarketEnabled: false
+	};
 
 	$: if (!isUpdatingSetting) {
 		const s = $auth.user?.settings;
-		stockAlertEnabled = s?.stockAlertEnabled ?? true;
-		stockDigestEnabled = s?.stockDigestEnabled ?? true;
-		stockDigestHourUtc = s?.stockDigestHourUtc ?? 13;
-		priceDropAlertEnabled = s?.priceDropAlertEnabled ?? true;
-		priceDropThreshold = s?.priceDropThreshold ?? 5;
-		preferredLanguage = s?.preferredLanguage || 'en';
-		preferredFinish = s?.preferredFinish || 'nonfoil';
-		minCondition = s?.minCondition || 'ANY';
-		marketplaceCardtraderEnabled = s?.marketplaceCardtraderEnabled ?? true;
-		marketplaceTcgplayerEnabled = s?.marketplaceTcgplayerEnabled ?? true;
-		marketplaceEbayEnabled = isPremiumOrLegacy ? (s?.marketplaceEbayEnabled ?? false) : false;
-		marketplaceManapoolEnabled = s?.marketplaceManapoolEnabled ?? true;
-		marketplaceCardkingdomEnabled = isPremiumOrLegacy
-			? (s?.marketplaceCardkingdomEnabled ?? false)
-			: false;
-		marketplaceHimarketEnabled = isPremiumOrLegacy
-			? (s?.marketplaceHimarketEnabled ?? false)
-			: false;
-		marketplaceHareruyaEnabled = isPremiumOrLegacy
-			? (s?.marketplaceHareruyaEnabled ?? false)
-			: false;
-		marketplaceRutenEnabled = isPremiumOrLegacy ? (s?.marketplaceRutenEnabled ?? false) : false;
-		marketplaceCardmarketEnabled = isAdmin ? (s?.marketplaceCardmarketEnabled ?? false) : false;
+		settings = {
+			stockAlertEnabled: s?.stockAlertEnabled ?? true,
+			stockDigestEnabled: s?.stockDigestEnabled ?? true,
+			stockDigestHourUtc: s?.stockDigestHourUtc ?? 13,
+			priceDropAlertEnabled: s?.priceDropAlertEnabled ?? true,
+			priceDropThreshold: s?.priceDropThreshold ?? 5,
+			preferredLanguage: s?.preferredLanguage || 'en',
+			preferredFinish: s?.preferredFinish || 'nonfoil',
+			minCondition: s?.minCondition || 'ANY',
+			marketplaceCardtraderEnabled: s?.marketplaceCardtraderEnabled ?? true,
+			marketplaceTcgplayerEnabled: s?.marketplaceTcgplayerEnabled ?? true,
+			marketplaceEbayEnabled: isPremiumOrLegacy ? (s?.marketplaceEbayEnabled ?? false) : false,
+			marketplaceManapoolEnabled: s?.marketplaceManapoolEnabled ?? true,
+			marketplaceCardkingdomEnabled: isPremiumOrLegacy
+				? (s?.marketplaceCardkingdomEnabled ?? false)
+				: false,
+			marketplaceHimarketEnabled: isPremiumOrLegacy
+				? (s?.marketplaceHimarketEnabled ?? false)
+				: false,
+			marketplaceHareruyaEnabled: isPremiumOrLegacy
+				? (s?.marketplaceHareruyaEnabled ?? false)
+				: false,
+			marketplaceRutenEnabled: isPremiumOrLegacy ? (s?.marketplaceRutenEnabled ?? false) : false,
+			marketplaceCardmarketEnabled: isAdmin ? (s?.marketplaceCardmarketEnabled ?? false) : false
+		};
 	}
+
 	$: totalMarketplaceCount = isAdmin ? 9 : 8;
 	$: enabledMarketplaceCount = [
-		marketplaceCardtraderEnabled,
-		marketplaceTcgplayerEnabled,
-		marketplaceManapoolEnabled,
-		marketplaceEbayEnabled,
-		marketplaceCardkingdomEnabled,
-		marketplaceHimarketEnabled,
-		marketplaceHareruyaEnabled,
-		marketplaceRutenEnabled,
-		...(isAdmin ? [marketplaceCardmarketEnabled] : [])
+		settings.marketplaceCardtraderEnabled,
+		settings.marketplaceTcgplayerEnabled,
+		settings.marketplaceManapoolEnabled,
+		settings.marketplaceEbayEnabled,
+		settings.marketplaceCardkingdomEnabled,
+		settings.marketplaceHimarketEnabled,
+		settings.marketplaceHareruyaEnabled,
+		settings.marketplaceRutenEnabled,
+		...(isAdmin ? [settings.marketplaceCardmarketEnabled] : [])
 	].filter(Boolean).length;
 
 	async function copyUserId() {
@@ -144,51 +152,13 @@
 
 	const digestTimeOptions = getDigestTimeOptions();
 
-	// --- Update Setting Logic ---
 	async function updateSetting(settingName, newValue) {
 		if (!token && !$auth.isDemo) return;
 
 		isUpdatingSetting = true;
 		settingsError = null;
-
-		// Store old value for rollback
-		let oldValue;
-		if (settingName === 'stockAlertEnabled') oldValue = stockAlertEnabled;
-		if (settingName === 'stockDigestEnabled') oldValue = stockDigestEnabled;
-		if (settingName === 'stockDigestHourUtc') oldValue = stockDigestHourUtc;
-		if (settingName === 'priceDropAlertEnabled') oldValue = priceDropAlertEnabled;
-		if (settingName === 'priceDropThreshold') oldValue = priceDropThreshold;
-		if (settingName === 'preferredLanguage') oldValue = preferredLanguage;
-		if (settingName === 'preferredFinish') oldValue = preferredFinish;
-		if (settingName === 'minCondition') oldValue = minCondition;
-		if (settingName === 'marketplaceCardtraderEnabled') oldValue = marketplaceCardtraderEnabled;
-		if (settingName === 'marketplaceTcgplayerEnabled') oldValue = marketplaceTcgplayerEnabled;
-		if (settingName === 'marketplaceEbayEnabled') oldValue = marketplaceEbayEnabled;
-		if (settingName === 'marketplaceManapoolEnabled') oldValue = marketplaceManapoolEnabled;
-		if (settingName === 'marketplaceCardkingdomEnabled') oldValue = marketplaceCardkingdomEnabled;
-		if (settingName === 'marketplaceHimarketEnabled') oldValue = marketplaceHimarketEnabled;
-		if (settingName === 'marketplaceHareruyaEnabled') oldValue = marketplaceHareruyaEnabled;
-		if (settingName === 'marketplaceRutenEnabled') oldValue = marketplaceRutenEnabled;
-		if (settingName === 'marketplaceCardmarketEnabled') oldValue = marketplaceCardmarketEnabled;
-
-		// Optimistic UI update
-		if (settingName === 'stockAlertEnabled') stockAlertEnabled = newValue;
-		if (settingName === 'stockDigestEnabled') stockDigestEnabled = newValue;
-		if (settingName === 'stockDigestHourUtc') stockDigestHourUtc = newValue;
-		if (settingName === 'priceDropAlertEnabled') priceDropAlertEnabled = newValue;
-		if (settingName === 'priceDropThreshold') priceDropThreshold = newValue;
-		if (settingName === 'preferredLanguage') preferredLanguage = newValue;
-		if (settingName === 'preferredFinish') preferredFinish = newValue;
-		if (settingName === 'minCondition') minCondition = newValue;
-		if (settingName === 'marketplaceCardtraderEnabled') marketplaceCardtraderEnabled = newValue;
-		if (settingName === 'marketplaceTcgplayerEnabled') marketplaceTcgplayerEnabled = newValue;
-		if (settingName === 'marketplaceEbayEnabled') marketplaceEbayEnabled = newValue;
-		if (settingName === 'marketplaceManapoolEnabled') marketplaceManapoolEnabled = newValue;
-		if (settingName === 'marketplaceCardkingdomEnabled') marketplaceCardkingdomEnabled = newValue;
-		if (settingName === 'marketplaceHimarketEnabled') marketplaceHimarketEnabled = newValue;
-		if (settingName === 'marketplaceHareruyaEnabled') marketplaceHareruyaEnabled = newValue;
-		if (settingName === 'marketplaceRutenEnabled') marketplaceRutenEnabled = newValue;
-		if (settingName === 'marketplaceCardmarketEnabled') marketplaceCardmarketEnabled = newValue;
+		const oldValue = settings[settingName];
+		settings = { ...settings, [settingName]: newValue };
 
 		try {
 			const response = await fetchWithAuth(PUBLIC_UPDATE_USER_SETTING_FUNCTION_URL, {
@@ -204,26 +174,7 @@
 				const status = response?.status;
 				const text = await response?.text().catch(() => '(unreadable)');
 				console.error(`Failed to update setting. Status: ${status}, Body: ${text}`);
-
-				// Revert optimistic UI update on failure
-				if (settingName === 'stockAlertEnabled') stockAlertEnabled = oldValue;
-				if (settingName === 'stockDigestEnabled') stockDigestEnabled = oldValue;
-				if (settingName === 'stockDigestHourUtc') stockDigestHourUtc = oldValue;
-				if (settingName === 'priceDropAlertEnabled') priceDropAlertEnabled = oldValue;
-				if (settingName === 'priceDropThreshold') priceDropThreshold = oldValue;
-				if (settingName === 'preferredLanguage') preferredLanguage = oldValue;
-				if (settingName === 'preferredFinish') preferredFinish = oldValue;
-				if (settingName === 'minCondition') minCondition = oldValue;
-				if (settingName === 'marketplaceCardtraderEnabled') marketplaceCardtraderEnabled = oldValue;
-				if (settingName === 'marketplaceTcgplayerEnabled') marketplaceTcgplayerEnabled = oldValue;
-				if (settingName === 'marketplaceEbayEnabled') marketplaceEbayEnabled = oldValue;
-				if (settingName === 'marketplaceManapoolEnabled') marketplaceManapoolEnabled = oldValue;
-				if (settingName === 'marketplaceCardkingdomEnabled')
-					marketplaceCardkingdomEnabled = oldValue;
-				if (settingName === 'marketplaceHimarketEnabled') marketplaceHimarketEnabled = oldValue;
-				if (settingName === 'marketplaceHareruyaEnabled') marketplaceHareruyaEnabled = oldValue;
-				if (settingName === 'marketplaceRutenEnabled') marketplaceRutenEnabled = oldValue;
-				if (settingName === 'marketplaceCardmarketEnabled') marketplaceCardmarketEnabled = oldValue;
+				settings = { ...settings, [settingName]: oldValue };
 				settingsError = 'Error updating setting. Please try again.';
 				return;
 			}
@@ -231,31 +182,13 @@
 			auth.updateSettings({ [settingName]: newValue });
 		} catch (error) {
 			console.error('Error in updateSetting:', error);
-			// Revert on error
-			if (settingName === 'stockAlertEnabled') stockAlertEnabled = oldValue;
-			if (settingName === 'stockDigestEnabled') stockDigestEnabled = oldValue;
-			if (settingName === 'stockDigestHourUtc') stockDigestHourUtc = oldValue;
-			if (settingName === 'priceDropAlertEnabled') priceDropAlertEnabled = oldValue;
-			if (settingName === 'priceDropThreshold') priceDropThreshold = oldValue;
-			if (settingName === 'preferredLanguage') preferredLanguage = oldValue;
-			if (settingName === 'preferredFinish') preferredFinish = oldValue;
-			if (settingName === 'minCondition') minCondition = oldValue;
-			if (settingName === 'marketplaceCardtraderEnabled') marketplaceCardtraderEnabled = oldValue;
-			if (settingName === 'marketplaceTcgplayerEnabled') marketplaceTcgplayerEnabled = oldValue;
-			if (settingName === 'marketplaceEbayEnabled') marketplaceEbayEnabled = oldValue;
-			if (settingName === 'marketplaceManapoolEnabled') marketplaceManapoolEnabled = oldValue;
-			if (settingName === 'marketplaceCardkingdomEnabled') marketplaceCardkingdomEnabled = oldValue;
-			if (settingName === 'marketplaceHimarketEnabled') marketplaceHimarketEnabled = oldValue;
-			if (settingName === 'marketplaceHareruyaEnabled') marketplaceHareruyaEnabled = oldValue;
-			if (settingName === 'marketplaceRutenEnabled') marketplaceRutenEnabled = oldValue;
-			if (settingName === 'marketplaceCardmarketEnabled') marketplaceCardmarketEnabled = oldValue;
+			settings = { ...settings, [settingName]: oldValue };
 			settingsError = 'Error updating setting. Please try again.';
 		} finally {
 			isUpdatingSetting = false;
 		}
 	}
 
-	// --- Delete Account Logic ---
 	async function handleDeleteAccount() {
 		deleteError = null;
 
@@ -310,7 +243,13 @@
 		}
 	}
 
-	// --- Keyboard handler for modal ---
+	function handleResetDemo() {
+		const fresh = resetDemoWorkspace();
+		auth.updateSettings(fresh);
+		demoResetDone = true;
+		setTimeout(() => (demoResetDone = false), 3000);
+	}
+
 	function handleKeydown(event) {
 		if (event.key === 'Escape') {
 			showConfirmDialog = false;
@@ -453,672 +392,53 @@
 
 		<!-- Profile Sections Grid -->
 		<div class="profile-content">
-			{#if activeTab === 'profile'}
-				<!-- Section 1: Account Information -->
-				<section class="profile-section">
-					<div class="section-title-row">
-						<div class="section-title-icon">
-							<i class="fa-solid fa-id-card"></i>
-						</div>
-						<h2>Account Information</h2>
-					</div>
-					<div class="info-grid">
-						<div class="info-card">
-							<span class="info-label">Username</span>
-							<span class="info-value">{user.username || 'N/A'}</span>
-						</div>
-						{#if user.globalName || user.global_name}
-							<div class="info-card">
-								<span class="info-label">Display Name</span>
-								<span class="info-value">{user.globalName || user.global_name}</span>
-							</div>
-						{/if}
-						<div class="info-card">
-							<span class="info-label">Membership Tier</span>
-							<div class="info-value">
-								<span class="tier-badge tier-{(user.membershipTier || 'None').toLowerCase()}">
-									<i
-										class="fa-solid {user.membershipTier === 'Legacy'
-											? 'fa-crown'
-											: user.membershipTier === 'Premium'
-												? 'fa-gem'
-												: (user.membershipTier || '').toLowerCase() === 'banned'
-													? 'fa-ban'
-													: 'fa-certificate'}"
-									></i>
-									{user.membershipTier || 'Basic'}
-								</span>
-							</div>
-						</div>
-						<div class="info-card id-card">
-							<div class="id-header">
-								<span class="info-label">User ID</span>
-								<button
-									type="button"
-									class="copy-id-btn"
-									on:click={copyUserId}
-									title="Copy Discord User ID"
-								>
-									<i class="fa-solid {copiedUserId ? 'fa-check' : 'fa-copy'}"></i>
-									<span>{copiedUserId ? 'Copied' : 'Copy'}</span>
-								</button>
-							</div>
-							<div class="user-id-pill">
-								{#each userIdChunks as chunk}
-									<span class="id-chunk">{chunk}</span>
-								{/each}
-								{#if userIdChunks.length === 0}
-									<span>{$auth.user?.id || 'N/A'}</span>
-								{/if}
-							</div>
-						</div>
-					</div>
-				</section>
-			{/if}
-
 			{#if activeTab === 'preferences'}
-				<!-- Section 2: User Settings -->
-				<section class="profile-section">
-					<div class="section-title-row">
-						<div class="section-title-icon">
-							<i class="fa-solid fa-sliders"></i>
-						</div>
-						<h2>Notification &amp; Search Preferences</h2>
-					</div>
-					<div class="settings-content">
-						{#if settingsError}
-							<div class="error-message mini" role="alert">
-								<i class="fa-solid fa-triangle-exclamation"></i>
-								<span>{settingsError}</span>
-							</div>
-						{/if}
-
-						<div class="setting-item">
-							<div class="setting-item-left">
-								<div class="setting-icon-pill">
-									<i class="fa-solid fa-bell"></i>
-								</div>
-								<div class="setting-info">
-									<span class="setting-title">Stock Alerts</span>
-									<span class="setting-desc"
-										>Receive immediate Direct Messages when a card on your list is found in stock at
-										a new low price.</span
-									>
-								</div>
-							</div>
-							<label class="toggle-switch">
-								<input
-									type="checkbox"
-									aria-label="Enable Stock Alerts"
-									checked={stockAlertEnabled}
-									on:change={() => updateSetting('stockAlertEnabled', !stockAlertEnabled)}
-									disabled={isUpdatingSetting}
-								/>
-								<span class="slider round"></span>
-							</label>
-						</div>
-
-						<div class="setting-item">
-							<div class="setting-item-left">
-								<div class="setting-icon-pill">
-									<i class="fa-solid fa-envelope-open-text"></i>
-								</div>
-								<div class="setting-info">
-									<span class="setting-title">Stock Digest</span>
-									<span class="setting-desc"
-										>Receive a periodic summary of all cards on your list that currently have stock.</span
-									>
-								</div>
-							</div>
-							<label class="toggle-switch">
-								<input
-									type="checkbox"
-									aria-label="Enable Daily Stock Digest"
-									checked={stockDigestEnabled}
-									on:change={() => updateSetting('stockDigestEnabled', !stockDigestEnabled)}
-									disabled={isUpdatingSetting}
-								/>
-								<span class="slider round"></span>
-							</label>
-						</div>
-
-						<div class="setting-item">
-							<div class="setting-item-left">
-								<div class="setting-icon-pill">
-									<i class="fa-solid fa-clock"></i>
-								</div>
-								<div class="setting-info">
-									<span class="setting-title">Daily Digest Time</span>
-									<span class="setting-desc"
-										>Choose the time of day your in-stock summary is delivered to Discord DMs
-										(displayed in your local time).</span
-									>
-								</div>
-							</div>
-							<div class="select-wrapper">
-								<select
-									class="custom-select"
-									aria-label="Daily Digest Time"
-									value={stockDigestHourUtc}
-									on:change={(e) => updateSetting('stockDigestHourUtc', parseInt(e.target.value))}
-									disabled={isUpdatingSetting || !stockDigestEnabled}
-								>
-									{#each digestTimeOptions as opt}
-										<option value={opt.utcHour}>{opt.label}</option>
-									{/each}
-								</select>
-								<i class="fa-solid fa-chevron-down select-chevron"></i>
-							</div>
-						</div>
-
-						<div class="setting-item">
-							<div class="setting-item-left">
-								<div class="setting-icon-pill">
-									<i class="fa-solid fa-arrow-trend-down"></i>
-								</div>
-								<div class="setting-info">
-									<span class="setting-title">Price Drop Alerts</span>
-									<span class="setting-desc"
-										>Receive notifications when a card on your list drops in price by at least your
-										configured threshold.</span
-									>
-								</div>
-							</div>
-							<label class="toggle-switch">
-								<input
-									type="checkbox"
-									aria-label="Enable Price Drop Alerts"
-									checked={priceDropAlertEnabled}
-									on:change={() => updateSetting('priceDropAlertEnabled', !priceDropAlertEnabled)}
-									disabled={isUpdatingSetting}
-								/>
-								<span class="slider round"></span>
-							</label>
-						</div>
-
-						<div class="setting-item">
-							<div class="setting-item-left">
-								<div class="setting-icon-pill">
-									<i class="fa-solid fa-percent"></i>
-								</div>
-								<div class="setting-info">
-									<span class="setting-title">Price Drop Threshold %</span>
-									<span class="setting-desc"
-										>Only alert if the price drops by at least this percentage of the original
-										price.</span
-									>
-								</div>
-							</div>
-							<div
-								class="threshold-input-wrapper {!priceDropAlertEnabled || isUpdatingSetting
-									? 'disabled'
-									: ''}"
-							>
-								<input
-									type="number"
-									min="1"
-									max="99"
-									step="1"
-									class="threshold-input"
-									aria-label="Price Drop Threshold Percentage"
-									value={priceDropThreshold}
-									on:change={(e) => {
-										const parsed = parseInt(e.target.value, 10);
-										if (!Number.isFinite(parsed)) {
-											e.target.value = String(priceDropThreshold);
-											return;
-										}
-										const clamped = Math.min(99, Math.max(1, parsed));
-										e.target.value = String(clamped);
-										updateSetting('priceDropThreshold', clamped);
-									}}
-									disabled={isUpdatingSetting || !priceDropAlertEnabled}
-								/>
-								<span class="unit">%</span>
-							</div>
-						</div>
-
-						<!-- Localization Setting -->
-						<div class="setting-item">
-							<div class="setting-item-left">
-								<div class="setting-icon-pill">
-									<i class="fa-solid fa-language"></i>
-								</div>
-								<div class="setting-info">
-									<span class="setting-title">Preferred Language</span>
-									<span class="setting-desc"
-										>Select the default language for card search results. Falls back to English if
-										unavailable.</span
-									>
-								</div>
-							</div>
-							<div class="select-wrapper">
-								<select
-									class="custom-select"
-									aria-label="Preferred Card Language"
-									value={preferredLanguage}
-									on:change={(e) => updateSetting('preferredLanguage', e.target.value)}
-									disabled={isUpdatingSetting}
-								>
-									{#each Object.entries(languageNames) as [code, name]}
-										<option value={code}>{name}</option>
-									{/each}
-								</select>
-								<i class="fa-solid fa-chevron-down select-chevron"></i>
-							</div>
-						</div>
-
-						<!-- Finish Setting -->
-						<div class="setting-item">
-							<div class="setting-item-left">
-								<div class="setting-icon-pill">
-									<i class="fa-solid fa-wand-magic-sparkles"></i>
-								</div>
-								<div class="setting-info">
-									<span class="setting-title">Preferred Finish</span>
-									<span class="setting-desc"
-										>Select your preferred card finish (foil vs nonfoil) to default to on card
-										searches.</span
-									>
-								</div>
-							</div>
-							<div class="select-wrapper">
-								<select
-									class="custom-select"
-									aria-label="Preferred Card Finish"
-									value={preferredFinish}
-									on:change={(e) => updateSetting('preferredFinish', e.target.value)}
-									disabled={isUpdatingSetting}
-								>
-									<option value="nonfoil">Nonfoil</option>
-									<option value="foil">Foil</option>
-									<option value="etched">Etched</option>
-								</select>
-								<i class="fa-solid fa-chevron-down select-chevron"></i>
-							</div>
-						</div>
-
-						<!-- Minimum Condition Setting -->
-						<div class="setting-item">
-							<div class="setting-item-left">
-								<div class="setting-icon-pill">
-									<i class="fa-solid fa-certificate"></i>
-								</div>
-								<div class="setting-info">
-									<span class="setting-title">Minimum Card Condition</span>
-									<span class="setting-desc"
-										>Set the default minimum condition required for stock checks and alerts across
-										all marketplaces (can be overridden per card).</span
-									>
-								</div>
-							</div>
-							<div class="select-wrapper">
-								<select
-									class="custom-select"
-									aria-label="Minimum Card Condition"
-									value={minCondition}
-									on:change={(e) => updateSetting('minCondition', e.target.value)}
-									disabled={isUpdatingSetting}
-								>
-									<option value="ANY">Any Condition</option>
-									<option value="HP">Heavily Played or Better (HP+)</option>
-									<option value="MP">Moderately Played or Better (MP+)</option>
-									<option value="SP">Slightly / Lightly Played or Better (SP+)</option>
-									<option value="NM">Near Mint Only (NM)</option>
-								</select>
-								<i class="fa-solid fa-chevron-down select-chevron"></i>
-							</div>
-						</div>
-					</div>
-				</section>
+				<AccountPreferencesTab
+					{settingsError}
+					{isUpdatingSetting}
+					stockAlertEnabled={settings.stockAlertEnabled}
+					stockDigestEnabled={settings.stockDigestEnabled}
+					stockDigestHourUtc={settings.stockDigestHourUtc}
+					priceDropAlertEnabled={settings.priceDropAlertEnabled}
+					priceDropThreshold={settings.priceDropThreshold}
+					preferredLanguage={settings.preferredLanguage}
+					preferredFinish={settings.preferredFinish}
+					minCondition={settings.minCondition}
+					{digestTimeOptions}
+					{updateSetting}
+				/>
 			{/if}
 
 			{#if activeTab === 'marketplaces'}
-				<!-- Section 3: Marketplace Settings -->
-				<section class="profile-section">
-					<div class="section-title-row">
-						<div class="section-title-icon">
-							<i class="fa-solid fa-store"></i>
-						</div>
-						<h2>Marketplace Integrations</h2>
-					</div>
-					<div class="settings-content marketplace-grid">
-						<div class="setting-item">
-							<div class="setting-item-left">
-								<div class="vendor-avatar ct-badge">
-									<i class={MARKETPLACE_ICONS.cardtrader}></i>
-								</div>
-								<div class="setting-info">
-									<span class="setting-title">CardTrader</span>
-									<span class="setting-desc">Global storefront · USD/EUR · All languages.</span>
-								</div>
-							</div>
-							<label class="toggle-switch">
-								<input
-									type="checkbox"
-									aria-label="Enable CardTrader stock checks"
-									checked={marketplaceCardtraderEnabled}
-									on:change={() =>
-										updateSetting('marketplaceCardtraderEnabled', !marketplaceCardtraderEnabled)}
-									disabled={isUpdatingSetting}
-								/>
-								<span class="slider round"></span>
-							</label>
-						</div>
-
-						<div class="setting-item">
-							<div class="setting-item-left">
-								<div class="vendor-avatar tcg-badge">
-									<i class={MARKETPLACE_ICONS.tcgplayer}></i>
-								</div>
-								<div class="setting-info">
-									<div class="label-with-tier">
-										<span class="setting-title">TCGplayer</span>
-									</div>
-									<span class="setting-desc">US storefront · USD · All languages.</span>
-								</div>
-							</div>
-							<label class="toggle-switch">
-								<input
-									type="checkbox"
-									aria-label="Enable TCGplayer stock checks"
-									checked={marketplaceTcgplayerEnabled}
-									on:change={() =>
-										updateSetting('marketplaceTcgplayerEnabled', !marketplaceTcgplayerEnabled)}
-									disabled={isUpdatingSetting}
-								/>
-								<span class="slider round"></span>
-							</label>
-						</div>
-
-						<div class="setting-item">
-							<div class="setting-item-left">
-								<div class="vendor-avatar manapool-badge">
-									<i class={MARKETPLACE_ICONS.manapool}></i>
-								</div>
-								<div class="setting-info">
-									<div class="label-with-tier">
-										<span class="setting-title">Mana Pool</span>
-									</div>
-									<span class="setting-desc">US storefront · USD · All languages.</span>
-								</div>
-							</div>
-							<label class="toggle-switch">
-								<input
-									type="checkbox"
-									aria-label="Enable Mana Pool stock checks"
-									checked={marketplaceManapoolEnabled}
-									on:change={() =>
-										updateSetting('marketplaceManapoolEnabled', !marketplaceManapoolEnabled)}
-									disabled={isUpdatingSetting}
-								/>
-								<span class="slider round"></span>
-							</label>
-						</div>
-
-						<div class="setting-item">
-							<div class="setting-item-left">
-								<div class="vendor-avatar ebay-badge">
-									<i class={MARKETPLACE_ICONS.ebay}></i>
-								</div>
-								<div class="setting-info">
-									<div class="label-with-tier">
-										<span class="setting-title">eBay</span>
-										<span class="ebay-warn-badge">
-											<i class="fa-solid fa-triangle-exclamation"></i> High False-Positive Rate
-										</span>
-										{#if !isPremiumOrLegacy}
-											<span class="tier-pill-locked">
-												<i class="fa-solid fa-lock"></i> Premium
-											</span>
-										{/if}
-									</div>
-									<span class="setting-desc"
-										>US storefront · USD (24h cadence). <em
-											>Seller-authored titles have a higher false-positive rate.</em
-										></span
-									>
-								</div>
-							</div>
-							<label class="toggle-switch">
-								<input
-									type="checkbox"
-									aria-label="Enable eBay stock checks"
-									checked={marketplaceEbayEnabled}
-									on:change={() => updateSetting('marketplaceEbayEnabled', !marketplaceEbayEnabled)}
-									disabled={isUpdatingSetting || !isPremiumOrLegacy}
-								/>
-								<span class="slider round"></span>
-							</label>
-						</div>
-
-						<div class="setting-item">
-							<div class="setting-item-left">
-								<div class="vendor-avatar cardkingdom-badge">
-									<i class={MARKETPLACE_ICONS.cardkingdom}></i>
-								</div>
-								<div class="setting-info">
-									<div class="label-with-tier">
-										<span class="setting-title">Card Kingdom</span>
-										<span class="lang-scope-badge">EN · SPECIALTY PROMOS</span>
-										{#if !isPremiumOrLegacy}
-											<span class="tier-pill-locked">
-												<i class="fa-solid fa-lock"></i> Premium
-											</span>
-										{/if}
-									</div>
-									<span class="setting-desc"
-										>US storefront · USD. Primarily <strong>English</strong> singles and
-										<strong>Japanese/Phyrexian specialty promos</strong>.</span
-									>
-								</div>
-							</div>
-							<label class="toggle-switch">
-								<input
-									type="checkbox"
-									aria-label="Enable Card Kingdom stock checks"
-									checked={marketplaceCardkingdomEnabled}
-									on:change={() =>
-										updateSetting('marketplaceCardkingdomEnabled', !marketplaceCardkingdomEnabled)}
-									disabled={isUpdatingSetting || !isPremiumOrLegacy}
-								/>
-								<span class="slider round"></span>
-							</label>
-						</div>
-
-						<div class="setting-item">
-							<div class="setting-item-left">
-								<div class="vendor-avatar himarket-badge">
-									<i class={MARKETPLACE_ICONS.himarket}></i>
-								</div>
-								<div class="setting-info">
-									<div class="label-with-tier">
-										<span class="setting-title">HiMarket</span>
-										<span class="lang-scope-badge">EN · JA · ZHT · ZHS</span>
-										{#if !isPremiumOrLegacy}
-											<span class="tier-pill-locked">
-												<i class="fa-solid fa-lock"></i> Premium
-											</span>
-										{/if}
-									</div>
-									<span class="setting-desc"
-										>Hong Kong · HKD. Primarily <strong>English</strong>, <strong>Japanese</strong>,
-										and <strong>Chinese (Traditional &amp; Simplified)</strong>.</span
-									>
-								</div>
-							</div>
-							<label class="toggle-switch">
-								<input
-									type="checkbox"
-									aria-label="Enable HiMarket stock checks"
-									checked={marketplaceHimarketEnabled}
-									on:change={() =>
-										updateSetting('marketplaceHimarketEnabled', !marketplaceHimarketEnabled)}
-									disabled={isUpdatingSetting || !isPremiumOrLegacy}
-								/>
-								<span class="slider round"></span>
-							</label>
-						</div>
-
-						<div class="setting-item">
-							<div class="setting-item-left">
-								<div class="vendor-avatar hareruya-badge">
-									<i class={MARKETPLACE_ICONS.hareruya}></i>
-								</div>
-								<div class="setting-info">
-									<div class="label-with-tier">
-										<span class="setting-title">Hareruya</span>
-										<span class="lang-scope-badge">JA · EN</span>
-										{#if !isPremiumOrLegacy}
-											<span class="tier-pill-locked">
-												<i class="fa-solid fa-lock"></i> Premium
-											</span>
-										{/if}
-									</div>
-									<span class="setting-desc"
-										>Japan · JPY. Primarily <strong>Japanese</strong> and <strong>English</strong>
-										printings.</span
-									>
-								</div>
-							</div>
-							<label class="toggle-switch">
-								<input
-									type="checkbox"
-									aria-label="Enable Hareruya stock checks"
-									checked={marketplaceHareruyaEnabled}
-									on:change={() =>
-										updateSetting('marketplaceHareruyaEnabled', !marketplaceHareruyaEnabled)}
-									disabled={isUpdatingSetting || !isPremiumOrLegacy}
-								/>
-								<span class="slider round"></span>
-							</label>
-						</div>
-
-						<div class="setting-item">
-							<div class="setting-item-left">
-								<div class="vendor-avatar ruten-badge">
-									<i class={MARKETPLACE_ICONS.ruten}></i>
-								</div>
-								<div class="setting-info">
-									<div class="label-with-tier">
-										<span class="setting-title">Ruten</span>
-										<span class="lang-scope-badge">ZHT · EN ONLY</span>
-										<span class="ebay-warn-badge">
-											<i class="fa-solid fa-triangle-exclamation"></i> High False-Positive Rate
-										</span>
-										{#if !isPremiumOrLegacy}
-											<span class="tier-pill-locked">
-												<i class="fa-solid fa-lock"></i> Premium
-											</span>
-										{/if}
-									</div>
-									<span class="setting-desc"
-										>Taiwan · TWD. Strictly <strong>Traditional Chinese (ZHT)</strong> and
-										<strong>English (EN)</strong>.
-										<em>Seller-authored titles have a higher false-positive rate.</em></span
-									>
-								</div>
-							</div>
-							<label class="toggle-switch">
-								<input
-									type="checkbox"
-									aria-label="Enable Ruten stock checks"
-									checked={marketplaceRutenEnabled}
-									on:change={() =>
-										updateSetting('marketplaceRutenEnabled', !marketplaceRutenEnabled)}
-									disabled={isUpdatingSetting || !isPremiumOrLegacy}
-								/>
-								<span class="slider round"></span>
-							</label>
-						</div>
-
-						{#if isAdmin}
-							<div class="setting-item">
-								<div class="setting-item-left">
-									<div class="vendor-avatar cardmarket-badge">
-										<i class={MARKETPLACE_ICONS.cardmarket}></i>
-									</div>
-									<div class="setting-info">
-										<div class="label-with-tier">
-											<span class="setting-title">Cardmarket</span>
-											<span class="lang-scope-badge">ADMIN ONLY</span>
-										</div>
-										<span class="setting-desc">European Union · EUR · Admin-enabled beta.</span>
-									</div>
-								</div>
-								<label class="toggle-switch">
-									<input
-										type="checkbox"
-										aria-label="Enable Cardmarket stock checks"
-										checked={marketplaceCardmarketEnabled}
-										on:change={() =>
-											updateSetting('marketplaceCardmarketEnabled', !marketplaceCardmarketEnabled)}
-										disabled={isUpdatingSetting}
-									/>
-									<span class="slider round"></span>
-								</label>
-							</div>
-						{/if}
-					</div>
-				</section>
+				<AccountMarketplacesTab
+					{isUpdatingSetting}
+					{isPremiumOrLegacy}
+					{isAdmin}
+					marketplaceCardtraderEnabled={settings.marketplaceCardtraderEnabled}
+					marketplaceTcgplayerEnabled={settings.marketplaceTcgplayerEnabled}
+					marketplaceManapoolEnabled={settings.marketplaceManapoolEnabled}
+					marketplaceEbayEnabled={settings.marketplaceEbayEnabled}
+					marketplaceCardkingdomEnabled={settings.marketplaceCardkingdomEnabled}
+					marketplaceHimarketEnabled={settings.marketplaceHimarketEnabled}
+					marketplaceHareruyaEnabled={settings.marketplaceHareruyaEnabled}
+					marketplaceRutenEnabled={settings.marketplaceRutenEnabled}
+					marketplaceCardmarketEnabled={settings.marketplaceCardmarketEnabled}
+					{updateSetting}
+				/>
 			{/if}
 
 			{#if activeTab === 'profile'}
-				<!-- Section 4: Danger Zone / Demo Sandbox Reset -->
-				<section class="profile-section danger-zone">
-					<div class="section-title-row">
-						<div class="section-title-icon danger">
-							<i class="fa-solid fa-triangle-exclamation"></i>
-						</div>
-						<h2>{isDemo ? 'Demo Sandbox Controls' : 'Danger Zone'}</h2>
-					</div>
-					<div class="danger-content">
-						{#if isDemo}
-							<div class="danger-item">
-								<div class="danger-info">
-									<span class="danger-title">Reset Demo Data</span>
-									<span class="danger-desc"
-										>Restore the 12 curated demo cards, sample Discord alerts, and default sandbox
-										settings in local storage.</span
-									>
-								</div>
-								<button
-									class="delete-btn"
-									on:click={() => {
-										const fresh = resetDemoWorkspace();
-										auth.updateSettings(fresh);
-										demoResetDone = true;
-										setTimeout(() => (demoResetDone = false), 3000);
-									}}
-								>
-									<i class="fa-solid fa-rotate-left"></i>
-									<span>{demoResetDone ? 'Demo Reset!' : 'Reset Demo Data'}</span>
-								</button>
-							</div>
-						{:else}
-							<div class="danger-item">
-								<div class="danger-info">
-									<span class="danger-title">Delete Account</span>
-									<span class="danger-desc"
-										>Permanently remove your account and all associated seeking cards and
-										preferences from Seeker.</span
-									>
-								</div>
-								<button
-									class="delete-btn"
-									on:click={() => (showConfirmDialog = true)}
-									disabled={!token || !user}
-									title={!token || !user
-										? 'Cannot delete account: Authentication missing.'
-										: 'Delete your account'}
-								>
-									<i class="fa-solid fa-trash-can"></i>
-									<span>Delete Account</span>
-								</button>
-							</div>
-						{/if}
-					</div>
-				</section>
+				<AccountProfileTab
+					{user}
+					{token}
+					{isDemo}
+					{userIdChunks}
+					{copiedUserId}
+					{demoResetDone}
+					{copyUserId}
+					onResetDemo={handleResetDemo}
+					onRequestDelete={() => (showConfirmDialog = true)}
+				/>
 			{/if}
 
 			{#if deleteError}
@@ -1243,7 +563,7 @@
 		height: 40px;
 		border-radius: var(--radius-sm);
 		background: rgba(239, 68, 68, 0.2);
-		color: #ef4444;
+		color: var(--color-error);
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -1253,7 +573,7 @@
 
 	.suspended-text h3 {
 		margin: 0 0 0.35rem 0;
-		color: #ef4444;
+		color: var(--color-error);
 		font-size: 1.05rem;
 		font-weight: 700;
 	}
@@ -1348,149 +668,12 @@
 		letter-spacing: 0.02em;
 	}
 
-	/* Sections */
 	.profile-content {
 		display: flex;
 		flex-direction: column;
 		gap: 1.25rem;
 	}
 
-	.profile-section {
-		background: var(--color-bg-elevated);
-		border-radius: var(--radius-md);
-		padding: 1.35rem;
-		box-shadow: var(--shadow-sm);
-		border: 1px solid var(--color-border);
-		transition: border-color var(--transition-fast);
-	}
-
-	.section-title-row {
-		display: flex;
-		align-items: center;
-		gap: 0.75rem;
-		margin-bottom: 1.25rem;
-		padding-bottom: 0.75rem;
-		border-bottom: 1px solid var(--color-border);
-	}
-
-	.section-title-icon {
-		width: 32px;
-		height: 32px;
-		border-radius: var(--radius-sm);
-		background: var(--color-primary-alpha);
-		color: var(--color-primary);
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		font-size: 0.95rem;
-		flex-shrink: 0;
-	}
-
-	.section-title-icon.danger {
-		background: rgba(239, 68, 68, 0.12);
-		color: var(--color-error);
-	}
-
-	.profile-section h2 {
-		margin: 0;
-		color: var(--color-text-primary);
-		font-size: 1.15rem;
-		font-weight: 600;
-		letter-spacing: -0.01em;
-	}
-
-	/* Info Grid */
-	.info-grid {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-		gap: 0.85rem;
-	}
-
-	.info-card {
-		background: var(--color-bg-secondary);
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-md);
-		padding: 0.85rem 1rem;
-		display: flex;
-		flex-direction: column;
-		gap: 0.35rem;
-		transition: border-color var(--transition-fast);
-	}
-
-	.info-card:hover {
-		border-color: var(--color-border-hover);
-	}
-
-	.info-card.id-card {
-		grid-column: 1 / -1;
-	}
-
-	.id-header {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-	}
-
-	.info-label {
-		color: var(--color-text-secondary);
-		font-size: 0.75rem;
-		text-transform: uppercase;
-		font-weight: 600;
-		letter-spacing: 0.05em;
-	}
-
-	.info-value {
-		color: var(--color-text-primary);
-		font-weight: 600;
-		font-size: 0.95rem;
-		word-break: break-word;
-	}
-
-	.user-id-pill {
-		display: inline-flex;
-		align-items: center;
-		flex-wrap: wrap;
-		gap: 0.4rem 0.5rem;
-		background: var(--color-bg-hover, rgba(0, 0, 0, 0.05));
-		border: 1px solid var(--color-border);
-		padding: 0.35rem 0.75rem;
-		border-radius: var(--radius-sm);
-		font-family: var(--font-mono);
-		font-size: 0.88rem;
-		font-weight: 600;
-		color: var(--color-text-primary);
-		width: fit-content;
-		max-width: 100%;
-		box-sizing: border-box;
-		letter-spacing: 0.02em;
-	}
-
-	.id-chunk {
-		letter-spacing: 0.05em;
-	}
-
-	.copy-id-btn {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.35rem;
-		background: transparent;
-		border: 1px solid var(--color-border);
-		color: var(--color-text-secondary);
-		font-size: 0.75rem;
-		font-weight: 600;
-		padding: 0.2rem 0.55rem;
-		border-radius: var(--radius-xs);
-		cursor: pointer;
-		transition: all var(--transition-fast);
-	}
-
-	.copy-id-btn:hover {
-		color: var(--color-primary);
-		border-color: var(--color-primary);
-		background: var(--color-primary-alpha);
-	}
-
-	/* Settings List */
 	.account-tabs {
 		display: flex;
 		align-items: center;
@@ -1503,17 +686,6 @@
 
 	.account-tabs::-webkit-scrollbar {
 		display: none;
-	}
-
-	@media (max-width: 640px) {
-		.account-tabs {
-			gap: 0.2rem;
-		}
-
-		.account-tab {
-			padding: 0.6rem 0.75rem;
-			font-size: 0.84rem;
-		}
 	}
 
 	.account-tab {
@@ -1568,345 +740,6 @@
 		color: var(--color-primary);
 	}
 
-	.settings-content {
-		display: flex;
-		flex-direction: column;
-		gap: 0.85rem;
-	}
-
-	.settings-content.marketplace-grid {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
-		gap: 0.85rem;
-	}
-
-	.settings-content.marketplace-grid .setting-item {
-		align-items: flex-start;
-		height: 100%;
-		box-sizing: border-box;
-	}
-
-	@media (max-width: 640px) {
-		.settings-content.marketplace-grid {
-			grid-template-columns: 1fr;
-		}
-	}
-
-	.setting-item {
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		gap: 1.25rem;
-		padding: 1rem;
-		background: var(--color-bg-secondary);
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-md);
-		transition:
-			border-color var(--transition-fast),
-			background-color var(--transition-fast);
-	}
-
-	.setting-item:hover {
-		border-color: var(--color-border-hover);
-	}
-
-	.setting-item-left {
-		display: flex;
-		align-items: flex-start;
-		gap: 1rem;
-		flex-grow: 1;
-	}
-
-	.setting-icon-pill {
-		width: 36px;
-		height: 36px;
-		border-radius: var(--radius-sm);
-		background: var(--color-bg-hover, rgba(0, 0, 0, 0.04));
-		border: 1px solid var(--color-border);
-		color: var(--color-primary);
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		font-size: 0.95rem;
-		flex-shrink: 0;
-		margin-top: 2px;
-	}
-
-	.setting-info {
-		display: flex;
-		flex-direction: column;
-		gap: 0.25rem;
-	}
-
-	.setting-title {
-		color: var(--color-text-primary);
-		font-size: 0.95rem;
-		font-weight: 600;
-		letter-spacing: -0.01em;
-	}
-
-	.setting-desc {
-		color: var(--color-text-secondary);
-		font-size: 0.85rem;
-		line-height: 1.45;
-	}
-
-	/* Vendor Branding Badges */
-	.vendor-avatar {
-		width: 36px;
-		height: 36px;
-		border-radius: var(--radius-sm);
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		font-size: 1rem;
-		flex-shrink: 0;
-		margin-top: 2px;
-	}
-
-	.ct-badge,
-	.tcg-badge,
-	.ebay-badge,
-	.manapool-badge,
-	.cardkingdom-badge,
-	.himarket-badge,
-	.hareruya-badge,
-	.ruten-badge {
-		background: var(--color-bg-elevated);
-		border: 1px solid var(--color-border);
-		color: var(--color-primary);
-	}
-
-	.ebay-badge {
-		font-size: 1.25rem;
-	}
-
-	.cardmarket-badge {
-		background: var(--color-etherium-bg);
-		border: 1px solid var(--color-etherium-border);
-		color: var(--color-etherium);
-	}
-
-	.lang-scope-badge {
-		display: inline-flex;
-		align-items: center;
-		background: var(--color-primary-alpha);
-		border: 1px solid rgba(77, 136, 229, 0.3);
-		color: var(--color-primary);
-		padding: 0.1rem 0.4rem;
-		border-radius: var(--radius-xs);
-		font-family: var(--font-mono);
-		font-size: 0.66rem;
-		font-weight: 600;
-		letter-spacing: 0.04em;
-	}
-
-	.ebay-warn-badge {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.28rem;
-		background: var(--color-warning-bg);
-		border: 1px solid var(--color-warning-border);
-		color: var(--color-warning);
-		padding: 0.1rem 0.4rem;
-		border-radius: var(--radius-xs);
-		font-family: var(--font-mono);
-		font-size: 0.66rem;
-		font-weight: 600;
-		letter-spacing: 0.02em;
-	}
-
-	.label-with-tier {
-		display: flex;
-		align-items: center;
-		gap: 0.5rem;
-		flex-wrap: wrap;
-	}
-
-	.tier-pill-locked {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.3rem;
-		background: var(--color-etherium-bg);
-		border: 1px solid var(--color-etherium-border);
-		color: var(--color-etherium);
-		padding: 0.12rem 0.45rem;
-		border-radius: var(--radius-xs);
-		font-family: var(--font-mono);
-		font-size: 0.66rem;
-		font-weight: 600;
-		letter-spacing: 0.04em;
-		text-transform: uppercase;
-	}
-
-	/* Inputs & Selects */
-	.threshold-input-wrapper {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.4rem;
-		background-color: var(--color-bg-elevated);
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-sm);
-		padding: 0 0.75rem 0 0.5rem;
-		transition: all var(--transition-fast);
-		flex-shrink: 0;
-	}
-
-	.threshold-input-wrapper:focus-within {
-		border-color: var(--color-primary);
-		box-shadow: 0 0 0 2px var(--color-primary-alpha);
-	}
-
-	.threshold-input-wrapper.disabled {
-		opacity: 0.5;
-		cursor: not-allowed;
-	}
-
-	.threshold-input {
-		width: 54px;
-		padding: 0.45rem 0.25rem 0.45rem 0.5rem;
-		border: none;
-		background: transparent;
-		color: var(--color-text-primary);
-		font-size: 0.95rem;
-		font-weight: 600;
-		text-align: right;
-		outline: none;
-	}
-
-	.threshold-input::-webkit-outer-spin-button,
-	.threshold-input::-webkit-inner-spin-button {
-		-webkit-appearance: none;
-		margin: 0;
-	}
-
-	.threshold-input[type='number'] {
-		-moz-appearance: textfield;
-	}
-
-	.unit {
-		color: var(--color-text-secondary);
-		font-weight: 700;
-		font-size: 0.85rem;
-		user-select: none;
-	}
-
-	.select-wrapper {
-		position: relative;
-		display: inline-flex;
-		align-items: center;
-		flex-shrink: 0;
-		max-width: 100%;
-	}
-
-	.custom-select {
-		padding: 0.5rem 2.25rem 0.5rem 0.9rem;
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-sm);
-		background-color: var(--color-bg-elevated);
-		color: var(--color-text-primary);
-		font-size: 0.9rem;
-		font-weight: 500;
-		cursor: pointer;
-		appearance: none;
-		transition: all var(--transition-fast);
-		max-width: 100%;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-
-	.custom-select:hover:not(:disabled) {
-		border-color: var(--color-border-hover);
-	}
-
-	.custom-select:focus {
-		outline: none;
-		border-color: var(--color-primary);
-		box-shadow: 0 0 0 2px var(--color-primary-alpha);
-	}
-
-	.custom-select:disabled {
-		opacity: 0.5;
-		cursor: not-allowed;
-	}
-
-	.select-chevron {
-		position: absolute;
-		right: 0.75rem;
-		pointer-events: none;
-		font-size: 0.75rem;
-		color: var(--color-text-secondary);
-	}
-
-	/* Danger Zone */
-	.danger-zone {
-		border: 1px solid rgba(239, 68, 68, 0.35);
-		background: rgba(239, 68, 68, 0.03);
-	}
-
-	.danger-zone .section-title-row {
-		border-bottom-color: rgba(239, 68, 68, 0.2);
-	}
-
-	.danger-zone h2 {
-		color: var(--color-error);
-	}
-
-	.danger-item {
-		display: flex;
-		flex-wrap: wrap;
-		justify-content: space-between;
-		align-items: center;
-		gap: 1.25rem;
-		padding: 0.5rem 0;
-	}
-
-	.danger-info {
-		display: flex;
-		flex-direction: column;
-		gap: 0.25rem;
-		flex-grow: 1;
-	}
-
-	.danger-title {
-		color: var(--color-error);
-		font-size: 1rem;
-		font-weight: 600;
-	}
-
-	.danger-desc {
-		color: var(--color-text-secondary);
-		font-size: 0.85rem;
-		line-height: 1.45;
-	}
-
-	.delete-btn {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.5rem;
-		background-color: var(--color-error-bg);
-		color: var(--color-error);
-		border: 1px solid var(--color-error-border);
-		padding: 0.6rem 1.15rem;
-		border-radius: var(--radius-sm);
-		cursor: pointer;
-		transition: all var(--transition-fast);
-		white-space: nowrap;
-		font-weight: 600;
-		font-size: 0.9rem;
-	}
-
-	.delete-btn:hover:not(:disabled) {
-		background-color: var(--color-error);
-		border-color: var(--color-error);
-		color: var(--color-text-on-error);
-	}
-
-	.delete-btn:disabled {
-		opacity: 0.5;
-		cursor: not-allowed;
-	}
-
 	.error-message {
 		display: flex;
 		align-items: center;
@@ -1918,13 +751,6 @@
 		border: 1px solid rgba(239, 68, 68, 0.3);
 		border-radius: var(--radius-md);
 		font-size: 0.9rem;
-	}
-
-	.error-message.mini {
-		padding: 0.6rem 0.9rem;
-		margin-top: 0;
-		margin-bottom: 0.5rem;
-		font-size: 0.85rem;
 	}
 
 	@media (max-width: 640px) {
@@ -1949,37 +775,13 @@
 			font-size: 1.25rem;
 		}
 
-		.profile-section {
-			padding: 1rem;
+		.account-tabs {
+			gap: 0.2rem;
 		}
 
-		.setting-item {
-			flex-direction: column;
-			align-items: flex-start;
-			gap: 0.75rem;
-		}
-
-		.delete-btn {
-			width: 100%;
-			justify-content: center;
-		}
-
-		.setting-item > label.toggle-switch,
-		.setting-item > .threshold-input-wrapper {
-			align-self: flex-end;
-		}
-
-		.setting-item > .select-wrapper {
-			align-self: stretch;
-			width: 100%;
-		}
-
-		.setting-item > .select-wrapper .custom-select {
-			width: 100%;
-		}
-
-		.modal-buttons {
-			flex-direction: column;
+		.account-tab {
+			padding: 0.6rem 0.75rem;
+			font-size: 0.84rem;
 		}
 	}
 </style>

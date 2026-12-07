@@ -1,0 +1,263 @@
+<script>
+	export let bannerLoading = false;
+	export let bannerSaving = false;
+	export let bannerMessage = '';
+	export let bannerType = 'info';
+	export let bannerEnabled = false;
+	export let bannerSendDm = false;
+	export let bannerStatusMessage = null;
+	export let bannerStatusType = 'success';
+	export let saveBanner;
+</script>
+
+<section class="admin-section">
+	<div class="section-title-row">
+		<div class="section-title-icon">
+			<i class="fa-solid fa-bullhorn"></i>
+		</div>
+		<h2>Notification Banner</h2>
+	</div>
+
+	{#if bannerLoading}
+		<div class="section-loading">
+			<div class="loading-spinner small"></div>
+			<span>Loading banner settings...</span>
+		</div>
+	{:else}
+		<div class="banner-manager">
+			<div class="form-group">
+				<label for="banner-message">Banner Message</label>
+				<input
+					id="banner-message"
+					type="text"
+					bind:value={bannerMessage}
+					placeholder="e.g. Scheduled maintenance in 15 minutes..."
+					class="styled-input"
+				/>
+			</div>
+
+			<div class="form-row">
+				<div class="form-group">
+					<label for="banner-type">Banner Alert Style</label>
+					<div class="select-wrapper">
+						<select id="banner-type" bind:value={bannerType} class="styled-select">
+							<option value="info">Info (Blue)</option>
+							<option value="warning">Warning (Amber)</option>
+							<option value="error">Error (Red)</option>
+						</select>
+						<i class="fa-solid fa-chevron-down select-chevron"></i>
+					</div>
+				</div>
+
+				<div class="form-group toggle-group">
+					<label class="toggle-control-label" for="banner-toggle-switch">Display Active</label>
+					<div class="toggle-wrapper">
+						<label class="toggle-switch">
+							<input type="checkbox" id="banner-toggle-switch" bind:checked={bannerEnabled} />
+							<span class="slider round"></span>
+						</label>
+						<span class="toggle-status-text {bannerEnabled ? 'active' : ''}">
+							{bannerEnabled ? 'Visible' : 'Hidden'}
+						</span>
+					</div>
+				</div>
+
+				<div class="form-group toggle-group">
+					<label class="toggle-control-label" for="banner-dm-switch">Broadcast Discord DM</label>
+					<div class="toggle-wrapper">
+						<label class="toggle-switch">
+							<input type="checkbox" id="banner-dm-switch" bind:checked={bannerSendDm} />
+							<span class="slider round"></span>
+						</label>
+						<span class="toggle-status-text {bannerSendDm ? 'active' : ''}">
+							{bannerSendDm ? 'Send to All Users' : 'Off'}
+						</span>
+					</div>
+				</div>
+			</div>
+
+			<div class="banner-actions">
+				<button class="save-btn" on:click={saveBanner} disabled={bannerSaving}>
+					<i class="fa-solid {bannerSaving ? 'fa-spinner fa-spin' : 'fa-floppy-disk'}"></i>
+					<span>{bannerSaving ? 'Saving...' : 'Save Banner'}</span>
+				</button>
+
+				{#if bannerStatusMessage}
+					<div class="banner-feedback {bannerStatusType}" role="status">
+						<i
+							class="fa-solid {bannerStatusType === 'success'
+								? 'fa-circle-check'
+								: 'fa-circle-exclamation'}"
+						></i>
+						<span>{bannerStatusMessage}</span>
+					</div>
+				{/if}
+			</div>
+		</div>
+	{/if}
+</section>
+
+<style>
+	.banner-manager {
+		display: flex;
+		flex-direction: column;
+		gap: 1.25rem;
+	}
+
+	.form-group {
+		display: flex;
+		flex-direction: column;
+		gap: 0.5rem;
+	}
+
+	.form-group label {
+		font-size: 0.85rem;
+		font-weight: 600;
+		color: var(--color-text-secondary);
+	}
+
+	.styled-input {
+		padding: 0.75rem 1rem;
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-md);
+		background: var(--color-bg-secondary);
+		color: var(--color-text-primary);
+		font-size: 0.95rem;
+		outline: none;
+		transition: all var(--transition-fast);
+	}
+
+	.styled-input:focus {
+		border-color: var(--color-primary);
+		box-shadow: 0 0 0 2px var(--color-primary-alpha);
+	}
+
+	.form-row {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 1.25rem;
+		align-items: center;
+	}
+
+	.select-wrapper {
+		position: relative;
+		display: flex;
+		align-items: center;
+	}
+
+	.styled-select {
+		width: 100%;
+		padding: 0.75rem 2.25rem 0.75rem 1rem;
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-md);
+		background: var(--color-bg-secondary);
+		color: var(--color-text-primary);
+		font-size: 0.95rem;
+		font-weight: 500;
+		outline: none;
+		appearance: none;
+		cursor: pointer;
+		transition: all var(--transition-fast);
+	}
+
+	.styled-select:focus {
+		border-color: var(--color-primary);
+		box-shadow: 0 0 0 2px var(--color-primary-alpha);
+	}
+
+	.select-chevron {
+		position: absolute;
+		right: 1rem;
+		pointer-events: none;
+		font-size: 0.8rem;
+		color: var(--color-text-secondary);
+	}
+
+	.toggle-group {
+		justify-content: center;
+	}
+
+	.toggle-control-label {
+		margin-bottom: 0.35rem;
+	}
+
+	.toggle-wrapper {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		height: 42px;
+	}
+
+	.toggle-status-text {
+		font-size: 0.9rem;
+		font-weight: 600;
+		color: var(--color-text-muted);
+	}
+
+	.toggle-status-text.active {
+		color: var(--color-success);
+	}
+
+	.banner-actions {
+		display: flex;
+		align-items: center;
+		gap: 1rem;
+		flex-wrap: wrap;
+		margin-top: 0.5rem;
+	}
+
+	.save-btn {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		background: var(--color-primary);
+		color: var(--color-text-on-primary);
+		border: 1px solid var(--color-primary);
+		border-radius: var(--radius-sm);
+		padding: 0.62rem 1.25rem;
+		font-weight: 600;
+		font-size: 0.9rem;
+		cursor: pointer;
+		transition:
+			background-color var(--transition-fast),
+			border-color var(--transition-fast);
+	}
+
+	.save-btn:hover:not(:disabled) {
+		background: var(--color-primary-dark);
+		border-color: var(--color-primary-dark);
+	}
+
+	.save-btn:disabled {
+		opacity: 0.6;
+		cursor: not-allowed;
+	}
+
+	.banner-feedback {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		padding: 0.65rem 1rem;
+		border-radius: var(--radius-md);
+		font-size: 0.875rem;
+		font-weight: 600;
+	}
+
+	.banner-feedback.success {
+		background: rgba(34, 197, 94, 0.12);
+		color: var(--color-success);
+		border: 1px solid rgba(34, 197, 94, 0.25);
+	}
+
+	.banner-feedback.error {
+		background: rgba(239, 68, 68, 0.12);
+		color: var(--color-error);
+		border: 1px solid rgba(239, 68, 68, 0.25);
+	}
+
+	@media (max-width: 768px) {
+		.form-row {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>

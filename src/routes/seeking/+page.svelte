@@ -16,12 +16,9 @@
 	import * as publicEnv from '$env/static/public';
 	import {
 		getCardKey,
-		formatRelativeTime,
-		formatExactTimestamp,
 		getCardCooldownRemainingSec,
 		formatCooldownRemaining,
 		getStockStatus,
-		formatPrice,
 		getLowestOffer,
 		hasEnabledStock,
 		getCardHistoricalBadgeInfo,
@@ -34,7 +31,8 @@
 	import BulkActionModals from '$lib/components/seeking/BulkActionModals.svelte';
 	import EmptySeekingState from '$lib/components/seeking/EmptySeekingState.svelte';
 	import SeekingCardRow from '$lib/components/seeking/SeekingCardRow.svelte';
-	import InlineQuickAdd from '$lib/components/seeking/InlineQuickAdd.svelte';
+	import SeekingToolbar from '$lib/components/seeking/SeekingToolbar.svelte';
+	import SeekingTableHeader from '$lib/components/seeking/SeekingTableHeader.svelte';
 	import CardLightboxModal from '$lib/components/seeking/CardLightboxModal.svelte';
 
 	let cards = [];
@@ -1389,159 +1387,35 @@
 	</div>
 {/if}
 
-<div class="workspace-toolbar">
-	<div class="toolbar-left">
-		{#if isAuthenticated && !authLoading && !loading}
-			<InlineQuickAdd
-				disabled={($auth.user?.membershipTier || '').toLowerCase() === 'banned'}
-				on:added={(e) => {
-					fetchSeekingList(true);
-					scheduleAutoPoll();
-					showStockCheckFeedback('success', `Added "${e.detail.cardName}" to your seeking list!`);
-				}}
-			/>
-		{/if}
-
-		<div class="search-box">
-			<i class="fa-solid fa-magnifying-glass search-icon"></i>
-			<input
-				type="text"
-				bind:value={searchQuery}
-				placeholder="Filter cards..."
-				class="search-input"
-			/>
-			{#if searchQuery}
-				<button class="clear-btn" on:click={() => (searchQuery = '')} title="Clear filter">
-					<i class="fa-solid fa-times"></i>
-				</button>
-			{/if}
-		</div>
-
-		<div class="filter-group">
-			<button
-				type="button"
-				class="filter-pill"
-				class:active={filterInStockOnly}
-				on:click={() => (filterInStockOnly = !filterInStockOnly)}
-			>
-				<i class="fa-solid fa-circle-check"></i> In Stock
-			</button>
-			<button
-				type="button"
-				class="filter-pill"
-				class:active={filterFoilOnly}
-				on:click={() => (filterFoilOnly = !filterFoilOnly)}
-				title="Show only foil and etched printings"
-			>
-				<span aria-hidden="true">✦</span> Foil
-			</button>
-			{#if availableSetCodes.length > 0}
-				<select bind:value={filterSetCode} class="set-select" aria-label="Filter by Set">
-					<option value="">All Sets ({availableSetCodes.length})</option>
-					{#each availableSetCodes as code}
-						<option value={code}>{code}</option>
-					{/each}
-				</select>
-			{/if}
-			{#if filterInStockOnly || filterFoilOnly || filterSetCode || searchQuery}
-				<button
-					type="button"
-					class="filter-pill reset"
-					on:click={resetFilters}
-					title="Reset all filters"
-				>
-					<i class="fa-solid fa-xmark"></i>
-				</button>
-			{/if}
-		</div>
-	</div>
-
-	<div class="toolbar-right">
-		{#if inStockSummary.inStockCount > 0}
-			<button
-				type="button"
-				class="cost-summary-badge"
-				class:active={filterInStockOnly}
-				on:click={() => (filterInStockOnly = !filterInStockOnly)}
-				title="Estimated lowest total across {inStockSummary.inStockCount} in-stock card(s) in current view. Click to toggle In Stock filter."
-			>
-				<i class="fa-solid fa-sack-dollar"></i>
-				<span>
-					Est. <strong>{formatPrice(inStockSummary.totalLowestCents)}</strong>
-					<small>
-						({inStockSummary.inStockCount} in stock{#if inStockSummary.underCapCount > 0}
-							&bull; <span class="under-cap-summary">{inStockSummary.underCapCount} under cap</span
-							>{/if})
-					</small>
-				</span>
-			</button>
-		{/if}
-
-		<div class="card-counter" title="Total sought cards">
-			<i class="fa-solid fa-layer-group"></i>
-			<span>
-				{#if ($auth.user?.membershipTier || '').toLowerCase() === 'banned'}
-					<span class="suspended-tag">Suspended</span>
-				{:else if isLegacy}
-					<strong>{cards.length}</strong> cards
-				{:else if isPremium}
-					<strong>{cards.length}</strong> / 150 cards
-				{:else}
-					<strong>{cards.length}</strong> / 25 cards
-				{/if}
-			</span>
-		</div>
-
-		<div class="view-buttons">
-			<button
-				type="button"
-				class="toolbar-import-btn"
-				on:click={openImportModal}
-				disabled={($auth.user?.membershipTier || '').toLowerCase() === 'banned'}
-				title="Import cards from a Moxfield deck URL or text decklist"
-			>
-				<i class="fa-solid fa-file-import"></i>
-				<span>Import</span>
-			</button>
-			<button
-				type="button"
-				class="toolbar-icon-btn"
-				on:click={() => copyDecklistToClipboard()}
-				class:copied={isCopiedDecklist}
-				title={selectedKeys.size > 0
-					? `Copy ${selectedKeys.size} selected cards as Decklist (Moxfield / Text format)`
-					: sortedCards.length < cards.length
-						? `Copy ${sortedCards.length} filtered cards as Decklist (Moxfield / Text format)`
-						: 'Copy as Decklist (Moxfield / Text format)'}
-			>
-				<i class="fa-solid {isCopiedDecklist ? 'fa-check' : 'fa-copy'}"></i>
-			</button>
-			<button
-				type="button"
-				class="toolbar-icon-btn"
-				on:click={() => downloadCSV()}
-				title={selectedKeys.size > 0
-					? `Export ${selectedKeys.size} selected cards as CSV`
-					: sortedCards.length < cards.length
-						? `Export ${sortedCards.length} filtered cards as CSV`
-						: 'Export CSV'}
-			>
-				<i class="fa-solid fa-file-csv"></i>
-			</button>
-			<button
-				type="button"
-				on:click={toggleCondensed}
-				class="toolbar-icon-btn"
-				class:active={isCondensed}
-				title={isCondensed
-					? 'Switch to expanded view (all stores)'
-					: 'Switch to compact view (best price)'}
-			>
-				<i class="fa-solid {isCondensed ? 'fa-table-columns' : 'fa-compress'}"></i>
-			</button>
-		</div>
-	</div>
-</div>
+<SeekingToolbar
+	{isAuthenticated}
+	{authLoading}
+	{loading}
+	isBanned={($auth.user?.membershipTier || '').toLowerCase() === 'banned'}
+	bind:searchQuery
+	bind:filterInStockOnly
+	bind:filterFoilOnly
+	bind:filterSetCode
+	{availableSetCodes}
+	{inStockSummary}
+	totalCardsCount={cards.length}
+	sortedCardsCount={sortedCards.length}
+	selectedCount={selectedKeys.size}
+	{isLegacy}
+	{isPremium}
+	{isCopiedDecklist}
+	{isCondensed}
+	on:added={(e) => {
+		fetchSeekingList(true);
+		scheduleAutoPoll();
+		showStockCheckFeedback('success', `Added "${e.detail.cardName}" to your seeking list!`);
+	}}
+	on:resetFilters={resetFilters}
+	on:openImport={openImportModal}
+	on:copyDecklist={() => copyDecklistToClipboard()}
+	on:downloadCsv={() => downloadCSV()}
+	on:toggleCondensed={toggleCondensed}
+/>
 
 {#if stockCheckToast}
 	<div class="stock-check-toast {stockCheckToast.type}" role="status">
@@ -1614,483 +1488,24 @@
 			bind:this={tableContainerEl}
 		>
 			<table class:is-condensed={isCondensed} style="--table-min-width: {tableMinWidthPx}px;">
-				<thead>
-					<tr>
-						<th
-							class="col-card"
-							tabindex="0"
-							aria-sort={sortKey === 'name'
-								? sortDirection === 'asc'
-									? 'ascending'
-									: 'descending'
-								: 'none'}
-							on:click={() => sortBy('name')}
-							on:keydown={(e) =>
-								(e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), sortBy('name'))}
-							class:active={sortKey === 'name'}
-						>
-							<span class="th-header-wrap">
-								Card
-								{#if sortKey === 'name'}
-									<i
-										class="sort-icon fa-solid {sortDirection === 'asc'
-											? 'fa-sort-up'
-											: 'fa-sort-down'}"
-									></i>
-								{/if}
-							</span>
-						</th>
-						<th
-							class="col-set"
-							tabindex="0"
-							aria-sort={sortKey === 'set_code'
-								? sortDirection === 'asc'
-									? 'ascending'
-									: 'descending'
-								: 'none'}
-							on:click={() => sortBy('set_code')}
-							on:keydown={(e) =>
-								(e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), sortBy('set_code'))}
-							class:active={sortKey === 'set_code'}
-							title="Set"
-						>
-							<span class="th-header-wrap">
-								Set
-								{#if sortKey === 'set_code'}
-									<i
-										class="sort-icon fa-solid {sortDirection === 'asc'
-											? 'fa-sort-up'
-											: 'fa-sort-down'}"
-									></i>
-								{/if}
-							</span>
-						</th>
-						<th
-							class="col-lang"
-							tabindex="0"
-							aria-sort={sortKey === 'language'
-								? sortDirection === 'asc'
-									? 'ascending'
-									: 'descending'
-								: 'none'}
-							on:click={() => sortBy('language')}
-							on:keydown={(e) =>
-								(e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), sortBy('language'))}
-							class:active={sortKey === 'language'}
-							title="Language"
-						>
-							<span class="th-header-wrap">
-								Lang
-								{#if sortKey === 'language'}
-									<i
-										class="sort-icon fa-solid {sortDirection === 'asc'
-											? 'fa-sort-up'
-											: 'fa-sort-down'}"
-									></i>
-								{/if}
-							</span>
-						</th>
-						<th
-							class="col-finish"
-							tabindex="0"
-							aria-sort={sortKey === 'finish'
-								? sortDirection === 'asc'
-									? 'ascending'
-									: 'descending'
-								: 'none'}
-							on:click={() => sortBy('finish')}
-							on:keydown={(e) =>
-								(e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), sortBy('finish'))}
-							class:active={sortKey === 'finish'}
-							title="Finish"
-						>
-							<span class="th-header-wrap">
-								Finish
-								{#if sortKey === 'finish'}
-									<i
-										class="sort-icon fa-solid {sortDirection === 'asc'
-											? 'fa-sort-up'
-											: 'fa-sort-down'}"
-									></i>
-								{/if}
-							</span>
-						</th>
-						{#if isCondensed}
-							<th
-								class="th-vendor col-vendor col-best-price"
-								tabindex="0"
-								aria-sort={sortKey === 'best_price'
-									? sortDirection === 'asc'
-										? 'ascending'
-										: 'descending'
-									: 'none'}
-								on:click={() => sortBy('best_price')}
-								on:keydown={(e) =>
-									(e.key === 'Enter' || e.key === ' ') &&
-									(e.preventDefault(), sortBy('best_price'))}
-								class:active={sortKey === 'best_price'}
-								title="Sort by lowest price available across all enabled stores"
-							>
-								<div class="th-vendor-wrap">
-									<span class="th-vendor-title">
-										Best Price
-										{#if sortKey === 'best_price'}
-											<i
-												class="sort-icon fa-solid {sortDirection === 'asc'
-													? 'fa-sort-up'
-													: 'fa-sort-down'}"
-											></i>
-										{/if}
-									</span>
-								</div>
-							</th>
-						{:else}
-							{#if showCardTrader}
-								<th
-									class="th-vendor col-vendor"
-									tabindex="0"
-									aria-sort={sortKey === 'cardtrader_low_price'
-										? sortDirection === 'asc'
-											? 'ascending'
-											: 'descending'
-										: 'none'}
-									on:click={() => sortBy('cardtrader_low_price')}
-									on:keydown={(e) =>
-										(e.key === 'Enter' || e.key === ' ') &&
-										(e.preventDefault(), sortBy('cardtrader_low_price'))}
-									class:active={sortKey === 'cardtrader_low_price'}
-									title={lastChecked.cardtrader
-										? `CardTrader last checked: ${formatExactTimestamp(lastChecked.cardtrader)}`
-										: 'CardTrader stock & lowest price'}
-								>
-									<div class="th-vendor-wrap">
-										<span class="th-vendor-title">
-											CardTrader
-											{#if sortKey === 'cardtrader_low_price'}
-												<i
-													class="sort-icon fa-solid {sortDirection === 'asc'
-														? 'fa-sort-up'
-														: 'fa-sort-down'}"
-												></i>
-											{/if}
-										</span>
-										{#if formatRelativeTime(lastChecked.cardtrader, nowTick)}
-											<span class="th-last-checked">
-												<i class="fa-regular fa-clock"></i>
-												{formatRelativeTime(lastChecked.cardtrader, nowTick)}
-											</span>
-										{/if}
-									</div>
-								</th>
-							{/if}
-							{#if showTCGPlayer}
-								<th
-									class="th-vendor col-vendor"
-									tabindex="0"
-									aria-sort={sortKey === 'tcgplayer_low_price'
-										? sortDirection === 'asc'
-											? 'ascending'
-											: 'descending'
-										: 'none'}
-									on:click={() => sortBy('tcgplayer_low_price')}
-									on:keydown={(e) =>
-										(e.key === 'Enter' || e.key === ' ') &&
-										(e.preventDefault(), sortBy('tcgplayer_low_price'))}
-									class:active={sortKey === 'tcgplayer_low_price'}
-									title={lastChecked.tcgplayer
-										? `TCGPlayer last checked: ${formatExactTimestamp(lastChecked.tcgplayer)}`
-										: 'TCGPlayer stock & lowest price'}
-								>
-									<div class="th-vendor-wrap">
-										<span class="th-vendor-title">
-											TCGPlayer
-											{#if sortKey === 'tcgplayer_low_price'}
-												<i
-													class="sort-icon fa-solid {sortDirection === 'asc'
-														? 'fa-sort-up'
-														: 'fa-sort-down'}"
-												></i>
-											{/if}
-										</span>
-										{#if formatRelativeTime(lastChecked.tcgplayer, nowTick)}
-											<span class="th-last-checked">
-												<i class="fa-regular fa-clock"></i>
-												{formatRelativeTime(lastChecked.tcgplayer, nowTick)}
-											</span>
-										{/if}
-									</div>
-								</th>
-							{/if}
-							{#if showManapool}
-								<th
-									class="th-vendor col-vendor"
-									tabindex="0"
-									aria-sort={sortKey === 'manapool_low_price'
-										? sortDirection === 'asc'
-											? 'ascending'
-											: 'descending'
-										: 'none'}
-									on:click={() => sortBy('manapool_low_price')}
-									on:keydown={(e) =>
-										(e.key === 'Enter' || e.key === ' ') &&
-										(e.preventDefault(), sortBy('manapool_low_price'))}
-									class:active={sortKey === 'manapool_low_price'}
-									title={lastChecked.manapool
-										? `Mana Pool last checked: ${formatExactTimestamp(lastChecked.manapool)}`
-										: 'Mana Pool stock & lowest price'}
-								>
-									<div class="th-vendor-wrap">
-										<span class="th-vendor-title">
-											Mana Pool
-											{#if sortKey === 'manapool_low_price'}
-												<i
-													class="sort-icon fa-solid {sortDirection === 'asc'
-														? 'fa-sort-up'
-														: 'fa-sort-down'}"
-												></i>
-											{/if}
-										</span>
-										{#if formatRelativeTime(lastChecked.manapool, nowTick)}
-											<span class="th-last-checked">
-												<i class="fa-regular fa-clock"></i>
-												{formatRelativeTime(lastChecked.manapool, nowTick)}
-											</span>
-										{/if}
-									</div>
-								</th>
-							{/if}
-							{#if showCardkingdom}
-								<th
-									class="th-vendor col-vendor"
-									tabindex="0"
-									aria-sort={sortKey === 'cardkingdom_low_price'
-										? sortDirection === 'asc'
-											? 'ascending'
-											: 'descending'
-										: 'none'}
-									on:click={() => sortBy('cardkingdom_low_price')}
-									on:keydown={(e) =>
-										(e.key === 'Enter' || e.key === ' ') &&
-										(e.preventDefault(), sortBy('cardkingdom_low_price'))}
-									class:active={sortKey === 'cardkingdom_low_price'}
-									title={lastChecked.cardkingdom
-										? `Card Kingdom last checked: ${formatExactTimestamp(lastChecked.cardkingdom)}`
-										: 'Card Kingdom stock & lowest price'}
-								>
-									<div class="th-vendor-wrap">
-										<span class="th-vendor-title">
-											Card Kingdom
-											{#if sortKey === 'cardkingdom_low_price'}
-												<i
-													class="sort-icon fa-solid {sortDirection === 'asc'
-														? 'fa-sort-up'
-														: 'fa-sort-down'}"
-												></i>
-											{/if}
-										</span>
-										{#if formatRelativeTime(lastChecked.cardkingdom, nowTick)}
-											<span class="th-last-checked">
-												<i class="fa-regular fa-clock"></i>
-												{formatRelativeTime(lastChecked.cardkingdom, nowTick)}
-											</span>
-										{/if}
-									</div>
-								</th>
-							{/if}
-							{#if showCardmarket}
-								<th
-									class="th-vendor col-vendor"
-									tabindex="0"
-									aria-sort={sortKey === 'cardmarket_low_price'
-										? sortDirection === 'asc'
-											? 'ascending'
-											: 'descending'
-										: 'none'}
-									on:click={() => sortBy('cardmarket_low_price')}
-									on:keydown={(e) =>
-										(e.key === 'Enter' || e.key === ' ') &&
-										(e.preventDefault(), sortBy('cardmarket_low_price'))}
-									class:active={sortKey === 'cardmarket_low_price'}
-									title={lastChecked.cardmarket
-										? `CardMarket last checked: ${formatExactTimestamp(lastChecked.cardmarket)}`
-										: 'CardMarket stock & lowest price'}
-								>
-									<div class="th-vendor-wrap">
-										<span class="th-vendor-title">
-											CardMarket
-											{#if sortKey === 'cardmarket_low_price'}
-												<i
-													class="sort-icon fa-solid {sortDirection === 'asc'
-														? 'fa-sort-up'
-														: 'fa-sort-down'}"
-												></i>
-											{/if}
-										</span>
-										{#if formatRelativeTime(lastChecked.cardmarket, nowTick)}
-											<span class="th-last-checked">
-												<i class="fa-regular fa-clock"></i>
-												{formatRelativeTime(lastChecked.cardmarket, nowTick)}
-											</span>
-										{/if}
-									</div>
-								</th>
-							{/if}
-							{#if showEbay}
-								<th
-									class="th-vendor col-vendor"
-									tabindex="0"
-									aria-sort={sortKey === 'ebay_low_price'
-										? sortDirection === 'asc'
-											? 'ascending'
-											: 'descending'
-										: 'none'}
-									on:click={() => sortBy('ebay_low_price')}
-									on:keydown={(e) =>
-										(e.key === 'Enter' || e.key === ' ') &&
-										(e.preventDefault(), sortBy('ebay_low_price'))}
-									class:active={sortKey === 'ebay_low_price'}
-									title={lastChecked.ebay
-										? `eBay last checked: ${formatExactTimestamp(lastChecked.ebay)}`
-										: 'eBay stock & lowest price'}
-								>
-									<div class="th-vendor-wrap">
-										<span class="th-vendor-title">
-											eBay
-											{#if sortKey === 'ebay_low_price'}
-												<i
-													class="sort-icon fa-solid {sortDirection === 'asc'
-														? 'fa-sort-up'
-														: 'fa-sort-down'}"
-												></i>
-											{/if}
-										</span>
-										{#if formatRelativeTime(lastChecked.ebay, nowTick)}
-											<span class="th-last-checked">
-												<i class="fa-regular fa-clock"></i>
-												{formatRelativeTime(lastChecked.ebay, nowTick)}
-											</span>
-										{/if}
-									</div>
-								</th>
-							{/if}
-							{#if showHimarket}
-								<th
-									class="th-vendor col-vendor"
-									tabindex="0"
-									aria-sort={sortKey === 'himarket_low_price'
-										? sortDirection === 'asc'
-											? 'ascending'
-											: 'descending'
-										: 'none'}
-									on:click={() => sortBy('himarket_low_price')}
-									on:keydown={(e) =>
-										(e.key === 'Enter' || e.key === ' ') &&
-										(e.preventDefault(), sortBy('himarket_low_price'))}
-									class:active={sortKey === 'himarket_low_price'}
-									title={lastChecked.himarket
-										? `HiMarket last checked: ${formatExactTimestamp(lastChecked.himarket)}`
-										: 'HiMarket stock & lowest price'}
-								>
-									<div class="th-vendor-wrap">
-										<span class="th-vendor-title">
-											HiMarket
-											{#if sortKey === 'himarket_low_price'}
-												<i
-													class="sort-icon fa-solid {sortDirection === 'asc'
-														? 'fa-sort-up'
-														: 'fa-sort-down'}"
-												></i>
-											{/if}
-										</span>
-										{#if formatRelativeTime(lastChecked.himarket, nowTick)}
-											<span class="th-last-checked">
-												<i class="fa-regular fa-clock"></i>
-												{formatRelativeTime(lastChecked.himarket, nowTick)}
-											</span>
-										{/if}
-									</div>
-								</th>
-							{/if}
-							{#if showHareruya}
-								<th
-									class="th-vendor col-vendor"
-									tabindex="0"
-									aria-sort={sortKey === 'hareruya_low_price'
-										? sortDirection === 'asc'
-											? 'ascending'
-											: 'descending'
-										: 'none'}
-									on:click={() => sortBy('hareruya_low_price')}
-									on:keydown={(e) =>
-										(e.key === 'Enter' || e.key === ' ') &&
-										(e.preventDefault(), sortBy('hareruya_low_price'))}
-									class:active={sortKey === 'hareruya_low_price'}
-									title={lastChecked.hareruya
-										? `Hareruya last checked: ${formatExactTimestamp(lastChecked.hareruya)}`
-										: 'Hareruya stock & lowest price'}
-								>
-									<div class="th-vendor-wrap">
-										<span class="th-vendor-title">
-											Hareruya
-											{#if sortKey === 'hareruya_low_price'}
-												<i
-													class="sort-icon fa-solid {sortDirection === 'asc'
-														? 'fa-sort-up'
-														: 'fa-sort-down'}"
-												></i>
-											{/if}
-										</span>
-										{#if formatRelativeTime(lastChecked.hareruya, nowTick)}
-											<span class="th-last-checked">
-												<i class="fa-regular fa-clock"></i>
-												{formatRelativeTime(lastChecked.hareruya, nowTick)}
-											</span>
-										{/if}
-									</div>
-								</th>
-							{/if}
-							{#if showRuten}
-								<th
-									class="th-vendor col-vendor"
-									tabindex="0"
-									aria-sort={sortKey === 'ruten_low_price'
-										? sortDirection === 'asc'
-											? 'ascending'
-											: 'descending'
-										: 'none'}
-									on:click={() => sortBy('ruten_low_price')}
-									on:keydown={(e) =>
-										(e.key === 'Enter' || e.key === ' ') &&
-										(e.preventDefault(), sortBy('ruten_low_price'))}
-									class:active={sortKey === 'ruten_low_price'}
-									title={lastChecked.ruten
-										? `Ruten last checked: ${formatExactTimestamp(lastChecked.ruten)}`
-										: 'Ruten stock & lowest price (ZHT & EN only)'}
-								>
-									<div class="th-vendor-wrap">
-										<span class="th-vendor-title">
-											Ruten
-											{#if sortKey === 'ruten_low_price'}
-												<i
-													class="sort-icon fa-solid {sortDirection === 'asc'
-														? 'fa-sort-up'
-														: 'fa-sort-down'}"
-												></i>
-											{/if}
-										</span>
-										{#if formatRelativeTime(lastChecked.ruten, nowTick)}
-											<span class="th-last-checked">
-												<i class="fa-regular fa-clock"></i>
-												{formatRelativeTime(lastChecked.ruten, nowTick)}
-											</span>
-										{/if}
-									</div>
-								</th>
-							{/if}
-						{/if}
-						<th class="actions-header col-actions non-sortable-th"></th>
-					</tr>
-				</thead>
+				<SeekingTableHeader
+					{sortKey}
+					{sortDirection}
+					{sortBy}
+					{isCondensed}
+					{isHeaderPinned}
+					{lastChecked}
+					{nowTick}
+					{showCardTrader}
+					{showTCGPlayer}
+					{showManapool}
+					{showCardkingdom}
+					{showCardmarket}
+					{showEbay}
+					{showHimarket}
+					{showHareruya}
+					{showRuten}
+				/>
 				<tbody>
 					{#each displayedCards as card, index (getCardKey(card))}
 						{@const cardKey = getCardKey(card)}
@@ -2311,300 +1726,6 @@
 		font-weight: 700;
 	}
 
-	/* Workspace Toolbar */
-	.workspace-toolbar {
-		position: relative;
-		z-index: 120;
-		margin: 1rem auto 0.85rem auto;
-		width: calc(100% - 2rem);
-		max-width: calc(1540px - 2rem);
-		box-sizing: border-box;
-		padding: 0.6rem 0.9rem;
-		background: var(--color-bg-elevated);
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-md);
-		box-shadow: var(--shadow-sm);
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		gap: 0.75rem;
-		flex-wrap: wrap;
-	}
-
-	.toolbar-left {
-		display: flex;
-		align-items: center;
-		gap: 0.6rem;
-		flex-wrap: wrap;
-		flex: 1;
-		min-width: 0;
-	}
-
-	.search-box {
-		display: flex;
-		align-items: center;
-		background: var(--color-bg-secondary);
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-sm);
-		padding: 0 0.6rem;
-		height: 34px;
-		gap: 0.45rem;
-		box-sizing: border-box;
-		transition:
-			border-color var(--transition-fast),
-			box-shadow var(--transition-fast);
-	}
-
-	.search-box:focus-within {
-		border-color: var(--color-primary);
-		box-shadow: 0 0 0 2px var(--color-primary-alpha);
-	}
-
-	.search-icon {
-		font-size: 0.82rem;
-		color: var(--color-text-muted);
-		flex-shrink: 0;
-	}
-
-	.search-input {
-		background: transparent;
-		border: none;
-		color: var(--color-text-primary);
-		font-size: 0.84rem;
-		outline: none;
-		width: 150px;
-		min-width: 0;
-		transition: width var(--transition-normal);
-	}
-
-	.search-input:focus {
-		width: 195px;
-	}
-
-	.clear-btn {
-		background: transparent;
-		border: none;
-		color: var(--color-text-muted);
-		cursor: pointer;
-		padding: 0.2rem;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		font-size: 0.8rem;
-	}
-
-	.clear-btn:hover {
-		color: var(--color-text-primary);
-	}
-
-	.filter-group {
-		display: flex;
-		align-items: center;
-		gap: 0.35rem;
-		flex-wrap: wrap;
-	}
-
-	.filter-pill {
-		background: var(--color-bg-secondary);
-		border: 1px solid var(--color-border);
-		color: var(--color-text-secondary);
-		padding: 0 0.68rem;
-		height: 34px;
-		border-radius: var(--radius-sm);
-		font-size: 0.8rem;
-		cursor: pointer;
-		display: inline-flex;
-		align-items: center;
-		gap: 0.35rem;
-		transition:
-			background-color var(--transition-fast),
-			border-color var(--transition-fast),
-			color var(--transition-fast);
-		font-weight: 500;
-	}
-
-	.filter-pill:hover {
-		border-color: var(--color-border-hover);
-		color: var(--color-text-primary);
-		background: var(--color-bg-hover);
-	}
-
-	.filter-pill.active {
-		background: var(--color-primary);
-		border-color: var(--color-primary);
-		color: var(--color-text-on-primary);
-	}
-
-	.filter-pill.reset {
-		background: transparent;
-		border: 1px dashed var(--color-border);
-		padding: 0 0.55rem;
-	}
-
-	.filter-pill.reset:hover {
-		border-color: var(--color-error);
-		color: var(--color-error);
-		background: var(--color-error-bg);
-	}
-
-	.set-select {
-		background: var(--color-bg-secondary);
-		border: 1px solid var(--color-border);
-		color: var(--color-text-secondary);
-		padding: 0 0.6rem;
-		height: 34px;
-		border-radius: var(--radius-sm);
-		font-size: 0.8rem;
-		cursor: pointer;
-		outline: none;
-		font-weight: 500;
-		transition: border-color var(--transition-fast);
-	}
-
-	.set-select:focus {
-		border-color: var(--color-primary);
-	}
-
-	.toolbar-right {
-		display: flex;
-		align-items: center;
-		gap: 0.5rem;
-		flex-wrap: wrap;
-		flex-shrink: 0;
-	}
-
-	.card-counter {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.4rem;
-		font-size: 0.8rem;
-		color: var(--color-text-muted);
-		background: var(--color-bg-secondary);
-		border: 1px solid var(--color-border);
-		padding: 0 0.68rem;
-		height: 34px;
-		border-radius: var(--radius-sm);
-		font-weight: 500;
-	}
-
-	.card-counter strong {
-		color: var(--color-text-primary);
-		font-family: var(--font-mono);
-		font-variant-numeric: tabular-nums;
-		font-weight: 600;
-	}
-
-	.view-buttons {
-		display: flex;
-		align-items: center;
-		gap: 0.35rem;
-	}
-
-	.toolbar-import-btn {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.4rem;
-		height: 34px;
-		padding: 0 0.72rem;
-		border-radius: var(--radius-sm);
-		border: 1px solid var(--color-primary);
-		background: var(--color-primary-alpha);
-		color: var(--color-primary);
-		font-size: 0.8rem;
-		font-weight: 600;
-		cursor: pointer;
-		transition:
-			background-color var(--transition-fast),
-			border-color var(--transition-fast),
-			color var(--transition-fast);
-	}
-
-	.toolbar-import-btn:hover:not(:disabled) {
-		background: var(--color-primary);
-		color: var(--color-text-on-primary);
-	}
-
-	.toolbar-import-btn:disabled {
-		opacity: 0.5;
-		cursor: not-allowed;
-	}
-
-	.toolbar-icon-btn {
-		width: 34px;
-		height: 34px;
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		background: var(--color-bg-secondary);
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-sm);
-		color: var(--color-text-secondary);
-		cursor: pointer;
-		font-size: 0.85rem;
-		transition:
-			background-color var(--transition-fast),
-			border-color var(--transition-fast),
-			color var(--transition-fast);
-	}
-
-	.toolbar-icon-btn:hover {
-		border-color: var(--color-primary);
-		color: var(--color-primary);
-		background: var(--color-bg-hover);
-	}
-
-	.toolbar-icon-btn.active {
-		background: var(--color-primary-alpha);
-		border-color: var(--color-primary);
-		color: var(--color-primary);
-	}
-
-	.toolbar-icon-btn.copied {
-		background: var(--color-success-bg);
-		border-color: var(--color-success-border);
-		color: var(--color-success);
-	}
-
-	.cost-summary-badge {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.45rem;
-		height: 34px;
-		padding: 0 0.72rem;
-		border-radius: var(--radius-sm);
-		border: 1px solid var(--color-success-border);
-		background: var(--color-success-bg);
-		color: var(--color-text-primary);
-		font-size: 0.8rem;
-		cursor: pointer;
-		transition:
-			background-color var(--transition-fast),
-			border-color var(--transition-fast);
-	}
-
-	.cost-summary-badge i {
-		color: var(--color-success);
-	}
-
-	.cost-summary-badge strong {
-		color: var(--color-success);
-		font-family: var(--font-mono);
-		font-variant-numeric: tabular-nums;
-		font-weight: 600;
-	}
-
-	.cost-summary-badge small {
-		color: var(--color-text-secondary);
-		font-size: 0.74rem;
-		margin-left: 0.15rem;
-	}
-
-	.cost-summary-badge:hover,
-	.cost-summary-badge.active {
-		border-color: var(--color-success);
-		background: var(--color-success-bg);
-	}
-
 	@media (max-width: 768px) {
 		.seeking-list {
 			margin: 0.75rem auto 2rem auto;
@@ -2612,82 +1733,9 @@
 		}
 
 		.seeking-suspended-banner,
-		.workspace-toolbar,
 		.stock-check-toast {
 			width: calc(100% - 1.5rem);
 			max-width: none;
-		}
-
-		.workspace-toolbar {
-			flex-direction: column;
-			align-items: stretch;
-			gap: 0.65rem;
-			padding: 0.75rem;
-			margin: 0.85rem auto 0.75rem auto;
-		}
-
-		.toolbar-left {
-			flex-direction: column;
-			align-items: stretch;
-			gap: 0.5rem;
-			width: 100%;
-		}
-
-		.search-box {
-			width: 100%;
-		}
-
-		.search-input,
-		.search-input:focus {
-			width: 100%;
-			flex: 1;
-		}
-
-		.filter-group {
-			display: flex;
-			flex-wrap: wrap;
-			gap: 0.4rem;
-			width: 100%;
-		}
-
-		.filter-pill {
-			flex: 1 1 auto;
-			justify-content: center;
-			padding: 0 0.6rem;
-			font-size: 0.78rem;
-			min-width: 0;
-		}
-
-		.set-select {
-			flex: 1 1 110px;
-			min-width: 0;
-			max-width: 100%;
-			font-size: 0.78rem;
-		}
-
-		.toolbar-right {
-			display: flex;
-			flex-wrap: wrap;
-			justify-content: space-between;
-			align-items: center;
-			gap: 0.5rem;
-			width: 100%;
-		}
-
-		.cost-summary-badge {
-			flex: 1 1 100%;
-			justify-content: center;
-			box-sizing: border-box;
-		}
-
-		.card-counter {
-			font-size: 0.78rem;
-			padding: 0 0.65rem;
-			height: 34px;
-		}
-
-		.view-buttons {
-			margin-left: auto;
 		}
 	}
 
@@ -2722,220 +1770,10 @@
 		border-top-right-radius: 0;
 	}
 
-	table thead tr:first-child th:first-child {
-		border-top-left-radius: 7px;
-	}
-
-	table thead tr:first-child th:last-child {
-		border-top-right-radius: 7px;
-	}
-
-	.table-scroll-container.is-pinned table thead tr:first-child th:first-child,
-	.table-scroll-container.is-pinned table thead tr:first-child th:last-child {
-		border-top-left-radius: 0;
-		border-top-right-radius: 0;
-	}
-
-	table tbody tr:last-child td:first-child {
-		border-bottom-left-radius: 7px;
-	}
-
-	table tbody tr:last-child td:last-child {
-		border-bottom-right-radius: 7px;
-	}
-
-	.col-card {
-		width: 21%;
-		min-width: 235px;
-		text-align: left;
-	}
-
-	table.is-condensed .col-card {
-		width: 44%;
-	}
-
-	.col-set {
-		width: 46px;
-		min-width: 44px;
-		max-width: 50px;
-		text-align: center;
-		padding: 0.6rem 0.2rem;
-	}
-
-	.col-lang {
-		width: 52px;
-		min-width: 50px;
-		max-width: 58px;
-		text-align: center;
-		padding: 0.6rem 0.2rem;
-	}
-
-	.col-finish {
-		width: 76px;
-		min-width: 72px;
-		max-width: 82px;
-		text-align: center;
-		padding: 0.6rem 0.2rem;
-	}
-
-	.col-vendor {
-		min-width: 94px;
-		text-align: center;
-		padding: 0.55rem 0.25rem;
-	}
-
-	.col-vendor.col-best-price {
-		min-width: 170px;
-		max-width: 250px;
-	}
-
-	.col-actions {
-		width: 44px;
-		min-width: 42px;
-		max-width: 48px;
-		text-align: center;
-		padding: 0.6rem 0.2rem;
-	}
-
 	@media (min-width: 769px) {
 		table {
 			min-width: max(100%, var(--table-min-width, 0px));
 		}
-
-		thead th {
-			position: sticky;
-			top: var(--nav-height, 64px);
-			z-index: 60;
-			box-shadow: var(--shadow-sm);
-		}
-
-		th.th-vendor {
-			font-size: 0.64rem;
-			letter-spacing: 0.015em;
-			padding: 0.55rem 0.15rem;
-		}
-
-		th.col-card {
-			position: sticky;
-			top: var(--nav-height, 64px);
-			left: 0;
-			z-index: 70;
-			background: var(--color-bg-secondary);
-		}
-
-		th.col-card.active,
-		th.col-card:hover {
-			background-color: var(--color-bg-hover);
-		}
-
-		td.col-card {
-			position: sticky;
-			left: 0;
-			z-index: 5;
-			background: var(--color-bg-elevated);
-		}
-
-		tbody tr:hover td.col-card {
-			background: var(--color-bg-hover);
-		}
-
-		tbody tr.selected td.col-card {
-			background:
-				linear-gradient(0deg, var(--color-primary-alpha), var(--color-primary-alpha)),
-				var(--color-bg-elevated) !important;
-		}
-
-		th.col-card::after,
-		td.col-card::after {
-			content: '';
-			position: absolute;
-			top: 0;
-			right: 0;
-			bottom: 0;
-			width: 1px;
-			background: var(--color-border);
-			pointer-events: none;
-		}
-	}
-
-	th,
-	td {
-		padding: 0.6rem 0.4rem;
-		text-align: center;
-		border-bottom: 1px solid var(--color-border);
-		transition: background-color var(--transition-fast);
-	}
-
-	th {
-		background: var(--color-bg-secondary);
-		font-family: var(--font-mono);
-		font-weight: 600;
-		color: var(--color-text-secondary);
-		text-align: center;
-		cursor: pointer;
-		position: relative;
-		user-select: none;
-		white-space: nowrap;
-		text-transform: uppercase;
-		font-size: 0.7rem;
-		letter-spacing: 0.06em;
-	}
-
-	th.non-sortable-th {
-		cursor: default;
-	}
-
-	th.active {
-		color: var(--color-primary);
-		background-color: var(--color-bg-hover);
-	}
-
-	th:not([class*='disabled-column']):not(.non-sortable-th):hover {
-		background-color: var(--color-bg-hover);
-	}
-
-	tbody tr:hover td {
-		background-color: var(--color-bg-hover);
-	}
-
-	tbody tr {
-		cursor: pointer;
-	}
-
-	tbody tr.selected td {
-		background-color: var(--color-primary-alpha) !important;
-	}
-
-	tbody tr.selected {
-		box-shadow: inset 3px 0 0 var(--color-primary);
-	}
-
-	.th-header-wrap {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		gap: 0.25rem;
-	}
-
-	.sort-icon {
-		font-size: 0.72rem;
-		color: var(--color-primary);
-		display: inline-block;
-		vertical-align: middle;
-	}
-
-	.actions-header {
-		width: 44px;
-	}
-
-	.text-success {
-		color: var(--color-success);
-	}
-	.text-error {
-		color: var(--color-error);
-	}
-	.text-muted {
-		color: var(--color-text-muted);
 	}
 
 	.loading,
@@ -2990,10 +1828,10 @@
 
 	.clear-filters-btn {
 		background: var(--color-primary);
-		color: white;
+		color: var(--color-text-on-primary);
 		border: none;
 		padding: 0.55rem 1.25rem;
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		font-size: 0.875rem;
 		font-weight: 500;
 		cursor: pointer;
@@ -3013,16 +1851,6 @@
 	.error {
 		color: var(--color-error);
 		border-color: var(--color-error);
-	}
-
-	.vendor-link {
-		text-decoration: none;
-		color: inherit;
-		display: inline-block;
-	}
-
-	tr.condensed .card-info {
-		justify-content: center;
 	}
 
 	@media (max-width: 768px) {
@@ -3048,46 +1876,12 @@
 			table-layout: auto;
 		}
 
-		thead {
-			display: none;
-		}
-
 		tbody {
 			display: flex;
 			flex-direction: column;
 			gap: 0.85rem;
 			width: 100%;
 		}
-	}
-
-	.card-thumbnail {
-		cursor: zoom-in;
-	}
-
-	.th-vendor-wrap {
-		display: inline-flex;
-		flex-direction: column;
-		align-items: center;
-		gap: 0.12rem;
-		line-height: 1.15;
-	}
-
-	.th-vendor-title {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.16rem;
-	}
-
-	.th-last-checked {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.22rem;
-		font-size: 0.66rem;
-		font-weight: 500;
-		color: var(--color-text-secondary);
-		opacity: 0.85;
-		text-transform: none;
-		letter-spacing: 0;
 	}
 
 	.stock-check-toast {
@@ -3099,7 +1893,7 @@
 		box-sizing: border-box;
 		margin: 0 auto 0.85rem auto;
 		padding: 0.65rem 1rem;
-		border-radius: 10px;
+		border-radius: var(--radius-md);
 		font-size: 0.86rem;
 		font-weight: 500;
 		background: var(--color-bg-elevated);
@@ -3114,7 +1908,7 @@
 	}
 
 	.stock-check-toast.success > i {
-		color: #10b981;
+		color: var(--color-success);
 	}
 
 	.stock-check-toast.warning {
@@ -3124,7 +1918,7 @@
 	}
 
 	.stock-check-toast.warning > i {
-		color: #f59e0b;
+		color: var(--color-warning);
 	}
 
 	.stock-check-toast.error {
@@ -3134,7 +1928,7 @@
 	}
 
 	.stock-check-toast.error > i {
-		color: #ef4444;
+		color: var(--color-error);
 	}
 
 	.toast-dismiss-btn {
@@ -3174,7 +1968,7 @@
 		border: 1px solid var(--color-border);
 		color: var(--color-primary);
 		padding: 0.35rem 0.75rem;
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		font-size: 0.8rem;
 		font-weight: 600;
 		cursor: pointer;
@@ -3184,7 +1978,7 @@
 	.load-all-btn:hover {
 		background: var(--color-primary);
 		border-color: var(--color-primary);
-		color: white;
+		color: var(--color-text-on-primary);
 	}
 
 	.scroll-top-btn {
@@ -3230,17 +2024,12 @@
 		}
 	}
 
-	.under-cap-summary {
-		color: #16a34a;
-		font-weight: 700;
-	}
-
 	.toast-preview-btn {
 		display: inline-flex;
 		align-items: center;
 		gap: 0.35rem;
 		padding: 0.25rem 0.6rem;
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		background: #5865f2;
 		color: #fff;
 		border: none;
@@ -3255,7 +2044,7 @@
 	}
 
 	@media (pointer: coarse), (max-width: 768px) {
-		tbody tr {
+		tbody :global(tr) {
 			-webkit-touch-callout: none;
 			user-select: none;
 		}
