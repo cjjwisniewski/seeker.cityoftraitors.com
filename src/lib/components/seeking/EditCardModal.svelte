@@ -190,9 +190,7 @@
 			let resolvedTcgId = null;
 			if (variantMeta) {
 				const rawTcgId =
-					editFinishInput === 'etched'
-						? variantMeta.tcgplayer_etched_id
-						: variantMeta.tcgplayer_id;
+					editFinishInput === 'etched' ? variantMeta.tcgplayer_etched_id : variantMeta.tcgplayer_id;
 				resolvedTcgId = rawTcgId ?? null;
 			} else if (
 				sameLangAsSaved &&

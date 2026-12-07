@@ -20,8 +20,7 @@ export function extractCardFacesMetadata(
 	source: any,
 	preferPrinted = false
 ): ExtractedCardMetadata {
-	const cardFaces =
-		source?.card_faces && source.card_faces.length > 0 ? source.card_faces : null;
+	const cardFaces = source?.card_faces && source.card_faces.length > 0 ? source.card_faces : null;
 
 	const mana_cost =
 		source?.mana_cost ||
@@ -143,7 +142,9 @@ export function extractLocalizedCardData(data: any) {
 	const meta = extractCardFacesMetadata(data, true);
 	const printed_name =
 		data.printed_name ||
-		(meta.card_faces ? meta.card_faces.map((f: any) => f.printed_name || f.name).join(' // ') : '') ||
+		(meta.card_faces
+			? meta.card_faces.map((f: any) => f.printed_name || f.name).join(' // ')
+			: '') ||
 		data.name;
 
 	return {

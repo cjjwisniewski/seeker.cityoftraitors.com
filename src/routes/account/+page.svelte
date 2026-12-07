@@ -2,7 +2,6 @@
 	import { onMount } from 'svelte';
 	import { auth } from '$lib/stores/auth'; // Import the auth store
 	import { fetchWithAuth } from '$lib/utils/api'; // Import fetch helper
-	import { focusTrap } from '$lib/actions/focusTrap';
 	import {
 		PUBLIC_DELETE_USER_ACCOUNT_FUNCTION_URL,
 		PUBLIC_UPDATE_USER_SETTING_FUNCTION_URL
@@ -10,6 +9,7 @@
 	import { languageNames } from '$lib/utils/languageUtils'; // Import language support
 	import { MARKETPLACE_ICONS } from '$lib/utils/marketplaces';
 	import { resetDemoWorkspace } from '$lib/demo/demoStore';
+	import DeleteAccountModal from '$lib/components/account/DeleteAccountModal.svelte';
 
 	// State variables
 	let showConfirmDialog = false;
@@ -874,7 +874,9 @@
 										{/if}
 									</div>
 									<span class="setting-desc"
-										>US storefront · USD (24h cadence). <em>Seller-authored titles have a higher false-positive rate.</em></span
+										>US storefront · USD (24h cadence). <em
+											>Seller-authored titles have a higher false-positive rate.</em
+										></span
 									>
 								</div>
 							</div>
@@ -1012,7 +1014,8 @@
 									</div>
 									<span class="setting-desc"
 										>Taiwan · TWD. Strictly <strong>Traditional Chinese (ZHT)</strong> and
-										<strong>English (EN)</strong>. <em>Seller-authored titles have a higher false-positive rate.</em></span
+										<strong>English (EN)</strong>.
+										<em>Seller-authored titles have a higher false-positive rate.</em></span
 									>
 								</div>
 							</div>
@@ -1131,38 +1134,11 @@
 	</div>
 
 	<!-- Delete Account Confirmation Modal -->
-	{#if showConfirmDialog}
-		<!-- svelte-ignore a11y-click-events-have-key-events a11y-no-static-element-interactions -->
-		<div class="modal-overlay" on:click={() => (showConfirmDialog = false)}>
-			<!-- svelte-ignore a11y-no-noninteractive-element-interactions a11y-click-events-have-key-events -->
-			<div
-				class="modal"
-				use:focusTrap
-				on:click|stopPropagation
-				role="dialog"
-				aria-modal="true"
-				aria-labelledby="dialog-title"
-				tabindex="-1"
-			>
-				<div class="modal-icon-badge danger">
-					<i class="fa-solid fa-triangle-exclamation"></i>
-				</div>
-				<h3 id="dialog-title">Confirm Account Deletion</h3>
-				<p>Are you sure you want to delete your account? This action cannot be undone.</p>
-				<p class="modal-subtext">
-					All your seeking list cards and settings within Seeker will be permanently deleted.
-				</p>
-
-				<div class="modal-buttons">
-					<button class="cancel-btn" on:click={() => (showConfirmDialog = false)}>Cancel</button>
-					<button class="confirm-btn" on:click={handleDeleteAccount}>
-						<i class="fa-solid fa-trash-can"></i>
-						<span>Yes, Delete Account</span>
-					</button>
-				</div>
-			</div>
-		</div>
-	{/if}
+	<DeleteAccountModal
+		show={showConfirmDialog}
+		onCancel={() => (showConfirmDialog = false)}
+		onConfirm={handleDeleteAccount}
+	/>
 {/if}
 
 <style>
@@ -1929,118 +1905,6 @@
 	.delete-btn:disabled {
 		opacity: 0.5;
 		cursor: not-allowed;
-	}
-
-	/* Modals */
-	.modal-overlay {
-		position: fixed;
-		z-index: 2000;
-		inset: 0;
-		background: rgba(0, 0, 0, 0.65);
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		padding: 1rem;
-		animation: fadeIn 0.2s ease-out;
-	}
-
-	.modal {
-		background: var(--color-bg-elevated);
-		padding: 2rem;
-		border-radius: var(--radius-md);
-		box-shadow: var(--shadow-lg);
-		max-width: 480px;
-		width: 100%;
-		border: 1px solid var(--color-border);
-		animation: scaleIn 0.2s ease-out;
-		text-align: center;
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-	}
-
-	.modal-icon-badge {
-		width: 52px;
-		height: 52px;
-		border-radius: 50%;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		font-size: 1.5rem;
-		margin-bottom: 1.25rem;
-	}
-
-	.modal-icon-badge.danger {
-		background: rgba(239, 68, 68, 0.12);
-		color: var(--color-error);
-		border: 1px solid rgba(239, 68, 68, 0.25);
-	}
-
-	.modal h3 {
-		margin: 0 0 0.5rem 0;
-		color: var(--color-text-primary);
-		font-size: 1.25rem;
-		font-weight: 700;
-	}
-
-	.modal p {
-		margin: 0.25rem 0;
-		color: var(--color-text-secondary);
-		line-height: 1.5;
-		font-size: 0.95rem;
-	}
-
-	.modal-subtext {
-		font-size: 0.85rem !important;
-		color: var(--color-text-muted) !important;
-		margin-top: 0.5rem !important;
-	}
-
-	.modal-buttons {
-		display: flex;
-		gap: 0.75rem;
-		margin-top: 1.75rem;
-		width: 100%;
-		justify-content: flex-end;
-	}
-
-	.cancel-btn {
-		background: var(--color-bg-secondary);
-		color: var(--color-text-primary);
-		border: 1px solid var(--color-border);
-		padding: 0.65rem 1.25rem;
-		border-radius: var(--radius-sm);
-		cursor: pointer;
-		transition: all var(--transition-fast);
-		font-weight: 600;
-		font-size: 0.9rem;
-		flex: 1;
-	}
-
-	.cancel-btn:hover {
-		background-color: var(--color-bg-hover);
-		border-color: var(--color-border-hover);
-	}
-
-	.confirm-btn {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		gap: 0.5rem;
-		background: var(--color-error);
-		color: var(--color-text-on-error);
-		border: 1px solid var(--color-error);
-		padding: 0.65rem 1.25rem;
-		border-radius: var(--radius-sm);
-		cursor: pointer;
-		transition: all var(--transition-fast);
-		font-weight: 600;
-		font-size: 0.9rem;
-		flex: 1;
-	}
-
-	.confirm-btn:hover {
-		opacity: 0.9;
 	}
 
 	.error-message {

@@ -343,7 +343,8 @@
 					base_tcgplayer_id: sameLang ? scry.tcgplayer_id || item.tcgplayer_id || null : null,
 					etched_tcgplayer_id: sameLang ? scry.tcgplayer_etched_id || null : null,
 					demo_base_tcgplayer_id: scry.tcgplayer_id || item.tcgplayer_id || null,
-					demo_etched_tcgplayer_id: scry.tcgplayer_etched_id || scry.tcgplayer_id || item.tcgplayer_id || null,
+					demo_etched_tcgplayer_id:
+						scry.tcgplayer_etched_id || scry.tcgplayer_id || item.tcgplayer_id || null,
 					tcgplayer_id: sameLang
 						? finish === 'etched'
 							? scry.tcgplayer_etched_id || null
