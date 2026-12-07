@@ -690,7 +690,7 @@
 	}
 
 	.sort-pill.active {
-		background: rgba(59, 130, 246, 0.12);
+		background: var(--color-primary-alpha);
 		border-color: var(--color-primary);
 		color: var(--color-primary);
 		font-weight: 600;
@@ -741,15 +741,15 @@
 	}
 
 	.tier-filter-pill.tier-premium.active {
-		background: var(--color-primary-alpha);
-		border-color: var(--color-primary);
-		color: var(--color-primary);
-	}
-
-	.tier-filter-pill.tier-legacy.active {
 		background: var(--color-etherium-bg);
 		border-color: var(--color-etherium-border);
 		color: var(--color-etherium);
+	}
+
+	.tier-filter-pill.tier-legacy.active {
+		background: var(--color-primary-alpha);
+		border-color: var(--color-primary);
+		color: var(--color-primary);
 	}
 
 	.tier-filter-pill.tier-banned.active {
@@ -803,8 +803,8 @@
 	.user-avatar-badge {
 		width: 40px;
 		height: 40px;
-		border-radius: 50%;
-		background: var(--color-bg-hover, rgba(0, 0, 0, 0.05));
+		border-radius: var(--radius-sm);
+		background: var(--color-bg-hover);
 		border: 1px solid var(--color-border);
 		color: var(--color-text-secondary);
 		display: flex;
@@ -819,7 +819,7 @@
 	.user-avatar-img {
 		width: 100%;
 		height: 100%;
-		border-radius: 50%;
+		border-radius: var(--radius-sm);
 		object-fit: cover;
 	}
 
@@ -843,9 +843,9 @@
 		font-size: 0.72rem;
 		font-weight: 600;
 		padding: 0.15rem 0.5rem;
-		border-radius: var(--radius-sm);
-		background: rgba(234, 179, 8, 0.15);
-		border: 1px solid rgba(234, 179, 8, 0.35);
+		border-radius: var(--radius-xs);
+		background: var(--color-warning-bg);
+		border: 1px solid var(--color-warning-border);
 		color: var(--color-warning);
 	}
 
@@ -856,8 +856,8 @@
 		font-size: 0.72rem;
 		font-weight: 500;
 		padding: 0.15rem 0.5rem;
-		border-radius: var(--radius-sm);
-		background: var(--color-bg-hover, rgba(255, 255, 255, 0.06));
+		border-radius: var(--radius-xs);
+		background: var(--color-bg-hover);
 		border: 1px solid var(--color-border);
 		color: var(--color-text-secondary);
 		cursor: pointer;
@@ -865,7 +865,7 @@
 	}
 
 	.edit-tier-pill-btn:hover {
-		background: rgba(59, 130, 246, 0.12);
+		background: var(--color-primary-alpha);
 		border-color: var(--color-primary);
 		color: var(--color-primary);
 	}
@@ -1023,7 +1023,6 @@
 		border-color: var(--color-primary);
 		color: var(--color-primary);
 		background: var(--color-bg-hover);
-		transform: translateY(-1px);
 	}
 
 	.requeue-user-btn {
@@ -1032,10 +1031,10 @@
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		background: rgba(16, 185, 129, 0.1);
-		border: 1px solid rgba(16, 185, 129, 0.25);
+		background: var(--color-success-bg);
+		border: 1px solid var(--color-success-border);
 		color: var(--color-success);
-		border-radius: var(--radius-md);
+		border-radius: var(--radius-sm);
 		font-size: 0.85rem;
 		cursor: pointer;
 		transition: all var(--transition-fast);
@@ -1044,7 +1043,6 @@
 	.requeue-user-btn:hover:not(:disabled) {
 		background: var(--color-success);
 		color: var(--color-text-on-success);
-		transform: translateY(-1px);
 	}
 
 	.requeue-feedback-banner {
@@ -1059,14 +1057,14 @@
 	}
 
 	.requeue-feedback-banner.success {
-		background: rgba(16, 185, 129, 0.1);
-		border: 1px solid rgba(16, 185, 129, 0.3);
+		background: var(--color-success-bg);
+		border: 1px solid var(--color-success-border);
 		color: var(--color-success);
 	}
 
 	.requeue-feedback-banner.error {
-		background: rgba(239, 68, 68, 0.1);
-		border: 1px solid rgba(239, 68, 68, 0.3);
+		background: var(--color-error-bg);
+		border: 1px solid var(--color-error-border);
 		color: var(--color-error);
 	}
 
@@ -1076,10 +1074,10 @@
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		background: rgba(245, 158, 11, 0.12);
-		border: 1px solid rgba(245, 158, 11, 0.3);
+		background: var(--color-warning-bg);
+		border: 1px solid var(--color-warning-border);
 		color: var(--color-warning);
-		border-radius: var(--radius-md);
+		border-radius: var(--radius-sm);
 		cursor: pointer;
 		font-size: 0.85rem;
 		transition: all var(--transition-fast);
@@ -1088,12 +1086,11 @@
 	.pause-user-btn:hover:not(:disabled) {
 		background: var(--color-warning);
 		color: var(--color-text-on-warning);
-		transform: translateY(-1px);
 	}
 
 	.pause-user-btn.is-paused {
-		background: rgba(16, 185, 129, 0.12);
-		border-color: rgba(16, 185, 129, 0.35);
+		background: var(--color-success-bg);
+		border-color: var(--color-success-border);
 		color: var(--color-success);
 	}
 
@@ -1113,10 +1110,10 @@
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		background: rgba(239, 68, 68, 0.1);
-		border: 1px solid rgba(239, 68, 68, 0.25);
+		background: var(--color-error-bg);
+		border: 1px solid var(--color-error-border);
 		color: var(--color-error);
-		border-radius: var(--radius-md);
+		border-radius: var(--radius-sm);
 		cursor: pointer;
 		font-size: 0.85rem;
 		transition: all var(--transition-fast);
@@ -1176,12 +1173,12 @@
 
 	.modern-table tbody tr.has-stock td {
 		background:
-			linear-gradient(0deg, rgba(22, 121, 76, 0.045), rgba(22, 121, 76, 0.045)),
+			linear-gradient(0deg, var(--color-success-tint), var(--color-success-tint)),
 			var(--color-bg-elevated);
 	}
 
 	.modern-table tbody tr.has-stock td:first-child {
-		box-shadow: inset 3px 0 0 rgba(22, 121, 76, 0.55);
+		box-shadow: inset 3px 0 0 var(--color-success-border);
 	}
 
 	.modern-table tbody tr:hover td {
@@ -1370,7 +1367,7 @@
 		padding: 0.08rem 0.36rem;
 		border-radius: var(--radius-xs);
 		background: var(--color-primary-alpha);
-		border: 1px solid rgba(77, 136, 229, 0.3);
+		border: 1px solid var(--color-primary-border);
 		color: var(--color-primary);
 		white-space: nowrap;
 	}
@@ -1478,9 +1475,9 @@
 		gap: 0.4rem;
 		margin-top: 0.3rem;
 		padding: 0.35rem 0.6rem;
-		border-radius: var(--radius-md);
-		background: rgba(245, 158, 11, 0.08);
-		border: 1px solid rgba(245, 158, 11, 0.25);
+		border-radius: var(--radius-sm);
+		background: var(--color-warning-bg);
+		border: 1px solid var(--color-warning-border);
 		color: var(--color-text-secondary);
 		font-size: 0.78rem;
 		line-height: 1.35;
@@ -1514,7 +1511,7 @@
 
 	.warned-status-pill {
 		background: var(--color-primary-alpha);
-		border: 1px solid rgba(77, 136, 229, 0.35);
+		border: 1px solid var(--color-primary-border);
 		color: var(--color-primary);
 	}
 

@@ -915,7 +915,6 @@
 		}
 
 		.quick-select,
-		.quick-print-select,
 		.quick-submit-btn {
 			flex: 1 1 auto;
 			max-width: none;

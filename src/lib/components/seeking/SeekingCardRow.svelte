@@ -628,7 +628,7 @@
 		font-weight: 600;
 		color: var(--color-primary);
 		background: var(--color-primary-alpha);
-		border: 1px solid rgba(77, 136, 229, 0.28);
+		border: 1px solid var(--color-primary-border);
 		border-radius: var(--radius-xs);
 		padding: 0.08rem 0.36rem;
 		line-height: 1.25;
@@ -787,7 +787,7 @@
 	.hist-badge.hist-floor {
 		color: var(--color-primary);
 		background: var(--color-primary-alpha);
-		border-color: rgba(77, 136, 229, 0.3);
+		border-color: var(--color-primary-border);
 	}
 
 	.hist-badge.hist-floor:hover {
@@ -890,17 +890,17 @@
 
 		tr.in-stock:not(.selected) {
 			background:
-				linear-gradient(0deg, rgba(22, 121, 76, 0.055), rgba(22, 121, 76, 0.055)),
+				linear-gradient(0deg, var(--color-success-tint), var(--color-success-tint)),
 				var(--color-bg-elevated);
 			border-color: var(--color-success-border);
 			box-shadow:
-				inset 3px 0 0 rgba(22, 121, 76, 0.5),
+				inset 3px 0 0 var(--color-success-border),
 				var(--shadow-sm);
 		}
 
 		tr.under-cap:not(.selected) {
 			background:
-				linear-gradient(0deg, rgba(22, 121, 76, 0.085), rgba(22, 121, 76, 0.085)),
+				linear-gradient(0deg, var(--color-success-tint-strong), var(--color-success-tint-strong)),
 				var(--color-bg-elevated);
 			border-color: var(--color-success);
 			box-shadow:

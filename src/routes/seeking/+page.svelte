@@ -1691,8 +1691,8 @@
 		max-width: calc(1540px - 2rem);
 		box-sizing: border-box;
 		padding: 0.85rem 1.25rem;
-		background: rgba(239, 68, 68, 0.12);
-		border: 1px solid rgba(239, 68, 68, 0.35);
+		background: var(--color-error-bg);
+		border: 1px solid var(--color-error-border);
 		border-radius: var(--radius-md);
 		display: flex;
 		align-items: center;
@@ -1719,11 +1719,6 @@
 
 	.suspended-banner-content span {
 		color: var(--color-text-secondary);
-	}
-
-	.suspended-tag {
-		color: #ef4444;
-		font-weight: 700;
 	}
 
 	@media (max-width: 768px) {
@@ -1845,7 +1840,6 @@
 
 	.clear-filters-btn:hover {
 		opacity: 0.9;
-		transform: translateY(-1px);
 	}
 
 	.error {
@@ -1902,8 +1896,8 @@
 	}
 
 	.stock-check-toast.success {
-		border-color: rgba(16, 185, 129, 0.45);
-		background: rgba(16, 185, 129, 0.1);
+		border-color: var(--color-success-border);
+		background: var(--color-success-bg);
 		color: var(--color-text-primary);
 	}
 
@@ -1912,8 +1906,8 @@
 	}
 
 	.stock-check-toast.warning {
-		border-color: rgba(245, 158, 11, 0.45);
-		background: rgba(245, 158, 11, 0.1);
+		border-color: var(--color-warning-border);
+		background: var(--color-warning-bg);
 		color: var(--color-text-primary);
 	}
 
@@ -1922,8 +1916,8 @@
 	}
 
 	.stock-check-toast.error {
-		border-color: rgba(239, 68, 68, 0.45);
-		background: rgba(239, 68, 68, 0.1);
+		border-color: var(--color-error-border);
+		background: var(--color-error-bg);
 		color: var(--color-text-primary);
 	}
 
@@ -1955,8 +1949,8 @@
 		font-size: 0.85rem;
 		border-top: 1px solid var(--color-border);
 		background: var(--color-bg-secondary);
-		border-bottom-left-radius: 11px;
-		border-bottom-right-radius: 11px;
+		border-bottom-left-radius: var(--radius-md);
+		border-bottom-right-radius: var(--radius-md);
 	}
 
 	.load-status-text strong {
@@ -1987,8 +1981,8 @@
 		right: 1.5rem;
 		width: 42px;
 		height: 42px;
-		border-radius: 50%;
-		background: var(--color-bg-elevated, #1e1e2d);
+		border-radius: var(--radius-md);
+		background: var(--color-bg-elevated);
 		border: 1px solid var(--color-border);
 		color: var(--color-text-primary);
 		display: flex;
@@ -1999,12 +1993,11 @@
 		cursor: pointer;
 		z-index: 850;
 		transition: all var(--transition-fast);
-		opacity: 0.85;
+		opacity: 0.9;
 	}
 
 	.scroll-top-btn:hover {
 		opacity: 1;
-		transform: translateY(-2px);
 		border-color: var(--color-primary);
 		color: var(--color-primary);
 		box-shadow: var(--shadow-lg);

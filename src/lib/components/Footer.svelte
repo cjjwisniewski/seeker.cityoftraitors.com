@@ -18,12 +18,25 @@
 				community
 			</span>
 			<span class="footer-sep" aria-hidden="true">&middot;</span>
+			<a href="https://lattice.cityoftraitors.com" target="_blank" rel="noopener noreferrer">
+				Lattice
+			</a>
+			<span class="footer-sep" aria-hidden="true">&middot;</span>
 			<button type="button" class="footer-discord-btn" on:click={() => (showDiscordModal = true)}>
 				Join Discord
 			</button>
 		</div>
 		<span class="version">v{PUBLIC_VERSION}</span>
 	</div>
+	<p class="footer-legal">
+		Seeker is unofficial Fan Content permitted under the
+		<a
+			href="https://company.wizards.com/en/legal/fancontentpolicy"
+			target="_blank"
+			rel="noopener noreferrer">Fan Content Policy</a
+		>. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of
+		the Coast. &copy;Wizards of the Coast LLC.
+	</p>
 </footer>
 
 <DiscordInviteModal open={showDiscordModal} on:close={() => (showDiscordModal = false)} />
@@ -95,7 +108,14 @@
 		font-variant-numeric: tabular-nums;
 		font-size: 0.72rem;
 		color: var(--color-text-muted);
-		opacity: 0.75;
+	}
+
+	.footer-legal {
+		max-width: 1540px;
+		margin: 0.5rem auto 0;
+		font-size: 0.7rem;
+		line-height: 1.4;
+		color: var(--color-text-muted);
 	}
 
 	@media (max-width: 600px) {

@@ -138,7 +138,7 @@
 		letter-spacing: 0.06em;
 		color: var(--color-primary);
 		background: var(--color-primary-alpha);
-		border: 1px solid rgba(77, 136, 229, 0.3);
+		border: 1px solid var(--color-primary-border);
 	}
 
 	h2 {
@@ -185,7 +185,7 @@
 
 	.btn-primary {
 		background: var(--color-primary);
-		color: #ffffff;
+		color: var(--color-text-on-primary);
 		border: 1px solid var(--color-primary);
 	}
 

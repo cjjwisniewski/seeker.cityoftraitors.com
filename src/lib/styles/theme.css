@@ -36,7 +36,9 @@
 	--color-primary: #1d4f91;
 	--color-primary-dark: #163d73;
 	--color-primary-alpha: rgba(29, 79, 145, 0.12);
+	--color-primary-border: rgba(29, 79, 145, 0.32);
 	--color-accent: #2d6bc4;
+	--color-backdrop: rgba(2, 6, 23, 0.72);
 	--color-etherium: #9a7328;
 	--color-etherium-bg: rgba(154, 115, 40, 0.1);
 	--color-etherium-border: rgba(154, 115, 40, 0.34);
@@ -74,6 +76,8 @@
 
 	/* Set icon filter */
 	--set-icon-filter: none;
+
+	color-scheme: light;
 }
 
 [data-theme='dark'] {
@@ -85,7 +89,7 @@
 
 	--color-text-primary: #e8edf5;
 	--color-text-secondary: #9aa7bc;
-	--color-text-muted: #72829c;
+	--color-text-muted: #8494ad;
 	--color-text-on-primary: #ffffff;
 	--color-text-on-etherium: #0b0f17;
 	--color-text-on-success: #0b0f17;
@@ -103,7 +107,9 @@
 	--color-primary: #4d88e5;
 	--color-primary-dark: #3670cc;
 	--color-primary-alpha: rgba(77, 136, 229, 0.16);
+	--color-primary-border: rgba(77, 136, 229, 0.34);
 	--color-accent: #73a6f5;
+	--color-backdrop: rgba(2, 6, 23, 0.78);
 	--color-etherium: #d4a84f;
 	--color-etherium-bg: rgba(212, 168, 79, 0.12);
 	--color-etherium-border: rgba(212, 168, 79, 0.36);
@@ -124,6 +130,8 @@
 	--lattice-bg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cpath d='M32 0L64 32L32 64L0 32Z' fill='none' stroke='rgba(77,136,229,0.085)' stroke-width='1'/%3E%3C/svg%3E");
 
 	--set-icon-filter: invert(0.9);
+
+	color-scheme: dark;
 }
 
 /* Invert set icons in dark mode */

@@ -69,7 +69,7 @@
 		<div class="login-logo">
 			<Logo size="4rem" />
 		</div>
-		<h2>Welcome to Seeker</h2>
+		<h1>Sign in to Seeker</h1>
 		<p class="subtitle">Track down your missing pieces.</p>
 
 		{#if errorMessage}
@@ -94,7 +94,7 @@
 			}}
 		>
 			<i class="fa-solid fa-flask" aria-hidden="true"></i>
-			Try Interactive Demo (No Login Required)
+			Try Interactive Demo
 		</button>
 		<p class="demo-hint">
 			Browse 12 curated cards across 8 marketplaces in demo mode, test live Scryfall search/import,
@@ -135,7 +135,7 @@
 		justify-content: center;
 	}
 
-	.login-box h2 {
+	.login-box h1 {
 		margin: 0;
 		font-size: 1.65rem;
 		font-weight: 700;

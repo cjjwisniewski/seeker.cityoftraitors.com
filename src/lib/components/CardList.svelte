@@ -1510,18 +1510,6 @@
 		color: var(--color-text-on-warning);
 	}
 
-	@keyframes pulse {
-		0% {
-			transform: scale(1);
-		}
-		50% {
-			transform: scale(1.04);
-		}
-		100% {
-			transform: scale(1);
-		}
-	}
-
 	/* Empty state */
 	.no-results-card {
 		background: var(--color-bg-elevated);
@@ -1541,7 +1529,7 @@
 	.no-results-icon {
 		width: 48px;
 		height: 48px;
-		border-radius: 50%;
+		border-radius: var(--radius-md);
 		background: var(--color-primary-alpha);
 		color: var(--color-primary);
 		display: flex;

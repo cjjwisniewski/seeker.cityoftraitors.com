@@ -239,7 +239,6 @@
 				<div class="setting-info">
 					<div class="label-with-tier">
 						<span class="setting-title">Ruten</span>
-						<span class="lang-scope-badge">ZHT · EN ONLY</span>
 						<span class="ebay-warn-badge">
 							<i class="fa-solid fa-triangle-exclamation"></i> High False-Positive Rate
 						</span>
@@ -300,13 +299,12 @@
 
 <style>
 	.vendor-avatar {
-		width: 36px;
-		height: 36px;
-		border-radius: var(--radius-sm);
+		width: 24px;
+		height: 24px;
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		font-size: 1rem;
+		font-size: 0.95rem;
 		flex-shrink: 0;
 		margin-top: 2px;
 	}
@@ -319,18 +317,14 @@
 	.himarket-badge,
 	.hareruya-badge,
 	.ruten-badge {
-		background: var(--color-bg-elevated);
-		border: 1px solid var(--color-border);
-		color: var(--color-primary);
+		color: var(--color-text-muted);
 	}
 
 	.ebay-badge {
-		font-size: 1.25rem;
+		font-size: 1.15rem;
 	}
 
 	.cardmarket-badge {
-		background: var(--color-etherium-bg);
-		border: 1px solid var(--color-etherium-border);
 		color: var(--color-etherium);
 	}
 
@@ -338,7 +332,7 @@
 		display: inline-flex;
 		align-items: center;
 		background: var(--color-primary-alpha);
-		border: 1px solid rgba(77, 136, 229, 0.3);
+		border: 1px solid var(--color-primary-border);
 		color: var(--color-primary);
 		padding: 0.1rem 0.4rem;
 		border-radius: var(--radius-xs);

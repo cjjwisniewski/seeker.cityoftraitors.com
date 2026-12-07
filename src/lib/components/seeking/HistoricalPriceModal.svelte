@@ -347,7 +347,7 @@
 		left: 0;
 		width: 100%;
 		height: 100%;
-		background-color: rgba(0, 0, 0, 0.85);
+		background-color: var(--color-backdrop);
 		z-index: 1100;
 		display: flex;
 		align-items: center;
@@ -358,7 +358,7 @@
 	}
 
 	.modal-content {
-		background: var(--color-bg-primary);
+		background: var(--color-bg-elevated);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-md);
 		width: 100%;
@@ -417,9 +417,9 @@
 	}
 
 	:global([data-theme='dark']) .hist-status-pill.calibrated {
-		background: rgba(16, 185, 129, 0.14);
-		border-color: rgba(16, 185, 129, 0.38);
-		color: #6ee7b7;
+		background: var(--color-success-bg);
+		border-color: var(--color-success-border);
+		color: var(--color-success);
 	}
 
 	.close-modal-btn {
@@ -599,6 +599,8 @@
 		display: flex;
 		justify-content: space-between;
 		margin-top: 0.25rem;
+		font-family: var(--font-mono);
+		font-variant-numeric: tabular-nums;
 		font-size: 0.72rem;
 		color: var(--color-text-muted);
 	}
@@ -649,6 +651,8 @@
 		gap: 0.75rem;
 		flex-wrap: wrap;
 		justify-content: flex-end;
+		font-family: var(--font-mono);
+		font-variant-numeric: tabular-nums;
 	}
 
 	.hist-vendor-stat.muted {
@@ -701,7 +705,7 @@
 
 	.modal-btn {
 		padding: 0.75rem 1.5rem;
-		border-radius: 8px;
+		border-radius: var(--radius-sm);
 		cursor: pointer;
 		font-weight: 600;
 		transition: all 0.2s;
@@ -709,13 +713,12 @@
 
 	.modal-btn.primary {
 		background-color: var(--color-primary);
-		color: white;
+		color: var(--color-text-on-primary);
 		border: none;
 	}
 
 	.modal-btn.primary:hover:not(:disabled) {
-		background-color: var(--color-primary-dark, #0056b3);
-		transform: translateY(-1px);
+		background-color: var(--color-primary-dark);
 	}
 
 	.modal-btn.secondary {

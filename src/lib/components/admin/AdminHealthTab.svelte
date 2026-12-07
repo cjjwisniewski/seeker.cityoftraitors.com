@@ -312,8 +312,8 @@
 	.status-badge.running,
 	.status-badge.healthy,
 	.status-badge.normal {
-		background: rgba(34, 197, 94, 0.12);
-		border: 1px solid rgba(34, 197, 94, 0.25);
+		background: var(--color-success-bg);
+		border: 1px solid var(--color-success-border);
 		color: var(--color-success);
 	}
 	.status-badge.running .dot,
@@ -323,8 +323,8 @@
 	}
 
 	.status-badge.idle {
-		background: rgba(59, 130, 246, 0.12);
-		border: 1px solid rgba(59, 130, 246, 0.25);
+		background: var(--color-primary-alpha);
+		border: 1px solid var(--color-primary-border);
 		color: var(--color-primary);
 	}
 	.status-badge.idle .dot {
@@ -335,8 +335,8 @@
 	.status-badge.degraded,
 	.status-badge.stale,
 	.status-badge.paused {
-		background: rgba(245, 158, 11, 0.12);
-		border: 1px solid rgba(245, 158, 11, 0.25);
+		background: var(--color-warning-bg);
+		border: 1px solid var(--color-warning-border);
 		color: var(--color-warning);
 	}
 	.status-badge.limited .dot,
@@ -349,8 +349,8 @@
 	.status-badge.stopped,
 	.status-badge.error,
 	.status-badge.offline {
-		background: rgba(239, 68, 68, 0.12);
-		border: 1px solid rgba(239, 68, 68, 0.25);
+		background: var(--color-error-bg);
+		border: 1px solid var(--color-error-border);
 		color: var(--color-error);
 	}
 	.status-badge.stopped .dot,
@@ -405,24 +405,28 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 0.3rem;
-		font-size: 0.75rem;
+		font-family: var(--font-mono);
+		font-variant-numeric: tabular-nums;
+		font-size: 0.74rem;
 		color: var(--color-text-secondary);
-		background: var(--color-bg-hover, rgba(0, 0, 0, 0.04));
+		background: var(--color-bg-hover);
 		border: 1px solid var(--color-border);
 		padding: 0.15rem 0.5rem;
-		border-radius: var(--radius-sm);
+		border-radius: var(--radius-xs);
 	}
 
 	.error-pill {
 		display: inline-flex;
 		align-items: center;
 		gap: 0.3rem;
-		font-size: 0.75rem;
+		font-family: var(--font-mono);
+		font-variant-numeric: tabular-nums;
+		font-size: 0.74rem;
 		color: var(--color-error);
-		background: rgba(239, 68, 68, 0.1);
-		border: 1px solid rgba(239, 68, 68, 0.25);
+		background: var(--color-error-bg);
+		border: 1px solid var(--color-error-border);
 		padding: 0.15rem 0.5rem;
-		border-radius: var(--radius-sm);
+		border-radius: var(--radius-xs);
 	}
 
 	.queue-actions-row {

@@ -211,7 +211,7 @@
 				<div class="setting-info">
 					<span class="setting-title">Preferred Finish</span>
 					<span class="setting-desc"
-						>Select your preferred card finish (foil vs nonfoil) to default to on card searches.</span
+						>Select your preferred card finish to default to on card searches.</span
 					>
 				</div>
 			</div>
@@ -274,7 +274,7 @@
 		padding: 0.6rem 0.9rem;
 		margin-top: 0;
 		margin-bottom: 0.5rem;
-		border: 1px solid rgba(239, 68, 68, 0.3);
+		border: 1px solid var(--color-error-border);
 		border-radius: var(--radius-md);
 		font-size: 0.85rem;
 	}

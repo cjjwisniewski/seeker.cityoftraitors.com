@@ -348,7 +348,7 @@
 		position: fixed;
 		z-index: 2000;
 		inset: 0;
-		background: rgba(0, 0, 0, 0.65);
+		background: var(--color-backdrop);
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -372,26 +372,19 @@
 	}
 
 	.modal-icon-badge {
-		width: 52px;
-		height: 52px;
-		border-radius: 50%;
-		display: flex;
+		font-size: 1.5rem;
+		margin-bottom: 0.75rem;
+		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		font-size: 1.5rem;
-		margin-bottom: 1.25rem;
 	}
 
 	.modal-icon-badge.danger {
-		background: var(--color-error-bg);
 		color: var(--color-error);
-		border: 1px solid var(--color-error-border);
 	}
 
 	.modal-icon-badge.tier {
-		background: var(--color-etherium-bg);
 		color: var(--color-etherium);
-		border: 1px solid var(--color-etherium-border);
 	}
 
 	.modal-icon-badge.danger.small {
@@ -547,21 +540,21 @@
 	}
 
 	.tier-choice-btn.tier-btn-legacy.selected {
-		border-color: var(--color-etherium);
-		background: var(--color-etherium-bg);
-	}
-
-	.tier-choice-btn.tier-btn-legacy i {
-		color: var(--color-etherium);
-	}
-
-	.tier-choice-btn.tier-btn-premium.selected {
 		border-color: var(--color-primary);
 		background: var(--color-primary-alpha);
 	}
 
-	.tier-choice-btn.tier-btn-premium i {
+	.tier-choice-btn.tier-btn-legacy i {
 		color: var(--color-primary);
+	}
+
+	.tier-choice-btn.tier-btn-premium.selected {
+		border-color: var(--color-etherium);
+		background: var(--color-etherium-bg);
+	}
+
+	.tier-choice-btn.tier-btn-premium i {
+		color: var(--color-etherium);
 	}
 
 	.tier-choice-btn.tier-btn-basic.selected {

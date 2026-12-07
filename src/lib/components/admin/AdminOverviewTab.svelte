@@ -11,9 +11,7 @@
 
 <section class="admin-section">
 	<div class="section-title-row">
-		<div class="section-title-icon">
-			<i class="fa-solid fa-chart-pie"></i>
-		</div>
+		<i class="fa-solid fa-chart-pie section-title-icon" aria-hidden="true"></i>
 		<h2>Overview Statistics</h2>
 	</div>
 
@@ -27,9 +25,7 @@
 			<div class="stat-card">
 				<div class="stat-card-header">
 					<span class="stat-title">Total Users</span>
-					<div class="stat-icon-badge users">
-						<i class="fa-solid fa-users"></i>
-					</div>
+					<i class="fa-solid fa-users stat-icon" aria-hidden="true"></i>
 				</div>
 				<div class="stat-value">{totalUsers}</div>
 				<div class="stat-sub">Registered accounts</div>
@@ -38,20 +34,16 @@
 			<div class="stat-card">
 				<div class="stat-card-header">
 					<span class="stat-title">Tracked Cards</span>
-					<div class="stat-icon-badge items">
-						<i class="fa-solid fa-layer-group"></i>
-					</div>
+					<i class="fa-solid fa-layer-group stat-icon" aria-hidden="true"></i>
 				</div>
 				<div class="stat-value">{totalItems}</div>
-				<div class="stat-sub">Across all wishlists</div>
+				<div class="stat-sub">Across all seeking lists</div>
 			</div>
 
 			<div class="stat-card">
 				<div class="stat-card-header">
 					<span class="stat-title">Queued Checks</span>
-					<div class="stat-icon-badge ct">
-						<i class="fa-solid fa-list-check"></i>
-					</div>
+					<i class="fa-solid fa-list-check stat-icon" aria-hidden="true"></i>
 				</div>
 				<div class="stat-value">{totalQueuedMessages}</div>
 				<div class="stat-sub">Active across {systemStatus?.queues?.length || 0} queues</div>
@@ -60,13 +52,12 @@
 			<div class="stat-card">
 				<div class="stat-card-header">
 					<span class="stat-title">Poison Queue</span>
-					<div class="stat-icon-badge {totalPoisonMessages > 0 ? 'poison' : 'health'}">
-						<i
-							class="fa-solid {totalPoisonMessages > 0
-								? 'fa-skull-crossbones'
-								: 'fa-shield-halved'}"
-						></i>
-					</div>
+					<i
+						class="fa-solid {totalPoisonMessages > 0
+							? 'fa-skull-crossbones stat-icon poison'
+							: 'fa-shield-halved stat-icon health'}"
+						aria-hidden="true"
+					></i>
 				</div>
 				<div class="stat-value">{totalPoisonMessages}</div>
 				<div class="stat-sub">
@@ -85,9 +76,7 @@
 					<div class="mk-stat-card">
 						<div class="mk-stat-top">
 							<div class="mk-stat-identity">
-								<div class="stat-icon-badge {mk.badgeClass}">
-									<i class={mk.iconClass}></i>
-								</div>
+								<i class="{mk.iconClass} mk-icon {mk.badgeClass}" aria-hidden="true"></i>
 								<span class="mk-stat-name">{mk.label}</span>
 							</div>
 							<span class="mk-stat-time">{formatDuration(mk.estSeconds)}</span>
@@ -143,14 +132,6 @@
 		display: flex;
 		flex-direction: column;
 		gap: 0.45rem;
-		transition:
-			transform var(--transition-fast),
-			border-color var(--transition-fast);
-	}
-
-	.mk-stat-card:hover {
-		transform: translateY(-1px);
-		border-color: var(--color-border-hover);
 	}
 
 	.mk-stat-top {
@@ -163,8 +144,18 @@
 	.mk-stat-identity {
 		display: flex;
 		align-items: center;
-		gap: 0.6rem;
+		gap: 0.55rem;
 		min-width: 0;
+	}
+
+	.mk-icon {
+		font-size: 0.9rem;
+		color: var(--color-primary);
+		flex-shrink: 0;
+	}
+
+	.mk-icon.cardmarket {
+		color: var(--color-etherium);
 	}
 
 	.mk-stat-name {
@@ -177,7 +168,9 @@
 	}
 
 	.mk-stat-time {
-		font-size: 1rem;
+		font-family: var(--font-mono);
+		font-variant-numeric: tabular-nums;
+		font-size: 0.95rem;
 		font-weight: 700;
 		color: var(--color-text-primary);
 		white-space: nowrap;
@@ -187,7 +180,9 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		font-size: 0.75rem;
+		font-family: var(--font-mono);
+		font-variant-numeric: tabular-nums;
+		font-size: 0.74rem;
 		color: var(--color-text-muted);
 		font-weight: 500;
 	}
@@ -200,14 +195,6 @@
 		display: flex;
 		flex-direction: column;
 		gap: 0.4rem;
-		transition:
-			transform var(--transition-fast),
-			border-color var(--transition-fast);
-	}
-
-	.stat-card:hover {
-		transform: translateY(-2px);
-		border-color: var(--color-border-hover);
 	}
 
 	.stat-card-header {
@@ -217,63 +204,30 @@
 	}
 
 	.stat-title {
-		font-size: 0.8rem;
+		font-family: var(--font-mono);
+		font-size: 0.74rem;
 		text-transform: uppercase;
 		color: var(--color-text-secondary);
-		font-weight: 700;
-		letter-spacing: 0.04em;
+		font-weight: 600;
+		letter-spacing: 0.05em;
 	}
 
-	.stat-icon-badge {
-		width: 28px;
-		height: 28px;
-		border-radius: 7px;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		font-size: 0.85rem;
+	.stat-icon {
+		font-size: 0.9rem;
+		color: var(--color-text-muted);
 	}
 
-	.stat-icon-badge.users {
-		background: var(--color-primary-alpha);
-		color: var(--color-primary);
-	}
-
-	.stat-icon-badge.items,
-	.stat-icon-badge.health {
-		background: var(--color-success-bg);
+	.stat-icon.health {
 		color: var(--color-success);
 	}
 
-	.stat-icon-badge.poison {
-		background: var(--color-error-bg);
+	.stat-icon.poison {
 		color: var(--color-error);
 	}
 
-	.stat-icon-badge.ct,
-	.stat-icon-badge.tcg,
-	.stat-icon-badge.manapool,
-	.stat-icon-badge.cardkingdom,
-	.stat-icon-badge.ebay,
-	.stat-icon-badge.himarket,
-	.stat-icon-badge.hareruya,
-	.stat-icon-badge.ruten {
-		background: var(--color-bg-elevated);
-		border: 1px solid var(--color-border);
-		color: var(--color-primary);
-	}
-
-	.stat-icon-badge.ebay {
-		font-size: 1.05rem;
-	}
-
-	.stat-icon-badge.cardmarket {
-		background: var(--color-etherium-bg);
-		border: 1px solid var(--color-etherium-border);
-		color: var(--color-etherium);
-	}
-
 	.stat-value {
+		font-family: var(--font-mono);
+		font-variant-numeric: tabular-nums;
 		font-size: 1.75rem;
 		font-weight: 700;
 		color: var(--color-text-primary);

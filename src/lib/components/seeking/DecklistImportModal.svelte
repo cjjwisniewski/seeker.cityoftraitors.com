@@ -912,7 +912,7 @@
 										class="import-select"
 										disabled={isResolvingImport}
 									>
-										<option value="nonfoil">Non-Foil</option>
+										<option value="nonfoil">Nonfoil</option>
 										<option value="foil">Foil</option>
 										<option value="etched">Etched</option>
 									</select>
@@ -1080,7 +1080,7 @@
 												title="Click to toggle Finish"
 											>
 												{item.finish === 'etched'
-													? '✦ Etched'
+													? '◈ Etched'
 													: item.finish === 'foil'
 														? '✦ Foil'
 														: 'Nonfoil'}
@@ -1184,7 +1184,7 @@
 		left: 0;
 		width: 100%;
 		height: 100%;
-		background-color: rgba(0, 0, 0, 0.85);
+		background-color: var(--color-backdrop);
 		z-index: 1100;
 		display: flex;
 		align-items: center;
@@ -1195,7 +1195,7 @@
 	}
 
 	.modal-content {
-		background: var(--color-bg-primary);
+		background: var(--color-bg-elevated);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-md);
 		max-width: 620px;
@@ -1264,9 +1264,9 @@
 		align-items: flex-start;
 		gap: 0.6rem;
 		padding: 0.75rem 0.9rem;
-		border-radius: 8px;
-		background: rgba(239, 68, 68, 0.12);
-		border: 1px solid rgba(239, 68, 68, 0.35);
+		border-radius: var(--radius-md);
+		background: var(--color-error-bg);
+		border: 1px solid var(--color-error-border);
 		color: var(--color-error);
 		font-size: 0.85rem;
 		line-height: 1.4;
@@ -1644,7 +1644,7 @@
 
 	.modal-btn {
 		padding: 0.75rem 1.5rem;
-		border-radius: 8px;
+		border-radius: var(--radius-sm);
 		cursor: pointer;
 		font-weight: 600;
 		transition: all 0.2s;
@@ -1652,13 +1652,12 @@
 
 	.modal-btn.primary {
 		background-color: var(--color-primary);
-		color: white;
+		color: var(--color-text-on-primary);
 		border: none;
 	}
 
 	.modal-btn.primary:hover:not(:disabled) {
-		background-color: var(--color-primary-dark, #0056b3);
-		transform: translateY(-1px);
+		background-color: var(--color-primary-dark);
 	}
 
 	.modal-btn.secondary {
@@ -1750,16 +1749,16 @@
 		align-items: flex-start;
 		gap: 0.65rem;
 		padding: 0.75rem 0.85rem;
-		border-radius: 8px;
-		background: rgba(88, 101, 242, 0.12);
-		border: 1px solid rgba(88, 101, 242, 0.35);
+		border-radius: var(--radius-md);
+		background: var(--color-primary-alpha);
+		border: 1px solid var(--color-primary-border);
 		font-size: 0.84rem;
 		color: var(--color-text-secondary);
 		margin-bottom: 0.85rem;
 	}
 
 	.demo-moxfield-notice i {
-		color: #8ea1ff;
+		color: var(--color-primary);
 		margin-top: 0.15rem;
 	}
 
@@ -1792,7 +1791,7 @@
 
 	.demo-sample-deck-btn:hover:not(:disabled) {
 		border-color: var(--color-primary);
-		background: rgba(59, 130, 246, 0.08);
+		background: var(--color-primary-alpha);
 	}
 
 	.sample-deck-info strong {

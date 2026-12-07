@@ -793,10 +793,10 @@
 		<!-- Workspace Toolbar -->
 		<div class="workspace-toolbar">
 			<div class="toolbar-left">
-				<div class="admin-badge">
-					<i class="fa-solid fa-shield-halved"></i>
+				<h1 class="admin-badge">
+					<i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
 					<span>Admin Console</span>
-				</div>
+				</h1>
 				{#if user}
 					<span class="user-pill" title="Logged in as {user.username}">
 						<i class="fa-solid fa-user-gear"></i>
@@ -1044,10 +1044,6 @@
 	}
 
 	.unauthorized-icon-badge {
-		width: 60px;
-		height: 60px;
-		border-radius: var(--radius-md);
-		background: rgba(239, 68, 68, 0.12);
 		color: var(--color-error);
 		display: flex;
 		align-items: center;
@@ -1122,6 +1118,7 @@
 	}
 
 	.admin-badge {
+		margin: 0;
 		display: inline-flex;
 		align-items: center;
 		gap: 0.5rem;
@@ -1129,7 +1126,7 @@
 		height: 36px;
 		border-radius: var(--radius-sm);
 		background: var(--color-primary-alpha);
-		border: 1px solid var(--color-primary-alpha);
+		border: 1px solid var(--color-primary-border);
 		color: var(--color-primary);
 		font-size: 0.875rem;
 		font-weight: 700;
@@ -1158,8 +1155,8 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 0.5rem;
-		background: rgba(34, 197, 94, 0.1);
-		border: 1px solid rgba(34, 197, 94, 0.25);
+		background: var(--color-success-bg);
+		border: 1px solid var(--color-success-border);
 		color: var(--color-success);
 		padding: 0 0.85rem;
 		height: 36px;
@@ -1177,8 +1174,8 @@
 
 	.status-indicator-pill.degraded {
 		color: var(--color-warning);
-		border-color: rgba(245, 158, 11, 0.35);
-		background: rgba(245, 158, 11, 0.1);
+		border-color: var(--color-warning-border);
+		background: var(--color-warning-bg);
 	}
 
 	.pulse-dot.degraded {
@@ -1261,12 +1258,14 @@
 	}
 
 	.tab-badge.alert {
-		background: rgba(239, 68, 68, 0.18);
+		background: var(--color-error-bg);
+		border-color: var(--color-error-border);
 		color: var(--color-error);
 	}
 
 	.tab-badge.warn {
-		background: rgba(245, 158, 11, 0.2);
+		background: var(--color-warning-bg);
+		border-color: var(--color-warning-border);
 		color: var(--color-warning);
 	}
 
@@ -1292,6 +1291,8 @@
 	}
 
 	.card-counter strong {
+		font-family: var(--font-mono);
+		font-variant-numeric: tabular-nums;
 		color: var(--color-text-primary);
 		font-weight: 700;
 	}

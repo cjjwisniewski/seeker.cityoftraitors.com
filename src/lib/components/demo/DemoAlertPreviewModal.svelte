@@ -144,7 +144,7 @@
 				{
 					enabled: settings.marketplaceCardtraderEnabled,
 					stock: card.cardtrader_stock,
-					vendorName: 'Cardtrader',
+					vendorName: 'CardTrader',
 					price: card.cardtrader_low_price,
 					nativeText: null,
 					cond: card.cardtrader_condition,

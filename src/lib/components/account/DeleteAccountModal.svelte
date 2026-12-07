@@ -44,7 +44,7 @@
 		position: fixed;
 		z-index: 2000;
 		inset: 0;
-		background: rgba(0, 0, 0, 0.65);
+		background: var(--color-backdrop);
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -68,20 +68,15 @@
 	}
 
 	.modal-icon-badge {
-		width: 48px;
-		height: 48px;
-		border-radius: var(--radius-md);
-		display: flex;
+		font-size: 1.5rem;
+		margin-bottom: 0.75rem;
+		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		font-size: 1.35rem;
-		margin-bottom: 1.15rem;
 	}
 
 	.modal-icon-badge.danger {
-		background: var(--color-error-bg);
 		color: var(--color-error);
-		border: 1px solid var(--color-error-border);
 	}
 
 	.modal h3 {

@@ -60,8 +60,6 @@ Always reference CSS custom properties from [`src/lib/styles/theme.css`](file://
 | `--nav-height` | `58px` | `58px` | Sticky navbar height |
 | `--radius-xs` / `sm` / `md` | `4px` / `6px` / `8px` | `4px` / `6px` / `8px` | Shared machined corner scale |
 
-*(Legacy `--glass-bg` and `--glass-border` remain aliased to solid `--color-bg-elevated` and `--color-border` with `--backdrop-blur: 0px` for backward compatibility.)*
-
 ---
 
 ## 4. Layout, Surfaces & Radii

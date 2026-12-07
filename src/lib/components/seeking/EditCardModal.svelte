@@ -423,7 +423,7 @@
 									disabled={isSavingSettings}
 									on:click={() => (editFinishInput = 'etched')}
 								>
-									✦ Etched
+									◈ Etched
 								</button>
 							{/if}
 						</div>
@@ -555,7 +555,7 @@
 		left: 0;
 		width: 100%;
 		height: 100%;
-		background-color: rgba(0, 0, 0, 0.85);
+		background-color: var(--color-backdrop);
 		z-index: 1100;
 		display: flex;
 		align-items: center;
@@ -566,7 +566,7 @@
 	}
 
 	.modal-content {
-		background: var(--color-bg-primary);
+		background: var(--color-bg-elevated);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-md);
 		width: 100%;
@@ -773,9 +773,9 @@
 		align-items: flex-start;
 		gap: 0.6rem;
 		padding: 0.75rem 0.9rem;
-		border-radius: 8px;
-		background: rgba(239, 68, 68, 0.12);
-		border: 1px solid rgba(239, 68, 68, 0.35);
+		border-radius: var(--radius-md);
+		background: var(--color-error-bg);
+		border: 1px solid var(--color-error-border);
 		color: var(--color-error);
 		font-size: 0.85rem;
 		line-height: 1.4;
@@ -839,7 +839,7 @@
 	.manual-check-btn:hover:not(:disabled) {
 		background: var(--color-primary);
 		border-color: var(--color-primary);
-		color: #fff;
+		color: var(--color-text-on-primary);
 	}
 
 	.manual-check-btn:disabled {
@@ -858,7 +858,7 @@
 
 	.modal-btn {
 		padding: 0.75rem 1.5rem;
-		border-radius: 8px;
+		border-radius: var(--radius-sm);
 		cursor: pointer;
 		font-weight: 600;
 		transition: all 0.2s;
@@ -866,13 +866,12 @@
 
 	.modal-btn.primary {
 		background-color: var(--color-primary);
-		color: white;
+		color: var(--color-text-on-primary);
 		border: none;
 	}
 
 	.modal-btn.primary:hover:not(:disabled) {
-		background-color: var(--color-primary-dark, #0056b3);
-		transform: translateY(-1px);
+		background-color: var(--color-primary-dark);
 	}
 
 	.modal-btn.secondary {

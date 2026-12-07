@@ -343,25 +343,22 @@
 
 	.bulk-btn {
 		background: var(--color-primary);
-		color: white;
+		color: var(--color-text-on-primary);
 		border: none;
 		padding: 0.4rem 0.85rem;
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		font-size: 0.85rem;
 		font-weight: 500;
 		cursor: pointer;
 		display: inline-flex;
 		align-items: center;
 		gap: 0.4rem;
-		transition:
-			opacity var(--transition-fast),
-			transform var(--transition-fast);
+		transition: background-color var(--transition-fast);
 		white-space: nowrap;
 	}
 
 	.bulk-btn:hover {
-		opacity: 0.9;
-		transform: translateY(-1px);
+		background: var(--color-primary-dark);
 	}
 
 	.bulk-btn.danger,
@@ -387,7 +384,7 @@
 		left: 0;
 		width: 100%;
 		height: 100%;
-		background-color: rgba(0, 0, 0, 0.85);
+		background-color: var(--color-backdrop);
 		z-index: 1100;
 		display: flex;
 		align-items: center;
@@ -398,7 +395,7 @@
 	}
 
 	.modal-content {
-		background: var(--color-bg-primary);
+		background: var(--color-bg-elevated);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-md);
 		width: 100%;
@@ -528,13 +525,12 @@
 
 	.modal-btn.primary {
 		background-color: var(--color-primary);
-		color: white;
+		color: var(--color-text-on-primary);
 		border: none;
 	}
 
 	.modal-btn.primary:hover:not(:disabled) {
-		background-color: var(--color-primary-dark, #0056b3);
-		transform: translateY(-1px);
+		background-color: var(--color-primary-dark);
 	}
 
 	.modal-btn.secondary {

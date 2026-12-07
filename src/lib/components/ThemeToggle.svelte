@@ -41,15 +41,16 @@
 	.theme-option {
 		flex: 1; /* Distribute space equally */
 		padding: 0.35rem 0.5rem;
-		border: none;
+		border: 1px solid transparent;
 		background: none;
 		cursor: pointer;
-		border-radius: 4px;
-		color: var(--color-text-secondary, #555);
+		border-radius: var(--radius-xs);
+		color: var(--color-text-muted);
 		font-size: 0.8rem; /* Slightly smaller icon */
 		text-align: center;
 		transition:
 			background-color 0.2s ease,
+			border-color 0.2s ease,
 			color 0.2s ease;
 		display: flex;
 		justify-content: center;
@@ -62,13 +63,14 @@
 	}
 
 	.theme-option:hover:not(.active) {
-		background-color: var(--color-bg-hover, #e0e0e0);
-		color: var(--color-text-primary, #111);
+		background-color: var(--color-bg-hover);
+		color: var(--color-text-primary);
 	}
 
 	.theme-option.active {
-		background-color: var(--color-primary, #007bff);
-		color: var(--color-text-on-primary);
+		background-color: var(--color-bg-elevated);
+		color: var(--color-text-primary);
+		border-color: var(--color-border-hover);
 		box-shadow: var(--shadow-sm);
 	}
 </style>

@@ -107,6 +107,8 @@
 	{/if}
 </svelte:head>
 
+<a href="#main-content" class="skip-link">Skip to main content</a>
+
 <div class="layout" class:has-chrome={showChrome}>
 	{#if showChrome}
 		<Banner {...bannerData} />
@@ -258,7 +260,7 @@
 		<DemoBanner />
 	{/if}
 
-	<main class={!showChrome ? 'no-padding-top' : ''}>
+	<main id="main-content" tabindex="-1" class={!showChrome ? 'no-padding-top' : ''}>
 		{#if !$auth.isLoading}
 			<slot />
 		{:else}

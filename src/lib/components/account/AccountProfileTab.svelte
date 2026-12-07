@@ -211,12 +211,12 @@
 	}
 
 	.danger-zone {
-		border: 1px solid rgba(239, 68, 68, 0.35);
-		background: rgba(239, 68, 68, 0.03);
+		border: 1px solid var(--color-error-border);
+		background: var(--color-error-bg);
 	}
 
 	.danger-zone .section-title-row {
-		border-bottom-color: rgba(239, 68, 68, 0.2);
+		border-bottom-color: var(--color-error-border);
 	}
 
 	.danger-zone h2 {

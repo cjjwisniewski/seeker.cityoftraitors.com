@@ -527,15 +527,11 @@
 	}
 
 	.error-icon-box {
-		width: 56px;
-		height: 56px;
-		border-radius: var(--radius-md);
-		background: rgba(239, 68, 68, 0.12);
 		color: var(--color-error);
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		font-size: 1.5rem;
+		font-size: 1.75rem;
 	}
 
 	.primary-btn {
@@ -587,8 +583,8 @@
 		display: flex;
 		align-items: flex-start;
 		gap: 1rem;
-		background: rgba(239, 68, 68, 0.12);
-		border: 1px solid rgba(239, 68, 68, 0.35);
+		background: var(--color-error-bg);
+		border: 1px solid var(--color-error-border);
 		border-radius: var(--radius-md);
 		padding: 1.25rem 1.5rem;
 		margin-bottom: 2rem;
@@ -596,16 +592,13 @@
 	}
 
 	.suspended-icon {
-		width: 40px;
-		height: 40px;
-		border-radius: var(--radius-sm);
-		background: rgba(239, 68, 68, 0.2);
 		color: var(--color-error);
 		display: flex;
 		align-items: center;
 		justify-content: center;
 		font-size: 1.25rem;
 		flex-shrink: 0;
+		margin-top: 0.1rem;
 	}
 
 	.suspended-text h3 {
