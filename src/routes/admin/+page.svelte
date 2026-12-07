@@ -1679,6 +1679,7 @@
 					{:else}
 						<div class="user-accordion-list">
 							{#each filteredUserTables as table}
+								{@const storeSummary = getEnabledStoresSummary(table)}
 								<div class="user-card {expandedTable === table.userId ? 'is-expanded' : ''}">
 									<div class="user-card-header">
 										<div class="user-main-info">
@@ -1774,7 +1775,6 @@
 															{table.userId}
 														</span>
 														<div class="user-marketplaces-row">
-															{@const storeSummary = getEnabledStoresSummary(table)}
 															<span
 																class="mk-icon-badge"
 																title="Enabled stores ({storeSummary.count}/{storeSummary.total}): {storeSummary.names.join(
