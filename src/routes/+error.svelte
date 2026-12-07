@@ -23,7 +23,6 @@
 		{/if}
 		<div class="actions">
 			<a href="/" class="btn-primary">Return to Search</a>
-			<a href="/demo" class="btn-secondary">Open Demo</a>
 		</div>
 	</div>
 </section>
@@ -86,8 +85,7 @@
 		gap: 0.75rem;
 	}
 
-	.btn-primary,
-	.btn-secondary {
+	.btn-primary {
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
@@ -96,30 +94,16 @@
 		font-size: 0.88rem;
 		font-weight: 600;
 		text-decoration: none;
+		background: var(--color-primary);
+		color: var(--color-text-on-primary);
+		border: 1px solid var(--color-primary);
 		transition:
 			background-color var(--transition-fast),
 			border-color var(--transition-fast);
 	}
 
-	.btn-primary {
-		background: var(--color-primary);
-		color: var(--color-text-on-primary);
-		border: 1px solid var(--color-primary);
-	}
-
 	.btn-primary:hover {
 		background: var(--color-primary-dark);
 		border-color: var(--color-primary-dark);
-	}
-
-	.btn-secondary {
-		background: var(--color-bg-secondary);
-		color: var(--color-text-primary);
-		border: 1px solid var(--color-border);
-	}
-
-	.btn-secondary:hover {
-		background: var(--color-bg-hover);
-		border-color: var(--color-border-hover);
 	}
 </style>
