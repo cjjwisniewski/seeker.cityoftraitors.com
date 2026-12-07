@@ -29,6 +29,12 @@
 
 	let showDropdown = false;
 	$: showChrome = $page.url.pathname !== '/login';
+	const NOINDEX_PREFIXES = ['/login', '/account', '/admin', '/callback', '/seeking'];
+	$: isNoindexRoute = NOINDEX_PREFIXES.some(
+		(prefix) => $page.url.pathname === prefix || $page.url.pathname.startsWith(`${prefix}/`)
+	);
+	$: canonicalPath = $page.url.pathname === '/' ? '/' : $page.url.pathname.replace(/\/+$/, '');
+	$: canonicalUrl = `https://seeker.cityoftraitors.com${canonicalPath}`;
 
 	// Logout function now calls the auth store's logout method
 	const logout = () => {
@@ -90,6 +96,16 @@
 		}
 	}}
 />
+
+<svelte:head>
+	{#if $page.error}
+		<meta name="robots" content="noindex" />
+	{:else if isNoindexRoute}
+		<meta name="robots" content="noindex, nofollow" />
+	{:else}
+		<link rel="canonical" href={canonicalUrl} />
+	{/if}
+</svelte:head>
 
 <div class="layout" class:has-chrome={showChrome}>
 	{#if showChrome}
