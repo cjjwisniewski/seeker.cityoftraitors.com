@@ -1212,12 +1212,27 @@
 	}
 
 	@media (max-width: 640px) {
+		.admin-container {
+			margin: 1rem auto;
+			padding: 0 0.75rem;
+		}
+
 		.admin-tabs {
-			gap: 0.15rem 0.25rem;
+			flex-wrap: nowrap;
+			overflow-x: auto;
+			-webkit-overflow-scrolling: touch;
+			scrollbar-width: none;
+			gap: 0.15rem;
+			margin-bottom: 1rem;
+		}
+
+		.admin-tabs::-webkit-scrollbar {
+			display: none;
 		}
 
 		.admin-tab {
-			padding: 0.55rem 0.65rem;
+			flex-shrink: 0;
+			padding: 0.55rem 0.7rem;
 			font-size: 0.82rem;
 		}
 	}
@@ -1348,13 +1363,33 @@
 		.workspace-toolbar {
 			flex-direction: column;
 			align-items: stretch;
-			gap: 0.85rem;
+			gap: 0.55rem;
+			padding: 0.65rem 0.75rem;
+			margin-bottom: 1rem;
 		}
 
 		.toolbar-left,
 		.toolbar-right {
 			justify-content: space-between;
 			width: 100%;
+			gap: 0.45rem;
+		}
+
+		.admin-badge,
+		.user-pill,
+		.status-indicator-pill,
+		.card-counter {
+			height: 32px;
+			padding: 0 0.65rem;
+			font-size: 0.78rem;
+			white-space: nowrap;
+		}
+
+		.toolbar-icon-btn {
+			width: 32px;
+			height: 32px;
+			flex-shrink: 0;
+			margin-left: auto;
 		}
 	}
 </style>

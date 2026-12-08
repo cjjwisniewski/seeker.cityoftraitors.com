@@ -213,14 +213,17 @@
 	@media (max-width: 768px) {
 		td[data-label='Actions'] {
 			position: absolute;
-			top: 0.65rem;
-			right: 0.6rem;
+			top: 0.6rem;
+			right: 0.55rem;
 			border-top: none;
-			padding: 0;
+			padding: 0 !important;
 			margin: 0;
 			background: none;
-			width: auto;
-			max-width: none;
+			width: auto !important;
+			min-width: 0 !important;
+			max-width: none !important;
+			text-align: right !important;
+			z-index: 2;
 		}
 	}
 </style>

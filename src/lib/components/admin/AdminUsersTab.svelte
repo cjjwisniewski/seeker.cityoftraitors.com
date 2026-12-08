@@ -578,7 +578,10 @@
 		position: relative;
 		display: flex;
 		align-items: center;
+		width: 100%;
+		min-width: 0;
 		max-width: 480px;
+		box-sizing: border-box;
 	}
 
 	.search-input-wrapper :global(.search-icon) {
@@ -591,6 +594,8 @@
 
 	.user-search-input {
 		width: 100%;
+		min-width: 0;
+		box-sizing: border-box;
 		padding: 0.65rem 2.25rem 0.65rem 2.4rem;
 		background: var(--color-bg-secondary);
 		border: 1px solid var(--color-border);
@@ -641,8 +646,8 @@
 	}
 
 	.toolbar-top-row .search-input-wrapper {
-		flex: 1;
-		min-width: 260px;
+		flex: 1 1 200px;
+		min-width: 0;
 		max-width: 450px;
 	}
 
@@ -1510,6 +1515,23 @@
 	}
 
 	@media (max-width: 768px) {
+		.user-toolbar-card {
+			padding: 0.75rem;
+			box-sizing: border-box;
+		}
+
+		.toolbar-top-row {
+			flex-direction: column;
+			align-items: stretch;
+			gap: 0.75rem;
+		}
+
+		.toolbar-top-row .search-input-wrapper {
+			flex: none;
+			width: 100%;
+			max-width: 100%;
+		}
+
 		.user-card-header {
 			flex-direction: column;
 			align-items: flex-start;

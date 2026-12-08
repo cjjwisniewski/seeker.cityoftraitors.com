@@ -914,7 +914,7 @@
 				var(--shadow-sm);
 		}
 
-		tr :global(td),
+		tr :global(td:not(.col-actions)),
 		td.col-set,
 		td.col-lang,
 		td.col-finish,
