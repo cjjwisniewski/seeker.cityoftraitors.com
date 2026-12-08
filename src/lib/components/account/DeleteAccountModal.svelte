@@ -133,19 +133,24 @@
 		align-items: center;
 		justify-content: center;
 		gap: 0.5rem;
-		background: var(--color-error);
-		color: var(--color-text-on-error);
-		border: 1px solid var(--color-error);
+		background: var(--color-error-bg);
+		color: var(--color-error);
+		border: 1px solid var(--color-error-border);
 		padding: 0.65rem 1.25rem;
 		border-radius: var(--radius-sm);
 		cursor: pointer;
-		transition: opacity var(--transition-fast);
+		transition:
+			background-color var(--transition-fast),
+			border-color var(--transition-fast),
+			color var(--transition-fast);
 		font-weight: 600;
 		font-size: 0.9rem;
 		flex: 1;
 	}
 
 	.confirm-btn:hover {
-		opacity: 0.9;
+		background: var(--color-error);
+		border-color: var(--color-error);
+		color: var(--color-text-on-error);
 	}
 </style>

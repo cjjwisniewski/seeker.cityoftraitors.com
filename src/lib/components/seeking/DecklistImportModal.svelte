@@ -1653,42 +1653,52 @@
 	.modal-footer {
 		display: flex;
 		justify-content: flex-end;
-		gap: 1rem;
-		margin-top: 2rem;
+		gap: 0.6rem;
+		margin-top: 1.15rem;
 		border-top: 1px solid var(--color-border);
-		padding-top: 1.5rem;
+		padding-top: 0.85rem;
 	}
 
 	.modal-btn {
-		padding: 0.75rem 1.5rem;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.4rem;
+		padding: 0.55rem 1rem;
 		border-radius: var(--radius-sm);
 		cursor: pointer;
+		font-size: 0.85rem;
 		font-weight: 600;
-		transition: all 0.2s;
+		transition:
+			background-color var(--transition-fast),
+			border-color var(--transition-fast),
+			color var(--transition-fast);
 	}
 
 	.modal-btn.primary {
-		background-color: var(--color-primary);
-		color: var(--color-text-on-primary);
-		border: none;
+		background: var(--color-primary-alpha);
+		color: var(--color-primary);
+		border: 1px solid var(--color-primary-border);
 	}
 
 	.modal-btn.primary:hover:not(:disabled) {
-		background-color: var(--color-primary-dark);
+		background: var(--color-primary);
+		border-color: var(--color-primary);
+		color: var(--color-text-on-primary);
 	}
 
 	.modal-btn.secondary {
-		background: none;
+		background: transparent;
 		border: 1px solid var(--color-border);
 		color: var(--color-text-primary);
 	}
 
-	.modal-btn.secondary:hover {
+	.modal-btn.secondary:hover:not(:disabled) {
 		background-color: var(--color-bg-hover);
 	}
 
 	.modal-btn:disabled {
-		opacity: 0.6;
+		opacity: 0.55;
 		cursor: not-allowed;
 	}
 

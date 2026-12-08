@@ -753,7 +753,7 @@
 	}
 
 	.finish-option {
-		border: none;
+		border: 1px solid transparent;
 		border-radius: var(--radius-xs);
 		background: transparent;
 		color: var(--color-text-secondary);
@@ -764,17 +764,20 @@
 		padding: 0 0.25rem;
 		transition:
 			background-color var(--transition-fast),
+			border-color var(--transition-fast),
 			color var(--transition-fast);
 	}
 
 	.finish-option.active {
-		background: var(--color-primary);
-		color: var(--color-text-on-primary);
+		background: var(--color-primary-alpha);
+		border-color: var(--color-primary-border);
+		color: var(--color-primary);
 	}
 
 	.finish-option.foil.active {
-		background: var(--color-etherium);
-		color: var(--color-text-on-etherium);
+		background: var(--color-etherium-bg);
+		border-color: var(--color-etherium-border);
+		color: var(--color-etherium);
 	}
 
 	.finish-option:disabled {
@@ -894,18 +897,20 @@
 		font-weight: 600;
 		transition:
 			background-color var(--transition-fast),
-			border-color var(--transition-fast);
+			border-color var(--transition-fast),
+			color var(--transition-fast);
 	}
 
 	.modal-btn.primary {
-		background-color: var(--color-primary);
-		color: var(--color-text-on-primary);
-		border: 1px solid var(--color-primary);
+		background: var(--color-primary-alpha);
+		color: var(--color-primary);
+		border: 1px solid var(--color-primary-border);
 	}
 
 	.modal-btn.primary:hover:not(:disabled) {
-		background-color: var(--color-primary-dark);
-		border-color: var(--color-primary-dark);
+		background: var(--color-primary);
+		border-color: var(--color-primary);
+		color: var(--color-text-on-primary);
 	}
 
 	.modal-btn.secondary {

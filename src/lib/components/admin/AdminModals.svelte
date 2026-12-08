@@ -437,19 +437,24 @@
 		align-items: center;
 		justify-content: center;
 		gap: 0.4rem;
-		background: var(--color-error);
-		color: var(--color-text-on-error);
-		border: 1px solid var(--color-error);
+		background: var(--color-error-bg);
+		color: var(--color-error);
+		border: 1px solid var(--color-error-border);
 		padding: 0.55rem 1rem;
 		border-radius: var(--radius-sm);
 		cursor: pointer;
-		transition: opacity var(--transition-fast);
+		transition:
+			background-color var(--transition-fast),
+			border-color var(--transition-fast),
+			color var(--transition-fast);
 		font-weight: 600;
 		font-size: 0.85rem;
 	}
 
 	.confirm-btn:hover:not(:disabled) {
-		opacity: 0.9;
+		background: var(--color-error);
+		border-color: var(--color-error);
+		color: var(--color-text-on-error);
 	}
 
 	.confirm-btn:disabled,
@@ -566,15 +571,15 @@
 	}
 
 	.save-tier-btn {
-		background: var(--color-primary);
-		border-color: var(--color-primary);
-		color: var(--color-text-on-primary);
+		background: var(--color-primary-alpha);
+		border-color: var(--color-primary-border);
+		color: var(--color-primary);
 	}
 
 	.save-tier-btn:hover:not(:disabled) {
-		background-color: var(--color-primary-dark);
-		border-color: var(--color-primary-dark);
-		opacity: 1;
+		background-color: var(--color-primary);
+		border-color: var(--color-primary);
+		color: var(--color-text-on-primary);
 	}
 
 	.notes-textarea {

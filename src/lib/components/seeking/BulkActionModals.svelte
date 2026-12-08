@@ -354,30 +354,42 @@
 	}
 
 	.bulk-btn {
-		background: var(--color-primary);
-		color: var(--color-text-on-primary);
-		border: none;
+		background: var(--color-primary-alpha);
+		color: var(--color-primary);
+		border: 1px solid var(--color-primary-border);
 		padding: 0.4rem 0.85rem;
 		border-radius: var(--radius-sm);
 		font-size: 0.85rem;
-		font-weight: 500;
+		font-weight: 600;
 		cursor: pointer;
 		display: inline-flex;
 		align-items: center;
 		gap: 0.4rem;
-		transition: background-color var(--transition-fast);
+		transition:
+			background-color var(--transition-fast),
+			border-color var(--transition-fast),
+			color var(--transition-fast);
 		white-space: nowrap;
 	}
 
-	.bulk-btn:hover {
-		background: var(--color-primary-dark);
+	.bulk-btn:hover:not(:disabled) {
+		background: var(--color-primary);
+		border-color: var(--color-primary);
+		color: var(--color-text-on-primary);
 	}
 
 	.bulk-btn.danger,
 	.modal-btn.danger {
+		background: var(--color-error-bg);
+		color: var(--color-error);
+		border: 1px solid var(--color-error-border);
+	}
+
+	.bulk-btn.danger:hover:not(:disabled),
+	.modal-btn.danger:hover:not(:disabled) {
 		background: var(--color-error);
+		border-color: var(--color-error);
 		color: var(--color-text-on-error);
-		border: 1px solid var(--color-error);
 	}
 
 	.bulk-btn.secondary {
@@ -565,18 +577,20 @@
 		font-weight: 600;
 		transition:
 			background-color var(--transition-fast),
-			border-color var(--transition-fast);
+			border-color var(--transition-fast),
+			color var(--transition-fast);
 	}
 
 	.modal-btn.primary {
-		background-color: var(--color-primary);
-		color: var(--color-text-on-primary);
-		border: 1px solid var(--color-primary);
+		background: var(--color-primary-alpha);
+		color: var(--color-primary);
+		border: 1px solid var(--color-primary-border);
 	}
 
 	.modal-btn.primary:hover:not(:disabled) {
-		background-color: var(--color-primary-dark);
-		border-color: var(--color-primary-dark);
+		background: var(--color-primary);
+		border-color: var(--color-primary);
+		color: var(--color-text-on-primary);
 	}
 
 	.modal-btn.secondary {
