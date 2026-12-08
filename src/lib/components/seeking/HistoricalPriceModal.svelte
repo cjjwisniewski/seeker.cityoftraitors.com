@@ -20,11 +20,18 @@
 		? ['cardtrader', 'tcgplayer', 'manapool', 'cardkingdom', 'cardmarket', 'himarket', 'hareruya']
 		: ['cardtrader', 'tcgplayer', 'manapool', 'cardkingdom', 'himarket', 'hareruya'];
 
+	function formatFinish(finish) {
+		const f = String(finish || '').toLowerCase();
+		if (f === 'foil') return 'Foil';
+		if (f === 'etched') return 'Etched';
+		return 'Nonfoil';
+	}
+
 	function buildSparklineData(history) {
 		if (!Array.isArray(history) || history.length < 2) return null;
 		const W = 440;
-		const H = 96;
-		const PAD_X = 8;
+		const H = 88;
+		const PAD_X = 6;
 		const PAD_Y = 10;
 		const allVals = [];
 		for (const pt of history) {
@@ -68,6 +75,7 @@
 			height: H,
 			minVal,
 			maxVal,
+			midY: Number((H / 2).toFixed(1)),
 			startDate: history[0].date,
 			endDate: history[history.length - 1].date,
 			nmPts,
@@ -78,6 +86,13 @@
 	}
 
 	$: sparkline = buildSparklineData(card?.historical_pricing?.history);
+	$: activeVendors = (() => {
+		const lows = card?.historical_pricing?.vendor_lows;
+		if (!lows) return [];
+		return vendorKeys
+			.map((key) => ({ key, data: lows[key] }))
+			.filter(({ data }) => data && data.low_cents > 0);
+	})();
 </script>
 
 {#if show && card}
@@ -87,7 +102,7 @@
 	<div class="overlay-backdrop" on:click={onClose}>
 		<!-- svelte-ignore a11y-no-noninteractive-element-interactions -->
 		<div
-			class="modal-content hist-modal-content"
+			class="modal-content"
 			use:focusTrap
 			role="dialog"
 			aria-modal="true"
@@ -95,155 +110,132 @@
 			on:click|stopPropagation
 		>
 			<div class="modal-header">
-				<div class="hist-modal-title-group">
-					<h2>
-						<Icon name="line-chart" />
-						Price History
-					</h2>
-					{#if hp}
-						<span class="hist-status-pill" class:calibrated={hp.is_calibrated}>
-							{hp.is_calibrated ? 'Active' : '48h Initial Sweep'}
-						</span>
+				<div class="header-title-group">
+					<h2>Price History</h2>
+					{#if hp && !hp.is_calibrated}
+						<span class="calibrating-pill">Calibrating</span>
 					{/if}
 				</div>
-				<button class="close-modal-btn" aria-label="Close modal" on:click={onClose}>
+				<button type="button" class="close-modal-btn" aria-label="Close modal" on:click={onClose}>
 					<Icon name="x" />
 				</button>
 			</div>
 
 			<div class="modal-body">
-				<div class="card-details-mini">
+				<div class="card-summary">
 					<img src={getWebpImageUri(card.image_uri)} alt={card.name} />
-					<div>
+					<div class="card-summary-meta">
 						<h3>{card.name}</h3>
-						<p>
+						<p class="printing-line">
 							{card.set_code.toUpperCase()} #{card.collector_number}
-							• {card.language.toUpperCase()}
-							• {card.finish.toLowerCase() === 'foil'
-								? '✦ Foil'
-								: card.finish.toLowerCase() === 'etched'
-									? '◈ Etched'
-									: 'Nonfoil'}
+							&middot; {card.language.toUpperCase()}
+							&middot; {formatFinish(card.finish)}
 						</p>
 						{#if hp?.first_observed_at}
-							<span class="hist-tracked-since">
-								Tracked since {formatExactTimestamp(hp.first_observed_at)} ({hp.observation_count ||
-									1} observation{hp.observation_count === 1 ? '' : 's'})
-							</span>
+							<p class="tracked-line">
+								Since {formatExactTimestamp(hp.first_observed_at)} &middot; {hp.observation_count ||
+									1}
+								{hp.observation_count === 1 ? 'check' : 'checks'}
+							</p>
 						{/if}
 					</div>
 				</div>
 
 				{#if !hp || (!hp.nm_low_cents && !hp.played_low_cents && !hp.last_seen_cents)}
-					<div class="hist-empty-box">
-						<Icon name="radar" size="1.5rem" />
-						<h4>No Verified In-Stock History Yet</h4>
-						<p>
-							This printing has not yet been observed in stock on a catalog-verified marketplace
-							(CardTrader, TCGplayer, Mana Pool, Card Kingdom, HiMarket, or Hareruya). As soon as a
-							copy appears during any user's scan, Seeker will permanently record its price and date
-							here.
+					<div class="empty-state">
+						<p class="empty-title">No price history yet</p>
+						<p class="empty-sub">
+							Floors are recorded automatically the next time this printing appears in stock.
 						</p>
 					</div>
 				{:else}
-					<div class="hist-tiers-grid">
-						<div class="hist-tier-card clean-tier">
-							<div class="hist-tier-header">
-								<span class="hist-tier-title">Clean Tier (NM / LP)</span>
-								<span class="hist-tier-sub">Near Mint &amp; Lightly Played</span>
-							</div>
+					<div class="tiers-grid">
+						<div class="tier-cell">
+							<span class="tier-label">NM / LP Floor</span>
 							{#if hp.nm_low_cents > 0}
-								<div class="hist-tier-main-price">
-									{formatPrice(hp.nm_low_cents)}
+								<div class="tier-price-row">
+									<span class="tier-price">{formatPrice(hp.nm_low_cents)}</span>
 									{#if hp.nm_low_condition}
-										<span class="condition-bubble cond-{hp.nm_low_condition.toLowerCase()}">
-											{hp.nm_low_condition}
-										</span>
+										<span class="cond-tag">{hp.nm_low_condition}</span>
 									{/if}
 								</div>
-								<div class="hist-tier-meta">
-									<span>
-										Floor on <strong>{formatVendorDisplayName(hp.nm_low_vendor)}</strong>
-									</span>
+								<div class="tier-detail">
+									{formatVendorDisplayName(hp.nm_low_vendor)}
 									{#if hp.nm_low_at}
-										<span>• {formatRelativeTime(hp.nm_low_at, nowTick) || 'Recently'}</span>
+										&middot; {formatRelativeTime(hp.nm_low_at, nowTick) || 'Recently'}
 									{/if}
 								</div>
 								{#if hp.nm_last_seen_cents > 0}
-									<div class="hist-tier-foot">
-										Last seen: <strong>{formatPrice(hp.nm_last_seen_cents)}</strong>
-										({hp.nm_last_seen_condition || 'NM'} on {formatVendorDisplayName(
+									<div class="tier-last">
+										Last {formatPrice(hp.nm_last_seen_cents)} ({formatVendorDisplayName(
 											hp.nm_last_seen_vendor
 										)}, {formatRelativeTime(hp.nm_last_seen_at, nowTick) || 'Recently'})
 									</div>
 								{/if}
 							{:else}
-								<div class="hist-tier-empty">No NM/LP copies recorded yet</div>
+								<div class="tier-none">No data</div>
 							{/if}
 						</div>
 
-						<div class="hist-tier-card played-tier">
-							<div class="hist-tier-header">
-								<span class="hist-tier-title">Played Tier (MP / HP)</span>
-								<span class="hist-tier-sub">Moderately &amp; Heavily Played</span>
-							</div>
+						<div class="tier-cell">
+							<span class="tier-label">Played Floor</span>
 							{#if hp.played_low_cents > 0}
-								<div class="hist-tier-main-price">
-									{formatPrice(hp.played_low_cents)}
+								<div class="tier-price-row">
+									<span class="tier-price">{formatPrice(hp.played_low_cents)}</span>
 									{#if hp.played_low_condition}
-										<span class="condition-bubble cond-{hp.played_low_condition.toLowerCase()}">
-											{hp.played_low_condition}
-										</span>
+										<span class="cond-tag">{hp.played_low_condition}</span>
 									{/if}
 								</div>
-								<div class="hist-tier-meta">
-									<span>
-										Floor on <strong>{formatVendorDisplayName(hp.played_low_vendor)}</strong>
-									</span>
+								<div class="tier-detail">
+									{formatVendorDisplayName(hp.played_low_vendor)}
 									{#if hp.played_low_at}
-										<span>• {formatRelativeTime(hp.played_low_at, nowTick) || 'Recently'}</span>
+										&middot; {formatRelativeTime(hp.played_low_at, nowTick) || 'Recently'}
 									{/if}
 								</div>
 								{#if hp.played_last_seen_cents > 0}
-									<div class="hist-tier-foot">
-										Last seen: <strong>{formatPrice(hp.played_last_seen_cents)}</strong>
-										({hp.played_last_seen_condition || 'MP'} on {formatVendorDisplayName(
+									<div class="tier-last">
+										Last {formatPrice(hp.played_last_seen_cents)} ({formatVendorDisplayName(
 											hp.played_last_seen_vendor
 										)}, {formatRelativeTime(hp.played_last_seen_at, nowTick) || 'Recently'})
 									</div>
 								{/if}
 							{:else}
-								<div class="hist-tier-empty">No MP/HP copies recorded yet</div>
+								<div class="tier-none">No data</div>
 							{/if}
 						</div>
 					</div>
 
 					{#if sparkline}
-						<div class="hist-sparkline-section">
-							<div class="hist-sparkline-header">
-								<span class="hist-sparkline-title">
-									<Icon name="wave" />
-									Observed Floor Trend
-								</span>
-								<div class="hist-sparkline-legend">
+						<div class="section-block">
+							<div class="section-header">
+								<span class="section-label">Trend</span>
+								<div class="sparkline-legend">
 									{#if sparkline.nmPts.length >= 2}
 										<span class="legend-item nm"><span class="legend-dot"></span>NM/LP</span>
 									{/if}
 									{#if sparkline.plPts.length >= 2}
 										<span class="legend-item pl"><span class="legend-dot"></span>Played</span>
 									{/if}
-									<span class="legend-range"
-										>{formatPrice(sparkline.minVal)} – {formatPrice(sparkline.maxVal)}</span
-									>
+									<span class="legend-range">
+										{formatPrice(sparkline.minVal)} &ndash; {formatPrice(sparkline.maxVal)}
+									</span>
 								</div>
 							</div>
 							<svg
-								class="hist-sparkline-svg"
+								class="sparkline-svg"
 								viewBox="0 0 {sparkline.width} {sparkline.height}"
-								preserveAspectRatio="none"
 								role="img"
 								aria-label="Historical floor price trend from {sparkline.startDate} to {sparkline.endDate}"
 							>
+								<line
+									x1="0"
+									y1={sparkline.midY}
+									x2={sparkline.width}
+									y2={sparkline.midY}
+									stroke="var(--color-border)"
+									stroke-dasharray="3 3"
+									stroke-width="1"
+								/>
 								{#if sparkline.plPath}
 									<path
 										d={sparkline.plPath}
@@ -259,69 +251,62 @@
 										d={sparkline.nmPath}
 										fill="none"
 										stroke="var(--color-success)"
-										stroke-width="2.2"
+										stroke-width="2"
 										stroke-linejoin="round"
 										stroke-linecap="round"
 									/>
 								{/if}
 								{#each sparkline.plPts as pt}
-									<circle cx={pt.x} cy={pt.y} r="3" fill="var(--color-warning)">
+									<circle cx={pt.x} cy={pt.y} r="2.75" fill="var(--color-warning)">
 										<title>{pt.date}: Played {formatPrice(pt.cents)}</title>
 									</circle>
 								{/each}
 								{#each sparkline.nmPts as pt}
-									<circle cx={pt.x} cy={pt.y} r="3" fill="var(--color-success)">
+									<circle cx={pt.x} cy={pt.y} r="2.75" fill="var(--color-success)">
 										<title>{pt.date}: NM/LP {formatPrice(pt.cents)}</title>
 									</circle>
 								{/each}
 							</svg>
-							<div class="hist-sparkline-dates">
+							<div class="sparkline-dates">
 								<span>{sparkline.startDate}</span>
 								<span>{sparkline.endDate}</span>
 							</div>
 						</div>
 					{/if}
 
-					{#if hp.vendor_lows && Object.keys(hp.vendor_lows).length > 0}
-						<div class="hist-vendors-section">
-							<h4>Verified Marketplace History</h4>
-							<div class="hist-vendors-list">
-								{#each vendorKeys as vKey}
-									{@const vData = hp.vendor_lows[vKey]}
-									{#if vData && vData.low_cents > 0}
-										<div class="hist-vendor-row">
-											<span class="hist-vendor-name">{formatVendorDisplayName(vKey)}</span>
-											<div class="hist-vendor-stats">
-												<span class="hist-vendor-stat">
-													Floor: <strong>{formatPrice(vData.low_cents)}</strong>
-													{#if vData.low_cond}
-														<small>[{vData.low_cond}]</small>
-													{/if}
-												</span>
-												{#if vData.last_cents > 0}
-													<span class="hist-vendor-stat muted">
-														Last: {formatPrice(vData.last_cents)} ({formatRelativeTime(
-															vData.last_at,
-															nowTick
-														) || 'Recently'})
-													</span>
+					{#if activeVendors.length > 0}
+						<div class="section-block">
+							<div class="section-header">
+								<span class="section-label">By Marketplace</span>
+							</div>
+							<div class="vendor-list">
+								{#each activeVendors as { key, data }}
+									<div class="vendor-row">
+										<span class="vendor-name">{formatVendorDisplayName(key)}</span>
+										<div class="vendor-stats">
+											<span class="vendor-floor">
+												{formatPrice(data.low_cents)}
+												{#if data.low_cond}
+													<span class="cond-tag subtle">{data.low_cond}</span>
 												{/if}
-											</div>
+											</span>
+											{#if data.last_cents > 0}
+												<span class="vendor-last">
+													Last {formatPrice(data.last_cents)} &middot; {formatRelativeTime(
+														data.last_at,
+														nowTick
+													) || 'Recently'}
+												</span>
+											{/if}
 										</div>
-									{/if}
+									</div>
 								{/each}
 							</div>
 						</div>
 					{/if}
 				{/if}
 
-				<div class="hist-footnote">
-					<Icon name="info" />
-					<span>
-						Out-of-stock scarce cards never lose their historical memory. Only deterministic catalog
-						stores contribute to floors (eBay &amp; Ruten are excluded to prevent keyword noise).
-					</span>
-				</div>
+				<p class="footnote">Catalog stores only &middot; eBay &amp; Ruten excluded.</p>
 			</div>
 
 			<div class="modal-footer">
@@ -334,9 +319,10 @@
 						onEditCard(target);
 					}}
 				>
-					<Icon name="sliders" /> Edit Card Settings
+					<Icon name="sliders" />
+					<span>Edit Card</span>
 				</button>
-				<button type="button" class="modal-btn primary" on:click={onClose}> Done </button>
+				<button type="button" class="modal-btn primary" on:click={onClose}>Done</button>
 			</div>
 		</div>
 	</div>
@@ -345,10 +331,7 @@
 <style>
 	.overlay-backdrop {
 		position: fixed;
-		top: 0;
-		left: 0;
-		width: 100%;
-		height: 100%;
+		inset: 0;
 		background-color: var(--color-backdrop);
 		z-index: 1100;
 		display: flex;
@@ -356,7 +339,7 @@
 		justify-content: center;
 		padding: 0.75rem;
 		box-sizing: border-box;
-		animation: fadeIn 0.3s ease;
+		animation: fadeIn 0.2s ease;
 	}
 
 	.modal-content {
@@ -364,209 +347,232 @@
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-md);
 		width: 100%;
-		max-width: 560px;
+		max-width: 520px;
 		max-height: calc(100vh - 1.5rem);
 		overflow-y: auto;
 		box-sizing: border-box;
-		padding: 1.35rem;
+		padding: 1.15rem 1.25rem;
 		box-shadow: var(--shadow-lg);
-		animation: scaleIn 0.3s ease-out;
+		animation: scaleIn 0.2s ease-out;
 	}
 
 	.modal-header {
 		display: flex;
 		justify-content: space-between;
 		align-items: center;
-		margin-bottom: 1.5rem;
+		gap: 0.75rem;
+		padding-bottom: 0.75rem;
+		margin-bottom: 1rem;
 		border-bottom: 1px solid var(--color-border);
-		padding-bottom: 1rem;
 	}
 
-	.hist-modal-title-group {
-		display: flex;
-		align-items: center;
-		gap: 0.65rem;
-		flex-wrap: wrap;
-	}
-
-	.hist-modal-title-group h2 {
+	.header-title-group {
 		display: flex;
 		align-items: center;
 		gap: 0.5rem;
-		font-size: 1.15rem;
+		min-width: 0;
+	}
+
+	.header-title-group h2 {
+		font-size: 1.05rem;
+		font-weight: 700;
 		margin: 0;
 		color: var(--color-text-primary);
+		letter-spacing: -0.01em;
 	}
 
-	.hist-status-pill {
+	.calibrating-pill {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.35rem;
-		padding: 0.18rem 0.5rem;
+		padding: 0.14rem 0.45rem;
 		border-radius: var(--radius-xs);
 		font-family: var(--font-mono);
-		font-size: 0.7rem;
+		font-size: 0.68rem;
 		font-weight: 600;
-		background: var(--color-etherium-bg);
-		border: 1px solid var(--color-etherium-border);
-		color: var(--color-etherium);
-	}
-
-	.hist-status-pill.calibrated {
-		background: var(--color-success-bg);
-		border-color: var(--color-success-border);
-		color: var(--color-success);
-	}
-
-	:global([data-theme='dark']) .hist-status-pill.calibrated {
-		background: var(--color-success-bg);
-		border-color: var(--color-success-border);
-		color: var(--color-success);
+		background: var(--color-bg-secondary);
+		border: 1px solid var(--color-border);
+		color: var(--color-text-secondary);
 	}
 
 	.close-modal-btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 32px;
+		height: 32px;
 		background: none;
 		border: none;
+		border-radius: var(--radius-sm);
 		color: var(--color-text-muted);
 		cursor: pointer;
-		font-size: 1.2rem;
-		padding: 0.5rem;
+		transition:
+			background-color var(--transition-fast),
+			color var(--transition-fast);
 	}
 
-	.card-details-mini {
-		display: flex;
-		gap: 1rem;
-		align-items: center;
-		margin-bottom: 1.5rem;
-		padding: 1rem;
-		background: var(--color-bg-secondary);
-		border-radius: var(--radius-md);
-	}
-
-	.card-details-mini img {
-		width: 60px;
-		height: auto;
-		border-radius: var(--radius-xs);
-	}
-
-	.card-details-mini h3 {
-		margin: 0;
-		font-size: 1.1rem;
-	}
-
-	.card-details-mini p {
-		margin: 0.25rem 0 0 0;
-		font-size: 0.85rem;
-		color: var(--color-text-muted);
-	}
-
-	.hist-tracked-since {
-		display: block;
-		font-size: 0.75rem;
-		color: var(--color-text-muted);
-		margin-top: 0.2rem;
-	}
-
-	.hist-tiers-grid {
-		display: grid;
-		grid-template-columns: 1fr 1fr;
-		gap: 0.75rem;
-		margin-bottom: 1rem;
-	}
-
-	.hist-tier-card {
-		background: var(--color-bg-secondary);
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-md);
-		padding: 0.85rem;
-		display: flex;
-		flex-direction: column;
-		gap: 0.35rem;
-	}
-
-	.hist-tier-header {
-		display: flex;
-		flex-direction: column;
-	}
-
-	.hist-tier-title {
-		font-size: 0.82rem;
-		font-weight: 700;
+	.close-modal-btn:hover {
+		background: var(--color-bg-hover);
 		color: var(--color-text-primary);
 	}
 
-	.hist-tier-sub {
-		font-size: 0.7rem;
+	.modal-body {
+		display: flex;
+		flex-direction: column;
+		gap: 1rem;
+	}
+
+	.card-summary {
+		display: flex;
+		gap: 0.85rem;
+		align-items: center;
+	}
+
+	.card-summary img {
+		width: 48px;
+		height: auto;
+		border-radius: var(--radius-xs);
+		flex-shrink: 0;
+	}
+
+	.card-summary-meta {
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 0.15rem;
+	}
+
+	.card-summary-meta h3 {
+		margin: 0;
+		font-size: 1rem;
+		font-weight: 700;
+		color: var(--color-text-primary);
+		line-height: 1.25;
+	}
+
+	.printing-line {
+		margin: 0;
+		font-family: var(--font-mono);
+		font-size: 0.76rem;
+		color: var(--color-text-secondary);
+	}
+
+	.tracked-line {
+		margin: 0;
+		font-size: 0.72rem;
 		color: var(--color-text-muted);
 	}
 
-	.hist-tier-main-price {
-		font-family: var(--font-mono);
-		font-variant-numeric: tabular-nums;
-		font-size: 1.35rem;
+	.tiers-grid {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 0.65rem;
+	}
+
+	.tier-cell {
+		background: var(--color-bg-secondary);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-sm);
+		padding: 0.75rem 0.85rem;
+		display: flex;
+		flex-direction: column;
+		gap: 0.25rem;
+		min-width: 0;
+	}
+
+	.tier-label {
+		font-size: 0.7rem;
 		font-weight: 700;
-		color: var(--color-success);
+		text-transform: uppercase;
+		letter-spacing: 0.04em;
+		color: var(--color-text-muted);
+	}
+
+	.tier-price-row {
 		display: flex;
 		align-items: center;
 		gap: 0.4rem;
-		margin-top: 0.2rem;
+		margin-top: 0.1rem;
 	}
 
-	.hist-tier-meta {
-		font-size: 0.78rem;
-		color: var(--color-text-secondary);
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.3rem;
+	.tier-price {
+		font-family: var(--font-mono);
+		font-variant-numeric: tabular-nums;
+		font-size: 1.25rem;
+		font-weight: 700;
+		color: var(--color-text-primary);
+		line-height: 1.15;
 	}
 
-	.hist-tier-foot {
-		margin-top: 0.25rem;
-		padding-top: 0.35rem;
-		border-top: 1px solid var(--color-border);
-		font-size: 0.73rem;
-		color: var(--color-text-muted);
-	}
-
-	.hist-tier-empty {
-		font-size: 0.8rem;
-		color: var(--color-text-muted);
-		padding: 0.65rem 0;
-		font-style: italic;
-	}
-
-	.hist-sparkline-section {
-		margin-top: 1rem;
-		padding: 0.75rem 0.9rem;
-		border-radius: var(--radius-md);
+	.cond-tag {
+		display: inline-flex;
+		align-items: center;
+		padding: 0.1rem 0.35rem;
+		border-radius: var(--radius-xs);
+		font-family: var(--font-mono);
+		font-size: 0.68rem;
+		font-weight: 600;
+		background: var(--color-bg-elevated);
 		border: 1px solid var(--color-border);
-		background: var(--color-bg-secondary);
+		color: var(--color-text-secondary);
 	}
 
-	.hist-sparkline-header {
+	.cond-tag.subtle {
+		background: transparent;
+		border-color: transparent;
+		padding: 0;
+		color: var(--color-text-muted);
+	}
+
+	.tier-detail {
+		font-size: 0.76rem;
+		color: var(--color-text-secondary);
+	}
+
+	.tier-last {
+		font-size: 0.71rem;
+		color: var(--color-text-muted);
+		font-variant-numeric: tabular-nums;
+		margin-top: 0.15rem;
+	}
+
+	.tier-none {
+		font-size: 0.82rem;
+		color: var(--color-text-muted);
+		padding: 0.35rem 0;
+	}
+
+	.section-block {
+		border-top: 1px solid var(--color-border);
+		padding-top: 0.85rem;
+		display: flex;
+		flex-direction: column;
+		gap: 0.5rem;
+	}
+
+	.section-header {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
 		gap: 0.5rem;
 		flex-wrap: wrap;
-		margin-bottom: 0.45rem;
-		font-size: 0.78rem;
 	}
 
-	.hist-sparkline-title {
-		font-weight: 600;
-		color: var(--color-text-primary);
-		display: inline-flex;
-		align-items: center;
-		gap: 0.4rem;
+	.section-label {
+		font-size: 0.7rem;
+		font-weight: 700;
+		text-transform: uppercase;
+		letter-spacing: 0.04em;
+		color: var(--color-text-muted);
 	}
 
-	.hist-sparkline-legend {
+	.sparkline-legend {
 		display: inline-flex;
 		align-items: center;
 		gap: 0.65rem;
+		font-family: var(--font-mono);
+		font-variant-numeric: tabular-nums;
+		font-size: 0.72rem;
 		color: var(--color-text-secondary);
-		font-size: 0.74rem;
 	}
 
 	.legend-item {
@@ -576,8 +582,8 @@
 	}
 
 	.legend-dot {
-		width: 7px;
-		height: 7px;
+		width: 6px;
+		height: 6px;
 		border-radius: 50%;
 		display: inline-block;
 	}
@@ -590,141 +596,140 @@
 		background: var(--color-warning);
 	}
 
-	.hist-sparkline-svg {
+	.legend-range {
+		color: var(--color-text-muted);
+	}
+
+	.sparkline-svg {
 		width: 100%;
-		height: 92px;
+		height: auto;
+		max-height: 96px;
 		display: block;
 		overflow: visible;
 	}
 
-	.hist-sparkline-dates {
+	.sparkline-dates {
 		display: flex;
 		justify-content: space-between;
-		margin-top: 0.25rem;
 		font-family: var(--font-mono);
 		font-variant-numeric: tabular-nums;
+		font-size: 0.7rem;
+		color: var(--color-text-muted);
+	}
+
+	.vendor-list {
+		display: flex;
+		flex-direction: column;
+	}
+
+	.vendor-row {
+		display: flex;
+		justify-content: space-between;
+		align-items: baseline;
+		gap: 0.75rem;
+		padding: 0.42rem 0;
+		border-bottom: 1px solid var(--color-border);
+		font-size: 0.82rem;
+	}
+
+	.vendor-row:last-child {
+		border-bottom: none;
+		padding-bottom: 0;
+	}
+
+	.vendor-name {
+		font-weight: 600;
+		color: var(--color-text-primary);
+		white-space: nowrap;
+	}
+
+	.vendor-stats {
+		display: flex;
+		align-items: baseline;
+		justify-content: flex-end;
+		gap: 0.6rem;
+		flex-wrap: wrap;
+		font-family: var(--font-mono);
+		font-variant-numeric: tabular-nums;
+		text-align: right;
+	}
+
+	.vendor-floor {
+		display: inline-flex;
+		align-items: baseline;
+		gap: 0.3rem;
+		font-weight: 700;
+		color: var(--color-text-primary);
+	}
+
+	.vendor-last {
 		font-size: 0.72rem;
 		color: var(--color-text-muted);
 	}
 
-	.hist-vendors-section {
-		background: var(--color-bg-secondary);
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-md);
-		padding: 0.75rem 0.9rem;
-		margin-bottom: 0.9rem;
+	.empty-state {
+		padding: 1.25rem 0.5rem;
+		text-align: center;
+		border-top: 1px solid var(--color-border);
 	}
 
-	.hist-vendors-section h4 {
-		margin: 0 0 0.5rem 0;
-		font-size: 0.8rem;
-		text-transform: uppercase;
-		letter-spacing: 0.04em;
-		color: var(--color-text-muted);
-	}
-
-	.hist-vendors-list {
-		display: flex;
-		flex-direction: column;
-		gap: 0.4rem;
-	}
-
-	.hist-vendor-row {
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		font-size: 0.82rem;
-		padding: 0.3rem 0;
-		border-bottom: 1px solid var(--color-border);
-	}
-
-	.hist-vendor-row:last-child {
-		border-bottom: none;
-	}
-
-	.hist-vendor-name {
+	.empty-title {
+		margin: 0 0 0.25rem 0;
+		font-size: 0.9rem;
 		font-weight: 600;
 		color: var(--color-text-primary);
 	}
 
-	.hist-vendor-stats {
-		display: flex;
-		align-items: center;
-		gap: 0.75rem;
-		flex-wrap: wrap;
-		justify-content: flex-end;
-		font-family: var(--font-mono);
-		font-variant-numeric: tabular-nums;
-	}
-
-	.hist-vendor-stat.muted {
-		font-size: 0.75rem;
-		color: var(--color-text-muted);
-	}
-
-	.hist-empty-box {
-		text-align: center;
-		padding: 1.5rem 1rem;
-		background: var(--color-bg-secondary);
-		border: 1px dashed var(--color-border);
-		border-radius: var(--radius-md);
-		margin-bottom: 0.9rem;
-	}
-
-	.hist-empty-box h4 {
-		margin: 0.4rem 0;
-		font-size: 0.95rem;
-	}
-
-	.hist-empty-box p {
+	.empty-sub {
 		margin: 0;
-		font-size: 0.82rem;
-		color: var(--color-text-secondary);
-		line-height: 1.45;
-	}
-
-	.hist-footnote {
-		display: flex;
-		align-items: flex-start;
-		gap: 0.5rem;
-		font-size: 0.75rem;
+		font-size: 0.8rem;
 		color: var(--color-text-muted);
 		line-height: 1.4;
-		background: var(--color-bg-secondary);
-		border: 1px solid var(--color-border);
-		padding: 0.6rem 0.75rem;
-		border-radius: var(--radius-md);
+	}
+
+	.footnote {
+		margin: 0;
+		font-size: 0.72rem;
+		color: var(--color-text-muted);
 	}
 
 	.modal-footer {
 		display: flex;
 		justify-content: flex-end;
-		gap: 1rem;
-		margin-top: 2rem;
+		gap: 0.6rem;
+		margin-top: 1.1rem;
+		padding-top: 0.85rem;
 		border-top: 1px solid var(--color-border);
-		padding-top: 1.5rem;
 	}
 
 	.modal-btn {
-		padding: 0.75rem 1.5rem;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.4rem;
+		padding: 0.55rem 1rem;
 		border-radius: var(--radius-sm);
 		cursor: pointer;
+		font-size: 0.85rem;
 		font-weight: 600;
-		transition: all 0.2s;
+		transition:
+			background-color var(--transition-fast),
+			border-color var(--transition-fast);
 	}
 
 	.modal-btn.primary {
 		background-color: var(--color-primary);
 		color: var(--color-text-on-primary);
-		border: none;
+		border: 1px solid var(--color-primary);
 	}
 
 	.modal-btn.primary:hover:not(:disabled) {
 		background-color: var(--color-primary-dark);
+		border-color: var(--color-primary-dark);
 	}
 
 	.modal-btn.secondary {
-		background: none;
+		background: transparent;
 		border: 1px solid var(--color-border);
 		color: var(--color-text-primary);
 	}
@@ -734,29 +739,32 @@
 	}
 
 	@media (max-width: 580px) {
-		.hist-tiers-grid {
-			grid-template-columns: 1fr;
-		}
-		.modal-footer {
-			margin-top: 1.25rem;
-			padding-top: 1rem;
-			gap: 0.6rem;
-		}
-		.modal-btn {
-			flex: 1;
-			min-height: 44px;
-			padding: 0.7rem 1rem;
-			text-align: center;
-		}
-	}
-	@media (max-width: 580px) {
-		.hist-sparkline-header {
-			flex-direction: column;
-			align-items: flex-start;
+		.modal-content {
+			padding: 1rem;
 		}
 
-		.hist-sparkline-svg {
-			height: 76px;
+		.tiers-grid {
+			grid-template-columns: 1fr;
+		}
+
+		.vendor-row {
+			flex-direction: column;
+			align-items: flex-start;
+			gap: 0.15rem;
+		}
+
+		.vendor-stats {
+			justify-content: flex-start;
+			text-align: left;
+		}
+
+		.modal-footer {
+			margin-top: 1rem;
+		}
+
+		.modal-btn {
+			flex: 1;
+			min-height: 40px;
 		}
 	}
 </style>
