@@ -472,7 +472,7 @@
 						<select bind:value={selectedFinish} class="quick-select" aria-label="Select finish">
 							{#each availableFinishes as fin}
 								<option value={fin}>
-									{fin === 'foil' ? '✦ Foil' : fin === 'etched' ? '◈ Etched' : 'Nonfoil'}
+									{fin === 'foil' ? 'Foil' : fin === 'etched' ? 'Etched' : 'Nonfoil'}
 								</option>
 							{/each}
 						</select>
@@ -536,9 +536,11 @@
 					disabled={isAdding || disabled}
 				>
 					{#if isAdding}
-						<Icon name="loader" spin /> Adding...
+						<Icon name="loader" spin />
+						<span>Adding...</span>
 					{:else}
-						<Icon name="plus" /> Add to Seeking List
+						<Icon name="plus" />
+						<span>Add Card</span>
 					{/if}
 				</button>
 			</div>
@@ -746,7 +748,8 @@
 	}
 
 	.quick-card-sub {
-		font-size: 0.78rem;
+		font-family: var(--font-mono);
+		font-size: 0.74rem;
 		color: var(--color-text-muted);
 		white-space: nowrap;
 		overflow: hidden;
@@ -754,16 +757,21 @@
 	}
 
 	.quick-popover-close {
+		width: 28px;
+		height: 28px;
 		background: transparent;
 		border: none;
 		color: var(--color-text-muted);
 		cursor: pointer;
-		padding: 0.25rem;
+		padding: 0;
 		border-radius: var(--radius-sm);
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
 		flex-shrink: 0;
+		transition:
+			background-color var(--transition-fast),
+			color var(--transition-fast);
 	}
 
 	.quick-popover-close:hover {
@@ -791,8 +799,8 @@
 	}
 
 	.quick-field-label {
-		font-size: 0.72rem;
-		font-weight: 600;
+		font-size: 0.7rem;
+		font-weight: 700;
 		text-transform: uppercase;
 		letter-spacing: 0.04em;
 		color: var(--color-text-muted);
@@ -801,6 +809,7 @@
 	.quick-select {
 		height: 36px;
 		width: 100%;
+		box-sizing: border-box;
 		padding: 0 0.6rem;
 		border-radius: var(--radius-sm);
 		border: 1px solid var(--color-border);
@@ -808,6 +817,7 @@
 		color: var(--color-text-primary);
 		font-size: 0.83rem;
 		outline: none;
+		transition: border-color var(--transition-fast);
 	}
 
 	.quick-select:focus {
@@ -817,12 +827,12 @@
 	.quick-cap-group {
 		display: flex;
 		align-items: center;
-		gap: 0.25rem;
-		padding: 0 0.5rem;
+		gap: 0.3rem;
+		padding: 0 0.6rem;
 		border-radius: var(--radius-sm);
 		border: 1px solid var(--color-border);
-		background: var(--color-bg-primary);
-		height: 33px;
+		background: var(--color-bg-secondary);
+		height: 36px;
 		box-sizing: border-box;
 		transition: border-color var(--transition-fast);
 	}
@@ -832,8 +842,8 @@
 	}
 
 	.quick-cap-prefix {
-		font-size: 0.8rem;
-		font-weight: 600;
+		font-family: var(--font-mono);
+		font-size: 0.83rem;
 		color: var(--color-text-muted);
 		user-select: none;
 	}
@@ -841,38 +851,46 @@
 	.quick-cap-input {
 		width: 100%;
 		min-width: 0;
+		height: 100%;
 		border: none;
 		background: transparent;
 		color: var(--color-text-primary);
-		font-size: 0.8rem;
+		font-family: var(--font-mono);
+		font-variant-numeric: tabular-nums;
+		font-size: 0.83rem;
 		padding: 0;
 		outline: none;
 	}
 
 	.quick-submit-btn {
-		height: 38px;
+		height: 36px;
 		width: 100%;
 		padding: 0 1rem;
-		border: none;
+		border: 1px solid var(--color-primary-border);
 		border-radius: var(--radius-sm);
-		background: var(--color-primary);
-		color: var(--color-text-on-primary);
-		font-size: 0.86rem;
+		background: var(--color-primary-alpha);
+		color: var(--color-primary);
+		font-size: 0.85rem;
 		font-weight: 600;
 		cursor: pointer;
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		gap: 0.45rem;
-		transition: background-color var(--transition-fast);
+		gap: 0.4rem;
+		transition:
+			background-color var(--transition-fast),
+			border-color var(--transition-fast),
+			color var(--transition-fast);
 	}
 
 	.quick-submit-btn:hover:not(:disabled) {
-		background: var(--color-primary-dark);
+		background: var(--color-primary);
+		border-color: var(--color-primary);
+		color: var(--color-text-on-primary);
 	}
 
 	.quick-submit-btn:disabled {
-		opacity: 0.65;
+		opacity: 0.55;
 		cursor: not-allowed;
 	}
 
