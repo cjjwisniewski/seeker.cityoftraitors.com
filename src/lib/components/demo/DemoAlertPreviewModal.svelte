@@ -862,7 +862,7 @@
 	.preview-backdrop {
 		position: fixed;
 		inset: 0;
-		background: rgba(8, 10, 16, 0.74);
+		background: var(--color-backdrop);
 		z-index: 2500;
 		display: flex;
 		align-items: center;
@@ -923,7 +923,7 @@
 		color: #b5bac1;
 		width: 2rem;
 		height: 2rem;
-		border-radius: 8px;
+		border-radius: var(--radius-sm);
 		cursor: pointer;
 		display: inline-flex;
 		align-items: center;
@@ -956,7 +956,7 @@
 		align-items: center;
 		gap: 0.45rem;
 		padding: 0.42rem 0.85rem;
-		border-radius: 7px;
+		border-radius: var(--radius-sm);
 		border: 1px solid transparent;
 		background: transparent;
 		color: #b5bac1;
@@ -974,7 +974,7 @@
 	.mode-switch {
 		display: inline-flex;
 		background: #1e1f22;
-		border-radius: 7px;
+		border-radius: var(--radius-sm);
 		padding: 0.18rem;
 		border: 1px solid #3f4147;
 	}
@@ -986,7 +986,7 @@
 		font-size: 0.76rem;
 		font-weight: 600;
 		padding: 0.28rem 0.6rem;
-		border-radius: 5px;
+		border-radius: var(--radius-xs);
 		cursor: pointer;
 	}
 
@@ -1006,7 +1006,7 @@
 
 	.paused-note {
 		padding: 0.65rem 0.85rem;
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		background: rgba(245, 158, 11, 0.14);
 		border: 1px solid rgba(245, 158, 11, 0.4);
 		color: #fcd34d;
@@ -1028,7 +1028,7 @@
 		display: flex;
 		gap: 0.85rem;
 		padding: 0.45rem;
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 	}
 
 	.discord-message.highlighted {

@@ -486,7 +486,7 @@
 		display: flex;
 		align-items: center;
 		gap: 0.55rem;
-		height: 36px;
+		height: 34px;
 		padding: 0 0.65rem 0 0.3rem;
 		border: 1px solid transparent;
 		background: transparent;
@@ -559,17 +559,6 @@
 		z-index: 1001;
 		transform-origin: top right;
 		animation: scaleIn 0.14s ease-out forwards;
-	}
-
-	@keyframes scaleIn {
-		from {
-			opacity: 0;
-			transform: scale(0.97);
-		}
-		to {
-			opacity: 1;
-			transform: scale(1);
-		}
 	}
 
 	/* Styling for the divider and container */
@@ -651,9 +640,9 @@
 		gap: 0.3em;
 		height: 34px;
 		padding: 0 0.9rem;
-		background: var(--color-primary);
-		color: var(--color-text-on-primary);
-		border: 1px solid var(--color-primary);
+		background: var(--color-primary-alpha);
+		color: var(--color-primary);
+		border: 1px solid var(--color-primary-border);
 		border-radius: var(--radius-sm);
 		text-decoration: none;
 		font-size: 0.84rem;
@@ -667,8 +656,9 @@
 			color var(--transition-fast);
 	}
 	.login-button:hover {
-		background: var(--color-primary-dark);
-		border-color: var(--color-primary-dark);
+		background: var(--color-primary);
+		border-color: var(--color-primary);
+		color: var(--color-text-on-primary);
 	}
 	.demo-nav-btn {
 		background: var(--color-etherium-bg);

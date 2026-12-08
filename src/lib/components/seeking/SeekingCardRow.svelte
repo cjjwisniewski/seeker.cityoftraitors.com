@@ -355,9 +355,9 @@
 			on:click|stopPropagation={() => dispatch('openSettings')}
 		>
 			{(card.finish || '').toLowerCase() === 'etched'
-				? '◈ Etched'
+				? 'Etched'
 				: (card.finish || '').toLowerCase() === 'foil'
-					? '✦ Foil'
+					? 'Foil'
 					: 'Nonfoil'}
 		</button>
 	</td>

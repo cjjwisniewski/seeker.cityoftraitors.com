@@ -69,9 +69,9 @@
 		width: 34px;
 		height: 34px;
 		border-radius: 50%;
-		border: 1px solid #253044;
-		background: #171f2e;
-		color: #e8edf5;
+		border: 1px solid var(--color-border);
+		background: var(--color-bg-elevated);
+		color: var(--color-text-primary);
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
@@ -83,8 +83,8 @@
 	}
 
 	.lightbox-close-btn:hover {
-		background: #1f2a3d;
-		border-color: #384763;
+		background: var(--color-bg-hover);
+		border-color: var(--color-border-hover);
 	}
 
 	.enlarged-card {
@@ -92,7 +92,7 @@
 		max-height: 90vh;
 		object-fit: contain;
 		border-radius: 4.5% / 3.5%;
-		box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+		box-shadow: var(--shadow-lg);
 		z-index: 1101;
 		cursor: default;
 		animation: scaleIn 0.3s ease;

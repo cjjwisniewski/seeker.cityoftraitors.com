@@ -59,15 +59,17 @@
 		justify-content: center;
 		align-items: center;
 		gap: 0.25rem;
-		background-color: var(--color-bg-secondary, #f0f0f0);
+		height: 34px;
+		background-color: var(--color-bg-secondary);
 		border-radius: var(--radius-sm);
 		padding: 0.2rem;
-		border: 1px solid var(--color-border, #ccc);
+		border: 1px solid var(--color-border);
 	}
 
 	.theme-option {
 		flex: 1;
-		padding: 0.35rem 0.5rem;
+		height: 100%;
+		padding: 0 0.5rem;
 		border: 1px solid transparent;
 		background: none;
 		cursor: pointer;
@@ -76,9 +78,9 @@
 		font-size: 0.8rem;
 		text-align: center;
 		transition:
-			background-color 0.2s ease,
-			border-color 0.2s ease,
-			color 0.2s ease;
+			background-color var(--transition-fast),
+			border-color var(--transition-fast),
+			color var(--transition-fast);
 		display: flex;
 		justify-content: center;
 		align-items: center;
@@ -105,8 +107,8 @@
 		display: none;
 		align-items: center;
 		justify-content: center;
-		width: 32px;
-		height: 32px;
+		width: 34px;
+		height: 34px;
 		padding: 0;
 		background-color: var(--color-bg-secondary);
 		border: 1px solid var(--color-border);
@@ -116,9 +118,9 @@
 		cursor: pointer;
 		flex-shrink: 0;
 		transition:
-			background-color 0.2s ease,
-			border-color 0.2s ease,
-			color 0.2s ease;
+			background-color var(--transition-fast),
+			border-color var(--transition-fast),
+			color var(--transition-fast);
 	}
 
 	.theme-cycle:hover {

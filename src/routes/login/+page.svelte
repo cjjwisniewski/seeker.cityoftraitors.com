@@ -106,8 +106,7 @@
 			Open Demo
 		</button>
 		<p class="demo-hint">
-			Browse 12 sample cards across 8 marketplaces in demo mode, test live Scryfall search/import,
-			and preview Discord alerts locally.
+			Explore a sample watchlist, test Scryfall import, and preview Discord alerts locally.
 		</p>
 		<a href="/" class="back-link">&larr; Back to Seeker</a>
 	</div>

@@ -65,7 +65,7 @@
 		align-items: center;
 		transition: all var(--transition-normal);
 		box-shadow: var(--shadow-sm);
-		border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+		border-bottom: 1px solid var(--color-border);
 	}
 
 	.banner-content {
@@ -114,18 +114,21 @@
 
 	/* Banner Types */
 	.banner-info {
-		background: var(--color-primary);
-		color: var(--color-text-on-primary);
+		background: var(--color-primary-alpha);
+		color: var(--color-primary);
+		border-bottom-color: var(--color-primary-border);
 	}
 
 	.banner-warning {
-		background: var(--color-warning);
-		color: var(--color-text-on-warning);
+		background: var(--color-warning-bg);
+		color: var(--color-warning);
+		border-bottom-color: var(--color-warning-border);
 	}
 
 	.banner-error {
-		background: var(--color-error);
-		color: var(--color-text-on-error);
+		background: var(--color-error-bg);
+		color: var(--color-error);
+		border-bottom-color: var(--color-error-border);
 	}
 
 	@media (max-width: 768px) {

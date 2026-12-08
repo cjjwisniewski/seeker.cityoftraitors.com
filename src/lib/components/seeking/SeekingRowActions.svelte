@@ -175,7 +175,8 @@
 	.dropdown-item {
 		background: none;
 		border: none;
-		padding: 0.75rem 1rem;
+		padding: 0.5rem 0.75rem;
+		border-radius: var(--radius-xs);
 		text-align: left;
 		cursor: pointer;
 		color: var(--color-text-primary);
@@ -206,8 +207,8 @@
 	}
 
 	.dropdown-item.text-error:hover:not(:disabled) {
-		background-color: var(--color-error);
-		color: var(--color-text-on-error);
+		background-color: var(--color-error-bg);
+		color: var(--color-error);
 	}
 
 	@media (max-width: 768px) {

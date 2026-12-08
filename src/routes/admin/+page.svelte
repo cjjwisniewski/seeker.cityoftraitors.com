@@ -1089,21 +1089,23 @@
 		gap: 0.5rem;
 		margin-top: 1rem;
 		padding: 0.6rem 1.15rem;
-		background: var(--color-primary);
-		border: 1px solid var(--color-primary);
-		color: var(--color-text-on-primary);
+		background: var(--color-primary-alpha);
+		border: 1px solid var(--color-primary-border);
+		color: var(--color-primary);
 		text-decoration: none;
 		border-radius: var(--radius-sm);
 		font-weight: 600;
 		font-size: 0.9rem;
 		transition:
 			background-color var(--transition-fast),
-			border-color var(--transition-fast);
+			border-color var(--transition-fast),
+			color var(--transition-fast);
 	}
 
 	.return-home-btn:hover {
-		background: var(--color-primary-dark);
-		border-color: var(--color-primary-dark);
+		background: var(--color-primary);
+		border-color: var(--color-primary);
+		color: var(--color-text-on-primary);
 	}
 
 	.admin-container {
@@ -1160,7 +1162,7 @@
 		border: 1px solid var(--color-border);
 		padding: 0 0.85rem;
 		height: 36px;
-		border-radius: var(--radius-md);
+		border-radius: var(--radius-sm);
 		font-size: 0.85rem;
 		font-weight: 600;
 		color: var(--color-text-primary);
@@ -1179,7 +1181,7 @@
 		color: var(--color-success);
 		padding: 0 0.85rem;
 		height: 36px;
-		border-radius: var(--radius-md);
+		border-radius: var(--radius-sm);
 		font-size: 0.825rem;
 		font-weight: 600;
 	}
@@ -1320,7 +1322,7 @@
 		border: 1px solid var(--color-border);
 		padding: 0 0.85rem;
 		height: 36px;
-		border-radius: var(--radius-md);
+		border-radius: var(--radius-sm);
 		font-weight: 500;
 	}
 
@@ -1339,7 +1341,7 @@
 		justify-content: center;
 		background: var(--color-bg-secondary);
 		border: 1px solid var(--color-border);
-		border-radius: var(--radius-md);
+		border-radius: var(--radius-sm);
 		color: var(--color-text-secondary);
 		cursor: pointer;
 		font-size: 0.9rem;

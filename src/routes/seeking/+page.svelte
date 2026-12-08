@@ -1328,7 +1328,7 @@
 
 			showStockCheckFeedback(
 				'success',
-				`Copied ${targetCards.length} card${targetCards.length === 1 ? '' : 's'} to clipboard as decklist!`
+				`Copied ${targetCards.length} card${targetCards.length === 1 ? '' : 's'} to clipboard as decklist.`
 			);
 		} else {
 			showStockCheckFeedback('error', 'Failed to copy decklist to clipboard.');
@@ -1409,7 +1409,7 @@
 	on:added={(e) => {
 		fetchSeekingList(true);
 		scheduleAutoPoll();
-		showStockCheckFeedback('success', `Added "${e.detail.cardName}" to your seeking list!`);
+		showStockCheckFeedback('success', `Added "${e.detail.cardName}" to your seeking list.`);
 	}}
 	on:resetFilters={resetFilters}
 	on:openImport={openImportModal}
@@ -1824,24 +1824,27 @@
 	}
 
 	.clear-filters-btn {
-		background: var(--color-primary);
-		color: var(--color-text-on-primary);
-		border: none;
+		background: var(--color-primary-alpha);
+		color: var(--color-primary);
+		border: 1px solid var(--color-primary-border);
 		padding: 0.55rem 1.25rem;
-		border-radius: var(--radius-md);
+		border-radius: var(--radius-sm);
 		font-size: 0.875rem;
-		font-weight: 500;
+		font-weight: 600;
 		cursor: pointer;
 		display: inline-flex;
 		align-items: center;
 		gap: 0.5rem;
 		transition:
-			opacity var(--transition-fast),
-			transform var(--transition-fast);
+			background-color var(--transition-fast),
+			border-color var(--transition-fast),
+			color var(--transition-fast);
 	}
 
 	.clear-filters-btn:hover {
-		opacity: 0.9;
+		background: var(--color-primary);
+		border-color: var(--color-primary);
+		color: var(--color-text-on-primary);
 	}
 
 	.error {
@@ -2025,17 +2028,23 @@
 		gap: 0.35rem;
 		padding: 0.25rem 0.6rem;
 		border-radius: var(--radius-sm);
-		background: var(--color-discord);
-		color: var(--color-text-on-discord);
-		border: none;
+		background: var(--color-primary-alpha);
+		color: var(--color-primary);
+		border: 1px solid var(--color-primary-border);
 		font-size: 0.78rem;
 		font-weight: 600;
 		cursor: pointer;
 		white-space: nowrap;
+		transition:
+			background-color var(--transition-fast),
+			border-color var(--transition-fast),
+			color var(--transition-fast);
 	}
 
 	.toast-preview-btn:hover {
-		background: var(--color-discord-hover);
+		background: var(--color-primary);
+		border-color: var(--color-primary);
+		color: var(--color-text-on-primary);
 	}
 
 	@media (pointer: coarse), (max-width: 768px) {

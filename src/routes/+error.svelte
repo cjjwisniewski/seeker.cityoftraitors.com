@@ -94,16 +94,18 @@
 		font-size: 0.88rem;
 		font-weight: 600;
 		text-decoration: none;
-		background: var(--color-primary);
-		color: var(--color-text-on-primary);
-		border: 1px solid var(--color-primary);
+		background: var(--color-primary-alpha);
+		color: var(--color-primary);
+		border: 1px solid var(--color-primary-border);
 		transition:
 			background-color var(--transition-fast),
-			border-color var(--transition-fast);
+			border-color var(--transition-fast),
+			color var(--transition-fast);
 	}
 
 	.btn-primary:hover {
-		background: var(--color-primary-dark);
-		border-color: var(--color-primary-dark);
+		background: var(--color-primary);
+		border-color: var(--color-primary);
+		color: var(--color-text-on-primary);
 	}
 </style>

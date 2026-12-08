@@ -126,7 +126,7 @@ h1 {
 .condition-bubble.cond-lp {
 	background: var(--color-primary-alpha);
 	color: var(--color-primary);
-	border-color: var(--color-primary);
+	border-color: var(--color-primary-border);
 }
 
 .condition-bubble.cond-mp {
@@ -253,7 +253,7 @@ h1 {
 .tier-legacy {
 	background-color: var(--color-primary-alpha);
 	color: var(--color-primary);
-	border: 1px solid var(--color-primary);
+	border: 1px solid var(--color-primary-border);
 }
 
 .tier-none {

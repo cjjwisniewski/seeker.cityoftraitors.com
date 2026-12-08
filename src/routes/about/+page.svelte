@@ -116,7 +116,6 @@
 			</div>
 
 			<h2>Membership Tiers</h2>
-			<p>Compare standard watchlist access and expanded multi-store scanning.</p>
 
 			<div class="tier-comparison desktop-only">
 				<table>
@@ -254,10 +253,12 @@
 		display: flex;
 		align-items: center;
 		gap: 0.95rem;
-		background: var(--color-bg-secondary);
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-sm);
-		padding: 0.95rem 1.15rem;
+		background: transparent;
+		border: none;
+		border-top: 1px solid var(--color-border);
+		border-bottom: 1px solid var(--color-border);
+		border-radius: 0;
+		padding: 0.95rem 0;
 		margin: 1.4rem 0;
 	}
 
@@ -585,21 +586,23 @@
 		height: 34px;
 		padding: 0 0.85rem;
 		border-radius: var(--radius-sm);
-		background: var(--color-primary);
-		border: 1px solid var(--color-primary);
-		color: var(--color-text-on-primary);
+		background: var(--color-primary-alpha);
+		border: 1px solid var(--color-primary-border);
+		color: var(--color-primary);
 		text-decoration: none;
 		font-size: 0.82rem;
 		font-weight: 600;
 		white-space: nowrap;
 		transition:
 			background-color var(--transition-fast),
-			border-color var(--transition-fast);
+			border-color var(--transition-fast),
+			color var(--transition-fast);
 	}
 
 	.about-demo-cta:hover {
-		background: var(--color-primary-dark);
-		border-color: var(--color-primary-dark);
+		background: var(--color-primary);
+		border-color: var(--color-primary);
+		color: var(--color-text-on-primary);
 		text-decoration: none;
 	}
 
@@ -622,7 +625,7 @@
 
 		.contact-card {
 			flex-wrap: wrap;
-			padding: 0.9rem 1rem;
+			padding: 0.9rem 0;
 		}
 
 		.about-demo-cta {

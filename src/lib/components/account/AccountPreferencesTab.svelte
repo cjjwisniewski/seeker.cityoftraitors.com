@@ -260,6 +260,7 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 0.4rem;
+		height: 36px;
 		background-color: var(--color-bg-elevated);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-sm);
@@ -280,7 +281,8 @@
 
 	.threshold-input {
 		width: 54px;
-		padding: 0.45rem 0.25rem 0.45rem 0.5rem;
+		height: 100%;
+		padding: 0 0.25rem 0 0.5rem;
 		border: none;
 		background: transparent;
 		color: var(--color-text-primary);
@@ -317,7 +319,8 @@
 	}
 
 	.custom-select {
-		padding: 0.5rem 2.25rem 0.5rem 0.9rem;
+		height: 36px;
+		padding: 0 2.25rem 0 0.9rem;
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-sm);
 		background-color: var(--color-bg-elevated);

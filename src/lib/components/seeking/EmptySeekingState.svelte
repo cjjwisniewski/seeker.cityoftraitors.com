@@ -93,14 +93,15 @@
 	}
 
 	.empty-btn.primary {
-		background: var(--color-primary);
-		border: 1px solid var(--color-primary);
-		color: var(--color-text-on-primary);
+		background: var(--color-primary-alpha);
+		border: 1px solid var(--color-primary-border);
+		color: var(--color-primary);
 	}
 
 	.empty-btn.primary:hover {
-		background: var(--color-primary-dark);
-		border-color: var(--color-primary-dark);
+		background: var(--color-primary);
+		border-color: var(--color-primary);
+		color: var(--color-text-on-primary);
 	}
 
 	.empty-btn.secondary {

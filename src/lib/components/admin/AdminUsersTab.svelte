@@ -512,9 +512,9 @@
 															</span>
 															<span class="lang-pill">{card.language?.toUpperCase()}</span>
 															{#if (card.finish || '').toLowerCase() === 'etched'}
-																<span class="finish-pill foil">◈ Etched</span>
+																<span class="finish-pill foil">Etched</span>
 															{:else if (card.finish || '').toLowerCase() === 'foil'}
-																<span class="finish-pill foil">✦ Foil</span>
+																<span class="finish-pill foil">Foil</span>
 															{:else}
 																<span class="finish-pill nonfoil">Nonfoil</span>
 															{/if}
@@ -599,7 +599,7 @@
 		padding: 0.65rem 2.25rem 0.65rem 2.4rem;
 		background: var(--color-bg-secondary);
 		border: 1px solid var(--color-border);
-		border-radius: var(--radius-md);
+		border-radius: var(--radius-sm);
 		color: var(--color-text-primary);
 		font-size: 0.9rem;
 		outline: none;
@@ -627,10 +627,11 @@
 	}
 
 	.user-toolbar-card {
-		background: var(--color-bg-secondary);
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-md);
-		padding: 0.85rem 1rem;
+		background: transparent;
+		border: none;
+		border-bottom: 1px solid var(--color-border);
+		border-radius: 0;
+		padding: 0 0 1rem;
 		margin-bottom: 1.25rem;
 		display: flex;
 		flex-direction: column;
@@ -675,7 +676,7 @@
 		gap: 0.35rem;
 		font-size: 0.8rem;
 		padding: 0.35rem 0.65rem;
-		border-radius: var(--radius-md);
+		border-radius: var(--radius-sm);
 		background: var(--color-bg-elevated);
 		border: 1px solid var(--color-border);
 		color: var(--color-text-secondary);
@@ -690,7 +691,7 @@
 
 	.sort-pill.active {
 		background: var(--color-primary-alpha);
-		border-color: var(--color-primary);
+		border-color: var(--color-primary-border);
 		color: var(--color-primary);
 		font-weight: 600;
 	}
@@ -747,7 +748,7 @@
 
 	.tier-filter-pill.tier-legacy.active {
 		background: var(--color-primary-alpha);
-		border-color: var(--color-primary);
+		border-color: var(--color-primary-border);
 		color: var(--color-primary);
 	}
 
@@ -778,8 +779,8 @@
 	}
 
 	.user-card.is-expanded {
-		border-color: var(--color-primary-alpha);
-		box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+		border-color: var(--color-primary-border);
+		box-shadow: var(--shadow-md);
 	}
 
 	.user-card-header {
@@ -955,7 +956,7 @@
 		padding: 0.1rem 0.4rem;
 		border-radius: var(--radius-xs);
 		background: var(--color-primary-alpha);
-		border: 1px solid var(--color-primary);
+		border: 1px solid var(--color-primary-border);
 		color: var(--color-primary);
 		cursor: help;
 		line-height: 1.2;
@@ -991,7 +992,7 @@
 		background: var(--color-bg-elevated);
 		border: 1px solid var(--color-border);
 		padding: 0 0.6rem;
-		border-radius: var(--radius-md);
+		border-radius: var(--radius-sm);
 		font-size: 0.825rem;
 		font-weight: 600;
 		font-variant-numeric: tabular-nums;
@@ -1012,7 +1013,7 @@
 		background: var(--color-bg-elevated);
 		border: 1px solid var(--color-border);
 		color: var(--color-text-secondary);
-		border-radius: var(--radius-md);
+		border-radius: var(--radius-sm);
 		font-size: 0.85rem;
 		cursor: pointer;
 		transition: all var(--transition-fast);
@@ -1431,7 +1432,7 @@
 		font-size: 1.25rem;
 		cursor: pointer;
 		padding: 0.4rem;
-		border-radius: var(--radius-md);
+		border-radius: var(--radius-sm);
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -1516,7 +1517,7 @@
 
 	@media (max-width: 768px) {
 		.user-toolbar-card {
-			padding: 0.75rem;
+			padding: 0 0 0.85rem;
 			box-sizing: border-box;
 		}
 

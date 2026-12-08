@@ -78,10 +78,21 @@
 		display: inline-block;
 		padding: 0.6rem 1.15rem;
 		border-radius: var(--radius-sm);
-		background: var(--color-primary);
-		color: var(--color-text-on-primary);
+		background: var(--color-primary-alpha);
+		color: var(--color-primary);
+		border: 1px solid var(--color-primary-border);
 		text-decoration: none;
 		font-weight: 600;
 		font-size: 0.9rem;
+		transition:
+			background-color var(--transition-fast),
+			border-color var(--transition-fast),
+			color var(--transition-fast);
+	}
+
+	.fallback-link:hover {
+		background: var(--color-primary);
+		border-color: var(--color-primary);
+		color: var(--color-text-on-primary);
 	}
 </style>

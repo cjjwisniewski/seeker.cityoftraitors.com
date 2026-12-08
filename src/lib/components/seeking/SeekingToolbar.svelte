@@ -62,7 +62,7 @@
 				on:click={() => (filterFoilOnly = !filterFoilOnly)}
 				title="Show only foil and etched printings"
 			>
-				<span aria-hidden="true">✦</span> Foil
+				Foil
 			</button>
 			{#if availableSetCodes.length > 0}
 				<select bind:value={filterSetCode} class="set-select" aria-label="Filter by Set">
@@ -296,9 +296,9 @@
 	}
 
 	.filter-pill.active {
-		background: var(--color-primary);
-		border-color: var(--color-primary);
-		color: var(--color-text-on-primary);
+		background: var(--color-primary-alpha);
+		border-color: var(--color-primary-border);
+		color: var(--color-primary);
 	}
 
 	.filter-pill.reset {
@@ -373,7 +373,7 @@
 		height: 34px;
 		padding: 0 0.72rem;
 		border-radius: var(--radius-sm);
-		border: 1px solid var(--color-primary);
+		border: 1px solid var(--color-primary-border);
 		background: var(--color-primary-alpha);
 		color: var(--color-primary);
 		font-size: 0.8rem;
@@ -387,6 +387,7 @@
 
 	.toolbar-import-btn:hover:not(:disabled) {
 		background: var(--color-primary);
+		border-color: var(--color-primary);
 		color: var(--color-text-on-primary);
 	}
 
@@ -421,7 +422,7 @@
 
 	.toolbar-icon-btn.active {
 		background: var(--color-primary-alpha);
-		border-color: var(--color-primary);
+		border-color: var(--color-primary-border);
 		color: var(--color-primary);
 	}
 

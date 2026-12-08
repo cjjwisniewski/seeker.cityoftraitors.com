@@ -688,13 +688,11 @@
 								{/if}
 								{#if currentPrices?.usd_foil}
 									<span class="price-pill foil-price" title="Estimated Foil Market Price">
-										<span class="finish-glyph" aria-hidden="true">✦</span>
 										<span>Foil {formatCardPrice(currentPrices.usd_foil)}</span>
 									</span>
 								{/if}
 								{#if currentPrices?.usd_etched}
 									<span class="price-pill foil-price" title="Estimated Etched Market Price">
-										<span class="finish-glyph" aria-hidden="true">◈</span>
 										<span>Etched {formatCardPrice(currentPrices.usd_etched)}</span>
 									</span>
 								{/if}
@@ -813,7 +811,6 @@
 										disabled={currentPrint?.finishes && !currentPrint.finishes.includes('foil')}
 										on:click={() => handleFinishChange(card.id, 'foil')}
 									>
-										<span class="finish-glyph" aria-hidden="true">✦</span>
 										<span>Foil</span>
 									</button>
 									{#if currentPrint?.finishes?.includes('etched')}
@@ -823,7 +820,6 @@
 											class:selected={selectedFinishes[card.id] === 'etched'}
 											on:click={() => handleFinishChange(card.id, 'etched')}
 										>
-											<span class="finish-glyph" aria-hidden="true">◈</span>
 											<span>Etched</span>
 										</button>
 									{/if}
@@ -961,8 +957,8 @@
 		width: 100%;
 		border-radius: 4.75%;
 		overflow: hidden;
-		box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
-		background: rgba(0, 0, 0, 0.05);
+		box-shadow: var(--shadow-md);
+		background: var(--color-bg-secondary);
 	}
 
 	.card-image {
@@ -981,9 +977,9 @@
 		gap: 0.35rem;
 		padding: 0.3rem 0.6rem;
 		border-radius: var(--radius-xs);
-		background: rgba(11, 15, 23, 0.85);
-		color: #ffffff;
-		border: 1px solid rgba(255, 255, 255, 0.24);
+		background: var(--color-backdrop);
+		color: var(--color-text-on-primary);
+		border: 1px solid var(--color-border);
 		font-size: 0.72rem;
 		font-weight: 600;
 		cursor: pointer;
@@ -1023,7 +1019,7 @@
 		width: 100%;
 		padding: 0.5rem 0.75rem 0.5rem 2.1rem;
 		border: 1px solid var(--color-border);
-		border-radius: var(--radius-md);
+		border-radius: var(--radius-sm);
 		background: var(--color-bg-secondary);
 		color: var(--color-text-primary);
 		font-size: 0.85rem;
@@ -1141,7 +1137,7 @@
 	.rarity-badge.uncommon {
 		background: var(--color-primary-alpha);
 		color: var(--color-primary);
-		border: 1px solid var(--color-primary);
+		border: 1px solid var(--color-primary-border);
 	}
 	.rarity-badge.common {
 		background: var(--color-bg-secondary);
@@ -1355,7 +1351,7 @@
 		display: inline-flex;
 		background: var(--color-bg-secondary);
 		border: 1px solid var(--color-border);
-		border-radius: var(--radius-md);
+		border-radius: var(--radius-sm);
 		padding: 2px;
 		gap: 2px;
 	}
@@ -1370,7 +1366,7 @@
 		color: var(--color-text-secondary);
 		font-size: 0.825rem;
 		font-weight: 600;
-		border-radius: var(--radius-sm);
+		border-radius: var(--radius-xs);
 		cursor: pointer;
 		transition: all var(--transition-fast);
 	}
@@ -1454,11 +1450,6 @@
 		cursor: pointer;
 	}
 
-	.finish-glyph {
-		font-size: 0.9em;
-		line-height: 1;
-	}
-
 	.add-to-seeking-btn {
 		display: inline-flex;
 		align-items: center;
@@ -1466,47 +1457,50 @@
 		gap: 0.5rem;
 		height: 36px;
 		padding: 0 1.2rem;
-		background: var(--color-primary);
-		color: var(--color-text-on-primary);
-		border: 1px solid var(--color-primary);
+		background: var(--color-primary-alpha);
+		color: var(--color-primary);
+		border: 1px solid var(--color-primary-border);
 		border-radius: var(--radius-sm);
 		font-size: 0.86rem;
 		font-weight: 600;
 		cursor: pointer;
 		transition:
 			background-color var(--transition-fast),
-			border-color var(--transition-fast);
+			border-color var(--transition-fast),
+			color var(--transition-fast);
 		white-space: nowrap;
 	}
 
 	.add-to-seeking-btn:hover:not(:disabled) {
-		background: var(--color-primary-dark);
-		border-color: var(--color-primary-dark);
+		background: var(--color-primary);
+		border-color: var(--color-primary);
+		color: var(--color-text-on-primary);
 	}
 
 	.add-to-seeking-btn:disabled {
-		background: var(--color-disabled);
-		border-color: var(--color-disabled);
+		background: var(--color-bg-secondary);
+		border-color: var(--color-border);
+		color: var(--color-disabled);
 		cursor: not-allowed;
 		opacity: 0.7;
 	}
 
 	.add-to-seeking-btn.error {
-		background: var(--color-error);
-		border-color: var(--color-error);
-		color: var(--color-text-on-error);
+		background: var(--color-error-bg);
+		border-color: var(--color-error-border);
+		color: var(--color-error);
 	}
 
 	.add-to-seeking-btn.success {
-		background: var(--color-success);
-		border-color: var(--color-success);
-		color: var(--color-text-on-success);
+		background: var(--color-success-bg);
+		border-color: var(--color-success-border);
+		color: var(--color-success);
 	}
 
 	.add-to-seeking-btn.exists {
-		background: var(--color-warning);
-		border-color: var(--color-warning);
-		color: var(--color-text-on-warning);
+		background: var(--color-warning-bg);
+		border-color: var(--color-warning-border);
+		color: var(--color-warning);
 	}
 
 	/* Empty state */

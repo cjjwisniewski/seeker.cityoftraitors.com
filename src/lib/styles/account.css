@@ -56,6 +56,10 @@
 	box-sizing: border-box;
 }
 
+.settings-content.marketplace-grid .setting-item:last-child {
+	border-bottom: 1px solid var(--color-border-light);
+}
+
 .setting-item {
 	display: flex;
 	justify-content: space-between;
@@ -110,6 +114,10 @@
 
 	.settings-content.marketplace-grid {
 		grid-template-columns: 1fr;
+	}
+
+	.settings-content.marketplace-grid .setting-item:last-child {
+		border-bottom: none;
 	}
 
 	.setting-item {

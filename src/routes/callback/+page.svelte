@@ -56,7 +56,7 @@
 			const result = await auth.handleCallback(token);
 
 			if (result?.success) {
-				message = 'Login successful! Redirecting...';
+				message = 'Login successful. Redirecting...';
 				const rawState = state || '/';
 				const redirectTo = sanitizeInternalRedirect(rawState, window.location.origin);
 				console.log('Callback: Redirecting to:', redirectTo);

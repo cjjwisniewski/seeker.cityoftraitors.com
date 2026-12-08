@@ -49,8 +49,16 @@
 			</div>
 		</div>
 		<div class="info-card id-card">
-			<div class="id-header">
-				<span class="info-label">User ID</span>
+			<span class="info-label">User ID</span>
+			<div class="id-value-group">
+				<div class="user-id-pill">
+					{#each userIdChunks as chunk}
+						<span class="id-chunk">{chunk}</span>
+					{/each}
+					{#if userIdChunks.length === 0}
+						<span>{user?.id || 'N/A'}</span>
+					{/if}
+				</div>
 				<button
 					type="button"
 					class="copy-id-btn"
@@ -60,14 +68,6 @@
 					<Icon name={copiedUserId ? 'check' : 'copy'} />
 					<span>{copiedUserId ? 'Copied' : 'Copy'}</span>
 				</button>
-			</div>
-			<div class="user-id-pill">
-				{#each userIdChunks as chunk}
-					<span class="id-chunk">{chunk}</span>
-				{/each}
-				{#if userIdChunks.length === 0}
-					<span>{user?.id || 'N/A'}</span>
-				{/if}
 			</div>
 		</div>
 	</div>
@@ -93,7 +93,7 @@
 				</div>
 				<button class="delete-btn" on:click={onResetDemo}>
 					<Icon name="rotate-ccw" />
-					<span>{demoResetDone ? 'Demo Reset!' : 'Reset Demo Data'}</span>
+					<span>{demoResetDone ? 'Demo Reset' : 'Reset Demo Data'}</span>
 				</button>
 			</div>
 		{:else}
@@ -123,39 +123,43 @@
 
 <style>
 	.info-grid {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-		gap: 0.85rem;
+		display: flex;
+		flex-direction: column;
+		gap: 0;
 	}
 
 	.info-card {
-		background: var(--color-bg-secondary);
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-md);
-		padding: 0.85rem 1rem;
+		background: transparent;
+		border: none;
+		border-bottom: 1px solid var(--color-border-light);
+		border-radius: 0;
+		padding: 0.85rem 0.25rem;
 		display: flex;
-		flex-direction: column;
-		gap: 0.35rem;
-		transition: border-color var(--transition-fast);
+		justify-content: space-between;
+		align-items: center;
+		gap: 0.75rem 1.25rem;
+		flex-wrap: wrap;
+		transition: background-color var(--transition-fast);
+	}
+
+	.info-card:last-child {
+		border-bottom: none;
 	}
 
 	.info-card:hover {
-		border-color: var(--color-border-hover);
+		background: var(--color-bg-secondary);
 	}
 
-	.info-card.id-card {
-		grid-column: 1 / -1;
-	}
-
-	.id-header {
-		display: flex;
+	.id-value-group {
+		display: inline-flex;
 		align-items: center;
-		justify-content: space-between;
+		gap: 0.5rem;
+		flex-wrap: wrap;
 	}
 
 	.info-label {
 		color: var(--color-text-secondary);
-		font-size: 0.75rem;
+		font-size: 0.78rem;
 		text-transform: uppercase;
 		font-weight: 600;
 		letter-spacing: 0.05em;
@@ -164,7 +168,7 @@
 	.info-value {
 		color: var(--color-text-primary);
 		font-weight: 600;
-		font-size: 0.95rem;
+		font-size: 0.94rem;
 		word-break: break-word;
 	}
 
@@ -173,12 +177,12 @@
 		align-items: center;
 		flex-wrap: wrap;
 		gap: 0.4rem 0.5rem;
-		background: var(--color-bg-hover, rgba(0, 0, 0, 0.05));
+		background: var(--color-bg-secondary);
 		border: 1px solid var(--color-border);
-		padding: 0.35rem 0.75rem;
+		padding: 0.3rem 0.65rem;
 		border-radius: var(--radius-sm);
 		font-family: var(--font-mono);
-		font-size: 0.88rem;
+		font-size: 0.86rem;
 		font-weight: 600;
 		color: var(--color-text-primary);
 		width: fit-content;

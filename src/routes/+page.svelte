@@ -25,17 +25,11 @@
 			{#if !hasSearched}
 				<h1 class="hero-title">Track down your missing pieces.</h1>
 				<p class="hero-prompt">
-					Search any Magic card by printing, language, and finish to monitor domestic and
-					international stock.
+					Search any Magic card by printing, finish, and language to monitor 9 US, EU, JP, HK &amp;
+					TW storefronts with Discord DM alerts.
 				</p>
 			{/if}
 			<CardSearchForm on:search={handleSearch} />
-			{#if !hasSearched}
-				<p class="hero-coverage">
-					Monitors 9 US, EU, JP, HK &amp; TW storefronts for exact printings, finishes, and
-					languages with Discord DM alerts.
-				</p>
-			{/if}
 		</div>
 
 		{#if !hasSearched}
@@ -43,8 +37,7 @@
 				<div class="utility-strip">
 					<p class="utility-copy">
 						<strong>Try the demo without signing in.</strong>
-						Browse a 12-card sample watchlist across 8 storefronts, test Moxfield import, and preview
-						Discord DM alerts locally.
+						Explore a sample watchlist, test Moxfield import, and preview Discord DM alerts locally.
 					</p>
 					<div class="utility-actions">
 						<a href="/demo" data-sveltekit-preload-data="off" class="action-btn-primary">
@@ -57,13 +50,12 @@
 				<div class="utility-strip">
 					<p class="utility-copy">
 						<strong>Demo mode active.</strong>
-						Search any card above and click <strong>Add to Seeking</strong> to test adding it with live
-						Scryfall pricing, or return to your demo watchlist.
+						Search any card above to test adding it with live Scryfall pricing, or return to your watchlist.
 					</p>
 					<div class="utility-actions">
 						<a href="/seeking" class="action-btn-primary">
 							<Icon name="layers" />
-							<span>Open Demo</span>
+							<span>View Watchlist</span>
 						</a>
 					</div>
 				</div>
@@ -108,15 +100,8 @@
 		margin: 0 0 0.75rem;
 		color: var(--color-text-secondary);
 		font-size: 0.94rem;
-		max-width: 600px;
+		max-width: 640px;
 		line-height: 1.5;
-	}
-
-	.hero-coverage {
-		margin: 0.2rem 0 0;
-		font-size: 0.8rem;
-		color: var(--color-text-muted);
-		line-height: 1.45;
 	}
 
 	.utility-strip {
@@ -164,9 +149,9 @@
 		text-decoration: none;
 		white-space: nowrap;
 		cursor: pointer;
-		background: var(--color-primary);
-		border: 1px solid var(--color-primary);
-		color: var(--color-text-on-primary);
+		background: var(--color-primary-alpha);
+		border: 1px solid var(--color-primary-border);
+		color: var(--color-primary);
 		transition:
 			background-color var(--transition-fast),
 			border-color var(--transition-fast),
@@ -174,8 +159,9 @@
 	}
 
 	.action-btn-primary:hover {
-		background: var(--color-primary-dark);
-		border-color: var(--color-primary-dark);
+		background: var(--color-primary);
+		border-color: var(--color-primary);
+		color: var(--color-text-on-primary);
 	}
 
 	@media (max-width: 768px) {

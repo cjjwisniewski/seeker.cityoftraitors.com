@@ -70,7 +70,7 @@
 					<Icon name="rotate-ccw" />
 					<span>
 						{#if resetSuccess}
-							Reset!
+							Restored
 						{:else if confirmReset}
 							Confirm?
 						{:else}
@@ -129,7 +129,7 @@
 		align-items: center;
 		gap: 0.35rem;
 		padding: 0.16rem 0.45rem;
-		border-radius: var(--radius-xs, 4px);
+		border-radius: var(--radius-xs);
 		background: var(--color-etherium-bg);
 		border: 1px solid var(--color-etherium-border);
 		color: var(--color-etherium);
@@ -158,7 +158,7 @@
 		gap: 0.35rem;
 		height: 28px;
 		padding: 0 0.62rem;
-		border-radius: var(--radius-xs, 4px);
+		border-radius: var(--radius-xs);
 		font-size: 0.76rem;
 		font-weight: 600;
 		border: 1px solid var(--color-border);
@@ -178,18 +178,19 @@
 	}
 
 	.demo-btn-alerts {
-		border-color: var(--color-primary);
+		border-color: var(--color-primary-border);
 		background: var(--color-primary-alpha);
 		color: var(--color-primary);
 	}
 
 	.demo-btn-alerts:hover {
 		background: var(--color-primary);
+		border-color: var(--color-primary);
 		color: var(--color-text-on-primary);
 	}
 
 	.demo-btn-alerts:hover .alert-count {
-		background: rgba(255, 255, 255, 0.22);
+		background: var(--color-primary-dark);
 		color: var(--color-text-on-primary);
 	}
 
@@ -216,14 +217,15 @@
 	}
 
 	.demo-btn-primary {
-		background: var(--color-primary);
-		border-color: var(--color-primary);
-		color: var(--color-text-on-primary);
+		background: var(--color-primary-alpha);
+		border-color: var(--color-primary-border);
+		color: var(--color-primary);
 	}
 
 	.demo-btn-primary:hover {
-		background: var(--color-primary-dark);
-		border-color: var(--color-primary-dark);
+		background: var(--color-primary);
+		border-color: var(--color-primary);
+		color: var(--color-text-on-primary);
 	}
 
 	.demo-btn-exit {

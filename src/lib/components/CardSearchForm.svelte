@@ -541,22 +541,24 @@
 		gap: 0.4rem;
 		height: 36px;
 		padding: 0 1.05rem;
-		border: 1px solid var(--color-primary);
+		border: 1px solid var(--color-primary-border);
 		border-radius: var(--radius-sm);
-		background: var(--color-primary);
-		color: var(--color-text-on-primary);
+		background: var(--color-primary-alpha);
+		color: var(--color-primary);
 		font-size: 0.86rem;
 		font-weight: 600;
 		cursor: pointer;
 		transition:
 			background-color var(--transition-fast),
-			border-color var(--transition-fast);
+			border-color var(--transition-fast),
+			color var(--transition-fast);
 		white-space: nowrap;
 	}
 
 	.search-submit-btn:hover:not(:disabled) {
-		background: var(--color-primary-dark);
-		border-color: var(--color-primary-dark);
+		background: var(--color-primary);
+		border-color: var(--color-primary);
+		color: var(--color-text-on-primary);
 	}
 
 	.search-submit-btn:disabled {
