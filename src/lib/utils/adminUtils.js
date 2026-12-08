@@ -62,7 +62,7 @@ export const MARKETPLACE_METRICS = [
 		label: 'Cardmarket',
 		badgeClass: 'cardmarket',
 		iconClass: MARKETPLACE_ICONS.cardmarket,
-		secPerCard: 12
+		secPerCard: 62
 	}
 ];
 

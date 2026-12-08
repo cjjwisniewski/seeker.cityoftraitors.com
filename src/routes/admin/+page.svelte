@@ -727,6 +727,8 @@
 		0
 	);
 
+	$: cardmarketWorker = (systemStatus?.workers || []).find((w) => w.id === 'cardmarket') || null;
+
 	$: marketplaceAdoption = MARKETPLACE_METRICS.map((mk) => {
 		let users = 0;
 		let items = 0;
@@ -736,11 +738,26 @@
 				items += table.itemCount || 0;
 			}
 		}
+		let secPerCard = mk.secPerCard;
+		let isLiveRate = false;
+		if (mk.key === 'cardmarket' && cardmarketWorker) {
+			const sph = Number(cardmarketWorker.scans_per_hour);
+			const avgScan = Number(cardmarketWorker.avg_scan_duration_s);
+			if (Number.isFinite(sph) && sph > 0) {
+				secPerCard = Math.round(3600 / sph);
+				isLiveRate = true;
+			} else if (Number.isFinite(avgScan) && avgScan > 0) {
+				secPerCard = Math.round(avgScan + 14);
+				isLiveRate = true;
+			}
+		}
 		return {
 			...mk,
+			secPerCard,
+			isLiveRate,
 			users,
 			items,
-			estSeconds: items * mk.secPerCard
+			estSeconds: items * secPerCard
 		};
 	});
 

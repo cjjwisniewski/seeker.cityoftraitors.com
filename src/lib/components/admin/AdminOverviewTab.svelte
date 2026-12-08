@@ -86,7 +86,9 @@
 								>{mk.users}
 								{mk.users === 1 ? 'user' : 'users'} &bull; {mk.items} cards</span
 							>
-							<span>@{mk.secPerCard}s/card</span>
+							<span title={mk.isLiveRate ? 'Derived from live worker telemetry (includes fetch, pacing, and retries)' : 'Static baseline estimate'}>
+								@{mk.secPerCard}s/card{#if mk.isLiveRate} (live){/if}
+							</span>
 						</div>
 					</div>
 				{/each}
