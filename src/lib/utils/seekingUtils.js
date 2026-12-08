@@ -120,7 +120,6 @@ export function getStockColor(status) {
 		case 'available':
 			return 'text-success';
 		case 'unavailable':
-			return 'text-error';
 		default:
 			return 'text-muted';
 	}

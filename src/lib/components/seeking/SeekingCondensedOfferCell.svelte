@@ -112,14 +112,14 @@
 			title="Out of stock. Last seen on {card.historical_pricing.last_seen_vendor ||
 				'vendor'} at ${(card.historical_pricing.last_seen_cents / 100).toFixed(2)}"
 		>
-			<Icon name="x-circle" class="text-danger" />
+			<Icon name="x-circle" class="text-muted" />
 			<span class="last-seen-text"
 				>Last: ${(card.historical_pricing.last_seen_cents / 100).toFixed(2)}</span
 			>
 		</div>
 	{:else}
 		<div class="stock-indicator">
-			<Icon name="x-circle" class="text-danger" title="Out of stock across all enabled stores" />
+			<Icon name="x-circle" class="text-muted" title="Out of stock across all enabled stores" />
 		</div>
 	{/if}
 </td>
@@ -305,6 +305,11 @@
 		font-variant-numeric: tabular-nums;
 		font-size: 0.68rem;
 		opacity: 0.85;
+	}
+
+	.stock-indicator :global(.text-muted),
+	.oos-compact :global(.text-muted) {
+		color: var(--color-text-muted);
 	}
 
 	@media (max-width: 768px) {
