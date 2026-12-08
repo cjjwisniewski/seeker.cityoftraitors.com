@@ -52,26 +52,29 @@
 			aria-labelledby="admin-delete-dialog-title"
 			tabindex="-1"
 		>
-			<div class="modal-icon-badge danger">
-				<Icon name="alert-triangle" />
-			</div>
-			<h3 id="admin-delete-dialog-title">Confirm User Account Deletion</h3>
+			<h3 id="admin-delete-dialog-title">Delete User Account</h3>
 			<p>
-				Are you sure you want to delete user account <strong class="delete-user-id"
-					>{userToDelete}</strong
-				>?
-			</p>
-			<p class="modal-subtext">
-				This action is irreversible and deletes all seeking list cards associated with this user.
+				Delete <strong class="delete-user-id">{userToDelete}</strong> and all of their seeking list cards?
+				This cannot be undone.
 			</p>
 
 			<div class="modal-buttons">
-				<button class="cancel-btn" on:click={closeDeleteModal} disabled={isDeletingUser}>
+				<button
+					type="button"
+					class="cancel-btn"
+					on:click={closeDeleteModal}
+					disabled={isDeletingUser}
+				>
 					Cancel
 				</button>
-				<button class="confirm-btn" on:click={handleDeleteAccount} disabled={isDeletingUser}>
+				<button
+					type="button"
+					class="confirm-btn"
+					on:click={handleDeleteAccount}
+					disabled={isDeletingUser}
+				>
 					<Icon name={isDeletingUser ? 'loader' : 'trash'} spin={isDeletingUser} />
-					<span>{isDeletingUser ? 'Deleting...' : 'Yes, Delete Account'}</span>
+					<span>{isDeletingUser ? 'Deleting...' : 'Delete Account'}</span>
 				</button>
 			</div>
 		</div>
@@ -92,21 +95,15 @@
 			aria-labelledby="admin-tier-dialog-title"
 			tabindex="-1"
 		>
-			<div class="modal-icon-badge tier">
-				<Icon name="crown" />
-			</div>
-			<h3 id="admin-tier-dialog-title">Override Membership Tier</h3>
+			<h3 id="admin-tier-dialog-title">Membership Tier</h3>
 			<p>
-				Update membership tier for user <strong class="tier-target-user"
+				Override tier for <strong class="tier-target-user"
 					>{userToEditTier.username || userToEditTier.userId}</strong
-				>
-			</p>
-			<p class="modal-subtext">
-				Setting an explicit tier will override Discord role synchronization until reset to 'None'.
+				>. Overrides Discord role sync until reset.
 			</p>
 
 			<div class="tier-select-options">
-				{#each [{ id: 'Basic', label: 'Basic', desc: 'Standard free tier (25 cards)', icon: 'award' }, { id: 'Premium', label: 'Premium', desc: 'Premium tier (150 cards, all marketplaces)', icon: 'gem' }, { id: 'Legacy', label: 'Legacy', desc: 'Legacy supporter (unlimited cards)', icon: 'crown' }, { id: 'Banned', label: 'Banned', desc: 'Suspended (cannot add cards, checks disabled)', icon: 'ban' }, { id: 'None', label: 'Reset (Discord Sync)', desc: 'Remove manual override, sync with Discord roles', icon: 'refresh' }] as opt}
+				{#each [{ id: 'Basic', label: 'Basic', desc: 'Free tier (25 cards)', icon: 'award' }, { id: 'Premium', label: 'Premium', desc: '150 cards, all marketplaces', icon: 'gem' }, { id: 'Legacy', label: 'Legacy', desc: 'Unlimited cards', icon: 'crown' }, { id: 'Banned', label: 'Banned', desc: 'Suspended, checks disabled', icon: 'ban' }, { id: 'None', label: 'Reset (Discord Sync)', desc: 'Remove override, sync Discord roles', icon: 'refresh' }] as opt}
 					<button
 						type="button"
 						class="tier-choice-btn tier-btn-{opt.id.toLowerCase()}"
@@ -156,10 +153,7 @@
 			aria-labelledby="admin-notes-dialog-title"
 			tabindex="-1"
 		>
-			<div class="modal-icon-badge tier">
-				<Icon name="sticky-note" />
-			</div>
-			<h3 id="admin-notes-dialog-title">Admin User Notes</h3>
+			<h3 id="admin-notes-dialog-title">Admin Notes</h3>
 			<p>
 				Private notes for <strong class="tier-target-user"
 					>{userToEditNotes.globalName ||
@@ -306,30 +300,30 @@
 			aria-labelledby="admin-clear-poison-dialog-title"
 			tabindex="-1"
 		>
-			<div class="modal-icon-badge danger">
-				<Icon name="trash" />
-			</div>
 			<h3 id="admin-clear-poison-dialog-title">Purge Poison Queue</h3>
 			<p>
-				Are you sure you want to permanently clear all poison messages for <strong
-					class="delete-user-id">{poisonQueueToClear}-poison</strong
-				>?
-			</p>
-			<p class="modal-subtext">
-				This action is irreversible and discards all dead-letter messages in this queue.
+				Permanently discard all dead-letter messages in <strong class="delete-user-id"
+					>{poisonQueueToClear}-poison</strong
+				>? This cannot be undone.
 			</p>
 
 			<div class="modal-buttons">
-				<button class="cancel-btn" on:click={closeClearPoisonModal} disabled={poisonActionLoading}>
+				<button
+					type="button"
+					class="cancel-btn"
+					on:click={closeClearPoisonModal}
+					disabled={poisonActionLoading}
+				>
 					Cancel
 				</button>
 				<button
+					type="button"
 					class="confirm-btn"
 					on:click={() => handleClearPoison(poisonQueueToClear)}
 					disabled={poisonActionLoading}
 				>
 					<Icon name={poisonActionLoading ? 'loader' : 'trash'} spin={poisonActionLoading} />
-					<span>{poisonActionLoading ? 'Purging...' : 'Yes, Purge Queue'}</span>
+					<span>{poisonActionLoading ? 'Purging...' : 'Purge Queue'}</span>
 				</button>
 			</div>
 		</div>
@@ -351,22 +345,24 @@
 
 	.modal {
 		background: var(--color-bg-elevated);
-		padding: 2rem;
+		padding: 1.25rem;
 		border-radius: var(--radius-md);
 		box-shadow: var(--shadow-lg);
-		max-width: 480px;
+		max-width: 440px;
+		max-height: calc(100vh - 1.5rem);
+		overflow-y: auto;
+		box-sizing: border-box;
 		width: 100%;
 		border: 1px solid var(--color-border);
 		animation: scaleIn 0.2s ease-out;
-		text-align: center;
+		text-align: left;
 		display: flex;
 		flex-direction: column;
-		align-items: center;
+		align-items: stretch;
 	}
 
 	.modal-icon-badge {
-		font-size: 1.5rem;
-		margin-bottom: 0.75rem;
+		font-size: 1.1rem;
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
@@ -376,29 +372,26 @@
 		color: var(--color-error);
 	}
 
-	.modal-icon-badge.tier {
-		color: var(--color-etherium);
-	}
-
 	.modal-icon-badge.danger.small {
-		width: 38px;
-		height: 38px;
-		font-size: 1.15rem;
+		width: 32px;
+		height: 32px;
+		font-size: 1rem;
 		margin-bottom: 0;
 	}
 
 	.modal h3 {
-		margin: 0 0 0.5rem 0;
+		margin: 0 0 0.4rem 0;
 		color: var(--color-text-primary);
-		font-size: 1.25rem;
+		font-size: 1.05rem;
 		font-weight: 700;
+		letter-spacing: -0.01em;
 	}
 
 	.modal p {
-		margin: 0.25rem 0;
+		margin: 0;
 		color: var(--color-text-secondary);
-		line-height: 1.5;
-		font-size: 0.95rem;
+		line-height: 1.45;
+		font-size: 0.85rem;
 	}
 
 	.delete-user-id {
@@ -407,34 +400,34 @@
 		word-break: break-all;
 	}
 
-	.modal-subtext {
-		font-size: 0.85rem !important;
-		color: var(--color-text-muted) !important;
-		margin-top: 0.5rem !important;
-	}
-
 	.modal-buttons {
 		display: flex;
-		gap: 0.75rem;
-		margin-top: 1.75rem;
+		gap: 0.6rem;
+		margin-top: 1.15rem;
+		padding-top: 0.85rem;
+		border-top: 1px solid var(--color-border);
 		width: 100%;
 		justify-content: flex-end;
 	}
 
 	.cancel-btn {
-		background: var(--color-bg-secondary);
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		background: transparent;
 		color: var(--color-text-primary);
 		border: 1px solid var(--color-border);
-		padding: 0.65rem 1.25rem;
+		padding: 0.55rem 1rem;
 		border-radius: var(--radius-sm);
 		cursor: pointer;
-		transition: all var(--transition-fast);
+		transition:
+			background-color var(--transition-fast),
+			border-color var(--transition-fast);
 		font-weight: 600;
-		font-size: 0.9rem;
-		flex: 1;
+		font-size: 0.85rem;
 	}
 
-	.cancel-btn:hover {
+	.cancel-btn:hover:not(:disabled) {
 		background-color: var(--color-bg-hover);
 		border-color: var(--color-border-hover);
 	}
@@ -443,17 +436,16 @@
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		gap: 0.5rem;
+		gap: 0.4rem;
 		background: var(--color-error);
 		color: var(--color-text-on-error);
 		border: 1px solid var(--color-error);
-		padding: 0.65rem 1.25rem;
+		padding: 0.55rem 1rem;
 		border-radius: var(--radius-sm);
 		cursor: pointer;
 		transition: opacity var(--transition-fast);
 		font-weight: 600;
-		font-size: 0.9rem;
-		flex: 1;
+		font-size: 0.85rem;
 	}
 
 	.confirm-btn:hover:not(:disabled) {
@@ -473,47 +465,52 @@
 	.tier-select-options {
 		display: flex;
 		flex-direction: column;
-		gap: 0.65rem;
+		gap: 0.45rem;
 		width: 100%;
-		margin: 1.25rem 0 0.5rem 0;
+		margin: 0.85rem 0 0 0;
 	}
 
 	.tier-choice-btn {
 		display: flex;
 		align-items: center;
-		gap: 0.85rem;
-		padding: 0.85rem 1rem;
-		border-radius: var(--radius-md);
+		gap: 0.7rem;
+		padding: 0.6rem 0.75rem;
+		border-radius: var(--radius-sm);
 		background: var(--color-bg-secondary);
-		border: 2px solid var(--color-border);
+		border: 1px solid var(--color-border);
 		color: var(--color-text-primary);
 		cursor: pointer;
 		text-align: left;
-		transition: all var(--transition-fast);
+		transition:
+			background-color var(--transition-fast),
+			border-color var(--transition-fast);
 		width: 100%;
+		box-sizing: border-box;
 	}
 
 	.tier-choice-btn :global(.tier-choice-icon) {
-		font-size: 1.2rem;
-		width: 24px;
-		height: 24px;
+		font-size: 1rem;
+		width: 18px;
+		height: 18px;
+		flex-shrink: 0;
 	}
 
 	.tier-choice-label {
 		display: flex;
 		flex-direction: column;
-		gap: 0.15rem;
+		gap: 0.1rem;
 		flex: 1;
+		min-width: 0;
 	}
 
 	.tier-choice-name {
-		font-weight: 700;
-		font-size: 0.95rem;
+		font-weight: 600;
+		font-size: 0.88rem;
 	}
 
 	.tier-choice-desc {
-		font-size: 0.78rem;
-		color: var(--color-text-secondary);
+		font-size: 0.74rem;
+		color: var(--color-text-muted);
 	}
 
 	.tier-choice-btn :global(.check-icon) {

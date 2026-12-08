@@ -107,8 +107,9 @@
 			on:click|stopPropagation
 		>
 			<div class="modal-header">
-				<h2>Set Price Cap ({selectedCount} Cards)</h2>
+				<h2>Set Price Cap ({selectedCount})</h2>
 				<button
+					type="button"
 					class="close-modal-btn"
 					aria-label="Close modal"
 					on:click={() => !isProcessingBulkAction && (showBulkPriceCapModal = false)}
@@ -117,12 +118,8 @@
 				</button>
 			</div>
 			<div class="modal-body">
-				<p class="setting-description">
-					Apply a maximum price cap to all <strong>{selectedCount}</strong> selected cards. Leave empty
-					to remove the cap on selected cards.
-				</p>
 				<div class="settings-group">
-					<label for="bulk-price-cap">Max Price Cap ($)</label>
+					<label for="bulk-price-cap">Max Price Cap</label>
 					<div class="input-with-prefix">
 						<span>$</span>
 						<input
@@ -131,11 +128,15 @@
 							step="0.01"
 							min="0"
 							bind:value={bulkPriceCapInput}
-							placeholder="e.g. 25.00"
+							placeholder="No limit"
 							class="modal-input"
 							disabled={isProcessingBulkAction}
 						/>
 					</div>
+					<p class="setting-description">
+						Applies to {selectedCount} selected {selectedCount === 1 ? 'card' : 'cards'}. Leave
+						blank to remove caps.
+					</p>
 				</div>
 				{#if isProcessingBulkAction}
 					<div class="bulk-progress-text">
@@ -145,6 +146,7 @@
 			</div>
 			<div class="modal-footer">
 				<button
+					type="button"
 					class="modal-btn secondary"
 					on:click={() => (showBulkPriceCapModal = false)}
 					disabled={isProcessingBulkAction}
@@ -152,11 +154,12 @@
 					Cancel
 				</button>
 				<button
+					type="button"
 					class="modal-btn primary"
 					on:click={onConfirmBulkPriceCap}
 					disabled={isProcessingBulkAction}
 				>
-					{isProcessingBulkAction ? 'Applying...' : 'Apply Price Cap'}
+					{isProcessingBulkAction ? 'Applying...' : 'Apply'}
 				</button>
 			</div>
 		</div>
@@ -180,8 +183,9 @@
 			on:click|stopPropagation
 		>
 			<div class="modal-header">
-				<h2>Set Min Condition ({selectedCount} Cards)</h2>
+				<h2>Set Min Condition ({selectedCount})</h2>
 				<button
+					type="button"
 					class="close-modal-btn"
 					aria-label="Close modal"
 					on:click={() => !isProcessingBulkAction && (showBulkConditionModal = false)}
@@ -190,10 +194,6 @@
 				</button>
 			</div>
 			<div class="modal-body">
-				<p class="setting-description">
-					Apply a minimum condition override to all <strong>{selectedCount}</strong> selected cards,
-					or choose Account Default to clear overrides.
-				</p>
 				<div class="settings-group">
 					<label for="bulk-min-condition">Minimum Condition</label>
 					<select
@@ -203,12 +203,15 @@
 						disabled={isProcessingBulkAction}
 					>
 						<option value="">Account Default (Clear Override)</option>
-						<option value="NM">NM (Near Mint)</option>
-						<option value="SP">SP / LP (Slightly Played)</option>
-						<option value="MP">MP (Moderately Played)</option>
-						<option value="HP">HP (Heavily Played)</option>
+						<option value="NM">Near Mint Only (NM)</option>
+						<option value="SP">LP / SP or Better</option>
+						<option value="MP">MP or Better</option>
+						<option value="HP">HP or Better</option>
 						<option value="ANY">Any Condition</option>
 					</select>
+					<p class="setting-description">
+						Applies to {selectedCount} selected {selectedCount === 1 ? 'card' : 'cards'}.
+					</p>
 				</div>
 				{#if isProcessingBulkAction}
 					<div class="bulk-progress-text">
@@ -218,6 +221,7 @@
 			</div>
 			<div class="modal-footer">
 				<button
+					type="button"
 					class="modal-btn secondary"
 					on:click={() => (showBulkConditionModal = false)}
 					disabled={isProcessingBulkAction}
@@ -225,11 +229,12 @@
 					Cancel
 				</button>
 				<button
+					type="button"
 					class="modal-btn primary"
 					on:click={onConfirmBulkCondition}
 					disabled={isProcessingBulkAction}
 				>
-					{isProcessingBulkAction ? 'Applying...' : 'Apply Condition'}
+					{isProcessingBulkAction ? 'Applying...' : 'Apply'}
 				</button>
 			</div>
 		</div>
@@ -253,8 +258,9 @@
 			on:click|stopPropagation
 		>
 			<div class="modal-header">
-				<h2>Delete {selectedCount} Cards?</h2>
+				<h2>Delete {selectedCount} {selectedCount === 1 ? 'Card' : 'Cards'}?</h2>
 				<button
+					type="button"
 					class="close-modal-btn"
 					aria-label="Close modal"
 					on:click={() => !isProcessingBulkAction && (showBulkDeleteModal = false)}
@@ -264,8 +270,8 @@
 			</div>
 			<div class="modal-body">
 				<p class="setting-description text-error-desc">
-					Are you sure you want to remove <strong>{selectedCount}</strong> selected cards from your Seeking
-					list? This action cannot be undone.
+					Remove <strong>{selectedCount}</strong> selected
+					{selectedCount === 1 ? 'card' : 'cards'} from your Seeking list. This cannot be undone.
 				</p>
 				{#if isProcessingBulkAction}
 					<div class="bulk-progress-text">
@@ -275,6 +281,7 @@
 			</div>
 			<div class="modal-footer">
 				<button
+					type="button"
 					class="modal-btn secondary"
 					on:click={() => (showBulkDeleteModal = false)}
 					disabled={isProcessingBulkAction}
@@ -282,11 +289,12 @@
 					Cancel
 				</button>
 				<button
+					type="button"
 					class="modal-btn danger"
 					on:click={onConfirmBulkDelete}
 					disabled={isProcessingBulkAction}
 				>
-					{isProcessingBulkAction ? 'Deleting...' : `Delete ${selectedCount} Cards`}
+					{isProcessingBulkAction ? 'Deleting...' : 'Delete'}
 				</button>
 			</div>
 		</div>
@@ -384,10 +392,7 @@
 
 	.overlay-backdrop {
 		position: fixed;
-		top: 0;
-		left: 0;
-		width: 100%;
-		height: 100%;
+		inset: 0;
 		background-color: var(--color-backdrop);
 		z-index: 1100;
 		display: flex;
@@ -395,7 +400,7 @@
 		justify-content: center;
 		padding: 0.75rem;
 		box-sizing: border-box;
-		animation: fadeIn 0.3s ease;
+		animation: fadeIn 0.2s ease;
 	}
 
 	.modal-content {
@@ -403,69 +408,90 @@
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-md);
 		width: 100%;
-		max-width: 500px;
+		max-width: 440px;
 		max-height: calc(100vh - 1.5rem);
 		overflow-y: auto;
 		box-sizing: border-box;
-		padding: 1.35rem;
+		padding: 1.15rem 1.25rem;
 		box-shadow: var(--shadow-lg);
-		animation: scaleIn 0.3s ease-out;
+		animation: scaleIn 0.2s ease-out;
 	}
 
 	.modal-header {
 		display: flex;
 		justify-content: space-between;
 		align-items: center;
-		margin-bottom: 1.5rem;
+		gap: 0.75rem;
+		margin-bottom: 1rem;
 		border-bottom: 1px solid var(--color-border);
-		padding-bottom: 1rem;
+		padding-bottom: 0.75rem;
 	}
 
 	.modal-header h2 {
 		margin: 0;
-		font-size: 1.25rem;
+		font-size: 1.05rem;
+		font-weight: 700;
 		color: var(--color-text-primary);
+		letter-spacing: -0.01em;
 	}
 
 	.close-modal-btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 32px;
+		height: 32px;
 		background: none;
 		border: none;
+		border-radius: var(--radius-sm);
 		color: var(--color-text-muted);
 		cursor: pointer;
-		font-size: 1.2rem;
-		padding: 0.5rem;
+		transition:
+			background-color var(--transition-fast),
+			color var(--transition-fast);
 	}
 
-	.settings-group {
-		margin-bottom: 1.5rem;
-	}
-
-	.settings-group label {
-		display: block;
-		font-weight: 600;
-		margin-bottom: 0.5rem;
+	.close-modal-btn:hover {
+		background: var(--color-bg-hover);
 		color: var(--color-text-primary);
 	}
 
-	.setting-description {
-		font-size: 0.85rem;
+	.settings-group {
+		display: flex;
+		flex-direction: column;
+		gap: 0.35rem;
+	}
+
+	.settings-group label {
+		font-size: 0.72rem;
+		font-weight: 700;
+		text-transform: uppercase;
+		letter-spacing: 0.04em;
 		color: var(--color-text-muted);
-		margin-bottom: 1rem;
+	}
+
+	.setting-description {
+		font-size: 0.78rem;
+		color: var(--color-text-muted);
+		margin: 0;
 		line-height: 1.4;
 	}
 
 	.text-error-desc {
-		color: var(--color-error) !important;
+		font-size: 0.84rem;
+		color: var(--color-text-secondary);
 	}
 
 	.input-with-prefix {
 		display: flex;
 		align-items: center;
+		height: 38px;
+		box-sizing: border-box;
 		background: var(--color-bg-secondary);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-sm);
-		padding: 0 0.75rem;
-		transition: border-color 0.2s;
+		padding: 0 0.65rem;
+		transition: border-color var(--transition-fast);
 	}
 
 	.input-with-prefix:focus-within {
@@ -474,82 +500,97 @@
 
 	.input-with-prefix span {
 		color: var(--color-text-muted);
-		margin-right: 0.5rem;
+		font-family: var(--font-mono);
+		font-size: 0.85rem;
+		margin-right: 0.35rem;
 	}
 
 	.modal-input {
 		background: transparent;
 		border: none;
 		color: var(--color-text-primary);
-		padding: 0.75rem 0;
-		font-size: 1rem;
+		font-family: var(--font-mono);
+		font-variant-numeric: tabular-nums;
+		font-size: 0.88rem;
 		width: 100%;
+		min-width: 0;
+		height: 100%;
 		outline: none;
 	}
 
 	.modal-select {
 		width: 100%;
-		padding: 0.65rem 0.75rem;
-		font-size: 0.92rem;
+		height: 38px;
+		box-sizing: border-box;
+		padding: 0 0.65rem;
+		font-size: 0.85rem;
 		color: var(--color-text-primary);
 		background: var(--color-bg-secondary);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-sm);
 		outline: none;
 		cursor: pointer;
+		transition: border-color var(--transition-fast);
 	}
 
 	.modal-select:focus {
 		border-color: var(--color-primary);
-		box-shadow: 0 0 0 2px var(--color-primary-alpha);
 	}
 
 	.bulk-progress-text {
-		font-size: 0.85rem;
+		font-size: 0.8rem;
 		color: var(--color-primary);
 		font-weight: 500;
-		margin-top: 0.5rem;
+		margin-top: 0.65rem;
 	}
 
 	.modal-footer {
 		display: flex;
 		justify-content: flex-end;
-		gap: 1rem;
-		margin-top: 2rem;
+		gap: 0.6rem;
+		margin-top: 1.1rem;
 		border-top: 1px solid var(--color-border);
-		padding-top: 1.5rem;
+		padding-top: 0.85rem;
 	}
 
 	.modal-btn {
-		padding: 0.75rem 1.5rem;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.4rem;
+		padding: 0.55rem 1rem;
 		border-radius: var(--radius-sm);
 		cursor: pointer;
+		font-size: 0.85rem;
 		font-weight: 600;
-		transition: all 0.2s;
+		transition:
+			background-color var(--transition-fast),
+			border-color var(--transition-fast);
 	}
 
 	.modal-btn.primary {
 		background-color: var(--color-primary);
 		color: var(--color-text-on-primary);
-		border: none;
+		border: 1px solid var(--color-primary);
 	}
 
 	.modal-btn.primary:hover:not(:disabled) {
 		background-color: var(--color-primary-dark);
+		border-color: var(--color-primary-dark);
 	}
 
 	.modal-btn.secondary {
-		background: none;
+		background: transparent;
 		border: 1px solid var(--color-border);
 		color: var(--color-text-primary);
 	}
 
-	.modal-btn.secondary:hover {
+	.modal-btn.secondary:hover:not(:disabled) {
 		background-color: var(--color-bg-hover);
 	}
 
 	.modal-btn:disabled {
-		opacity: 0.6;
+		opacity: 0.55;
 		cursor: not-allowed;
 	}
 
@@ -603,16 +644,15 @@
 	}
 
 	@media (max-width: 580px) {
+		.modal-content {
+			padding: 1rem;
+		}
 		.modal-footer {
-			margin-top: 1.25rem;
-			padding-top: 1rem;
-			gap: 0.6rem;
+			margin-top: 1rem;
 		}
 		.modal-btn {
 			flex: 1;
-			min-height: 44px;
-			padding: 0.7rem 1rem;
-			text-align: center;
+			min-height: 40px;
 		}
 	}
 </style>

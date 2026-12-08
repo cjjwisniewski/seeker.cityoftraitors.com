@@ -1082,9 +1082,9 @@
 												title="Click to toggle Finish"
 											>
 												{item.finish === 'etched'
-													? '◈ Etched'
+													? 'Etched'
 													: item.finish === 'foil'
-														? '✦ Foil'
+														? 'Foil'
 														: 'Nonfoil'}
 											</button>
 										{/if}
@@ -1205,40 +1205,43 @@
 		max-height: calc(100vh - 1.5rem);
 		overflow-y: auto;
 		box-sizing: border-box;
-		padding: 1.35rem;
+		padding: 1.15rem 1.25rem;
 		box-shadow: var(--shadow-lg);
-		animation: scaleIn 0.3s ease-out;
+		animation: scaleIn 0.2s ease-out;
 	}
 
 	.modal-header {
 		display: flex;
 		justify-content: space-between;
 		align-items: center;
-		margin-bottom: 1.5rem;
+		gap: 0.75rem;
+		margin-bottom: 1rem;
 		border-bottom: 1px solid var(--color-border);
-		padding-bottom: 1rem;
+		padding-bottom: 0.75rem;
 	}
 
 	.import-modal-title-group {
 		display: flex;
 		align-items: center;
-		gap: 0.65rem;
+		gap: 0.55rem;
 		flex-wrap: wrap;
 	}
 
 	.import-modal-title-group h2 {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: 0.45rem;
 		margin: 0;
-		font-size: 1.25rem;
+		font-size: 1.05rem;
+		font-weight: 700;
+		letter-spacing: -0.01em;
 		color: var(--color-text-primary);
 	}
 
 	.import-subtitle-badge {
 		font-family: var(--font-mono);
-		font-size: 0.72rem;
-		padding: 0.16rem 0.48rem;
+		font-size: 0.7rem;
+		padding: 0.14rem 0.45rem;
 		border-radius: var(--radius-xs);
 		background: var(--color-bg-secondary);
 		border: 1px solid var(--color-border);
@@ -1247,12 +1250,24 @@
 	}
 
 	.close-modal-btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 32px;
+		height: 32px;
 		background: none;
 		border: none;
+		border-radius: var(--radius-sm);
 		color: var(--color-text-muted);
 		cursor: pointer;
-		font-size: 1.2rem;
-		padding: 0.5rem;
+		transition:
+			background-color var(--transition-fast),
+			color var(--transition-fast);
+	}
+
+	.close-modal-btn:hover {
+		background: var(--color-bg-hover);
+		color: var(--color-text-primary);
 	}
 
 	.import-modal-body {
