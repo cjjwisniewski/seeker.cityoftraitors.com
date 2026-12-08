@@ -209,13 +209,20 @@
 								{#if worker.total_processed !== undefined && worker.total_processed !== null}
 									<span class="metric-pill" title="Total successful scans this run">
 										<Icon name="check-double" />
-										Processed: {worker.total_processed}{#if worker.total_attempts > 0} / {worker.total_attempts}{/if}
+										Processed: {worker.total_processed}{#if worker.total_attempts > 0}
+											/ {worker.total_attempts}{/if}
 									</span>
 								{/if}
 								{#if worker.avg_scan_duration_s !== undefined && worker.avg_scan_duration_s !== null && worker.avg_scan_duration_s > 0}
-									<span class="metric-pill" title="Rolling average scan time (last: {worker.last_scan_duration_s ?? 0}s)">
+									<span
+										class="metric-pill"
+										title="Rolling average scan time (last: {worker.last_scan_duration_s ?? 0}s)"
+									>
 										<Icon name="timer" />
-										Avg Scan: {Number(worker.avg_scan_duration_s).toFixed(1)}s{#if worker.last_scan_duration_s > 0} (last {Number(worker.last_scan_duration_s).toFixed(1)}s){/if}
+										Avg Scan: {Number(worker.avg_scan_duration_s).toFixed(
+											1
+										)}s{#if worker.last_scan_duration_s > 0}
+											(last {Number(worker.last_scan_duration_s).toFixed(1)}s){/if}
 									</span>
 								{/if}
 								{#if worker.total_scan_time_s !== undefined && worker.total_scan_time_s !== null && worker.total_scan_time_s > 0}
@@ -242,10 +249,14 @@
 								{#if worker.success_rate_pct !== undefined && worker.success_rate_pct !== null && worker.total_attempts > 0}
 									<span
 										class={worker.success_rate_pct < 70 ? 'error-pill' : 'metric-pill'}
-										title="Rolling success rate over recent attempts ({worker.total_transient_errors ?? 0} transient retries)"
+										title="Rolling success rate over recent attempts ({worker.total_transient_errors ??
+											0} transient retries)"
 									>
 										<Icon name="alert-triangle" />
-										Success: {Number(worker.success_rate_pct).toFixed(1)}%{#if worker.total_transient_errors > 0} ({worker.total_transient_errors} retries){/if}
+										Success: {Number(worker.success_rate_pct).toFixed(
+											1
+										)}%{#if worker.total_transient_errors > 0}
+											({worker.total_transient_errors} retries){/if}
 									</span>
 								{/if}
 								{#if worker.last_card_name}
