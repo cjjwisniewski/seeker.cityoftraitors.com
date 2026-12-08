@@ -317,23 +317,17 @@
 	</td>
 
 	<td data-label="Set" class="set-column col-set">
-		<button
-			type="button"
-			class="inline-variant-btn set-variant-btn"
-			title="Set: {card.set_code?.toUpperCase()} (Click to edit)"
-			on:click|stopPropagation={() => dispatch('openSettings')}
-		>
+		<span class="set-variant-display" title="Set: {card.set_code?.toUpperCase()}">
 			<img
 				src={getSetIconUrl(card.set_code)}
 				alt=""
-				title={card.set_code?.toUpperCase()}
 				class="set-icon"
 				loading="lazy"
 				decoding="async"
 				on:error={handleSetIconError}
 			/>
 			<span class="set-code-text">{card.set_code?.toUpperCase()}</span>
-		</button>
+		</span>
 	</td>
 
 	<td data-label="Language" class="language-column col-lang">
@@ -812,14 +806,13 @@
 		filter: invert(1) drop-shadow(0 1px 2px rgba(0, 0, 0, 0.1));
 	}
 
-	.set-variant-btn {
-		background: transparent;
-		border: none;
-		padding: 0;
-		cursor: pointer;
+	.set-variant-display {
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
+		color: var(--color-text-secondary);
+		font-family: var(--font-mono);
+		font-size: 0.72rem;
 	}
 
 	.set-code-text {
@@ -1030,7 +1023,7 @@
 			line-height: 1.2;
 		}
 
-		td[data-label='Set'] .inline-variant-btn,
+		td[data-label='Set'] .set-variant-display,
 		td[data-label='Language'] .inline-variant-btn,
 		td[data-label='Finish'] .inline-variant-btn {
 			width: 100%;
