@@ -339,6 +339,7 @@
 			<div class="modal-header">
 				<h2>Edit Card</h2>
 				<button
+					type="button"
 					class="close-modal-btn"
 					aria-label="Close modal"
 					on:click={() => !isSavingSettings && onClose()}
@@ -346,32 +347,33 @@
 					<Icon name="x" />
 				</button>
 			</div>
+
 			<div class="modal-body">
 				{#if settingsModalError}
-					<div class="import-alert error" style="margin-bottom: 1rem;">
+					<div class="modal-alert error">
 						<Icon name="alert-circle" />
 						<span>{settingsModalError}</span>
 					</div>
 				{/if}
 
-				<div class="card-details-mini">
+				<div class="card-summary">
 					<img src={getWebpImageUri(editPreviewImageUri || card.image_uri)} alt={card.name} />
-					<div>
+					<div class="card-summary-meta">
 						<h3>{card.name}</h3>
-						<p>
+						<p class="printing-line">
 							{card.set_code.toUpperCase()} #{card.collector_number}
-							• {editLanguageInput.toUpperCase()}
-							• {editFinishInput === 'etched'
-								? '◈ Etched'
+							&middot; {editLanguageInput.toUpperCase()}
+							&middot; {editFinishInput === 'etched'
+								? 'Etched'
 								: editFinishInput === 'foil'
-									? '✦ Foil'
+									? 'Foil'
 									: 'Nonfoil'}
 						</p>
 					</div>
 				</div>
 
-				<div class="edit-variant-grid">
-					<div class="settings-group">
+				<div class="fields-grid">
+					<div class="field-group">
 						<label for="edit-card-language">
 							Language
 							{#if isLoadingCardPrintInfo}
@@ -382,7 +384,7 @@
 							id="edit-card-language"
 							bind:value={editLanguageInput}
 							on:change={handleEditLanguageChange}
-							class="modal-input edit-select-input"
+							class="field-select"
 							disabled={isSavingSettings}
 						>
 							{#each editAvailableLanguages as langCode}
@@ -393,12 +395,12 @@
 						</select>
 					</div>
 
-					<div class="settings-group">
-						<span class="edit-field-label">Finish</span>
-						<div class="edit-finish-segmented" role="group" aria-label="Card Finish">
+					<div class="field-group">
+						<span class="field-label">Finish</span>
+						<div class="finish-segmented" role="group" aria-label="Card Finish">
 							<button
 								type="button"
-								class="edit-finish-option"
+								class="finish-option"
 								class:active={editFinishInput === 'nonfoil'}
 								disabled={isSavingSettings || !editAvailableFinishes.includes('nonfoil')}
 								on:click={() => (editFinishInput = 'nonfoil')}
@@ -407,22 +409,22 @@
 							</button>
 							<button
 								type="button"
-								class="edit-finish-option foil"
+								class="finish-option foil"
 								class:active={editFinishInput === 'foil'}
 								disabled={isSavingSettings || !editAvailableFinishes.includes('foil')}
 								on:click={() => (editFinishInput = 'foil')}
 							>
-								✦ Foil
+								Foil
 							</button>
 							{#if editAvailableFinishes.includes('etched')}
 								<button
 									type="button"
-									class="edit-finish-option foil"
+									class="finish-option foil"
 									class:active={editFinishInput === 'etched'}
 									disabled={isSavingSettings}
 									on:click={() => (editFinishInput = 'etched')}
 								>
-									◈ Etched
+									Etched
 								</button>
 							{/if}
 						</div>
@@ -430,77 +432,66 @@
 				</div>
 
 				{#if isEditVariantDuplicate}
-					<div class="import-alert error" style="margin-bottom: 1rem;">
+					<div class="modal-alert error">
 						<Icon name="alert-triangle" />
-						<span>This language and finish combination is already in your Seeking list.</span>
+						<span>This language and finish is already in your Seeking list.</span>
 					</div>
 				{:else if isEditVariantChanged}
-					<div class="edit-rekey-notice">
+					<div class="rekey-notice">
 						<Icon name="refresh" />
-						<span
-							>Switching language or finish will reset current stock statuses for this card and
-							trigger a fresh stock check.</span
-						>
+						<span>Changing language or finish resets stock status and queues a fresh check.</span>
 					</div>
 				{/if}
 
-				<div class="settings-group">
-					<label for="max-price-cap">Max Price Cap ($)</label>
-					<p class="setting-description">
-						Only receive stock alerts and digests if the price is at or below this threshold. Leave
-						empty for no limit.
-					</p>
-					<div class="input-with-prefix">
-						<span>$</span>
-						<input
-							id="max-price-cap"
-							type="number"
-							step="0.01"
-							min="0"
-							bind:value={maxPriceInput}
-							placeholder="e.g. 50.00"
-							class="modal-input"
-							disabled={isSavingSettings}
-						/>
+				<div class="fields-grid">
+					<div class="field-group">
+						<label for="max-price-cap">Max Price Cap</label>
+						<div class="input-with-prefix">
+							<span class="input-prefix">$</span>
+							<input
+								id="max-price-cap"
+								type="number"
+								step="0.01"
+								min="0"
+								bind:value={maxPriceInput}
+								placeholder="No limit"
+								class="field-input"
+								disabled={isSavingSettings}
+							/>
+						</div>
+						<p class="field-hint">Alert only at or below this price.</p>
 					</div>
-				</div>
 
-				<div class="settings-group">
-					<label for="edit-min-condition">Minimum Condition</label>
-					<p class="setting-description">
-						Ignore listings graded worse than this condition. Defaults to your account-wide setting.
-					</p>
-					<select
-						id="edit-min-condition"
-						bind:value={minConditionInput}
-						class="modal-input edit-select-input"
-						disabled={isSavingSettings}
-					>
-						<option value=""
-							>Account Default ({formatMinConditionLabel(accountMinCondition)})</option
+					<div class="field-group">
+						<label for="edit-min-condition">Min Condition</label>
+						<select
+							id="edit-min-condition"
+							bind:value={minConditionInput}
+							class="field-select"
+							disabled={isSavingSettings}
 						>
-						<option value="ANY">Any Condition</option>
-						<option value="HP">Heavily Played or Better (HP+)</option>
-						<option value="MP">Moderately Played or Better (MP+)</option>
-						<option value="SP">Slightly / Lightly Played or Better (SP+)</option>
-						<option value="NM">Near Mint Only (NM)</option>
-					</select>
+							<option value="">Default ({formatMinConditionLabel(accountMinCondition)})</option>
+							<option value="ANY">Any Condition</option>
+							<option value="HP">HP or Better</option>
+							<option value="MP">MP or Better</option>
+							<option value="SP">LP / SP or Better</option>
+							<option value="NM">Near Mint Only</option>
+						</select>
+						<p class="field-hint">Overrides account-wide default.</p>
+					</div>
 				</div>
 
 				{#if canManualCheckStock}
 					{@const modalCooldownSec = getCardCooldownRemainingSec(card, isAdmin, nowTick)}
 					{@const isModalChecking = checkingStockCardKeys.has(getCardKey(card))}
-					<div class="manual-check-box">
+					<div class="manual-check-row">
 						<div class="manual-check-info">
-							<span class="manual-check-title">
-								<Icon name="zap" /> On-Demand Stock Check
-							</span>
+							<span class="manual-check-title">Manual Stock Check</span>
 							<span class="manual-check-sub">
 								{#if card.last_manual_check}
-									Last manual check: {formatRelativeTime(card.last_manual_check, nowTick) ||
-										'Recently'}
+									Last checked {formatRelativeTime(card.last_manual_check, nowTick) || 'recently'}
 								{:else}
-									Queue an immediate check across your enabled marketplaces.
+									Queue an immediate check across enabled stores
 								{/if}
 							</span>
 						</div>
@@ -512,33 +503,43 @@
 								modalCooldownSec > 0 ||
 								isEditVariantChanged}
 							title={isEditVariantChanged
-								? 'Save your language/finish changes to automatically queue a fresh check'
+								? 'Save language/finish changes first'
 								: modalCooldownSec > 0
-									? `Available again in ${formatCooldownRemaining(modalCooldownSec)}`
+									? `Available in ${formatCooldownRemaining(modalCooldownSec)}`
 									: 'Check stock now'}
 							on:click={() => onManualStockCheck(card)}
 						>
 							{#if isModalChecking}
-								<Icon name="refresh" spin /> Checking...
+								<Icon name="refresh" spin />
+								<span>Checking...</span>
 							{:else if modalCooldownSec > 0}
-								<Icon name="clock" /> Cooldown ({formatCooldownRemaining(modalCooldownSec)})
+								<Icon name="clock" />
+								<span>{formatCooldownRemaining(modalCooldownSec)}</span>
 							{:else}
-								<Icon name="refresh" /> Check Now
+								<Icon name="refresh" />
+								<span>Check Now</span>
 							{/if}
 						</button>
 					</div>
 				{/if}
 			</div>
+
 			<div class="modal-footer">
-				<button class="modal-btn secondary" on:click={onClose} disabled={isSavingSettings}>
+				<button
+					type="button"
+					class="modal-btn secondary"
+					on:click={onClose}
+					disabled={isSavingSettings}
+				>
 					Cancel
 				</button>
 				<button
+					type="button"
 					class="modal-btn primary"
 					on:click={handleUpdateSettings}
 					disabled={isSavingSettings || isEditVariantDuplicate}
 				>
-					{isSavingSettings ? 'Saving...' : 'Save Changes'}
+					{isSavingSettings ? 'Saving...' : 'Save'}
 				</button>
 			</div>
 		</div>
@@ -548,10 +549,7 @@
 <style>
 	.overlay-backdrop {
 		position: fixed;
-		top: 0;
-		left: 0;
-		width: 100%;
-		height: 100%;
+		inset: 0;
 		background-color: var(--color-backdrop);
 		z-index: 1100;
 		display: flex;
@@ -559,7 +557,7 @@
 		justify-content: center;
 		padding: 0.75rem;
 		box-sizing: border-box;
-		animation: fadeIn 0.3s ease;
+		animation: fadeIn 0.2s ease;
 	}
 
 	.modal-content {
@@ -571,265 +569,292 @@
 		max-height: calc(100vh - 1.5rem);
 		overflow-y: auto;
 		box-sizing: border-box;
-		padding: 1.35rem;
+		padding: 1.15rem 1.25rem;
 		box-shadow: var(--shadow-lg);
-		animation: scaleIn 0.3s ease-out;
+		animation: scaleIn 0.2s ease-out;
 	}
 
 	.modal-header {
 		display: flex;
 		justify-content: space-between;
 		align-items: center;
-		margin-bottom: 1.5rem;
+		gap: 0.75rem;
+		padding-bottom: 0.75rem;
+		margin-bottom: 1rem;
 		border-bottom: 1px solid var(--color-border);
-		padding-bottom: 1rem;
 	}
 
 	.modal-header h2 {
 		margin: 0;
-		font-size: 1.25rem;
+		font-size: 1.05rem;
+		font-weight: 700;
 		color: var(--color-text-primary);
+		letter-spacing: -0.01em;
 	}
 
 	.close-modal-btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 32px;
+		height: 32px;
 		background: none;
 		border: none;
+		border-radius: var(--radius-sm);
 		color: var(--color-text-muted);
 		cursor: pointer;
-		font-size: 1.2rem;
-		padding: 0.5rem;
+		transition:
+			background-color var(--transition-fast),
+			color var(--transition-fast);
 	}
 
-	.card-details-mini {
-		display: flex;
-		gap: 1rem;
-		align-items: center;
-		margin-bottom: 1.5rem;
-		padding: 1rem;
-		background: var(--color-bg-secondary);
-		border-radius: var(--radius-md);
-	}
-
-	.card-details-mini img {
-		width: 60px;
-		height: auto;
-		border-radius: var(--radius-xs);
-	}
-
-	.card-details-mini h3 {
-		margin: 0;
-		font-size: 1.1rem;
-	}
-
-	.card-details-mini p {
-		margin: 0.25rem 0 0 0;
-		font-size: 0.85rem;
-		color: var(--color-text-muted);
-	}
-
-	.settings-group {
-		margin-bottom: 1.5rem;
-	}
-
-	.settings-group label {
-		display: block;
-		font-weight: 600;
-		margin-bottom: 0.5rem;
+	.close-modal-btn:hover {
+		background: var(--color-bg-hover);
 		color: var(--color-text-primary);
 	}
 
-	.setting-description {
-		font-size: 0.85rem;
+	.modal-body {
+		display: flex;
+		flex-direction: column;
+		gap: 1rem;
+	}
+
+	.card-summary {
+		display: flex;
+		gap: 0.85rem;
+		align-items: center;
+	}
+
+	.card-summary img {
+		width: 48px;
+		height: auto;
+		border-radius: var(--radius-xs);
+		flex-shrink: 0;
+	}
+
+	.card-summary-meta {
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 0.15rem;
+	}
+
+	.card-summary-meta h3 {
+		margin: 0;
+		font-size: 1rem;
+		font-weight: 700;
+		color: var(--color-text-primary);
+		line-height: 1.25;
+	}
+
+	.printing-line {
+		margin: 0;
+		font-family: var(--font-mono);
+		font-size: 0.76rem;
+		color: var(--color-text-secondary);
+	}
+
+	.fields-grid {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 0.75rem;
+	}
+
+	.field-group {
+		display: flex;
+		flex-direction: column;
+		gap: 0.35rem;
+		min-width: 0;
+	}
+
+	.field-group label,
+	.field-label {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+		font-size: 0.72rem;
+		font-weight: 700;
+		text-transform: uppercase;
+		letter-spacing: 0.04em;
 		color: var(--color-text-muted);
-		margin-bottom: 1rem;
-		line-height: 1.4;
+	}
+
+	.field-hint {
+		margin: 0;
+		font-size: 0.72rem;
+		color: var(--color-text-muted);
+		line-height: 1.35;
+	}
+
+	.field-select {
+		width: 100%;
+		height: 38px;
+		box-sizing: border-box;
+		padding: 0 0.65rem;
+		border-radius: var(--radius-sm);
+		border: 1px solid var(--color-border);
+		background: var(--color-bg-secondary);
+		color: var(--color-text-primary);
+		font-size: 0.85rem;
+		outline: none;
+		transition: border-color var(--transition-fast);
+	}
+
+	.field-select:focus {
+		border-color: var(--color-primary);
 	}
 
 	.input-with-prefix {
 		display: flex;
 		align-items: center;
+		height: 38px;
+		box-sizing: border-box;
 		background: var(--color-bg-secondary);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-sm);
-		padding: 0 0.75rem;
-		transition: border-color 0.2s;
+		padding: 0 0.65rem;
+		transition: border-color var(--transition-fast);
 	}
 
 	.input-with-prefix:focus-within {
 		border-color: var(--color-primary);
 	}
 
-	.input-with-prefix span {
+	.input-prefix {
 		color: var(--color-text-muted);
-		margin-right: 0.5rem;
+		font-family: var(--font-mono);
+		font-size: 0.85rem;
+		margin-right: 0.35rem;
 	}
 
-	.modal-input {
+	.field-input {
 		background: transparent;
 		border: none;
 		color: var(--color-text-primary);
-		padding: 0.75rem 0;
-		font-size: 1rem;
+		font-family: var(--font-mono);
+		font-variant-numeric: tabular-nums;
+		font-size: 0.88rem;
 		width: 100%;
+		min-width: 0;
+		height: 100%;
 		outline: none;
 	}
 
-	.edit-variant-grid {
-		display: grid;
-		grid-template-columns: 1fr 1fr;
-		gap: 0.85rem;
-		margin-bottom: 0.5rem;
-	}
-
-	@media (max-width: 520px) {
-		.edit-variant-grid {
-			grid-template-columns: 1fr;
-		}
-	}
-
-	.edit-select-input {
-		width: 100%;
-		box-sizing: border-box;
-		padding: 0.6rem 0.75rem;
-		border-radius: var(--radius-sm);
-		border: 1px solid var(--color-border);
-		background: var(--color-bg-secondary);
-		color: var(--color-text-primary);
-		font-size: 0.88rem;
-		height: 40px;
-	}
-
-	.edit-field-label {
-		display: block;
-		font-weight: 600;
-		margin-bottom: 0.5rem;
-		color: var(--color-text-primary);
-	}
-
-	.edit-finish-segmented {
+	.finish-segmented {
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
-		gap: 0.35rem;
+		gap: 0.25rem;
 		background: var(--color-bg-secondary);
-		padding: 0.25rem;
-		border-radius: var(--radius-md);
+		padding: 0.2rem;
+		border-radius: var(--radius-sm);
 		border: 1px solid var(--color-border);
-		height: 40px;
+		height: 38px;
 		box-sizing: border-box;
 	}
 
-	.edit-finish-option {
+	.finish-option {
 		border: none;
-		border-radius: var(--radius-sm);
+		border-radius: var(--radius-xs);
 		background: transparent;
 		color: var(--color-text-secondary);
-		font-size: 0.82rem;
+		font-size: 0.8rem;
 		font-weight: 600;
 		cursor: pointer;
 		white-space: nowrap;
 		padding: 0 0.25rem;
-		transition: all 0.15s ease;
+		transition:
+			background-color var(--transition-fast),
+			color var(--transition-fast);
 	}
 
-	.edit-finish-option.active {
+	.finish-option.active {
 		background: var(--color-primary);
 		color: var(--color-text-on-primary);
 	}
 
-	.edit-finish-option.foil.active {
+	.finish-option.foil.active {
 		background: var(--color-etherium);
 		color: var(--color-text-on-etherium);
 	}
 
-	.edit-finish-option:disabled {
+	.finish-option:disabled {
 		opacity: 0.4;
 		cursor: not-allowed;
 	}
 
-	.edit-rekey-notice {
+	.rekey-notice {
 		display: flex;
-		align-items: flex-start;
-		gap: 0.55rem;
-		padding: 0.65rem 0.85rem;
+		align-items: center;
+		gap: 0.5rem;
+		padding: 0.55rem 0.75rem;
 		border-radius: var(--radius-sm);
 		background: var(--color-primary-alpha);
-		border: 1px solid var(--color-primary);
+		border: 1px solid var(--color-primary-border);
 		color: var(--color-text-secondary);
-		font-size: 0.8rem;
-		line-height: 1.4;
-		margin-bottom: 1rem;
+		font-size: 0.78rem;
+		line-height: 1.35;
 	}
 
-	.edit-rekey-notice :global(.cot-icon) {
+	.rekey-notice :global(.cot-icon) {
 		color: var(--color-primary);
-		margin-top: 0.15rem;
+		flex-shrink: 0;
 	}
 
-	.settings-group :global(.inline-spinner) {
-		margin-left: 0.35rem;
-	}
-
-	.import-alert.error {
+	.modal-alert.error {
 		display: flex;
-		align-items: flex-start;
-		gap: 0.6rem;
-		padding: 0.75rem 0.9rem;
-		border-radius: var(--radius-md);
+		align-items: center;
+		gap: 0.5rem;
+		padding: 0.6rem 0.75rem;
+		border-radius: var(--radius-sm);
 		background: var(--color-error-bg);
 		border: 1px solid var(--color-error-border);
 		color: var(--color-error);
-		font-size: 0.85rem;
-		line-height: 1.4;
+		font-size: 0.8rem;
+		line-height: 1.35;
 	}
 
-	.manual-check-box {
+	.manual-check-row {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 0.85rem;
-		margin-top: 1.1rem;
-		padding: 0.75rem 0.9rem;
-		border-radius: var(--radius-md);
-		background: var(--color-bg-secondary);
-		border: 1px solid var(--color-border);
+		gap: 0.75rem;
+		padding-top: 0.85rem;
+		border-top: 1px solid var(--color-border);
 	}
 
 	.manual-check-info {
 		display: flex;
 		flex-direction: column;
-		gap: 0.2rem;
+		gap: 0.15rem;
+		min-width: 0;
 	}
 
 	.manual-check-title {
-		font-size: 0.85rem;
+		font-size: 0.82rem;
 		font-weight: 600;
 		color: var(--color-text-primary);
-		display: inline-flex;
-		align-items: center;
-		gap: 0.4rem;
-	}
-
-	.manual-check-title :global(.cot-icon) {
-		color: var(--color-primary);
 	}
 
 	.manual-check-sub {
-		font-size: 0.76rem;
-		color: var(--color-text-secondary);
+		font-size: 0.74rem;
+		color: var(--color-text-muted);
 	}
 
 	.manual-check-btn {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.4rem;
-		padding: 0.48rem 0.85rem;
+		justify-content: center;
+		gap: 0.35rem;
+		height: 34px;
+		padding: 0 0.75rem;
 		border-radius: var(--radius-sm);
-		border: 1px solid var(--color-primary);
-		background: var(--color-primary-alpha);
-		color: var(--color-primary);
+		border: 1px solid var(--color-border);
+		background: var(--color-bg-secondary);
+		color: var(--color-text-primary);
 		font-size: 0.8rem;
 		font-weight: 600;
 		white-space: nowrap;
+		flex-shrink: 0;
 		cursor: pointer;
 		transition:
 			background-color var(--transition-fast),
@@ -838,78 +863,93 @@
 	}
 
 	.manual-check-btn:hover:not(:disabled) {
-		background: var(--color-primary);
 		border-color: var(--color-primary);
-		color: var(--color-text-on-primary);
+		color: var(--color-primary);
+		background: var(--color-primary-alpha);
 	}
 
 	.manual-check-btn:disabled {
-		opacity: 0.55;
+		opacity: 0.5;
 		cursor: not-allowed;
 	}
 
 	.modal-footer {
 		display: flex;
 		justify-content: flex-end;
-		gap: 1rem;
-		margin-top: 2rem;
+		gap: 0.6rem;
+		margin-top: 1.1rem;
+		padding-top: 0.85rem;
 		border-top: 1px solid var(--color-border);
-		padding-top: 1.5rem;
 	}
 
 	.modal-btn {
-		padding: 0.75rem 1.5rem;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.4rem;
+		padding: 0.55rem 1rem;
 		border-radius: var(--radius-sm);
 		cursor: pointer;
+		font-size: 0.85rem;
 		font-weight: 600;
-		transition: all 0.2s;
+		transition:
+			background-color var(--transition-fast),
+			border-color var(--transition-fast);
 	}
 
 	.modal-btn.primary {
 		background-color: var(--color-primary);
 		color: var(--color-text-on-primary);
-		border: none;
+		border: 1px solid var(--color-primary);
 	}
 
 	.modal-btn.primary:hover:not(:disabled) {
 		background-color: var(--color-primary-dark);
+		border-color: var(--color-primary-dark);
 	}
 
 	.modal-btn.secondary {
-		background: none;
+		background: transparent;
 		border: 1px solid var(--color-border);
 		color: var(--color-text-primary);
 	}
 
-	.modal-btn.secondary:hover {
+	.modal-btn.secondary:hover:not(:disabled) {
 		background-color: var(--color-bg-hover);
 	}
 
 	.modal-btn:disabled {
-		opacity: 0.6;
+		opacity: 0.55;
 		cursor: not-allowed;
 	}
 
-	@media (max-width: 580px) {
-		.manual-check-box {
+	@media (max-width: 540px) {
+		.modal-content {
+			padding: 1rem;
+		}
+
+		.fields-grid {
+			grid-template-columns: 1fr;
+		}
+
+		.manual-check-row {
 			flex-direction: column;
 			align-items: stretch;
-			gap: 0.65rem;
-		}
-		.manual-check-btn {
-			justify-content: center;
-			width: 100%;
-		}
-		.modal-footer {
-			margin-top: 1.25rem;
-			padding-top: 1rem;
 			gap: 0.6rem;
 		}
+
+		.manual-check-btn {
+			width: 100%;
+			height: 38px;
+		}
+
+		.modal-footer {
+			margin-top: 1rem;
+		}
+
 		.modal-btn {
 			flex: 1;
-			min-height: 44px;
-			padding: 0.7rem 1rem;
-			text-align: center;
+			min-height: 40px;
 		}
 	}
 </style>
