@@ -219,8 +219,8 @@
 
 <style>
 	.about-container {
-		padding: 1.75rem 1rem 3rem;
-		max-width: 880px;
+		padding: 1.75rem 1.25rem 3rem;
+		max-width: 900px;
 		margin: 0 auto;
 	}
 
@@ -555,7 +555,7 @@
 
 	.command-card {
 		display: grid;
-		grid-template-columns: 200px 1fr;
+		grid-template-columns: 240px 1fr;
 		align-items: baseline;
 		gap: 0.35rem 1.25rem;
 		padding: 0.65rem 0;
@@ -606,6 +606,12 @@
 		text-decoration: none;
 	}
 
+	@media (max-width: 720px) {
+		.command-card {
+			grid-template-columns: 1fr;
+		}
+	}
+
 	@media (max-width: 600px) {
 		.desktop-only {
 			display: none;
@@ -632,10 +638,6 @@
 			margin-left: 0;
 			width: 100%;
 			justify-content: center;
-		}
-
-		.command-card {
-			grid-template-columns: 1fr;
 		}
 	}
 </style>
