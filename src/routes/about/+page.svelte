@@ -188,7 +188,9 @@
 								<td class="store-name-cell">
 									<span class="store-name">{mk.name}</span>
 									{#if mk.beta}
-										<span class="store-beta-tag" title="Currently in limited beta rollout">Beta</span>
+										<span class="store-beta-tag" title="Currently in limited beta rollout"
+											>Beta</span
+										>
 									{/if}
 								</td>
 								<td class="region-cell">{mk.region}</td>
