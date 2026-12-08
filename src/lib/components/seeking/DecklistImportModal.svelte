@@ -13,7 +13,8 @@
 		parseDecklistText,
 		extractScryfallImage,
 		getWebpImageUri,
-		getSetIconCode
+		getSetIconUrl,
+		handleSetIconError
 	} from '$lib/utils/seekingUtils';
 	import { languageNames } from '$lib/utils/languageUtils';
 	import Icon from '$lib/components/Icon.svelte';
@@ -1040,9 +1041,10 @@
 										<div class="import-row-name" title={item.name}>{item.name}</div>
 										<div class="import-row-meta">
 											<img
-												src="https://svgs.scryfall.io/sets/{getSetIconCode(item.set_code)}.svg"
-												alt={item.set_code}
+												src={getSetIconUrl(item.set_code)}
+												alt=""
 												class="import-set-icon"
+												on:error={handleSetIconError}
 											/>
 											<span>{item.set_code.toUpperCase()} #{item.collector_number}</span>
 										</div>

@@ -147,15 +147,7 @@ export function getWebpImageUri(uri) {
 	return safe;
 }
 
-export function getSetIconCode(originalCode) {
-	const codeMap = {
-		'4bb': '4ed',
-		fbb: '3ed',
-		sld: 'pmei',
-		tsb: 'tsp'
-	};
-	return codeMap[String(originalCode || '').toLowerCase()] || originalCode;
-}
+export { getSetIconCode, getSetIconUrl, handleSetIconError } from './setIcons.js';
 
 export function formatPrice(cents) {
 	if (cents === null || cents === undefined) {

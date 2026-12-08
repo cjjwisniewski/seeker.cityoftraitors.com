@@ -12,6 +12,7 @@
 		normalizePrint,
 		extractLocalizedCardData
 	} from '$lib/utils/scryfallUtils';
+	import { getSetIconUrl, handleSetIconError } from '$lib/utils/seekingUtils';
 
 	const dispatch = createEventDispatcher();
 
@@ -43,17 +44,6 @@
 	function toggleCardFace(cardId) {
 		faceIndices[cardId] = faceIndices[cardId] === 1 ? 0 : 1;
 		faceIndices = { ...faceIndices };
-	}
-
-	function getSetIconCode(originalCode) {
-		if (!originalCode) return '';
-		const codeMap = {
-			'4bb': '4ed',
-			fbb: '3ed',
-			sld: 'pmei',
-			tsb: 'tsp'
-		};
-		return codeMap[originalCode.toLowerCase()] || originalCode.toLowerCase();
 	}
 
 	function formatCardPrice(val) {
@@ -673,9 +663,10 @@
 								{#if card.set}
 									<span class="set-badge" title={currentPrint?.set || card.set_name || card.set}>
 										<img
-											src="https://svgs.scryfall.io/sets/{getSetIconCode(card.set)}.svg"
+											src={getSetIconUrl(card.set)}
 											alt=""
 											class="set-icon"
+											on:error={handleSetIconError}
 										/>
 										<span>{card.set.toUpperCase()} #{card.collector_number}</span>
 									</span>

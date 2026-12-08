@@ -2,7 +2,8 @@
 	import { createEventDispatcher } from 'svelte';
 	import {
 		getWebpImageUri,
-		getSetIconCode,
+		getSetIconUrl,
+		handleSetIconError,
 		formatPrice,
 		formatMinConditionLabel,
 		getLowestOffer,
@@ -323,12 +324,13 @@
 			on:click|stopPropagation={() => dispatch('openSettings')}
 		>
 			<img
-				src="https://svgs.scryfall.io/sets/{getSetIconCode(card.set_code)}.svg"
-				alt="{card.set_code} set icon"
+				src={getSetIconUrl(card.set_code)}
+				alt=""
 				title={card.set_code?.toUpperCase()}
 				class="set-icon"
 				loading="lazy"
 				decoding="async"
+				on:error={handleSetIconError}
 			/>
 			<span class="set-code-text">{card.set_code?.toUpperCase()}</span>
 		</button>

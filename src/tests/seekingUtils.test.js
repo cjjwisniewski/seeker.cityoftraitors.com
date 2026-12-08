@@ -7,6 +7,8 @@ import {
 	getCardHistoricalBadgeInfo,
 	getCardmarketUrl,
 	getLowestOffer,
+	getSetIconCode,
+	getSetIconUrl,
 	parseDecklistText,
 	sanitizeExternalUrl
 } from '$lib/utils/seekingUtils';
@@ -200,5 +202,17 @@ describe('seekingUtils core pricing, badges, decklist parser, and CSV export', (
 		assert.equal(dataRow.includes(',"\'-143",'), true);
 		assert.equal(dataRow.includes(',"\'@NM",'), true);
 		assert.equal(dataRow.includes('"\'=HYPERLINK('), true);
+	});
+
+	it('maps corner-case Scryfall set codes to their canonical set icon SVG', () => {
+		assert.equal(getSetIconCode('cst'), 'csp');
+		assert.equal(getSetIconCode('CST'), 'csp');
+		assert.equal(getSetIconCode('4bb'), '4ed');
+		assert.equal(getSetIconCode('fbb'), '3ed');
+		assert.equal(getSetIconCode('tsb'), 'tsp');
+		assert.equal(getSetIconCode('sld'), 'star');
+		assert.equal(getSetIconCode('mh3'), 'mh3');
+		assert.equal(getSetIconCode(''), 'default');
+		assert.equal(getSetIconUrl('CST'), 'https://svgs.scryfall.io/sets/csp.svg');
 	});
 });

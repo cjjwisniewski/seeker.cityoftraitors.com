@@ -1,5 +1,5 @@
 <script>
-	import { getSetIconCode, sanitizeExternalUrl } from '$lib/utils/seekingUtils';
+	import { getSetIconUrl, handleSetIconError, sanitizeExternalUrl } from '$lib/utils/seekingUtils';
 	import {
 		formatCents,
 		formatLocalDate,
@@ -499,11 +499,10 @@
 															<span class="set-cell">
 																<img
 																	class="set-icon"
-																	src="https://svgs.scryfall.io/sets/{getSetIconCode(
-																		card.set_code
-																	)}.svg"
-																	alt={card.set_code}
+																	src={getSetIconUrl(card.set_code)}
+																	alt=""
 																	loading="lazy"
+																	on:error={handleSetIconError}
 																/>
 																<span class="set-code">{card.set_code?.toUpperCase()}</span>
 																{#if card.collector_number}
