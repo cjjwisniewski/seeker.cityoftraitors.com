@@ -727,12 +727,90 @@ export const SET_ICON_OVERRIDES = {
 
 export const DEFAULT_SET_ICON_URL = 'https://svgs.scryfall.io/sets/default.svg';
 
+const RUNTIME_CACHE_KEY = 'seeker_set_icon_overrides_v1';
+const MAX_RUNTIME_CACHE_ENTRIES = 200;
+const SCRYFALL_SET_SVG_RE = /^https:\/\/svgs\.scryfall\.io\/sets\/([a-z0-9_-]+)\.svg/i;
+
+let runtimeCache = null;
+const inflightLookups = new Map();
+
+function loadRuntimeCache() {
+	if (runtimeCache !== null) return runtimeCache;
+	runtimeCache = {};
+	if (typeof window === 'undefined' || !window.localStorage) return runtimeCache;
+	try {
+		const raw = window.localStorage.getItem(RUNTIME_CACHE_KEY);
+		if (raw) {
+			const parsed = JSON.parse(raw);
+			if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+				runtimeCache = parsed;
+			}
+		}
+	} catch {
+		runtimeCache = {};
+	}
+	return runtimeCache;
+}
+
+function saveRuntimeCacheEntry(setCode, iconCode) {
+	const cache = loadRuntimeCache();
+	cache[setCode] = iconCode;
+	const keys = Object.keys(cache);
+	if (keys.length > MAX_RUNTIME_CACHE_ENTRIES) {
+		for (const k of keys.slice(0, keys.length - MAX_RUNTIME_CACHE_ENTRIES)) {
+			delete cache[k];
+		}
+	}
+	if (typeof window === 'undefined' || !window.localStorage) return;
+	try {
+		window.localStorage.setItem(RUNTIME_CACHE_KEY, JSON.stringify(cache));
+	} catch {
+		// Ignore quota or private-browsing storage errors.
+	}
+}
+
+async function resolveSetIconFromScryfall(setCode) {
+	const cache = loadRuntimeCache();
+	if (cache[setCode]) return cache[setCode];
+
+	if (inflightLookups.has(setCode)) {
+		return inflightLookups.get(setCode);
+	}
+
+	const lookupPromise = (async () => {
+		try {
+			const res = await fetch(`https://api.scryfall.com/sets/${encodeURIComponent(setCode)}`, {
+				headers: { Accept: 'application/json' }
+			});
+			if (!res.ok) return null;
+			const data = await res.json();
+			const match =
+				typeof data?.icon_svg_uri === 'string'
+					? data.icon_svg_uri.match(SCRYFALL_SET_SVG_RE)
+					: null;
+			if (!match) return null;
+			const resolved = match[1].toLowerCase();
+			saveRuntimeCacheEntry(setCode, resolved);
+			return resolved;
+		} catch {
+			return null;
+		} finally {
+			inflightLookups.delete(setCode);
+		}
+	})();
+
+	inflightLookups.set(setCode, lookupPromise);
+	return lookupPromise;
+}
+
 export function getSetIconCode(originalCode) {
 	const code = String(originalCode || '')
 		.trim()
 		.toLowerCase();
 	if (!code) return 'default';
-	return SET_ICON_OVERRIDES[code] || code;
+	if (SET_ICON_OVERRIDES[code]) return SET_ICON_OVERRIDES[code];
+	const cached = loadRuntimeCache()[code];
+	return cached || code;
 }
 
 export function getSetIconUrl(originalCode) {
@@ -746,10 +824,33 @@ export function handleSetIconError(event) {
 	const stage = img.dataset.iconFallbackStage || '';
 	const match = img.src.match(/\/sets\/([^/?]+)\.svg/i);
 	const currentCode = match ? decodeURIComponent(match[1]).toLowerCase() : '';
+	const originalCode = img.dataset.originalSetCode || currentCode;
+	if (!img.dataset.originalSetCode && currentCode) {
+		img.dataset.originalSetCode = currentCode;
+	}
 
-	if (!stage && /^[ptafs][a-z0-9]{3}$/.test(currentCode)) {
+	if (!stage && originalCode && originalCode !== 'default') {
+		img.dataset.iconFallbackStage = 'api';
+		resolveSetIconFromScryfall(originalCode).then((resolved) => {
+			if (!img.isConnected) return;
+			if (resolved && resolved !== currentCode) {
+				img.src = `https://svgs.scryfall.io/sets/${encodeURIComponent(resolved)}.svg`;
+				return;
+			}
+			if (/^[ptafs][a-z0-9]{3}$/.test(originalCode)) {
+				img.dataset.iconFallbackStage = 'stripped';
+				img.src = `https://svgs.scryfall.io/sets/${encodeURIComponent(originalCode.slice(1))}.svg`;
+				return;
+			}
+			img.dataset.iconFallbackStage = 'default';
+			img.src = DEFAULT_SET_ICON_URL;
+		});
+		return;
+	}
+
+	if (stage === 'api' && /^[ptafs][a-z0-9]{3}$/.test(originalCode)) {
 		img.dataset.iconFallbackStage = 'stripped';
-		img.src = `https://svgs.scryfall.io/sets/${currentCode.slice(1)}.svg`;
+		img.src = `https://svgs.scryfall.io/sets/${encodeURIComponent(originalCode.slice(1))}.svg`;
 		return;
 	}
 
