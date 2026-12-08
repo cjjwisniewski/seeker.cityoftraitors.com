@@ -80,7 +80,6 @@
 		padding: 2rem 1.25rem 3rem;
 		max-width: 920px;
 		margin: 0 auto;
-		animation: fadeIn 0.35s ease-out;
 	}
 
 	.search-hero {

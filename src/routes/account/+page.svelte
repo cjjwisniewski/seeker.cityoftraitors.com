@@ -556,7 +556,6 @@
 		max-width: 860px;
 		margin: 0 auto;
 		padding: 1.5rem 1.25rem;
-		animation: fadeIn 0.35s ease-out;
 	}
 
 	/* Profile Header Card */

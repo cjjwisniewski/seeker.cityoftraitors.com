@@ -269,7 +269,7 @@
 						</div>
 					{:else if !$auth.isLoading}
 						<div class="public-theme-toggle">
-							<ThemeToggle />
+							<ThemeToggle compactMobile={true} />
 						</div>
 						<!-- Offer both Demo and Discord Login for public visitors -->
 						<a
@@ -691,7 +691,6 @@
 	main {
 		background: transparent;
 		flex: 1;
-		animation: fadeIn 0.35s ease-out;
 	}
 
 	/* Class to remove padding when navbar is hidden */

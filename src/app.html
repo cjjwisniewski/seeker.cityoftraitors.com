@@ -67,36 +67,5 @@
 
 	<body data-sveltekit-preload-data="hover">
 		<div style="display: contents" id="svelte-app">%sveltekit.body%</div>
-		<div
-			id="app-loading"
-			style="
-				position: fixed;
-				inset: 0;
-				display: flex;
-				align-items: center;
-				justify-content: center;
-				background: var(--color-bg-primary, #f3f5f8);
-				z-index: 9999;
-				transition: opacity 0.3s ease;
-			"
-		>
-			<div
-				style="
-					width: 36px;
-					height: 36px;
-					border: 2px solid var(--color-border, rgba(17, 22, 34, 0.12));
-					border-radius: 50%;
-					border-top-color: var(--color-primary, #1d4f91);
-					animation: spin 0.9s linear infinite;
-				"
-			></div>
-		</div>
-		<style>
-			@keyframes spin {
-				to {
-					transform: rotate(360deg);
-				}
-			}
-		</style>
 	</body>
 </html>

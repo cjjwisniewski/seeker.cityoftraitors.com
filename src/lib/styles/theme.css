@@ -59,6 +59,9 @@
 	--color-mythic: #b84214;
 	--color-mythic-bg: rgba(184, 66, 20, 0.11);
 	--color-mythic-border: rgba(184, 66, 20, 0.34);
+	--color-discord: #5865f2;
+	--color-discord-hover: #4752c4;
+	--color-text-on-discord: #ffffff;
 
 	/* Typography (Self-hosted IBM Plex Sans + Mono) */
 	--font-family:

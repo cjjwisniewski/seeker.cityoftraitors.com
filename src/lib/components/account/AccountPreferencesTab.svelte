@@ -33,9 +33,6 @@
 
 		<div class="setting-item">
 			<div class="setting-item-left">
-				<div class="setting-icon-pill">
-					<Icon name="bell" />
-				</div>
 				<div class="setting-info">
 					<span class="setting-title">Stock Alerts</span>
 					<span class="setting-desc"
@@ -58,9 +55,6 @@
 
 		<div class="setting-item">
 			<div class="setting-item-left">
-				<div class="setting-icon-pill">
-					<Icon name="mail" />
-				</div>
 				<div class="setting-info">
 					<span class="setting-title">Stock Digest</span>
 					<span class="setting-desc"
@@ -82,9 +76,6 @@
 
 		<div class="setting-item">
 			<div class="setting-item-left">
-				<div class="setting-icon-pill">
-					<Icon name="clock" />
-				</div>
 				<div class="setting-info">
 					<span class="setting-title">Daily Digest Time</span>
 					<span class="setting-desc"
@@ -111,9 +102,6 @@
 
 		<div class="setting-item">
 			<div class="setting-item-left">
-				<div class="setting-icon-pill">
-					<Icon name="trending-down" />
-				</div>
 				<div class="setting-info">
 					<span class="setting-title">Price Drop Alerts</span>
 					<span class="setting-desc"
@@ -136,9 +124,6 @@
 
 		<div class="setting-item">
 			<div class="setting-item-left">
-				<div class="setting-icon-pill">
-					<Icon name="percent" />
-				</div>
 				<div class="setting-info">
 					<span class="setting-title">Price Drop Threshold %</span>
 					<span class="setting-desc"
@@ -177,9 +162,6 @@
 
 		<div class="setting-item">
 			<div class="setting-item-left">
-				<div class="setting-icon-pill">
-					<Icon name="languages" />
-				</div>
 				<div class="setting-info">
 					<span class="setting-title">Preferred Language</span>
 					<span class="setting-desc"
@@ -206,9 +188,6 @@
 
 		<div class="setting-item">
 			<div class="setting-item-left">
-				<div class="setting-icon-pill">
-					<Icon name="sparkles" />
-				</div>
 				<div class="setting-info">
 					<span class="setting-title">Preferred Finish</span>
 					<span class="setting-desc"
@@ -234,9 +213,6 @@
 
 		<div class="setting-item">
 			<div class="setting-item-left">
-				<div class="setting-icon-pill">
-					<Icon name="award" />
-				</div>
 				<div class="setting-info">
 					<span class="setting-title">Minimum Card Condition</span>
 					<span class="setting-desc"

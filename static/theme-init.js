@@ -1,10 +1,24 @@
 (function () {
 	const themeKey = 'color-theme';
+	const cookieName = 'cot_theme';
 	let storedTheme = null;
 	try {
-		storedTheme = localStorage.getItem(themeKey);
+		const match = document.cookie.match(new RegExp('(?:^|; )' + cookieName + '=([^;]*)'));
+		if (match) {
+			const val = decodeURIComponent(match[1]);
+			if (val === 'light' || val === 'dark' || val === 'system') {
+				storedTheme = val;
+			}
+		}
 	} catch {
-		/* ignore storage access errors */
+		/* ignore cookie access errors */
+	}
+	if (!storedTheme) {
+		try {
+			storedTheme = localStorage.getItem(themeKey);
+		} catch {
+			/* ignore storage access errors */
+		}
 	}
 	let themeToApply;
 

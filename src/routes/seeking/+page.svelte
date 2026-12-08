@@ -2025,8 +2025,8 @@
 		gap: 0.35rem;
 		padding: 0.25rem 0.6rem;
 		border-radius: var(--radius-sm);
-		background: #5865f2;
-		color: #fff;
+		background: var(--color-discord);
+		color: var(--color-text-on-discord);
 		border: none;
 		font-size: 0.78rem;
 		font-weight: 600;
@@ -2035,7 +2035,7 @@
 	}
 
 	.toast-preview-btn:hover {
-		background: #4752c4;
+		background: var(--color-discord-hover);
 	}
 
 	@media (pointer: coarse), (max-width: 768px) {

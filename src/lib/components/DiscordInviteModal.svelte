@@ -42,16 +42,11 @@
 				<Icon name="x" />
 			</button>
 
-			<div class="modal-badge">
-				<Icon name="discord" />
-				<span>Temporary Invite</span>
-			</div>
-
 			<h2 id="seeker-discord-modal-title">Join the City of Traitors Discord</h2>
 			<p class="modal-body">
-				This link is a <strong>temporary invite</strong> to the City of Traitors Discord server
-				(home of Seeker). Once you arrive, please <strong>select a role</strong> in the server so your
-				membership sticks permanently.
+				This link is a <strong>temporary invite</strong> to the City of Traitors Discord server.
+				Once you arrive, please <strong>select a role</strong> in the server so your membership sticks
+				permanently.
 			</p>
 
 			<div class="modal-actions">
@@ -63,7 +58,6 @@
 					rel="noopener noreferrer"
 					on:click={close}
 				>
-					<Icon name="discord" />
 					<span>Continue to Discord</span>
 				</a>
 			</div>
@@ -124,26 +118,12 @@
 		border-color: var(--color-border);
 	}
 
-	.modal-badge {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.4rem;
-		width: fit-content;
-		padding: 0.2rem 0.55rem;
-		border-radius: var(--radius-xs);
-		font-family: var(--font-mono);
-		font-size: 0.7rem;
-		font-weight: 600;
-		text-transform: uppercase;
-		letter-spacing: 0.06em;
-		color: var(--color-primary);
-		background: var(--color-primary-alpha);
-		border: 1px solid var(--color-primary-border);
-	}
-
 	h2 {
 		margin: 0;
-		font-size: 1.25rem;
+		padding-right: 2rem;
+		font-size: 1.2rem;
+		font-weight: 600;
+		letter-spacing: -0.015em;
 		color: var(--color-text-primary);
 	}
 

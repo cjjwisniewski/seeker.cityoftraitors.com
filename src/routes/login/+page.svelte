@@ -6,12 +6,14 @@
 	import Logo from '$lib/components/Logo.svelte'; // Import Logo component
 	import Icon from '$lib/components/Icon.svelte';
 
-	// Remove redirectTo logic - it's handled by auth store now
+	const DISCORD_INVITE_URL = 'https://discord.gg/a5Kyrfekxd';
+	let errorCode = '';
 	let errorMessage = '';
 
 	onMount(() => {
 		// Error handling: strictly map error codes from an allowlist (never render arbitrary ?message= query text)
 		const error = $page.url.searchParams.get('error');
+		errorCode = error || '';
 
 		if (error) {
 			console.log('Login error detected:', { error });
@@ -75,7 +77,13 @@
 
 		{#if errorMessage}
 			<div class="error" role="alert">
-				{errorMessage}
+				<div>{errorMessage}</div>
+				{#if errorCode === 'server_required' || errorCode === 'role_required'}
+					<a href={DISCORD_INVITE_URL} target="_blank" rel="noopener noreferrer" class="join-btn">
+						<Icon name="discord" />
+						<span>Join City of Traitors Discord</span>
+					</a>
+				{/if}
 			</div>
 		{/if}
 
@@ -101,6 +109,7 @@
 			Browse 12 sample cards across 8 marketplaces in demo mode, test live Scryfall search/import,
 			and preview Discord alerts locally.
 		</p>
+		<a href="/" class="back-link">&larr; Back to Seeker</a>
 	</div>
 </div>
 
@@ -113,7 +122,6 @@
 		min-height: calc(100vh - 4rem);
 		padding: 2rem;
 		background: transparent;
-		animation: fadeIn 0.35s ease-out;
 	}
 
 	.login-box {
@@ -137,7 +145,7 @@
 
 	.login-box h1 {
 		margin: 0;
-		font-size: 1.65rem;
+		font-size: 1.55rem;
 		font-weight: 700;
 		letter-spacing: -0.025em;
 		color: var(--color-text-primary);
@@ -156,20 +164,20 @@
 		gap: 0.65rem;
 		height: 42px;
 		padding: 0 1.4rem;
-		background-color: #5865f2; /* Discord Blurple */
-		color: #ffffff;
+		background-color: var(--color-discord);
+		color: var(--color-text-on-discord);
 		text-decoration: none;
 		border-radius: var(--radius-sm);
 		font-weight: 600;
 		font-size: 0.92rem;
 		transition: background-color var(--transition-fast);
 		width: 100%;
-		border: 1px solid #4752c4;
+		border: 1px solid var(--color-discord-hover);
 		cursor: pointer;
 	}
 
 	.login-button:hover {
-		background-color: #4752c4;
+		background-color: var(--color-discord-hover);
 	}
 
 	.login-button :global(.cot-icon) {
@@ -186,6 +194,30 @@
 		font-size: 0.86rem;
 		line-height: 1.45;
 		text-align: center;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.65rem;
+	}
+
+	.join-btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.45rem;
+		padding: 0.45rem 0.85rem;
+		border-radius: var(--radius-xs);
+		background: var(--color-bg-elevated);
+		border: 1px solid var(--color-error-border);
+		color: var(--color-text-primary);
+		font-size: 0.8rem;
+		font-weight: 600;
+		text-decoration: none;
+	}
+
+	.join-btn:hover {
+		background: var(--color-bg-hover);
+		text-decoration: none;
 	}
 
 	.demo-divider {
@@ -240,6 +272,20 @@
 		font-size: 0.78rem;
 		color: var(--color-text-muted);
 		line-height: 1.45;
+	}
+
+	.back-link {
+		display: inline-block;
+		margin-top: 1rem;
+		font-size: 0.8rem;
+		font-weight: 500;
+		color: var(--color-text-secondary);
+		text-decoration: none;
+	}
+
+	.back-link:hover {
+		color: var(--color-primary);
+		text-decoration: underline;
 	}
 
 	@media (max-width: 480px) {

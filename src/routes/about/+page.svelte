@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { auth } from '$lib/stores/auth';
-	import { MARKETPLACE_ICONS } from '$lib/utils/marketplaces';
 	import Icon from '$lib/components/Icon.svelte';
 	import type { IconName } from '$lib/components/Icon.svelte';
 
@@ -57,20 +56,20 @@
 	interface StorefrontInfo {
 		name: string;
 		region: string;
-		icon: IconName;
+		notes: string;
 		beta?: boolean;
 	}
 
 	const supportedMarketplaces: StorefrontInfo[] = [
-		{ name: 'CardTrader', region: 'Global', icon: MARKETPLACE_ICONS.cardtrader },
-		{ name: 'TCGplayer', region: 'US', icon: MARKETPLACE_ICONS.tcgplayer },
-		{ name: 'Mana Pool', region: 'US', icon: MARKETPLACE_ICONS.manapool },
-		{ name: 'Card Kingdom', region: 'US', icon: MARKETPLACE_ICONS.cardkingdom },
-		{ name: 'eBay', region: 'US', icon: MARKETPLACE_ICONS.ebay },
-		{ name: 'HiMarket', region: 'HK', icon: MARKETPLACE_ICONS.himarket },
-		{ name: 'Hareruya', region: 'JP', icon: MARKETPLACE_ICONS.hareruya },
-		{ name: 'Ruten', region: 'TW', icon: MARKETPLACE_ICONS.ruten },
-		{ name: 'Cardmarket', region: 'EU', icon: MARKETPLACE_ICONS.cardmarket, beta: true }
+		{ name: 'CardTrader', region: 'Global', notes: 'All languages · USD/EUR' },
+		{ name: 'TCGplayer', region: 'US', notes: 'All languages · USD' },
+		{ name: 'Mana Pool', region: 'US', notes: 'All languages · USD' },
+		{ name: 'Card Kingdom', region: 'US', notes: 'Premium · English singles' },
+		{ name: 'eBay', region: 'US', notes: 'Premium · 24h cadence' },
+		{ name: 'HiMarket', region: 'HK', notes: 'Premium · Asia-Pacific inventory' },
+		{ name: 'Hareruya', region: 'JP', notes: 'Premium · Japanese & English singles' },
+		{ name: 'Ruten', region: 'TW', notes: 'Premium · Traditional Chinese & JP' },
+		{ name: 'Cardmarket', region: 'EU', notes: 'Limited beta rollout', beta: true }
 	];
 
 	const slashCommands = [
@@ -174,19 +173,30 @@
 				language matching (8 live stores included in the demo; Cardmarket EU is currently in limited
 				beta):
 			</p>
-			<div class="storefronts-grid">
-				{#each supportedMarketplaces as mk}
-					<div class="storefront-row" class:beta-row={mk.beta}>
-						<span class="store-name-wrap">
-							<Icon name={mk.icon} class="store-icon" />
-							<span class="store-name">{mk.name}</span>
-							{#if mk.beta}
-								<span class="store-beta-tag" title="Currently in limited beta rollout">Beta</span>
-							{/if}
-						</span>
-						<span class="region-cell">{mk.region}</span>
-					</div>
-				{/each}
+			<div class="storefronts-table-wrap">
+				<table class="storefronts-table">
+					<thead>
+						<tr>
+							<th>Storefront</th>
+							<th>Region</th>
+							<th>Notes</th>
+						</tr>
+					</thead>
+					<tbody>
+						{#each supportedMarketplaces as mk (mk.name)}
+							<tr class:beta-row={mk.beta}>
+								<td class="store-name-cell">
+									<span class="store-name">{mk.name}</span>
+									{#if mk.beta}
+										<span class="store-beta-tag" title="Currently in limited beta rollout">Beta</span>
+									{/if}
+								</td>
+								<td class="region-cell">{mk.region}</td>
+								<td class="notes-cell">{mk.notes}</td>
+							</tr>
+						{/each}
+					</tbody>
+				</table>
 			</div>
 
 			<h2>Discord Bot Commands</h2>
@@ -211,7 +221,6 @@
 		padding: 1.75rem 1rem 3rem;
 		max-width: 880px;
 		margin: 0 auto;
-		animation: fadeIn 0.35s ease-out;
 	}
 
 	.about-content {
@@ -226,7 +235,7 @@
 	.about-content h1 {
 		text-align: left;
 		margin: 0 0 0.75rem;
-		font-size: 1.6rem;
+		font-size: 1.55rem;
 		font-weight: 700;
 		letter-spacing: -0.025em;
 		color: var(--color-text-primary);
@@ -252,7 +261,7 @@
 
 	.contact-icon {
 		font-size: 1.45rem;
-		color: #5865f2;
+		color: var(--color-discord);
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -454,55 +463,56 @@
 		display: none;
 	}
 
-	/* Supported Storefronts — Clean 2-col table/grid with zero horizontal scroll */
-	.storefronts-grid {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 0.5rem 0.75rem;
-		margin: 1rem 0 1.75rem;
+	/* Supported Storefronts — Scannable Reference Table (matches STYLE_GUIDE.md) */
+	.storefronts-table-wrap {
+		margin: 0.85rem 0 1.75rem;
+		overflow-x: auto;
 	}
 
-	.storefront-row {
+	.storefronts-table {
+		width: 100%;
+		border-collapse: collapse;
+		border-top: 1px solid var(--color-border);
+	}
+
+	.storefronts-table th,
+	.storefronts-table td {
+		padding: 0.62rem 0.5rem;
+		text-align: left;
+		border-bottom: 1px solid var(--color-border-light);
+	}
+
+	.storefronts-table th:first-child,
+	.storefronts-table td:first-child {
+		padding-left: 0;
+	}
+
+	.storefronts-table th:last-child,
+	.storefronts-table td:last-child {
+		padding-right: 0;
+	}
+
+	.storefronts-table th {
+		font-family: var(--font-mono);
+		font-size: 0.72rem;
+		font-weight: 600;
+		text-transform: uppercase;
+		letter-spacing: 0.05em;
+		color: var(--color-text-muted);
+		border-bottom: 1px solid var(--color-border);
+	}
+
+	.store-name-cell {
 		display: flex;
 		align-items: center;
-		justify-content: space-between;
-		gap: 0.75rem;
-		min-width: 0;
-		padding: 0.6rem 0.85rem;
-		background: var(--color-bg-secondary);
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-sm);
-	}
-
-	.storefront-row.beta-row {
-		background: var(--color-etherium-bg);
-		border-color: var(--color-etherium-border);
-	}
-
-	.store-name-wrap {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.5rem;
-		min-width: 0;
-	}
-
-	.store-name-wrap :global(.store-icon) {
-		color: var(--color-text-muted);
-		font-size: 0.95rem;
-		flex-shrink: 0;
-	}
-
-	.beta-row .store-name-wrap :global(.store-icon) {
-		color: var(--color-etherium);
+		gap: 0.45rem;
+		white-space: nowrap;
 	}
 
 	.store-name {
 		font-size: 0.88rem;
 		font-weight: 600;
 		color: var(--color-text-primary);
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
 	}
 
 	.store-beta-tag {
@@ -512,7 +522,7 @@
 		text-transform: uppercase;
 		letter-spacing: 0.05em;
 		color: var(--color-etherium);
-		background: var(--color-bg-elevated);
+		background: var(--color-etherium-bg);
 		border: 1px solid var(--color-etherium-border);
 		border-radius: var(--radius-xs);
 		padding: 0.06rem 0.34rem;
@@ -521,29 +531,34 @@
 
 	.region-cell {
 		font-family: var(--font-mono);
-		font-size: 0.74rem;
+		font-size: 0.76rem;
 		font-weight: 500;
-		color: var(--color-text-muted);
-		flex-shrink: 0;
+		color: var(--color-primary);
+		white-space: nowrap;
 	}
 
-	/* Discord Commands */
+	.notes-cell {
+		font-size: 0.84rem;
+		color: var(--color-text-secondary);
+	}
+
+	/* Discord Commands — Unboxed 2-column specification ledger (parity with Lattice /about) */
 	.commands-grid {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-		gap: 0.65rem;
-		margin-top: 1rem;
+		display: flex;
+		flex-direction: column;
+		margin-top: 0.75rem;
+		border-top: 1px solid var(--color-border-light);
 	}
 
 	.command-card {
-		display: flex;
-		flex-direction: column;
-		align-items: flex-start;
-		gap: 0.35rem;
-		padding: 0.8rem 0.9rem;
-		background: var(--color-bg-secondary);
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-sm);
+		display: grid;
+		grid-template-columns: 200px 1fr;
+		align-items: baseline;
+		gap: 0.35rem 1.25rem;
+		padding: 0.65rem 0;
+		background: transparent;
+		border: none;
+		border-bottom: 1px solid var(--color-border-light);
 	}
 
 	.command-name {
@@ -551,14 +566,11 @@
 		font-size: 0.8rem;
 		font-weight: 600;
 		color: var(--color-primary);
-		background: var(--color-bg-elevated);
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-xs);
-		padding: 0.12rem 0.42rem;
+		padding: 0;
 	}
 
 	.command-desc {
-		font-size: 0.82rem;
+		font-size: 0.84rem;
 		color: var(--color-text-secondary);
 		line-height: 1.45;
 	}
@@ -617,8 +629,7 @@
 			justify-content: center;
 		}
 
-		.commands-grid,
-		.storefronts-grid {
+		.command-card {
 			grid-template-columns: 1fr;
 		}
 	}
