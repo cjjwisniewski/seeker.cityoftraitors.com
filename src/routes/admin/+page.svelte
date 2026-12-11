@@ -727,7 +727,20 @@
 		0
 	);
 
-	$: cardmarketWorker = (systemStatus?.workers || []).find((w) => w.id === 'cardmarket') || null;
+	$: cardmarketWorkers = (systemStatus?.workers || []).filter(
+		(w) => w.id === 'cardmarket' || String(w.id || '').startsWith('cardmarket-')
+	);
+	$: cardmarketHealthyWorkers = cardmarketWorkers.filter(
+		(w) => w.status === 'running' || w.status === 'idle'
+	);
+	$: cardmarketFleetSph = (() => {
+		const fleetSph = Number(systemStatus?.cardmarket_fleet?.total_scans_per_hour);
+		if (Number.isFinite(fleetSph) && fleetSph > 0) return fleetSph;
+		return cardmarketHealthyWorkers.reduce((sum, w) => {
+			const sph = Number(w.scans_per_hour);
+			return sum + (Number.isFinite(sph) && sph > 0 ? sph : 0);
+		}, 0);
+	})();
 
 	$: marketplaceAdoption = MARKETPLACE_METRICS.map((mk) => {
 		let users = 0;
@@ -740,15 +753,19 @@
 		}
 		let secPerCard = mk.secPerCard;
 		let isLiveRate = false;
-		if (mk.key === 'cardmarket' && cardmarketWorker) {
-			const sph = Number(cardmarketWorker.scans_per_hour);
-			const avgScan = Number(cardmarketWorker.avg_scan_duration_s);
-			if (Number.isFinite(sph) && sph > 0) {
-				secPerCard = Math.round(3600 / sph);
+		if (mk.key === 'cardmarket' && cardmarketWorkers.length > 0) {
+			if (Number.isFinite(cardmarketFleetSph) && cardmarketFleetSph > 0) {
+				secPerCard = Math.round(3600 / cardmarketFleetSph);
 				isLiveRate = true;
-			} else if (Number.isFinite(avgScan) && avgScan > 0) {
-				secPerCard = Math.round(avgScan + 14);
-				isLiveRate = true;
+			} else {
+				const avgScans = cardmarketHealthyWorkers
+					.map((w) => Number(w.avg_scan_duration_s))
+					.filter((v) => Number.isFinite(v) && v > 0);
+				if (avgScans.length > 0) {
+					const meanScan = avgScans.reduce((a, b) => a + b, 0) / avgScans.length;
+					secPerCard = Math.round((meanScan + 14) / avgScans.length);
+					isLiveRate = true;
+				}
 			}
 		}
 		return {

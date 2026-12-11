@@ -18,6 +18,38 @@
 		if (s < 3600) return `${(s / 60).toFixed(1)}m`;
 		return `${(s / 3600).toFixed(2)}h`;
 	}
+
+	function isCardmarketWorker(worker) {
+		return worker?.id === 'cardmarket' || String(worker?.id || '').startsWith('cardmarket-');
+	}
+
+	$: cardmarketFleet = (() => {
+		if (systemStatus?.cardmarket_fleet) return systemStatus.cardmarket_fleet;
+		const cmWorkers = (systemStatus?.workers || []).filter(isCardmarketWorker);
+		if (cmWorkers.length === 0) return null;
+		const healthy = cmWorkers.filter((w) => w.status === 'running' || w.status === 'idle');
+		const totalSph = healthy.reduce((sum, w) => sum + (Number(w.scans_per_hour) > 0 ? Number(w.scans_per_hour) : 0), 0);
+		const activeQ = Number(cmWorkers[0]?.active_queue_messages || 0);
+		return {
+			worker_count: cmWorkers.length,
+			healthy_workers: healthy.length,
+			total_scans_per_hour: Number(totalSph.toFixed(1)),
+			total_processed: cmWorkers.reduce((sum, w) => sum + Number(w.total_processed || 0), 0),
+			total_attempts: cmWorkers.reduce((sum, w) => sum + Number(w.total_attempts || 0), 0),
+			total_scan_time_s: cmWorkers.reduce((sum, w) => sum + Number(w.total_scan_time_s || 0), 0),
+			estimated_drain_hours: activeQ > 0 && totalSph > 0 ? Number((activeQ / totalSph).toFixed(1)) : null,
+			active_queue_messages: activeQ,
+			poison_queue_messages: Number(cmWorkers[0]?.poison_queue_messages || 0)
+		};
+	})();
+
+	$: fleetStatusClass = !cardmarketFleet
+		? 'unknown'
+		: cardmarketFleet.healthy_workers === cardmarketFleet.worker_count
+			? 'running'
+			: cardmarketFleet.healthy_workers > 0
+				? 'degraded'
+				: 'offline';
 </script>
 
 <section class="admin-section">
@@ -179,6 +211,51 @@
 		{#if systemStatus.workers && systemStatus.workers.length > 0}
 			<div class="subsection">
 				<h3 class="subsection-title">Worker Nodes &amp; Scrapers</h3>
+				{#if cardmarketFleet && cardmarketFleet.worker_count > 1}
+					<div class="function-card fleet-summary-card">
+						<div class="func-header">
+							<span class="func-name">Cardmarket Fleet Summary</span>
+							<span class="status-badge {fleetStatusClass}">
+								<span class="dot"></span>
+								{cardmarketFleet.healthy_workers}/{cardmarketFleet.worker_count} online
+							</span>
+						</div>
+						<div class="func-details">
+							{#if cardmarketFleet.total_scans_per_hour > 0}
+								<span class="metric-pill" title="Combined successful scans per hour across healthy nodes">
+									<Icon name="signal" />
+									Total Rate: {Number(cardmarketFleet.total_scans_per_hour).toFixed(1)}/hr
+								</span>
+							{/if}
+							{#if cardmarketFleet.estimated_drain_hours !== undefined && cardmarketFleet.estimated_drain_hours !== null}
+								<span
+									class={cardmarketFleet.estimated_drain_hours > 24 ? 'error-pill' : 'metric-pill'}
+									title="Estimated time to drain active queue at combined fleet throughput (target ≤ 24h)"
+								>
+									<Icon name="clock" />
+									Est. Drain: {Number(cardmarketFleet.estimated_drain_hours).toFixed(1)}h
+								</span>
+							{/if}
+							<span class="metric-pill" title="Combined successful scans across all Cardmarket nodes">
+								<Icon name="check-double" />
+								Processed: {cardmarketFleet.total_processed}{#if cardmarketFleet.total_attempts > 0}
+									/ {cardmarketFleet.total_attempts}{/if}
+							</span>
+							{#if cardmarketFleet.total_scan_time_s > 0}
+								<span class="metric-pill" title="Combined active scan compute time across all nodes">
+									<Icon name="activity" />
+									Compute: {formatDurationCompact(cardmarketFleet.total_scan_time_s)}
+								</span>
+							{/if}
+							{#if cardmarketFleet.active_queue_messages > 0}
+								<span class="metric-pill" title="Shared active messages in cardmarketstockcheck queue">
+									<Icon name="layers" />
+									Queued: {cardmarketFleet.active_queue_messages}
+								</span>
+							{/if}
+						</div>
+					</div>
+				{/if}
 				<div class="function-grid">
 					{#each systemStatus.workers as worker}
 						<div class="function-card">
@@ -237,7 +314,7 @@
 										Rate: {Number(worker.scans_per_hour).toFixed(1)}/hr
 									</span>
 								{/if}
-								{#if worker.estimated_drain_hours !== undefined && worker.estimated_drain_hours !== null}
+								{#if worker.estimated_drain_hours !== undefined && worker.estimated_drain_hours !== null && !(cardmarketFleet && cardmarketFleet.worker_count > 1 && isCardmarketWorker(worker))}
 									<span
 										class={worker.estimated_drain_hours > 24 ? 'error-pill' : 'metric-pill'}
 										title="Estimated time to drain current active queue at current scan rate (target ≤ 24h)"
@@ -265,7 +342,7 @@
 										Last: {worker.last_card_name}
 									</span>
 								{/if}
-								{#if worker.active_queue_messages > 0}
+								{#if worker.active_queue_messages > 0 && !(cardmarketFleet && cardmarketFleet.worker_count > 1 && isCardmarketWorker(worker))}
 									<span class="metric-pill" title="Active messages queued for this worker">
 										<Icon name="layers" />
 										Queued: {worker.active_queue_messages}
@@ -534,5 +611,10 @@
 	.queue-action-btn.clear-btn:hover:not(:disabled) {
 		color: var(--color-error);
 		border-color: var(--color-error);
+	}
+
+	.fleet-summary-card {
+		margin-bottom: 0.75rem;
+		border-color: var(--color-primary);
 	}
 </style>
