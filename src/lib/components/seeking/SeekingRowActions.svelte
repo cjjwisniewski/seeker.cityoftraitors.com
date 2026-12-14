@@ -216,7 +216,7 @@
 			position: absolute;
 			top: 0.6rem;
 			right: 0.55rem;
-			border-top: none;
+			border: none;
 			padding: 0 !important;
 			margin: 0;
 			background: none;
