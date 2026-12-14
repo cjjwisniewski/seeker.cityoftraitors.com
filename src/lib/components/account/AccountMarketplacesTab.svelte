@@ -21,7 +21,7 @@
 		tcgplayer: { text: 'US storefront · USD · All languages.' },
 		manapool: { text: 'US storefront · USD · All languages.' },
 		ebay: {
-			text: 'US storefront · USD (24h cadence). ',
+			text: 'US storefront · USD · 24h cadence. ',
 			emphasis: 'Seller-authored titles have a higher false-positive rate.'
 		},
 		cardkingdom: {
@@ -38,8 +38,7 @@
 			emphasis: 'Seller-authored titles have a higher false-positive rate.'
 		},
 		cardmarket: {
-			text: 'European Union · EUR (24h cadence). ',
-			emphasis: 'Still in beta — scans once a day.'
+			text: 'European Union · EUR · 24h cadence · All languages.'
 		}
 	};
 

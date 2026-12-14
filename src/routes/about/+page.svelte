@@ -43,7 +43,7 @@
 			features: {
 				'Saved Cards': '150',
 				Marketplaces: 'All supported domestic & international marketplaces',
-				'Scan Frequency': 'Every 3 hours (24h for eBay)',
+				'Scan Frequency': 'Every 3 hours (24h for eBay & Cardmarket)',
 				'On-Demand Checks': 'Included',
 				'Max Price Caps': 'Included',
 				'Price Drop Alerts': 'Included'
@@ -72,7 +72,7 @@
 		{
 			name: 'Cardmarket',
 			region: 'EU',
-			notes: 'Premium · Beta · Scans once daily (24h cadence)',
+			notes: 'Premium · 24h cadence',
 			beta: true
 		}
 	];
@@ -174,8 +174,7 @@
 			<h2>Supported Storefronts</h2>
 			<p>
 				Seeker monitors 9 domestic and international storefronts with exact set, finish, and
-				language matching (8 live stores included in the demo; Cardmarket EU is currently in limited
-				beta):
+				language matching (Cardmarket EU is in beta and excluded from the demo):
 			</p>
 			<div class="storefronts-table-wrap">
 				<table class="storefronts-table">
@@ -192,9 +191,7 @@
 								<td class="store-name-cell">
 									<span class="store-name">{mk.name}</span>
 									{#if mk.beta}
-										<span class="store-beta-tag" title="Currently in limited beta rollout"
-											>Beta</span
-										>
+										<span class="store-beta-tag" title="Currently in beta">Beta</span>
 									{/if}
 								</td>
 								<td class="region-cell">{mk.region}</td>

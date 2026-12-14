@@ -72,7 +72,7 @@ self.addEventListener('fetch', (event) => {
 					const cachedShell = (await caches.match('/index.html')) || (await caches.match('/'));
 					return (
 						cachedShell ||
-						new Response('Offline — please reconnect to load Seeker.', {
+						new Response('Offline. Please reconnect to load Seeker.', {
 							status: 503,
 							headers: { 'Content-Type': 'text/plain; charset=utf-8' }
 						})

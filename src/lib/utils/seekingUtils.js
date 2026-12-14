@@ -603,11 +603,11 @@ export function getCardHistoricalBadgeInfo(
 
 			let titleMsg = '';
 			if (isBreakthrough) {
-				titleMsg = `New all-time low breakthrough! Active in-stock offer (${formatPrice(lowestOffer.minPriceCents)}) is below previous ${relevantTierShort} historical floor (${formatPrice(relevantLowCents)} [${relevantCond}] on ${formatVendorDisplayName(relevantVendor)}) — Click for price history`;
+				titleMsg = `New all-time low. Active in-stock offer (${formatPrice(lowestOffer.minPriceCents)}) is below previous ${relevantTierShort} historical floor (${formatPrice(relevantLowCents)} [${relevantCond}] on ${formatVendorDisplayName(relevantVendor)}). Click for price history.`;
 			} else if (isExactMatch) {
-				titleMsg = `Active in-stock offer (${formatPrice(lowestOffer.minPriceCents)}) matches ${relevantTierShort} historical floor (${formatPrice(relevantLowCents)} [${relevantCond}] on ${formatVendorDisplayName(relevantVendor)}) — Click for price history`;
+				titleMsg = `Active in-stock offer (${formatPrice(lowestOffer.minPriceCents)}) matches ${relevantTierShort} historical floor (${formatPrice(relevantLowCents)} [${relevantCond}] on ${formatVendorDisplayName(relevantVendor)}). Click for price history.`;
 			} else {
-				titleMsg = `Active in-stock offer (${formatPrice(lowestOffer.minPriceCents)}) is within 2% of ${relevantTierShort} historical floor (${formatPrice(relevantLowCents)} [${relevantCond}] on ${formatVendorDisplayName(relevantVendor)}) — Click for price history`;
+				titleMsg = `Active in-stock offer (${formatPrice(lowestOffer.minPriceCents)}) is within 2% of ${relevantTierShort} historical floor (${formatPrice(relevantLowCents)} [${relevantCond}] on ${formatVendorDisplayName(relevantVendor)}). Click for price history.`;
 			}
 
 			return {
@@ -621,7 +621,7 @@ export function getCardHistoricalBadgeInfo(
 			type: 'floor',
 			isAtLow: isAtOrBelowFloor,
 			label: `Low ${formatPrice(relevantLowCents)} (${relevantCond})`,
-			title: `Historical ${relevantTierShort} Floor: ${formatPrice(relevantLowCents)} [${relevantCond}] on ${formatVendorDisplayName(relevantVendor)} — Click for price history`
+			title: `Historical ${relevantTierShort} Floor: ${formatPrice(relevantLowCents)} [${relevantCond}] on ${formatVendorDisplayName(relevantVendor)}. Click for price history.`
 		};
 	}
 
@@ -632,7 +632,7 @@ export function getCardHistoricalBadgeInfo(
 			type: 'last-seen',
 			isAtLow: false,
 			label: `Last ${formatPrice(hp.last_seen_cents)} (${condTag} · ${relAge})`,
-			title: `Out of stock now. Last seen at ${formatPrice(hp.last_seen_cents)} [${condTag}] on ${formatVendorDisplayName(hp.last_seen_vendor)} (${relAge}) — Click for price history`
+			title: `Out of stock now. Last seen at ${formatPrice(hp.last_seen_cents)} [${condTag}] on ${formatVendorDisplayName(hp.last_seen_vendor)} (${relAge}). Click for price history.`
 		};
 	}
 
@@ -641,7 +641,7 @@ export function getCardHistoricalBadgeInfo(
 			type: 'floor',
 			isAtLow: false,
 			label: `Low ${formatPrice(relevantLowCents)} (${relevantCond})`,
-			title: `Historical ${relevantTierShort} Floor: ${formatPrice(relevantLowCents)} — Click for price history`
+			title: `Historical ${relevantTierShort} Floor: ${formatPrice(relevantLowCents)}. Click for price history.`
 		};
 	}
 

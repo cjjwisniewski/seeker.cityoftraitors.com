@@ -156,8 +156,8 @@ export const MARKETPLACES: readonly MarketplaceMeta[] = [
 		defaultEnabled: false,
 		premiumOnly: true,
 		catalogStore: true,
-		headerFallbackTitle: 'Cardmarket stock & lowest price (Beta · scans once daily)',
-		langScopeBadge: 'BETA · DAILY',
+		headerFallbackTitle: 'Cardmarket stock & lowest price (24h cadence)',
+		langScopeBadge: 'BETA',
 		missingIconOnly: true
 	},
 	{
@@ -176,7 +176,7 @@ export const MARKETPLACES: readonly MarketplaceMeta[] = [
 		defaultEnabled: false,
 		premiumOnly: true,
 		catalogStore: false,
-		headerFallbackTitle: 'eBay stock & lowest price',
+		headerFallbackTitle: 'eBay stock & lowest price (24h cadence)',
 		warnBadge: 'High False-Positive Rate'
 	},
 	{
