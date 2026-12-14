@@ -19,10 +19,10 @@
 
 <div class="demo-entry">
 	<div class="demo-entry-card">
-		<div class="spinner" aria-hidden="true"></div>
+		<div class="loading-spinner demo-spinner" aria-hidden="true"></div>
 		<h1>Opening Seeker Demo</h1>
 		<p>Loading sample tracking data in your browser…</p>
-		<a href="/seeking" class="fallback-link">Open Demo</a>
+		<a href="/seeking" class="btn btn-primary">Open Demo</a>
 	</div>
 </div>
 
@@ -58,41 +58,7 @@
 		font-size: 0.925rem;
 	}
 
-	.spinner {
-		width: 2.25rem;
-		height: 2.25rem;
+	.demo-spinner {
 		margin: 0 auto;
-		border-radius: 50%;
-		border: 3px solid var(--color-border);
-		border-top-color: var(--color-primary);
-		animation: spin 0.8s linear infinite;
-	}
-
-	@keyframes spin {
-		to {
-			transform: rotate(360deg);
-		}
-	}
-
-	.fallback-link {
-		display: inline-block;
-		padding: 0.6rem 1.15rem;
-		border-radius: var(--radius-sm);
-		background: var(--color-primary-alpha);
-		color: var(--color-primary);
-		border: 1px solid var(--color-primary-border);
-		text-decoration: none;
-		font-weight: 600;
-		font-size: 0.9rem;
-		transition:
-			background-color var(--transition-fast),
-			border-color var(--transition-fast),
-			color var(--transition-fast);
-	}
-
-	.fallback-link:hover {
-		background: var(--color-primary);
-		border-color: var(--color-primary);
-		color: var(--color-text-on-primary);
 	}
 </style>

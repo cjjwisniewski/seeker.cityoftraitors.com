@@ -2,7 +2,8 @@
 	import { onMount, onDestroy } from 'svelte';
 	import { page } from '$app/stores';
 	import { auth } from '$lib/stores/auth';
-	import { fetchWithAuth } from '$lib/utils/api';
+	import { fetchJsonWithAuth, fetchWithAuth } from '$lib/utils/api';
+	import { copyToClipboard } from '$lib/utils/clipboard';
 	import {
 		openDemoAlertPreviews,
 		demoResetNonce,
@@ -23,8 +24,10 @@
 		hasEnabledStock,
 		getCardHistoricalBadgeInfo,
 		formatCardAsDecklistLine,
-		buildSeekingCsvString
+		buildSeekingCsvString,
+		parseDollarsToCents
 	} from '$lib/utils/seekingUtils';
+	import SuspendedBanner from '$lib/components/ui/SuspendedBanner.svelte';
 	import HistoricalPriceModal from '$lib/components/seeking/HistoricalPriceModal.svelte';
 	import EditCardModal from '$lib/components/seeking/EditCardModal.svelte';
 	import DecklistImportModal from '$lib/components/seeking/DecklistImportModal.svelte';
@@ -398,15 +401,11 @@
 		let updatedCount = 0;
 		let failedCount = 0;
 
-		let parsedCap = null;
-		if (bulkPriceCapInput && bulkPriceCapInput.trim() !== '') {
-			const floatVal = parseFloat(bulkPriceCapInput);
-			if (isNaN(floatVal) || floatVal < 0) {
-				error = 'Price cap must be a valid non-negative number.';
-				isProcessingBulkAction = false;
-				return;
-			}
-			parsedCap = Math.round(floatVal * 100);
+		const parsedCap = parseDollarsToCents(bulkPriceCapInput);
+		if (Number.isNaN(parsedCap)) {
+			error = 'Price cap must be a valid non-negative number.';
+			isProcessingBulkAction = false;
+			return;
 		}
 
 		for (const card of cardsToUpdate) {
@@ -1292,32 +1291,7 @@
 		}
 
 		const text = targetCards.map(formatCardAsDecklistLine).filter(Boolean).join('\n');
-
-		let success = false;
-		if (navigator?.clipboard?.writeText) {
-			try {
-				await navigator.clipboard.writeText(text);
-				success = true;
-			} catch (err) {
-				console.warn('navigator.clipboard.writeText failed, falling back:', err);
-			}
-		}
-
-		if (!success) {
-			try {
-				const textarea = document.createElement('textarea');
-				textarea.value = text;
-				textarea.style.position = 'fixed';
-				textarea.style.opacity = '0';
-				document.body.appendChild(textarea);
-				textarea.focus();
-				textarea.select();
-				success = document.execCommand('copy');
-				document.body.removeChild(textarea);
-			} catch (fallbackErr) {
-				console.error('Fallback clipboard copy failed:', fallbackErr);
-			}
-		}
+		const success = await copyToClipboard(text);
 
 		if (success) {
 			isCopiedDecklist = true;
@@ -1342,16 +1316,15 @@
 		cards = cards.map((c) => (getCardKey(c) === cardKey ? { ...c, ...patch } : c));
 
 		try {
-			const response = await fetchWithAuth(PUBLIC_UPDATE_SEEKING_CARD_FUNCTION_URL, {
+			const result = await fetchJsonWithAuth(PUBLIC_UPDATE_SEEKING_CARD_FUNCTION_URL, {
 				method: 'POST',
-				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({
+				body: {
 					partitionKey: card.set_code,
 					rowKey: `${card.collector_number}_${card.language}_${card.finish}`,
 					...patch
-				})
+				}
 			});
-			if (!response || !response.ok) {
+			if (!result || !result.ok) {
 				cards = prevCards;
 				showStockCheckFeedback('error', `Failed to update "${card.name}".`);
 				return;
@@ -1376,16 +1349,10 @@
 />
 
 {#if ($auth.user?.membershipTier || '').toLowerCase() === 'banned'}
-	<div class="seeking-suspended-banner">
-		<Icon name="alert-triangle" />
-		<div class="suspended-banner-content">
-			<strong>Account Suspended</strong>
-			<span
-				>Your account has been suspended by an administrator. Stock checks are disabled and you
-				cannot add new cards.</span
-			>
-		</div>
-	</div>
+	<SuspendedBanner
+		variant="seeking"
+		message="Your account has been suspended by an administrator. Stock checks are disabled and you cannot add new cards."
+	/>
 {/if}
 
 <SeekingToolbar
@@ -1688,49 +1655,12 @@
 		animation: fadeIn 0.5s ease-out;
 	}
 
-	.seeking-suspended-banner {
-		margin: 1.25rem auto 0.5rem auto;
-		width: calc(100% - 2rem);
-		max-width: calc(1540px - 2rem);
-		box-sizing: border-box;
-		padding: 0.85rem 1.25rem;
-		background: var(--color-error-bg);
-		border: 1px solid var(--color-error-border);
-		border-radius: var(--radius-md);
-		display: flex;
-		align-items: center;
-		gap: 0.85rem;
-		color: var(--color-text-primary);
-	}
-
-	.seeking-suspended-banner :global(.cot-icon) {
-		font-size: 1.35rem;
-		color: var(--color-error);
-		flex-shrink: 0;
-	}
-
-	.suspended-banner-content {
-		display: flex;
-		flex-direction: column;
-		gap: 0.15rem;
-		font-size: 0.875rem;
-	}
-
-	.suspended-banner-content strong {
-		color: var(--color-error);
-	}
-
-	.suspended-banner-content span {
-		color: var(--color-text-secondary);
-	}
-
 	@media (max-width: 768px) {
 		.seeking-list {
 			margin: 0.75rem auto 2rem auto;
 			padding: 0 0.75rem;
 		}
 
-		.seeking-suspended-banner,
 		.stock-check-toast {
 			width: calc(100% - 1.5rem);
 			max-width: none;

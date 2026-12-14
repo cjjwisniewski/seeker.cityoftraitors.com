@@ -1,5 +1,6 @@
 <script>
 	import { languageNames } from '$lib/utils/languageUtils';
+	import { CONDITION_OPTIONS } from '$lib/utils/seekingUtils';
 	import Icon from '$lib/components/Icon.svelte';
 
 	export let settingsError = null;
@@ -229,11 +230,9 @@
 					on:change={(e) => updateSetting('minCondition', e.target.value)}
 					disabled={isUpdatingSetting}
 				>
-					<option value="ANY">Any Condition</option>
-					<option value="HP">Heavily Played or Better (HP+)</option>
-					<option value="MP">Moderately Played or Better (MP+)</option>
-					<option value="SP">Slightly / Lightly Played or Better (SP+)</option>
-					<option value="NM">Near Mint Only (NM)</option>
+					{#each [...CONDITION_OPTIONS].reverse() as opt (opt.value)}
+						<option value={opt.value}>{opt.label}</option>
+					{/each}
 				</select>
 				<Icon name="chevron-down" class="select-chevron" />
 			</div>
@@ -308,54 +307,6 @@
 		font-weight: 700;
 		font-size: 0.85rem;
 		user-select: none;
-	}
-
-	.select-wrapper {
-		position: relative;
-		display: inline-flex;
-		align-items: center;
-		flex-shrink: 0;
-		max-width: 100%;
-	}
-
-	.custom-select {
-		height: 36px;
-		padding: 0 2.25rem 0 0.9rem;
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-sm);
-		background-color: var(--color-bg-elevated);
-		color: var(--color-text-primary);
-		font-size: 0.9rem;
-		font-weight: 500;
-		cursor: pointer;
-		appearance: none;
-		transition: all var(--transition-fast);
-		max-width: 100%;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-
-	.custom-select:hover:not(:disabled) {
-		border-color: var(--color-border-hover);
-	}
-
-	.custom-select:focus {
-		outline: none;
-		border-color: var(--color-primary);
-		box-shadow: 0 0 0 2px var(--color-primary-alpha);
-	}
-
-	.custom-select:disabled {
-		opacity: 0.5;
-		cursor: not-allowed;
-	}
-
-	.select-wrapper :global(.select-chevron) {
-		position: absolute;
-		right: 0.75rem;
-		pointer-events: none;
-		font-size: 0.85rem;
-		color: var(--color-text-secondary);
 	}
 
 	@media (max-width: 640px) {

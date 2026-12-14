@@ -9,10 +9,103 @@ export interface ExtractedCardMetadata {
 	loyalty: string | null;
 }
 
-/** Prefer Scryfall's WebP 'grid' format, with fallback to 'normal'/'jpeg' and double-faced card_faces. */
+/** Prefer Scryfall's WebP 'grid' format, with fallback to 'normal'/'large'/'jpeg' and double-faced card_faces. */
 export function getCardImageUri(cardData: any): string | undefined {
 	const uris = cardData?.image_uris || cardData?.card_faces?.[0]?.image_uris;
-	return uris?.grid || uris?.normal || uris?.jpeg;
+	return uris?.grid || uris?.normal || uris?.large || uris?.jpeg;
+}
+
+export interface PrintVariantsResult {
+	prints: any[];
+	languages: string[];
+	variantsByLang: Record<string, any>;
+	finishes: string[];
+}
+
+const printVariantsCache = new Map<string, PrintVariantsResult>();
+
+/**
+ * Fetches all multilingual print variants for a specific (setCode, collectorNumber)
+ * from Scryfall with an in-memory cache.
+ */
+export async function fetchPrintVariants(
+	setCode: string,
+	collectorNumber: string
+): Promise<PrintVariantsResult | null> {
+	const normSet = String(setCode || '')
+		.trim()
+		.toLowerCase();
+	const normCn = String(collectorNumber || '').trim();
+	if (!normSet || !normCn || normCn === 'N/A') return null;
+
+	const cacheKey = `${normSet}:${normCn}`;
+	const cached = printVariantsCache.get(cacheKey);
+	if (cached) return cached;
+
+	const url = `https://api.scryfall.com/cards/search?q=cn%3A${encodeURIComponent(normCn)}+set%3A${encodeURIComponent(normSet)}&include_multilingual=true&unique=prints`;
+	const res = await fetch(url);
+	if (!res.ok) return null;
+	const data = await res.json();
+	const prints: any[] = data?.data || [];
+	if (prints.length === 0) return null;
+
+	const languages: string[] = [];
+	const variantsByLang: Record<string, any> = {};
+	const finishesSet = new Set<string>();
+
+	for (const p of prints) {
+		if (p?.lang) {
+			const code = String(p.lang).toLowerCase();
+			if (!languages.includes(code)) languages.push(code);
+			if (!variantsByLang[code]) variantsByLang[code] = p;
+		}
+		if (Array.isArray(p?.finishes)) {
+			for (const f of ['nonfoil', 'foil', 'etched']) {
+				if (p.finishes.includes(f)) finishesSet.add(f);
+			}
+		}
+	}
+
+	const result: PrintVariantsResult = {
+		prints,
+		languages,
+		variantsByLang,
+		finishes: Array.from(finishesSet)
+	};
+	printVariantsCache.set(cacheKey, result);
+	return result;
+}
+
+/** Fetches Scryfall card name autocomplete suggestions with optional AbortSignal. */
+export async function fetchAutocomplete(
+	query: string,
+	signal?: RequestInit['signal'],
+	limit = 8
+): Promise<string[]> {
+	const trimmed = String(query || '').trim();
+	if (trimmed.length < 2) return [];
+	const res = await fetch(
+		`https://api.scryfall.com/cards/autocomplete?q=${encodeURIComponent(trimmed)}`,
+		signal ? { signal } : undefined
+	);
+	if (!res.ok) return [];
+	const data = await res.json();
+	return (data?.data || []).slice(0, limit);
+}
+
+/** Resolves the best available language code given a user's preferred language. */
+export function resolvePreferredLanguage(
+	available: string[],
+	preferred?: string | null,
+	fallback = 'en'
+): string {
+	if (!Array.isArray(available) || available.length === 0) return fallback;
+	const normPref = String(preferred || '')
+		.trim()
+		.toLowerCase();
+	if (normPref && available.includes(normPref)) return normPref;
+	if (available.includes('en')) return 'en';
+	return available[0];
 }
 
 /** Extracts normalized mana, type, oracle/flavor text, and P/T/loyalty across single- and multi-face cards. */

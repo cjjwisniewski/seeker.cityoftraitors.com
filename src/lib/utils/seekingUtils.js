@@ -1,21 +1,36 @@
+import { CARDMARKET_LANG_MAP, TCGPLAYER_LANG_MAP } from './languageUtils.js';
+import {
+	MARKETPLACES,
+	formatVendorDisplayName,
+	isLanguageSupportedByMarketplace
+} from './marketplaces';
+import { getCardImageUri } from './scryfallUtils';
+
 export const MANUAL_CHECK_COOLDOWN_MS = 15 * 60 * 1000;
 export const ADMIN_COOLDOWN_MS = 30 * 1000;
 
-export const languageMap = {
-	en: 'English',
-	ja: 'Japanese',
-	jp: 'Japanese',
-	de: 'German',
-	fr: 'French',
-	it: 'Italian',
-	es: 'Spanish',
-	pt: 'Portuguese',
-	ru: 'Russian',
-	ko: 'Korean',
-	kr: 'Korean',
-	zht: 'Chinese (T)',
-	zhs: 'Chinese (S)'
+export const languageMap = TCGPLAYER_LANG_MAP;
+
+export { formatVendorDisplayName };
+
+export const CONDITION_RANK = {
+	NM: 5,
+	M: 5,
+	SP: 4,
+	LP: 4,
+	MP: 3,
+	HP: 2,
+	DMG: 1,
+	D: 1
 };
+
+export const CONDITION_OPTIONS = [
+	{ value: 'NM', label: 'Near Mint Only (NM)', shortLabel: 'NM', inlineLabel: 'NM Only' },
+	{ value: 'SP', label: 'LP / SP or Better', shortLabel: 'SP+', inlineLabel: 'SP+' },
+	{ value: 'MP', label: 'MP or Better', shortLabel: 'MP+', inlineLabel: 'MP+' },
+	{ value: 'HP', label: 'HP or Better', shortLabel: 'HP+', inlineLabel: 'HP+' },
+	{ value: 'ANY', label: 'Any Condition', shortLabel: 'Any', inlineLabel: 'Any' }
+];
 
 export const BASIC_LAND_NAMES = new Set([
 	'plains',
@@ -36,6 +51,19 @@ export function getCardKey(card) {
 	return `${card.set_code}-${card.collector_number}-${card.language}-${card.finish}`;
 }
 
+/**
+ * Parses a dollar string/number into non-negative integer cents.
+ * Returns `null` for blank input, or `NaN` for invalid/negative input.
+ */
+export function parseDollarsToCents(input) {
+	if (input === null || input === undefined) return null;
+	const trimmed = String(input).trim();
+	if (trimmed === '') return null;
+	const floatVal = parseFloat(trimmed);
+	if (!Number.isFinite(floatVal) || floatVal < 0) return NaN;
+	return Math.round(floatVal * 100);
+}
+
 export function formatMinConditionLabel(cond) {
 	const normalized = String(cond || 'ANY').toUpperCase();
 	switch (normalized) {
@@ -50,22 +78,6 @@ export function formatMinConditionLabel(cond) {
 		default:
 			return 'Any Condition';
 	}
-}
-
-export function formatVendorDisplayName(vendor) {
-	if (!vendor) return 'Unknown';
-	const map = {
-		cardtrader: 'CardTrader',
-		tcgplayer: 'TCGplayer',
-		manapool: 'Mana Pool',
-		cardkingdom: 'Card Kingdom',
-		cardmarket: 'Cardmarket',
-		himarket: 'HiMarket',
-		hareruya: 'Hareruya',
-		ebay: 'eBay',
-		ruten: 'Ruten'
-	};
-	return map[String(vendor).toLowerCase()] || vendor;
 }
 
 export function formatRelativeTime(isoStr, currentNow = Date.now()) {
@@ -232,23 +244,9 @@ export function getCardmarketUrl(card) {
 	if (!card.cardmarket_id) return 'https://www.cardmarket.com';
 	let url = `https://www.cardmarket.com/en/Magic/Products?idProduct=${encodeURIComponent(String(card.cardmarket_id))}`;
 	const params = [];
-	const langMap = {
-		en: 1,
-		fr: 2,
-		de: 3,
-		es: 4,
-		it: 5,
-		zhs: 6,
-		ja: 7,
-		jp: 7,
-		pt: 8,
-		ru: 9,
-		ko: 10,
-		kr: 10,
-		zht: 11
-	};
-	if (card.language && langMap[card.language.toLowerCase()]) {
-		params.push(`language=${langMap[card.language.toLowerCase()]}`);
+	const langCode = card.language ? card.language.toLowerCase() : '';
+	if (langCode && CARDMARKET_LANG_MAP[langCode]) {
+		params.push(`language=${CARDMARKET_LANG_MAP[langCode]}`);
 	}
 	if (card.finish) {
 		params.push(`isFoil=${['foil', 'etched'].includes(card.finish.toLowerCase()) ? 'Y' : 'N'}`);
@@ -257,6 +255,62 @@ export function getCardmarketUrl(card) {
 		url += (url.includes('?') ? '&' : '?') + params.join('&');
 	}
 	return url;
+}
+
+/**
+ * Resolves the external product/search URL for a marketplace on a given card.
+ * When `useFallbackBase` is true, returns the marketplace homepage if no card-specific URL exists.
+ */
+export function getMarketplaceUrl(
+	marketplace,
+	card,
+	setCodeToNameMap = {},
+	useFallbackBase = false
+) {
+	switch (marketplace.key) {
+		case 'cardtrader':
+			return card.cardtrader_id
+				? `https://www.cardtrader.com/cards/${encodeURIComponent(String(card.cardtrader_id))}`
+				: null;
+		case 'tcgplayer':
+			return card.tcgplayer_id ? getTCGPlayerUrl(card) : null;
+		case 'cardmarket':
+			if (useFallbackBase) return getCardmarketUrl(card);
+			return card.cardmarket_id ? getCardmarketUrl(card) : null;
+		case 'ebay':
+			return getEbayUrl(card, setCodeToNameMap);
+		default:
+			return marketplace.urlField
+				? sanitizeExternalUrl(
+						card[marketplace.urlField],
+						useFallbackBase ? marketplace.fallbackBaseUrl : null
+					)
+				: null;
+	}
+}
+
+function buildEnabledMap(
+	ctEnabled,
+	tcgEnabled,
+	ebayEnabled,
+	mpEnabled,
+	hmEnabled,
+	hrEnabled,
+	rtEnabled,
+	cmEnabled,
+	ckEnabled = false
+) {
+	return {
+		cardtrader: Boolean(ctEnabled),
+		tcgplayer: Boolean(tcgEnabled),
+		ebay: Boolean(ebayEnabled),
+		manapool: Boolean(mpEnabled),
+		cardkingdom: Boolean(ckEnabled),
+		himarket: Boolean(hmEnabled),
+		hareruya: Boolean(hrEnabled),
+		ruten: Boolean(rtEnabled),
+		cardmarket: Boolean(cmEnabled)
+	};
 }
 
 /**
@@ -276,17 +330,22 @@ export function hasEnabledStock(
 	ckEnabled = false
 ) {
 	if (!card) return false;
-	const lang = (card.language || '').toLowerCase();
-	return Boolean(
-		(ctEnabled && card.cardtrader_stock === true) ||
-			(tcgEnabled && card.tcgplayer_stock === true) ||
-			(ebayEnabled && card.ebay_stock === true) ||
-			(mpEnabled && card.manapool_stock === true) ||
-			(ckEnabled && card.cardkingdom_stock === true) ||
-			(hmEnabled && card.himarket_stock === true) ||
-			(hrEnabled && card.hareruya_stock === true) ||
-			(rtEnabled && ['zht', 'en'].includes(lang) && card.ruten_stock === true) ||
-			(cmEnabled && card.cardmarket_stock === true)
+	const enabledMap = buildEnabledMap(
+		ctEnabled,
+		tcgEnabled,
+		ebayEnabled,
+		mpEnabled,
+		hmEnabled,
+		hrEnabled,
+		rtEnabled,
+		cmEnabled,
+		ckEnabled
+	);
+	return MARKETPLACES.some(
+		(m) =>
+			enabledMap[m.key] &&
+			isLanguageSupportedByMarketplace(m, card.language) &&
+			card[m.stockField] === true
 	);
 }
 
@@ -302,66 +361,24 @@ export function getLowestOffer(
 	cmEnabled,
 	ckEnabled = false
 ) {
+	const enabledMap = buildEnabledMap(
+		ctEnabled,
+		tcgEnabled,
+		ebayEnabled,
+		mpEnabled,
+		hmEnabled,
+		hrEnabled,
+		rtEnabled,
+		cmEnabled,
+		ckEnabled
+	);
 	const offers = [];
-	if (
-		ctEnabled &&
-		getStockStatus(card.cardtrader_stock) === 'available' &&
-		card.cardtrader_low_price > 0
-	) {
-		offers.push({ vendor: 'cardtrader', cents: Math.round(card.cardtrader_low_price) });
-	}
-	if (
-		tcgEnabled &&
-		getStockStatus(card.tcgplayer_stock) === 'available' &&
-		card.tcgplayer_low_price > 0
-	) {
-		offers.push({ vendor: 'tcgplayer', cents: Math.round(Number(card.tcgplayer_low_price)) });
-	}
-	if (ebayEnabled && getStockStatus(card.ebay_stock) === 'available' && card.ebay_low_price > 0) {
-		offers.push({ vendor: 'ebay', cents: Math.round(card.ebay_low_price) });
-	}
-	if (
-		mpEnabled &&
-		getStockStatus(card.manapool_stock) === 'available' &&
-		card.manapool_low_price > 0
-	) {
-		offers.push({ vendor: 'manapool', cents: Math.round(card.manapool_low_price) });
-	}
-	if (
-		ckEnabled &&
-		getStockStatus(card.cardkingdom_stock) === 'available' &&
-		card.cardkingdom_low_price > 0
-	) {
-		offers.push({ vendor: 'cardkingdom', cents: Math.round(card.cardkingdom_low_price) });
-	}
-	if (
-		hmEnabled &&
-		getStockStatus(card.himarket_stock) === 'available' &&
-		card.himarket_low_price > 0
-	) {
-		offers.push({ vendor: 'himarket', cents: Math.round(card.himarket_low_price) });
-	}
-	if (
-		hrEnabled &&
-		getStockStatus(card.hareruya_stock) === 'available' &&
-		card.hareruya_low_price > 0
-	) {
-		offers.push({ vendor: 'hareruya', cents: Math.round(card.hareruya_low_price) });
-	}
-	if (
-		rtEnabled &&
-		['zht', 'en'].includes((card.language || '').toLowerCase()) &&
-		getStockStatus(card.ruten_stock) === 'available' &&
-		card.ruten_low_price > 0
-	) {
-		offers.push({ vendor: 'ruten', cents: Math.round(card.ruten_low_price) });
-	}
-	if (
-		cmEnabled &&
-		getStockStatus(card.cardmarket_stock) === 'available' &&
-		card.cardmarket_low_price > 0
-	) {
-		offers.push({ vendor: 'cardmarket', cents: Math.round(card.cardmarket_low_price) });
+	for (const m of MARKETPLACES) {
+		if (!enabledMap[m.key] || !isLanguageSupportedByMarketplace(m, card.language)) continue;
+		const price = Number(card[m.priceField]);
+		if (getStockStatus(card[m.stockField]) === 'available' && price > 0) {
+			offers.push({ vendor: m.key, cents: Math.round(price) });
+		}
 	}
 
 	if (offers.length === 0) {
@@ -434,123 +451,30 @@ export function getBestOfferDetails(
 	setCodeToNameMap = {},
 	ckEnabled = false
 ) {
+	const enabledMap = buildEnabledMap(
+		ctEnabled,
+		tcgEnabled,
+		ebayEnabled,
+		mpEnabled,
+		hmEnabled,
+		hrEnabled,
+		rtEnabled,
+		cmEnabled,
+		ckEnabled
+	);
 	const offers = [];
-
-	if (
-		ctEnabled &&
-		getStockStatus(card.cardtrader_stock) === 'available' &&
-		card.cardtrader_low_price > 0
-	) {
-		offers.push({
-			vendor: 'cardtrader',
-			displayName: 'CardTrader',
-			cents: Math.round(card.cardtrader_low_price),
-			condition: card.cardtrader_condition || '',
-			url: card.cardtrader_id
-				? `https://www.cardtrader.com/cards/${encodeURIComponent(String(card.cardtrader_id))}`
-				: null
-		});
-	}
-	if (
-		tcgEnabled &&
-		getStockStatus(card.tcgplayer_stock) === 'available' &&
-		card.tcgplayer_low_price > 0
-	) {
-		offers.push({
-			vendor: 'tcgplayer',
-			displayName: 'TCGplayer',
-			cents: Math.round(Number(card.tcgplayer_low_price)),
-			condition: card.tcgplayer_condition || '',
-			url: card.tcgplayer_id ? getTCGPlayerUrl(card) : null
-		});
-	}
-	if (
-		mpEnabled &&
-		getStockStatus(card.manapool_stock) === 'available' &&
-		card.manapool_low_price > 0
-	) {
-		offers.push({
-			vendor: 'manapool',
-			displayName: 'Mana Pool',
-			cents: Math.round(card.manapool_low_price),
-			condition: card.manapool_condition || '',
-			url: sanitizeExternalUrl(card.manapool_url, 'https://manapool.com')
-		});
-	}
-	if (
-		ckEnabled &&
-		getStockStatus(card.cardkingdom_stock) === 'available' &&
-		card.cardkingdom_low_price > 0
-	) {
-		offers.push({
-			vendor: 'cardkingdom',
-			displayName: 'Card Kingdom',
-			cents: Math.round(card.cardkingdom_low_price),
-			condition: card.cardkingdom_condition || '',
-			url: sanitizeExternalUrl(card.cardkingdom_url, 'https://www.cardkingdom.com')
-		});
-	}
-	if (
-		cmEnabled &&
-		getStockStatus(card.cardmarket_stock) === 'available' &&
-		card.cardmarket_low_price > 0
-	) {
-		offers.push({
-			vendor: 'cardmarket',
-			displayName: 'Cardmarket',
-			cents: Math.round(card.cardmarket_low_price),
-			condition: card.cardmarket_condition || '',
-			url: getCardmarketUrl(card)
-		});
-	}
-	if (ebayEnabled && getStockStatus(card.ebay_stock) === 'available' && card.ebay_low_price > 0) {
-		offers.push({
-			vendor: 'ebay',
-			displayName: 'eBay',
-			cents: Math.round(card.ebay_low_price),
-			condition: card.ebay_condition || '',
-			url: getEbayUrl(card, setCodeToNameMap)
-		});
-	}
-	if (
-		hmEnabled &&
-		getStockStatus(card.himarket_stock) === 'available' &&
-		card.himarket_low_price > 0
-	) {
-		offers.push({
-			vendor: 'himarket',
-			displayName: 'HiMarket',
-			cents: Math.round(card.himarket_low_price),
-			condition: card.himarket_condition || '',
-			url: sanitizeExternalUrl(card.himarket_url, 'https://www.himarket.hk')
-		});
-	}
-	if (
-		hrEnabled &&
-		getStockStatus(card.hareruya_stock) === 'available' &&
-		card.hareruya_low_price > 0
-	) {
-		offers.push({
-			vendor: 'hareruya',
-			displayName: 'Hareruya',
-			cents: Math.round(card.hareruya_low_price),
-			condition: card.hareruya_condition || '',
-			url: sanitizeExternalUrl(card.hareruya_url, 'https://www.hareruyamtg.com')
-		});
-	}
-	if (
-		rtEnabled &&
-		['zht', 'en'].includes((card.language || '').toLowerCase()) &&
-		getStockStatus(card.ruten_stock) === 'available' &&
-		card.ruten_low_price > 0
-	) {
-		offers.push({
-			vendor: 'ruten',
-			displayName: 'Ruten',
-			cents: Math.round(card.ruten_low_price),
-			condition: card.ruten_condition || '',
-			url: sanitizeExternalUrl(card.ruten_url, 'https://www.ruten.com.tw')
-		});
+	for (const m of MARKETPLACES) {
+		if (!enabledMap[m.key] || !isLanguageSupportedByMarketplace(m, card.language)) continue;
+		const price = Number(card[m.priceField]);
+		if (getStockStatus(card[m.stockField]) === 'available' && price > 0) {
+			offers.push({
+				vendor: m.key,
+				displayName: m.label,
+				cents: Math.round(price),
+				condition: card[m.conditionField] || '',
+				url: getMarketplaceUrl(m, card, setCodeToNameMap, true)
+			});
+		}
 	}
 
 	if (offers.length === 0) {
@@ -583,7 +507,7 @@ export function getBestOfferDetails(
 	return {
 		inStock: true,
 		cents: best.cents,
-		priceFormatted: `$${(best.cents / 100).toFixed(2)}`,
+		priceFormatted: formatPrice(best.cents),
 		vendor: best.vendor,
 		vendorDisplayName: best.displayName,
 		condition: best.condition,
@@ -817,17 +741,7 @@ export function parseDecklistText(
 }
 
 export function extractScryfallImage(scryCard) {
-	if (!scryCard) return '';
-	if (scryCard.image_uris) {
-		return (
-			scryCard.image_uris.grid || scryCard.image_uris.normal || scryCard.image_uris.large || ''
-		);
-	}
-	if (scryCard.card_faces && scryCard.card_faces[0]?.image_uris) {
-		const faceUris = scryCard.card_faces[0].image_uris;
-		return faceUris.grid || faceUris.normal || faceUris.large || '';
-	}
-	return '';
+	return getCardImageUri(scryCard) || '';
 }
 
 export function formatCardAsDecklistLine(card) {

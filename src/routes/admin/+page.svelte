@@ -568,19 +568,6 @@
 		document.getElementById(`admin-tab-${activeTab}`)?.focus();
 	}
 
-	function handleKeydown(event) {
-		if (event.key === 'Escape') {
-			if (showClearPoisonModal) {
-				closeClearPoisonModal();
-				return;
-			}
-			if (showDeleteModal) closeDeleteModal();
-			if (showTierModal) closeTierModal();
-			if (showNotesModal) closeNotesModal();
-			if (showPoisonModal) closePoisonModal();
-		}
-	}
-
 	async function handleDeleteAccount() {
 		if (!userToDelete || !isAuthorized) return;
 		const targetUserId = userToDelete;
@@ -796,16 +783,6 @@
 	<title>Admin Console - Seeker</title>
 </svelte:head>
 
-<svelte:window
-	on:keydown={showDeleteModal ||
-	showTierModal ||
-	showNotesModal ||
-	showPoisonModal ||
-	showClearPoisonModal
-		? handleKeydown
-		: null}
-/>
-
 {#if authLoading}
 	<div class="loading-container">
 		<div class="loading-spinner"></div>
@@ -880,7 +857,7 @@
 
 		<!-- Admin Navigation Tabs -->
 		<div
-			class="admin-tabs"
+			class="tab-bar"
 			role="tablist"
 			tabindex="-1"
 			aria-label="Admin Console Sections"
@@ -893,7 +870,7 @@
 				aria-selected={activeTab === 'overview'}
 				aria-controls="admin-panel-overview"
 				tabindex={activeTab === 'overview' ? 0 : -1}
-				class="admin-tab"
+				class="tab-item"
 				class:active={activeTab === 'overview'}
 				on:click={() => (activeTab = 'overview')}
 			>
@@ -907,7 +884,7 @@
 				aria-selected={activeTab === 'health'}
 				aria-controls="admin-panel-health"
 				tabindex={activeTab === 'health' ? 0 : -1}
-				class="admin-tab"
+				class="tab-item"
 				class:active={activeTab === 'health'}
 				on:click={() => (activeTab = 'health')}
 			>
@@ -926,7 +903,7 @@
 				aria-selected={activeTab === 'users'}
 				aria-controls="admin-panel-users"
 				tabindex={activeTab === 'users' ? 0 : -1}
-				class="admin-tab"
+				class="tab-item"
 				class:active={activeTab === 'users'}
 				on:click={() => (activeTab = 'users')}
 			>
@@ -941,7 +918,7 @@
 				aria-selected={activeTab === 'banner'}
 				aria-controls="admin-panel-banner"
 				tabindex={activeTab === 'banner' ? 0 : -1}
-				class="admin-tab"
+				class="tab-item"
 				class:active={activeTab === 'banner'}
 				on:click={() => (activeTab = 'banner')}
 			>
@@ -1220,106 +1197,11 @@
 		background-color: var(--color-warning);
 	}
 
-	/* Admin Navigation Tabs */
-	.admin-tabs {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.25rem 0.35rem;
-		margin-bottom: 1.4rem;
-		border-bottom: 1px solid var(--color-border);
-	}
-
 	@media (max-width: 640px) {
 		.admin-container {
 			margin: 1rem auto;
 			padding: 0 0.75rem;
 		}
-
-		.admin-tabs {
-			flex-wrap: nowrap;
-			overflow-x: auto;
-			-webkit-overflow-scrolling: touch;
-			scrollbar-width: none;
-			gap: 0.15rem;
-			margin-bottom: 1rem;
-		}
-
-		.admin-tabs::-webkit-scrollbar {
-			display: none;
-		}
-
-		.admin-tab {
-			flex-shrink: 0;
-			padding: 0.55rem 0.7rem;
-			font-size: 0.82rem;
-		}
-	}
-
-	.admin-tab {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.5rem;
-		padding: 0.65rem 1rem;
-		border: none;
-		border-bottom: 2px solid transparent;
-		border-radius: 0;
-		background: transparent;
-		color: var(--color-text-secondary);
-		font-size: 0.9rem;
-		font-weight: 500;
-		cursor: pointer;
-		white-space: nowrap;
-		transition:
-			color var(--transition-fast),
-			border-color var(--transition-fast);
-	}
-
-	.admin-tab:hover {
-		color: var(--color-text-primary);
-		background: transparent;
-	}
-
-	.admin-tab.active {
-		color: var(--color-primary);
-		border-bottom-color: var(--color-primary);
-		background: transparent;
-		font-weight: 600;
-	}
-
-	.tab-badge {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		min-width: 20px;
-		height: 19px;
-		padding: 0 0.45rem;
-		border-radius: var(--radius-xs);
-		font-family: var(--font-mono);
-		font-variant-numeric: tabular-nums;
-		font-size: 0.72rem;
-		font-weight: 600;
-		background: var(--color-bg-secondary);
-		border: 1px solid var(--color-border);
-		color: inherit;
-	}
-
-	.admin-tab.active .tab-badge {
-		background: var(--color-primary-alpha);
-		border-color: var(--color-primary-alpha);
-		color: var(--color-primary);
-	}
-
-	.tab-badge.alert {
-		background: var(--color-error-bg);
-		border-color: var(--color-error-border);
-		color: var(--color-error);
-	}
-
-	.tab-badge.warn {
-		background: var(--color-warning-bg);
-		border-color: var(--color-warning-border);
-		color: var(--color-warning);
 	}
 
 	.tab-live-dot {

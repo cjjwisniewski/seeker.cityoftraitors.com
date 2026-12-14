@@ -74,3 +74,51 @@ export async function fetchWithAuth(
 		throw error;
 	}
 }
+
+export interface JsonFetchOptions extends Omit<RequestInit, 'body'> {
+	body?: unknown;
+}
+
+export interface JsonFetchResult<T = any> {
+	ok: boolean;
+	status: number;
+	data: T | null;
+	response: Response;
+}
+
+/**
+ * Convenience wrapper around fetchWithAuth that attaches `Content-Type: application/json`
+ * when a body is provided, JSON-serializes object bodies, and parses the JSON response.
+ * Returns undefined if fetchWithAuth redirected to login.
+ */
+export async function fetchJsonWithAuth<T = any>(
+	url: string,
+	options: JsonFetchOptions = {}
+): Promise<JsonFetchResult<T> | undefined> {
+	const { body, headers: rawHeaders, ...rest } = options;
+	const headers = new Headers(rawHeaders);
+	let serializedBody: string | undefined;
+
+	if (body !== undefined) {
+		if (!headers.has('Content-Type')) {
+			headers.set('Content-Type', 'application/json');
+		}
+		serializedBody = typeof body === 'string' ? body : JSON.stringify(body);
+	}
+
+	const response = await fetchWithAuth(url, {
+		...rest,
+		headers,
+		body: serializedBody
+	});
+	if (!response) return undefined;
+
+	let data: T | null = null;
+	try {
+		data = (await response.json()) as T;
+	} catch {
+		data = null;
+	}
+
+	return { ok: response.ok, status: response.status, data, response };
+}

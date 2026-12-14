@@ -4,6 +4,12 @@
 	import { fetchWithAuth } from '$lib/utils/api';
 	import { PUBLIC_ADD_TO_SEEKING_FUNCTION_URL } from '$env/static/public';
 	import { getLanguageName } from '$lib/utils/languageUtils';
+	import {
+		fetchAutocomplete,
+		fetchPrintVariants,
+		resolvePreferredLanguage
+	} from '$lib/utils/scryfallUtils';
+	import { CONDITION_OPTIONS, parseDollarsToCents } from '$lib/utils/seekingUtils';
 	import Icon from '$lib/components/Icon.svelte';
 
 	export let disabled = false;
@@ -35,7 +41,6 @@
 	let isLoadingLanguages = false;
 	let availableLanguages = ['en'];
 	let printLanguageVariants = {};
-	const printVariantsCache = new Map();
 	let activeLangFetchKey = '';
 
 	$: selectedPrint = prints.find((p) => p.id === selectedPrintId) || prints[0] || null;
@@ -66,19 +71,12 @@
 			availableLanguages = langs.length > 0 ? langs : [(printObj.lang || 'en').toLowerCase()];
 			printLanguageVariants = variantsMap;
 			if (!availableLanguages.includes(selectedLanguage)) {
-				const prefLang = ($auth.user?.settings?.preferredLanguage || 'en').toLowerCase();
-				selectedLanguage = availableLanguages.includes(prefLang)
-					? prefLang
-					: availableLanguages.includes('en')
-						? 'en'
-						: availableLanguages[0];
+				selectedLanguage = resolvePreferredLanguage(
+					availableLanguages,
+					$auth.user?.settings?.preferredLanguage
+				);
 			}
 		};
-
-		if (printVariantsCache.has(cacheKey)) {
-			applyVariants(printVariantsCache.get(cacheKey));
-			return;
-		}
 
 		const fallbackLang = (printObj.lang || 'en').toLowerCase();
 		availableLanguages = [fallbackLang];
@@ -87,28 +85,10 @@
 		isLoadingLanguages = true;
 
 		try {
-			const url = `https://api.scryfall.com/cards/search?q=cn%3A${encodeURIComponent(
-				printObj.collector_number
-			)}+set%3A${encodeURIComponent(printObj.set)}&include_multilingual=true&unique=prints`;
-			const res = await fetch(url);
-			if (activeLangFetchKey !== cacheKey) return;
-			if (!res.ok) return;
-			const data = await res.json();
-			const variants = data.data || [];
-			if (variants.length === 0) return;
-
-			const variantsMap = {};
-			for (const v of variants) {
-				if (v.lang) {
-					const code = v.lang.toLowerCase();
-					if (!variantsMap[code]) {
-						variantsMap[code] = v;
-					}
-				}
-			}
-			if (Object.keys(variantsMap).length > 0) {
-				printVariantsCache.set(cacheKey, variantsMap);
-				applyVariants(variantsMap);
+			const variantData = await fetchPrintVariants(printObj.set, printObj.collector_number);
+			if (activeLangFetchKey !== cacheKey || !variantData) return;
+			if (Object.keys(variantData.variantsByLang).length > 0) {
+				applyVariants(variantData.variantsByLang);
 			}
 		} catch {
 			// Keep fallback printing language if Scryfall multilingual lookup fails
@@ -154,18 +134,11 @@
 			const controller = new AbortController();
 			autocompleteAbortController = controller;
 			try {
-				const res = await fetch(
-					`https://api.scryfall.com/cards/autocomplete?q=${encodeURIComponent(trimmed)}`,
-					{ signal: controller.signal }
-				);
+				const results = await fetchAutocomplete(trimmed, controller.signal, 8);
 				if (requestSeq !== autocompleteRequestSeq) return;
-				if (res.ok) {
-					const data = await res.json();
-					if (requestSeq !== autocompleteRequestSeq) return;
-					suggestions = (data.data || []).slice(0, 8);
-					showSuggestions = suggestions.length > 0;
-					selectedIndex = -1;
-				}
+				suggestions = results;
+				showSuggestions = suggestions.length > 0;
+				selectedIndex = -1;
 			} catch (err) {
 				if (err?.name === 'AbortError') return;
 				suggestions = [];
@@ -281,15 +254,10 @@
 		if (!selectedPrint || isAdding || disabled) return;
 		inlineError = '';
 
-		let parsedMaxPriceCap = null;
-		const rawCap = String(selectedPriceCap ?? '').trim();
-		if (rawCap !== '') {
-			const capFloat = parseFloat(rawCap);
-			if (!Number.isFinite(capFloat) || capFloat < 0) {
-				inlineError = 'Max cap must be a valid non-negative dollar amount.';
-				return;
-			}
-			parsedMaxPriceCap = Math.round(capFloat * 100);
+		const parsedMaxPriceCap = parseDollarsToCents(selectedPriceCap);
+		if (Number.isNaN(parsedMaxPriceCap)) {
+			inlineError = 'Max cap must be a valid non-negative dollar amount.';
+			return;
 		}
 		const chosenMinCond = String(selectedMinCondition || '').trim() || null;
 
@@ -520,11 +488,9 @@
 							aria-label="Optional minimum condition"
 						>
 							<option value="">Default</option>
-							<option value="NM">NM</option>
-							<option value="SP">SP / LP</option>
-							<option value="MP">MP</option>
-							<option value="HP">HP</option>
-							<option value="ANY">Any</option>
+							{#each CONDITION_OPTIONS as opt (opt.value)}
+								<option value={opt.value}>{opt.shortLabel}</option>
+							{/each}
 						</select>
 					</label>
 				</div>

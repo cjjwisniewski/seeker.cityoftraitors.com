@@ -5,11 +5,13 @@
 	import { auth } from '$lib/stores/auth';
 	import Icon from '$lib/components/Icon.svelte';
 	import {
+		fetchAutocomplete,
 		getCardImageUri,
 		normalizePrint,
 		normalizeCard,
-		extractLocalizedCardData
-	} from '$lib/utils/scryfallUtils'; // Import auth store
+		extractLocalizedCardData,
+		resolvePreferredLanguage
+	} from '$lib/utils/scryfallUtils';
 
 	const dispatch = createEventDispatcher();
 
@@ -25,7 +27,6 @@
 	let autocompleteRequestSeq = 0;
 
 	const SCRYFALL_API = 'https://api.scryfall.com';
-	const AUTOCOMPLETE_URL = `${SCRYFALL_API}/cards/autocomplete`;
 	const SEARCH_URL = `${SCRYFALL_API}/cards/search`;
 	const NAMED_URL = `${SCRYFALL_API}/cards/named`;
 
@@ -104,12 +105,9 @@
 			const controller = new AbortController();
 			autocompleteAbortController = controller;
 			try {
-				const response = await fetch(`${AUTOCOMPLETE_URL}?q=${encodeURIComponent(termSnapshot)}`, {
-					signal: controller.signal
-				});
-				const data = await response.json();
+				const results = await fetchAutocomplete(termSnapshot, controller.signal, 20);
 				if (requestSeq !== autocompleteRequestSeq) return;
-				suggestions = data.data || [];
+				suggestions = results;
 				selectedIndex = -1;
 				showDropdown = suggestions.length > 0;
 			} catch (error: any) {
@@ -166,12 +164,10 @@
 					if (!availableLanguages.includes('en')) availableLanguages.push('en');
 					// Get the correct available languages for the initially displayed printing
 					const initialLanguages = await getAvailableLanguages(card.set, card.collector_number);
-					const preferredLanguage = $auth.user?.settings?.preferredLanguage || 'en';
-					const selectedLanguage = initialLanguages.includes(preferredLanguage)
-						? preferredLanguage
-						: initialLanguages.includes('en')
-							? 'en'
-							: initialLanguages[0];
+					const selectedLanguage = resolvePreferredLanguage(
+						initialLanguages,
+						$auth.user?.settings?.preferredLanguage
+					);
 
 					// Cache languages on the matching print to avoid re-fetching later
 					const initialPrint =
@@ -207,12 +203,10 @@
 				}
 			} else {
 				const initialLanguages = await getAvailableLanguages(card.set, card.collector_number);
-				const preferredLanguage = $auth.user?.settings?.preferredLanguage || 'en';
-				const selectedLanguage = initialLanguages.includes(preferredLanguage)
-					? preferredLanguage
-					: initialLanguages.includes('en')
-						? 'en'
-						: initialLanguages[0] || 'en';
+				const selectedLanguage = resolvePreferredLanguage(
+					initialLanguages,
+					$auth.user?.settings?.preferredLanguage
+				);
 
 				const defaultPrint = normalizePrint(card, card);
 				defaultPrint.languages = initialLanguages;
@@ -303,11 +297,7 @@
 						languagesLoaded = true;
 					}
 
-					let selectedLanguage = initialLanguages.includes(preferredLanguage)
-						? preferredLanguage
-						: initialLanguages.includes('en')
-							? 'en'
-							: initialLanguages[0] || 'en';
+					const selectedLanguage = resolvePreferredLanguage(initialLanguages, preferredLanguage);
 
 					const cardImg = getCardImageUri(card);
 					const defaultPrint = normalizePrint(card, card);

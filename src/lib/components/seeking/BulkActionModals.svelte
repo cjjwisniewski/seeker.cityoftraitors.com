@@ -1,7 +1,7 @@
 <script>
-	import { focusTrap } from '$lib/actions/focusTrap';
-	import { formatPrice } from '$lib/utils/seekingUtils';
+	import { CONDITION_OPTIONS, formatPrice } from '$lib/utils/seekingUtils';
 	import Icon from '$lib/components/Icon.svelte';
+	import Modal from '$lib/components/ui/Modal.svelte';
 
 	export let selectedCount = 0;
 	export let totalFilteredCount = 0;
@@ -43,28 +43,34 @@
 		</div>
 		<div class="bulk-actions">
 			<button
-				class="bulk-btn secondary"
+				class="btn btn-secondary btn-sm bulk-btn"
 				on:click={onCopySelected}
 				title="Copy selected cards as Decklist (Moxfield / Text format)"
 			>
 				<Icon name="copy" /> Copy ({selectedCount})
 			</button>
 			<button
-				class="bulk-btn secondary"
+				class="btn btn-secondary btn-sm bulk-btn"
 				on:click={onExportCsvSelected}
 				title="Export selected cards as CSV"
 			>
 				<Icon name="file-csv" /> CSV ({selectedCount})
 			</button>
-			<button class="bulk-btn" on:click={() => (showBulkPriceCapModal = true)}>
+			<button
+				class="btn btn-primary btn-sm bulk-btn"
+				on:click={() => (showBulkPriceCapModal = true)}
+			>
 				<Icon name="tag" /> Price Cap
 			</button>
-			<button class="bulk-btn" on:click={() => (showBulkConditionModal = true)}>
+			<button
+				class="btn btn-primary btn-sm bulk-btn"
+				on:click={() => (showBulkConditionModal = true)}
+			>
 				<Icon name="shield-halved" /> Min Cond
 			</button>
 			{#if canManualCheckStock}
 				<button
-					class="bulk-btn"
+					class="btn btn-primary btn-sm bulk-btn"
 					on:click={onBulkStockCheck}
 					disabled={isProcessingBulkAction}
 					title="Queue on-demand stock checks for selected cards not on cooldown"
@@ -72,14 +78,14 @@
 					<Icon name="refresh" /> Check Stock
 				</button>
 			{/if}
-			<button class="bulk-btn danger" on:click={() => (showBulkDeleteModal = true)}>
+			<button class="btn btn-danger btn-sm bulk-btn" on:click={() => (showBulkDeleteModal = true)}>
 				<Icon name="trash" /> Delete
 			</button>
-			<button class="bulk-btn secondary" on:click={onSelectAllFiltered}>
+			<button class="btn btn-secondary btn-sm bulk-btn" on:click={onSelectAllFiltered}>
 				Select All ({totalFilteredCount})
 			</button>
 			<button
-				class="bulk-btn secondary"
+				class="btn btn-secondary btn-sm bulk-btn"
 				on:click={onClearSelection}
 				title="Clear selection (Esc)"
 				aria-label="Clear selection"
@@ -90,216 +96,145 @@
 	</aside>
 {/if}
 
-{#if showBulkPriceCapModal}
-	<!-- svelte-ignore a11y-click-events-have-key-events -->
-	<!-- svelte-ignore a11y-no-static-element-interactions -->
-	<div
-		class="overlay-backdrop"
-		on:click={() => !isProcessingBulkAction && (showBulkPriceCapModal = false)}
-	>
-		<!-- svelte-ignore a11y-no-noninteractive-element-interactions -->
-		<div
-			class="modal-content"
-			use:focusTrap
-			role="dialog"
-			aria-modal="true"
-			aria-label="Set Price Cap"
-			on:click|stopPropagation
-		>
-			<div class="modal-header">
-				<h2>Set Price Cap ({selectedCount})</h2>
-				<button
-					type="button"
-					class="close-modal-btn"
-					aria-label="Close modal"
-					on:click={() => !isProcessingBulkAction && (showBulkPriceCapModal = false)}
-				>
-					<Icon name="x" />
-				</button>
-			</div>
-			<div class="modal-body">
-				<div class="settings-group">
-					<label for="bulk-price-cap">Max Price Cap</label>
-					<div class="input-with-prefix">
-						<span>$</span>
-						<input
-							id="bulk-price-cap"
-							type="number"
-							step="0.01"
-							min="0"
-							bind:value={bulkPriceCapInput}
-							placeholder="No limit"
-							class="modal-input"
-							disabled={isProcessingBulkAction}
-						/>
-					</div>
-					<p class="setting-description">
-						Applies to {selectedCount} selected {selectedCount === 1 ? 'card' : 'cards'}. Leave
-						blank to remove caps.
-					</p>
-				</div>
-				{#if isProcessingBulkAction}
-					<div class="bulk-progress-text">
-						Updating {bulkActionProgress.current} of {bulkActionProgress.total}...
-					</div>
-				{/if}
-			</div>
-			<div class="modal-footer">
-				<button
-					type="button"
-					class="modal-btn secondary"
-					on:click={() => (showBulkPriceCapModal = false)}
-					disabled={isProcessingBulkAction}
-				>
-					Cancel
-				</button>
-				<button
-					type="button"
-					class="modal-btn primary"
-					on:click={onConfirmBulkPriceCap}
-					disabled={isProcessingBulkAction}
-				>
-					{isProcessingBulkAction ? 'Applying...' : 'Apply'}
-				</button>
-			</div>
+<Modal
+	open={showBulkPriceCapModal}
+	title="Set Price Cap ({selectedCount})"
+	ariaLabel="Set Price Cap"
+	maxWidth="440px"
+	closeDisabled={isProcessingBulkAction}
+	onClose={() => (showBulkPriceCapModal = false)}
+>
+	<div class="settings-group">
+		<label for="bulk-price-cap">Max Price Cap</label>
+		<div class="input-with-prefix">
+			<span>$</span>
+			<input
+				id="bulk-price-cap"
+				type="number"
+				step="0.01"
+				min="0"
+				bind:value={bulkPriceCapInput}
+				placeholder="No limit"
+				class="modal-input"
+				disabled={isProcessingBulkAction}
+			/>
 		</div>
+		<p class="setting-description">
+			Applies to {selectedCount} selected {selectedCount === 1 ? 'card' : 'cards'}. Leave blank to
+			remove caps.
+		</p>
 	</div>
-{/if}
+	{#if isProcessingBulkAction}
+		<div class="bulk-progress-text">
+			Updating {bulkActionProgress.current} of {bulkActionProgress.total}...
+		</div>
+	{/if}
+	<svelte:fragment slot="footer">
+		<button
+			type="button"
+			class="btn btn-secondary"
+			on:click={() => (showBulkPriceCapModal = false)}
+			disabled={isProcessingBulkAction}
+		>
+			Cancel
+		</button>
+		<button
+			type="button"
+			class="btn btn-primary"
+			on:click={onConfirmBulkPriceCap}
+			disabled={isProcessingBulkAction}
+		>
+			{isProcessingBulkAction ? 'Applying...' : 'Apply'}
+		</button>
+	</svelte:fragment>
+</Modal>
 
-{#if showBulkConditionModal}
-	<!-- svelte-ignore a11y-click-events-have-key-events -->
-	<!-- svelte-ignore a11y-no-static-element-interactions -->
-	<div
-		class="overlay-backdrop"
-		on:click={() => !isProcessingBulkAction && (showBulkConditionModal = false)}
-	>
-		<!-- svelte-ignore a11y-no-noninteractive-element-interactions -->
-		<div
-			class="modal-content"
-			use:focusTrap
-			role="dialog"
-			aria-modal="true"
-			aria-label="Set Minimum Condition"
-			on:click|stopPropagation
+<Modal
+	open={showBulkConditionModal}
+	title="Set Min Condition ({selectedCount})"
+	ariaLabel="Set Minimum Condition"
+	maxWidth="440px"
+	closeDisabled={isProcessingBulkAction}
+	onClose={() => (showBulkConditionModal = false)}
+>
+	<div class="settings-group">
+		<label for="bulk-min-condition">Minimum Condition</label>
+		<select
+			id="bulk-min-condition"
+			bind:value={bulkConditionInput}
+			class="modal-select"
+			disabled={isProcessingBulkAction}
 		>
-			<div class="modal-header">
-				<h2>Set Min Condition ({selectedCount})</h2>
-				<button
-					type="button"
-					class="close-modal-btn"
-					aria-label="Close modal"
-					on:click={() => !isProcessingBulkAction && (showBulkConditionModal = false)}
-				>
-					<Icon name="x" />
-				</button>
-			</div>
-			<div class="modal-body">
-				<div class="settings-group">
-					<label for="bulk-min-condition">Minimum Condition</label>
-					<select
-						id="bulk-min-condition"
-						bind:value={bulkConditionInput}
-						class="modal-select"
-						disabled={isProcessingBulkAction}
-					>
-						<option value="">Account Default (Clear Override)</option>
-						<option value="NM">Near Mint Only (NM)</option>
-						<option value="SP">LP / SP or Better</option>
-						<option value="MP">MP or Better</option>
-						<option value="HP">HP or Better</option>
-						<option value="ANY">Any Condition</option>
-					</select>
-					<p class="setting-description">
-						Applies to {selectedCount} selected {selectedCount === 1 ? 'card' : 'cards'}.
-					</p>
-				</div>
-				{#if isProcessingBulkAction}
-					<div class="bulk-progress-text">
-						Updating {bulkActionProgress.current} of {bulkActionProgress.total}...
-					</div>
-				{/if}
-			</div>
-			<div class="modal-footer">
-				<button
-					type="button"
-					class="modal-btn secondary"
-					on:click={() => (showBulkConditionModal = false)}
-					disabled={isProcessingBulkAction}
-				>
-					Cancel
-				</button>
-				<button
-					type="button"
-					class="modal-btn primary"
-					on:click={onConfirmBulkCondition}
-					disabled={isProcessingBulkAction}
-				>
-					{isProcessingBulkAction ? 'Applying...' : 'Apply'}
-				</button>
-			</div>
-		</div>
+			<option value="">Account Default (Clear Override)</option>
+			{#each CONDITION_OPTIONS as opt (opt.value)}
+				<option value={opt.value}>{opt.label}</option>
+			{/each}
+		</select>
+		<p class="setting-description">
+			Applies to {selectedCount} selected {selectedCount === 1 ? 'card' : 'cards'}.
+		</p>
 	</div>
-{/if}
+	{#if isProcessingBulkAction}
+		<div class="bulk-progress-text">
+			Updating {bulkActionProgress.current} of {bulkActionProgress.total}...
+		</div>
+	{/if}
+	<svelte:fragment slot="footer">
+		<button
+			type="button"
+			class="btn btn-secondary"
+			on:click={() => (showBulkConditionModal = false)}
+			disabled={isProcessingBulkAction}
+		>
+			Cancel
+		</button>
+		<button
+			type="button"
+			class="btn btn-primary"
+			on:click={onConfirmBulkCondition}
+			disabled={isProcessingBulkAction}
+		>
+			{isProcessingBulkAction ? 'Applying...' : 'Apply'}
+		</button>
+	</svelte:fragment>
+</Modal>
 
-{#if showBulkDeleteModal}
-	<!-- svelte-ignore a11y-click-events-have-key-events -->
-	<!-- svelte-ignore a11y-no-static-element-interactions -->
-	<div
-		class="overlay-backdrop"
-		on:click={() => !isProcessingBulkAction && (showBulkDeleteModal = false)}
-	>
-		<!-- svelte-ignore a11y-no-noninteractive-element-interactions -->
-		<div
-			class="modal-content"
-			use:focusTrap
-			role="dialog"
-			aria-modal="true"
-			aria-label="Delete Selected Cards"
-			on:click|stopPropagation
-		>
-			<div class="modal-header">
-				<h2>Delete {selectedCount} {selectedCount === 1 ? 'Card' : 'Cards'}?</h2>
-				<button
-					type="button"
-					class="close-modal-btn"
-					aria-label="Close modal"
-					on:click={() => !isProcessingBulkAction && (showBulkDeleteModal = false)}
-				>
-					<Icon name="x" />
-				</button>
-			</div>
-			<div class="modal-body">
-				<p class="setting-description text-error-desc">
-					Remove <strong>{selectedCount}</strong> selected
-					{selectedCount === 1 ? 'card' : 'cards'} from your Seeking list. This cannot be undone.
-				</p>
-				{#if isProcessingBulkAction}
-					<div class="bulk-progress-text">
-						Deleting {bulkActionProgress.current} of {bulkActionProgress.total}...
-					</div>
-				{/if}
-			</div>
-			<div class="modal-footer">
-				<button
-					type="button"
-					class="modal-btn secondary"
-					on:click={() => (showBulkDeleteModal = false)}
-					disabled={isProcessingBulkAction}
-				>
-					Cancel
-				</button>
-				<button
-					type="button"
-					class="modal-btn danger"
-					on:click={onConfirmBulkDelete}
-					disabled={isProcessingBulkAction}
-				>
-					{isProcessingBulkAction ? 'Deleting...' : 'Delete'}
-				</button>
-			</div>
+<Modal
+	open={showBulkDeleteModal}
+	title="Delete {selectedCount} {selectedCount === 1 ? 'Card' : 'Cards'}?"
+	ariaLabel="Delete Selected Cards"
+	maxWidth="440px"
+	closeDisabled={isProcessingBulkAction}
+	onClose={() => (showBulkDeleteModal = false)}
+>
+	<p class="setting-description text-error-desc">
+		Remove <strong>{selectedCount}</strong> selected
+		{selectedCount === 1 ? 'card' : 'cards'} from your Seeking list. This cannot be undone.
+	</p>
+	{#if isProcessingBulkAction}
+		<div class="bulk-progress-text">
+			Deleting {bulkActionProgress.current} of {bulkActionProgress.total}...
 		</div>
-	</div>
-{/if}
+	{/if}
+	<svelte:fragment slot="footer">
+		<button
+			type="button"
+			class="btn btn-secondary"
+			on:click={() => (showBulkDeleteModal = false)}
+			disabled={isProcessingBulkAction}
+		>
+			Cancel
+		</button>
+		<button
+			type="button"
+			class="btn btn-danger"
+			on:click={onConfirmBulkDelete}
+			disabled={isProcessingBulkAction}
+		>
+			{isProcessingBulkAction ? 'Deleting...' : 'Delete'}
+		</button>
+	</svelte:fragment>
+</Modal>
 
 <style>
 	.floating-bulk-bar {
@@ -351,121 +286,6 @@
 		align-items: center;
 		gap: 0.45rem;
 		flex-wrap: nowrap;
-	}
-
-	.bulk-btn {
-		background: var(--color-primary-alpha);
-		color: var(--color-primary);
-		border: 1px solid var(--color-primary-border);
-		padding: 0.4rem 0.85rem;
-		border-radius: var(--radius-sm);
-		font-size: 0.85rem;
-		font-weight: 600;
-		cursor: pointer;
-		display: inline-flex;
-		align-items: center;
-		gap: 0.4rem;
-		transition:
-			background-color var(--transition-fast),
-			border-color var(--transition-fast),
-			color var(--transition-fast);
-		white-space: nowrap;
-	}
-
-	.bulk-btn:hover:not(:disabled) {
-		background: var(--color-primary);
-		border-color: var(--color-primary);
-		color: var(--color-text-on-primary);
-	}
-
-	.bulk-btn.danger,
-	.modal-btn.danger {
-		background: var(--color-error-bg);
-		color: var(--color-error);
-		border: 1px solid var(--color-error-border);
-	}
-
-	.bulk-btn.danger:hover:not(:disabled),
-	.modal-btn.danger:hover:not(:disabled) {
-		background: var(--color-error);
-		border-color: var(--color-error);
-		color: var(--color-text-on-error);
-	}
-
-	.bulk-btn.secondary {
-		background: var(--color-bg-secondary);
-		border: 1px solid var(--color-border);
-		color: var(--color-text-primary);
-	}
-
-	.bulk-btn.secondary:hover {
-		background: var(--color-bg-hover);
-	}
-
-	.overlay-backdrop {
-		position: fixed;
-		inset: 0;
-		background-color: var(--color-backdrop);
-		z-index: 1100;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		padding: 0.75rem;
-		box-sizing: border-box;
-		animation: fadeIn 0.2s ease;
-	}
-
-	.modal-content {
-		background: var(--color-bg-elevated);
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-md);
-		width: 100%;
-		max-width: 440px;
-		max-height: calc(100vh - 1.5rem);
-		overflow-y: auto;
-		box-sizing: border-box;
-		padding: 1.15rem 1.25rem;
-		box-shadow: var(--shadow-lg);
-		animation: scaleIn 0.2s ease-out;
-	}
-
-	.modal-header {
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		gap: 0.75rem;
-		margin-bottom: 1rem;
-		border-bottom: 1px solid var(--color-border);
-		padding-bottom: 0.75rem;
-	}
-
-	.modal-header h2 {
-		margin: 0;
-		font-size: 1.05rem;
-		font-weight: 700;
-		color: var(--color-text-primary);
-		letter-spacing: -0.01em;
-	}
-
-	.close-modal-btn {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		width: 32px;
-		height: 32px;
-		background: none;
-		border: none;
-		border-radius: var(--radius-sm);
-		color: var(--color-text-muted);
-		cursor: pointer;
-		transition:
-			background-color var(--transition-fast),
-			color var(--transition-fast);
-	}
-
-	.close-modal-btn:hover {
-		background: var(--color-bg-hover);
-		color: var(--color-text-primary);
 	}
 
 	.settings-group {
@@ -556,58 +376,6 @@
 		margin-top: 0.65rem;
 	}
 
-	.modal-footer {
-		display: flex;
-		justify-content: flex-end;
-		gap: 0.6rem;
-		margin-top: 1.1rem;
-		border-top: 1px solid var(--color-border);
-		padding-top: 0.85rem;
-	}
-
-	.modal-btn {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		gap: 0.4rem;
-		padding: 0.55rem 1rem;
-		border-radius: var(--radius-sm);
-		cursor: pointer;
-		font-size: 0.85rem;
-		font-weight: 600;
-		transition:
-			background-color var(--transition-fast),
-			border-color var(--transition-fast),
-			color var(--transition-fast);
-	}
-
-	.modal-btn.primary {
-		background: var(--color-primary-alpha);
-		color: var(--color-primary);
-		border: 1px solid var(--color-primary-border);
-	}
-
-	.modal-btn.primary:hover:not(:disabled) {
-		background: var(--color-primary);
-		border-color: var(--color-primary);
-		color: var(--color-text-on-primary);
-	}
-
-	.modal-btn.secondary {
-		background: transparent;
-		border: 1px solid var(--color-border);
-		color: var(--color-text-primary);
-	}
-
-	.modal-btn.secondary:hover:not(:disabled) {
-		background-color: var(--color-bg-hover);
-	}
-
-	.modal-btn:disabled {
-		opacity: 0.55;
-		cursor: not-allowed;
-	}
-
 	@keyframes slideUp {
 		from {
 			transform: translate(-50%, 20px);
@@ -654,19 +422,6 @@
 			justify-content: center;
 			padding: 0.42rem 0.6rem;
 			font-size: 0.78rem;
-		}
-	}
-
-	@media (max-width: 580px) {
-		.modal-content {
-			padding: 1rem;
-		}
-		.modal-footer {
-			margin-top: 1rem;
-		}
-		.modal-btn {
-			flex: 1;
-			min-height: 40px;
 		}
 	}
 </style>

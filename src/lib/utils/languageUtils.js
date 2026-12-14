@@ -1,3 +1,5 @@
+import { fetchPrintVariants } from './scryfallUtils';
+
 export const languageNames = {
 	en: 'English',
 	es: 'Spanish',
@@ -17,6 +19,38 @@ export const languageNames = {
 	ph: 'Phyrexian'
 };
 
+export const TCGPLAYER_LANG_MAP = {
+	en: 'English',
+	ja: 'Japanese',
+	jp: 'Japanese',
+	de: 'German',
+	fr: 'French',
+	it: 'Italian',
+	es: 'Spanish',
+	pt: 'Portuguese',
+	ru: 'Russian',
+	ko: 'Korean',
+	kr: 'Korean',
+	zht: 'Chinese (T)',
+	zhs: 'Chinese (S)'
+};
+
+export const CARDMARKET_LANG_MAP = {
+	en: 1,
+	fr: 2,
+	de: 3,
+	es: 4,
+	it: 5,
+	zhs: 6,
+	ja: 7,
+	jp: 7,
+	pt: 8,
+	ru: 9,
+	ko: 10,
+	kr: 10,
+	zht: 11
+};
+
 export function getLanguageName(code) {
 	if (!code || typeof code !== 'string') return 'Unknown';
 	return languageNames[code] || code.toUpperCase();
@@ -26,12 +60,8 @@ export function getLanguageName(code) {
 // Uses include_multilingual=true to get all language versions without individual pings.
 export async function getAvailableLanguages(setCode, collectorNumber) {
 	try {
-		const url = `https://api.scryfall.com/cards/search?q=cn%3A${encodeURIComponent(collectorNumber)}+set%3A${encodeURIComponent(setCode)}&include_multilingual=true&unique=prints`;
-		const response = await fetch(url);
-		if (!response.ok) return ['en'];
-		const data = await response.json();
-		const langs = [...new Set(data.data.map((p) => p.lang).filter(Boolean))];
-		return langs.length > 0 ? langs : ['en'];
+		const result = await fetchPrintVariants(setCode, collectorNumber);
+		return result && result.languages.length > 0 ? result.languages : ['en'];
 	} catch {
 		return ['en'];
 	}

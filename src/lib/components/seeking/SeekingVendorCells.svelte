@@ -1,21 +1,17 @@
 <script>
 	import {
+		MARKETPLACES,
+		formatMarketplaceNativePrice,
+		isLanguageSupportedByMarketplace
+	} from '$lib/utils/marketplaces';
+	import {
 		formatPrice,
+		getMarketplaceUrl,
 		getStockIcon,
 		getStockColor,
 		getStockStatus,
-		getTCGPlayerUrl,
-		getEbayUrl,
-		getCardmarketUrl,
-		getNormalizedConditionClass,
-		sanitizeExternalUrl
+		getNormalizedConditionClass
 	} from '$lib/utils/seekingUtils.js';
-	import {
-		formatHkdPrice,
-		formatJpyPrice,
-		formatTwdPrice,
-		formatEurPrice
-	} from '$lib/stores/exchangeRate';
 	import Icon from '$lib/components/Icon.svelte';
 
 	export let card;
@@ -37,209 +33,58 @@
 		);
 	}
 
-	function buildVendorCells(c) {
+	function buildVendorCells(c, visibleMap) {
 		const cells = [];
+		for (const m of MARKETPLACES) {
+			if (!visibleMap[m.key]) continue;
+			const status = getStockStatus(c[m.stockField]);
+			const priceCents = c[m.priceField];
+			const condition = c[m.conditionField];
+			const nativeFormatted = formatMarketplaceNativePrice(m, c);
+			const unsupportedDash = !isLanguageSupportedByMarketplace(m, c.language);
 
-		if (showCardTrader) {
-			const status = getStockStatus(c.cardtrader_stock);
 			cells.push({
-				key: 'cardtrader',
-				label: 'CardTrader',
-				isBest: isBestVendor('cardtrader'),
-				url: c.cardtrader_id
-					? `https://www.cardtrader.com/cards/${encodeURIComponent(String(c.cardtrader_id))}`
-					: '',
+				key: m.key,
+				label: m.label,
+				isBest: isBestVendor(m.key),
+				unsupportedDash,
+				unsupportedTitle: m.unsupportedLangTitle || '',
+				url: getMarketplaceUrl(m, c, setCodeToNameMap, false) || '',
 				status,
-				showPrice: status === 'available' && c.cardtrader_low_price > 0,
-				priceCents: c.cardtrader_low_price,
-				condition: c.cardtrader_condition,
-				conditionClass: c.cardtrader_condition
-					? getNormalizedConditionClass(c.cardtrader_condition)
-					: '',
-				missingIconOnly: true,
-				missingTitle: 'Card not found on CardTrader'
-			});
-		}
-
-		if (showTCGPlayer) {
-			const status = getStockStatus(c.tcgplayer_stock);
-			cells.push({
-				key: 'tcgplayer',
-				label: 'TCGplayer',
-				isBest: isBestVendor('tcgplayer'),
-				url: c.tcgplayer_id ? getTCGPlayerUrl(c) : '',
-				status,
-				showPrice: status === 'available' && c.tcgplayer_low_price > 0,
-				priceCents: c.tcgplayer_low_price,
-				condition: c.tcgplayer_condition,
-				conditionClass: c.tcgplayer_condition
-					? getNormalizedConditionClass(c.tcgplayer_condition)
-					: '',
-				missingIconOnly: true,
-				missingTitle: 'Card not found on TCGplayer'
-			});
-		}
-
-		if (showManapool) {
-			const status = getStockStatus(c.manapool_stock);
-			cells.push({
-				key: 'manapool',
-				label: 'Mana Pool',
-				isBest: isBestVendor('manapool'),
-				url: sanitizeExternalUrl(c.manapool_url),
-				status,
-				showPrice: status === 'available' && c.manapool_low_price > 0,
-				priceCents: c.manapool_low_price,
-				condition: c.manapool_condition,
-				conditionClass: c.manapool_condition
-					? getNormalizedConditionClass(c.manapool_condition)
-					: '',
-				missingIconOnly: true,
-				missingTitle: 'Card not found on Mana Pool'
-			});
-		}
-
-		if (showCardkingdom) {
-			const status = getStockStatus(c.cardkingdom_stock);
-			cells.push({
-				key: 'cardkingdom',
-				label: 'Card Kingdom',
-				isBest: isBestVendor('cardkingdom'),
-				url: sanitizeExternalUrl(c.cardkingdom_url),
-				status,
-				showPrice: status === 'available' && c.cardkingdom_low_price > 0,
-				priceCents: c.cardkingdom_low_price,
-				condition: c.cardkingdom_condition,
-				conditionClass: c.cardkingdom_condition
-					? getNormalizedConditionClass(c.cardkingdom_condition)
-					: '',
-				fallbackUseStatus: true,
-				fallbackContainerClass: getStockColor(status)
-			});
-		}
-
-		if (showCardmarket) {
-			const status = getStockStatus(c.cardmarket_stock);
-			const nativeFormatted = c.cardmarket_price_eur ? formatEurPrice(c.cardmarket_price_eur) : '';
-			cells.push({
-				key: 'cardmarket',
-				label: 'Cardmarket',
-				isBest: isBestVendor('cardmarket'),
-				url: c.cardmarket_id ? getCardmarketUrl(c) : '',
-				status,
-				showPrice: status === 'available' && c.cardmarket_low_price > 0,
-				priceCents: c.cardmarket_low_price,
-				condition: c.cardmarket_condition,
-				conditionClass: c.cardmarket_condition
-					? getNormalizedConditionClass(c.cardmarket_condition)
-					: '',
+				showPrice: status === 'available' && priceCents > 0,
+				priceCents,
+				condition,
+				conditionClass: condition ? getNormalizedConditionClass(condition) : '',
 				nativeTitle: nativeFormatted,
-				currencyTag: c.cardmarket_price_eur ? 'EUR' : '',
-				missingIconOnly: true,
-				missingTitle: 'Card not found on Cardmarket'
-			});
-		}
-
-		if (showEbay) {
-			const status = getStockStatus(c.ebay_stock);
-			cells.push({
-				key: 'ebay',
-				label: 'eBay',
-				isBest: isBestVendor('ebay'),
-				url: getEbayUrl(c, setCodeToNameMap),
-				status,
-				showPrice: status === 'available' && c.ebay_low_price > 0,
-				priceCents: c.ebay_low_price,
-				condition: c.ebay_condition,
-				conditionClass: c.ebay_condition ? getNormalizedConditionClass(c.ebay_condition) : ''
-			});
-		}
-
-		if (showHimarket) {
-			const status = getStockStatus(c.himarket_stock);
-			const nativeFormatted = c.himarket_price_hkd ? formatHkdPrice(c.himarket_price_hkd) : '';
-			cells.push({
-				key: 'himarket',
-				label: 'HiMarket',
-				isBest: isBestVendor('himarket'),
-				url: sanitizeExternalUrl(c.himarket_url),
-				status,
-				showPrice: status === 'available' && c.himarket_low_price > 0,
-				priceCents: c.himarket_low_price,
-				condition: c.himarket_condition,
-				conditionClass: c.himarket_condition
-					? getNormalizedConditionClass(c.himarket_condition)
-					: '',
-				nativeTitle: nativeFormatted,
-				currencyTag: c.himarket_price_hkd ? 'HKD' : '',
-				fallbackUseStatus: true,
+				currencyTag: nativeFormatted && m.nativeCurrency ? m.nativeCurrency : '',
+				missingIconOnly: Boolean(m.missingIconOnly),
+				missingTitle: m.missingIconOnly ? `Card not found on ${m.label}` : '',
+				fallbackUseStatus: Boolean(m.fallbackUseStatus),
+				fallbackContainerClass: m.fallbackContainerUseStockColor ? getStockColor(status) : '',
 				fallbackTitle:
-					status === 'unavailable' ? 'Out of stock on HiMarket' : 'Not searched on HiMarket'
+					m.fallbackUseStatus && !m.fallbackContainerUseStockColor
+						? status === 'unavailable'
+							? `Out of stock on ${m.label}`
+							: `Not searched on ${m.label}`
+						: ''
 			});
 		}
-
-		if (showHareruya) {
-			const status = getStockStatus(c.hareruya_stock);
-			const nativeFormatted = c.hareruya_price_jpy ? formatJpyPrice(c.hareruya_price_jpy) : '';
-			cells.push({
-				key: 'hareruya',
-				label: 'Hareruya',
-				isBest: isBestVendor('hareruya'),
-				url: sanitizeExternalUrl(c.hareruya_url),
-				status,
-				showPrice: status === 'available' && c.hareruya_low_price > 0,
-				priceCents: c.hareruya_low_price,
-				condition: c.hareruya_condition,
-				conditionClass: c.hareruya_condition
-					? getNormalizedConditionClass(c.hareruya_condition)
-					: '',
-				nativeTitle: nativeFormatted,
-				currencyTag: c.hareruya_price_jpy ? 'JPY' : '',
-				fallbackUseStatus: true,
-				fallbackTitle:
-					status === 'unavailable' ? 'Out of stock on Hareruya' : 'Not searched on Hareruya'
-			});
-		}
-
-		if (showRuten) {
-			const status = getStockStatus(c.ruten_stock);
-			const nativeFormatted = c.ruten_price_twd ? formatTwdPrice(c.ruten_price_twd) : '';
-			cells.push({
-				key: 'ruten',
-				label: 'Ruten',
-				isBest: isBestVendor('ruten'),
-				unsupportedDash: !['zht', 'en'].includes((c.language || '').toLowerCase()),
-				unsupportedTitle: 'Ruten only checks Traditional Chinese (ZHT) and English (EN) cards',
-				url: sanitizeExternalUrl(c.ruten_url),
-				status,
-				showPrice: status === 'available' && c.ruten_low_price > 0,
-				priceCents: c.ruten_low_price,
-				condition: c.ruten_condition,
-				conditionClass: c.ruten_condition ? getNormalizedConditionClass(c.ruten_condition) : '',
-				nativeTitle: nativeFormatted,
-				currencyTag: c.ruten_price_twd ? 'TWD' : '',
-				fallbackUseStatus: true,
-				fallbackTitle: status === 'unavailable' ? 'Out of stock on Ruten' : 'Not searched on Ruten'
-			});
-		}
-
 		return cells;
 	}
 
-	$: vendorCells = buildVendorCells(
-		card,
-		lowestOffer,
-		setCodeToNameMap,
-		showCardTrader,
-		showTCGPlayer,
-		showEbay,
-		showManapool,
-		showCardkingdom,
-		showHimarket,
-		showHareruya,
-		showRuten,
-		showCardmarket
-	);
+	$: visibleMap = {
+		cardtrader: showCardTrader,
+		tcgplayer: showTCGPlayer,
+		manapool: showManapool,
+		cardkingdom: showCardkingdom,
+		cardmarket: showCardmarket,
+		ebay: showEbay,
+		himarket: showHimarket,
+		hareruya: showHareruya,
+		ruten: showRuten
+	};
+
+	$: vendorCells = buildVendorCells(card, visibleMap, lowestOffer, setCodeToNameMap);
 </script>
 
 {#each vendorCells as v (v.key)}

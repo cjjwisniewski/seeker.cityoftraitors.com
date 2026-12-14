@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import { auth } from '$lib/stores/auth';
 	import { fetchWithAuth } from '$lib/utils/api';
+	import { copyToClipboard } from '$lib/utils/clipboard';
 	import '$lib/styles/account.css';
 	import {
 		PUBLIC_DELETE_USER_ACCOUNT_FUNCTION_URL,
@@ -13,6 +14,8 @@
 	import AccountMarketplacesTab from '$lib/components/account/AccountMarketplacesTab.svelte';
 	import AccountProfileTab from '$lib/components/account/AccountProfileTab.svelte';
 	import Icon from '$lib/components/Icon.svelte';
+	import TierBadge from '$lib/components/ui/TierBadge.svelte';
+	import SuspendedBanner from '$lib/components/ui/SuspendedBanner.svelte';
 
 	// State variables
 	let showConfirmDialog = false;
@@ -126,14 +129,12 @@
 
 	async function copyUserId() {
 		if (!user?.id) return;
-		try {
-			await navigator.clipboard.writeText(user.id);
+		const ok = await copyToClipboard(user.id);
+		if (ok) {
 			copiedUserId = true;
 			setTimeout(() => {
 				copiedUserId = false;
 			}, 2000);
-		} catch (e) {
-			console.error('Failed to copy user ID:', e);
 		}
 	}
 
@@ -269,15 +270,7 @@
 		activeTab = ACCOUNT_TABS[nextIdx];
 		document.getElementById(`account-tab-${activeTab}`)?.focus();
 	}
-
-	function handleKeydown(event) {
-		if (event.key === 'Escape') {
-			showConfirmDialog = false;
-		}
-	}
 </script>
-
-<svelte:window on:keydown={showConfirmDialog ? handleKeydown : null} />
 
 <svelte:head>
 	<title>Account - Seeker</title>
@@ -294,7 +287,7 @@
 			<Icon name="user-x" />
 		</div>
 		<p>Could not load user account. You may need to log in again.</p>
-		<button class="primary-btn" on:click={() => auth.login()}>
+		<button class="btn btn-primary" on:click={() => auth.login()}>
 			<Icon name="log-in" />
 			<span>Login</span>
 		</button>
@@ -323,18 +316,7 @@
 				<div class="profile-title">
 					<div class="username-wrapper">
 						<h1>{user.globalName || user.global_name || user.username || 'User'}</h1>
-						<span class="tier-badge tier-{(user.membershipTier || 'Basic').toLowerCase()}">
-							<Icon
-								name={user.membershipTier === 'Legacy'
-									? 'crown'
-									: user.membershipTier === 'Premium'
-										? 'gem'
-										: (user.membershipTier || '').toLowerCase() === 'banned'
-											? 'ban'
-											: 'award'}
-							/>
-							{user.membershipTier || 'Basic'}
-						</span>
+						<TierBadge tier={user.membershipTier} />
 					</div>
 					{#if (user.globalName || user.global_name) && user.username}
 						<span class="handle-text">@{user.username}</span>
@@ -353,23 +335,12 @@
 		</div>
 
 		{#if (user.membershipTier || '').toLowerCase() === 'banned'}
-			<div class="account-suspended-banner">
-				<div class="suspended-icon">
-					<Icon name="alert-triangle" />
-				</div>
-				<div class="suspended-text">
-					<h3>Account Suspended</h3>
-					<p>
-						Your account has been suspended by an administrator. Automated stock checks, Discord
-						alerts, and adding cards to your seeking list are currently disabled.
-					</p>
-				</div>
-			</div>
+			<SuspendedBanner variant="account" />
 		{/if}
 
 		<!-- Account Navigation Tabs -->
 		<div
-			class="account-tabs"
+			class="tab-bar"
 			role="tablist"
 			tabindex="-1"
 			aria-label="Account Settings Sections"
@@ -382,7 +353,7 @@
 				aria-selected={activeTab === 'preferences'}
 				aria-controls="account-panel-preferences"
 				tabindex={activeTab === 'preferences' ? 0 : -1}
-				class="account-tab"
+				class="tab-item"
 				class:active={activeTab === 'preferences'}
 				on:click={() => (activeTab = 'preferences')}
 			>
@@ -396,7 +367,7 @@
 				aria-selected={activeTab === 'marketplaces'}
 				aria-controls="account-panel-marketplaces"
 				tabindex={activeTab === 'marketplaces' ? 0 : -1}
-				class="account-tab"
+				class="tab-item"
 				class:active={activeTab === 'marketplaces'}
 				on:click={() => (activeTab = 'marketplaces')}
 			>
@@ -411,7 +382,7 @@
 				aria-selected={activeTab === 'profile'}
 				aria-controls="account-panel-profile"
 				tabindex={activeTab === 'profile' ? 0 : -1}
-				class="account-tab"
+				class="tab-item"
 				class:active={activeTab === 'profile'}
 				on:click={() => (activeTab = 'profile')}
 			>
@@ -509,51 +480,12 @@
 		gap: 1rem;
 	}
 
-	.loading-spinner {
-		width: 44px;
-		height: 44px;
-		border: 3px solid var(--color-border);
-		border-radius: 50%;
-		border-top-color: var(--color-primary);
-		animation: spin 1s cubic-bezier(0.55, 0.15, 0.45, 0.85) infinite;
-	}
-
-	@keyframes spin {
-		to {
-			transform: rotate(360deg);
-		}
-	}
-
 	.error-icon-box {
 		color: var(--color-error);
 		display: flex;
 		align-items: center;
 		justify-content: center;
 		font-size: 1.75rem;
-	}
-
-	.primary-btn {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.5rem;
-		background: var(--color-primary-alpha);
-		color: var(--color-primary);
-		border: 1px solid var(--color-primary-border);
-		padding: 0.6rem 1.15rem;
-		border-radius: var(--radius-sm);
-		font-weight: 600;
-		font-size: 0.9rem;
-		cursor: pointer;
-		transition:
-			background-color var(--transition-fast),
-			border-color var(--transition-fast),
-			color var(--transition-fast);
-	}
-
-	.primary-btn:hover {
-		background: var(--color-primary);
-		border-color: var(--color-primary);
-		color: var(--color-text-on-primary);
 	}
 
 	.profile-container {
@@ -575,42 +507,6 @@
 		padding: 1.35rem 1.5rem;
 		box-shadow: var(--shadow-sm);
 		flex-wrap: wrap;
-	}
-
-	.account-suspended-banner {
-		display: flex;
-		align-items: flex-start;
-		gap: 1rem;
-		background: var(--color-error-bg);
-		border: 1px solid var(--color-error-border);
-		border-radius: var(--radius-md);
-		padding: 1.25rem 1.5rem;
-		margin-bottom: 2rem;
-		color: var(--color-text-primary);
-	}
-
-	.suspended-icon {
-		color: var(--color-error);
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		font-size: 1.25rem;
-		flex-shrink: 0;
-		margin-top: 0.1rem;
-	}
-
-	.suspended-text h3 {
-		margin: 0 0 0.35rem 0;
-		color: var(--color-error);
-		font-size: 1.05rem;
-		font-weight: 700;
-	}
-
-	.suspended-text p {
-		margin: 0;
-		color: var(--color-text-secondary);
-		font-size: 0.9rem;
-		line-height: 1.45;
 	}
 
 	.profile-left {
@@ -702,67 +598,6 @@
 		gap: 1.25rem;
 	}
 
-	.account-tabs {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.25rem 0.35rem;
-		margin-bottom: 1.5rem;
-		border-bottom: 1px solid var(--color-border);
-	}
-
-	.account-tab {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.48rem;
-		padding: 0.68rem 1rem;
-		border: none;
-		border-bottom: 2px solid transparent;
-		border-radius: 0;
-		background: transparent;
-		color: var(--color-text-secondary);
-		font-size: 0.9rem;
-		font-weight: 500;
-		cursor: pointer;
-		white-space: nowrap;
-		transition:
-			color var(--transition-fast),
-			border-color var(--transition-fast);
-	}
-
-	.account-tab:hover {
-		color: var(--color-text-primary);
-		background: transparent;
-	}
-
-	.account-tab.active {
-		color: var(--color-primary);
-		border-bottom-color: var(--color-primary);
-		background: transparent;
-		font-weight: 600;
-	}
-
-	.tab-badge {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		min-width: 20px;
-		height: 19px;
-		padding: 0 0.45rem;
-		border-radius: var(--radius-xs);
-		font-family: var(--font-mono);
-		font-variant-numeric: tabular-nums;
-		font-size: 0.72rem;
-		font-weight: 600;
-		background: var(--color-bg-secondary);
-		color: inherit;
-	}
-
-	.account-tab.active .tab-badge {
-		background: var(--color-primary-alpha);
-		color: var(--color-primary);
-	}
-
 	.error-message {
 		display: flex;
 		align-items: center;
@@ -796,15 +631,6 @@
 
 		.profile-title h1 {
 			font-size: 1.25rem;
-		}
-
-		.account-tabs {
-			gap: 0.15rem 0.25rem;
-		}
-
-		.account-tab {
-			padding: 0.55rem 0.65rem;
-			font-size: 0.82rem;
 		}
 	}
 </style>

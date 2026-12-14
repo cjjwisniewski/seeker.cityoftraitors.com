@@ -7,6 +7,7 @@
 		getEnabledStoresSummary
 	} from '$lib/utils/adminUtils';
 	import Icon from '$lib/components/Icon.svelte';
+	import TierBadge from '$lib/components/ui/TierBadge.svelte';
 
 	export let loading = true;
 	export let error = null;
@@ -242,18 +243,7 @@
 									{#if table.globalName && table.username && table.globalName !== table.username}
 										<span class="user-handle">@{table.username}</span>
 									{/if}
-									<span class="tier-badge tier-{(table.membershipTier || 'Basic').toLowerCase()}">
-										<Icon
-											name={table.membershipTier === 'Legacy'
-												? 'crown'
-												: table.membershipTier === 'Premium'
-													? 'gem'
-													: table.membershipTier === 'Banned'
-														? 'ban'
-														: 'award'}
-										/>
-										{table.membershipTier || 'Basic'}
-									</span>
+									<TierBadge tier={table.membershipTier} />
 									{#if table.tierOverride}
 										<span class="override-pill" title="Tier manually overridden by administrator">
 											<Icon name="user-edit" /> Override
@@ -1223,11 +1213,6 @@
 		height: 1.25em;
 		width: 1.25em;
 		vertical-align: middle;
-		filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.1));
-	}
-
-	:global([data-theme='dark']) .set-icon {
-		filter: invert(1) drop-shadow(0 1px 2px rgba(0, 0, 0, 0.1));
 	}
 
 	.set-code {

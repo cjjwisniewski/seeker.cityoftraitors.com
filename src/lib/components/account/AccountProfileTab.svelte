@@ -1,5 +1,6 @@
 <script>
 	import Icon from '$lib/components/Icon.svelte';
+	import TierBadge from '$lib/components/ui/TierBadge.svelte';
 
 	export let user;
 	export let token = null;
@@ -34,18 +35,7 @@
 		<div class="info-card">
 			<span class="info-label">Membership Tier</span>
 			<div class="info-value">
-				<span class="tier-badge tier-{(user.membershipTier || 'Basic').toLowerCase()}">
-					<Icon
-						name={user.membershipTier === 'Legacy'
-							? 'crown'
-							: user.membershipTier === 'Premium'
-								? 'gem'
-								: (user.membershipTier || '').toLowerCase() === 'banned'
-									? 'ban'
-									: 'award'}
-					/>
-					{user.membershipTier || 'Basic'}
-				</span>
+				<TierBadge tier={user.membershipTier} />
 			</div>
 		</div>
 		<div class="info-card id-card">
@@ -91,7 +81,7 @@
 						local storage.</span
 					>
 				</div>
-				<button class="delete-btn" on:click={onResetDemo}>
+				<button class="btn btn-danger delete-btn" on:click={onResetDemo}>
 					<Icon name="rotate-ccw" />
 					<span>{demoResetDone ? 'Demo Reset' : 'Reset Demo Data'}</span>
 				</button>
@@ -106,7 +96,7 @@
 					>
 				</div>
 				<button
-					class="delete-btn"
+					class="btn btn-danger delete-btn"
 					on:click={onRequestDelete}
 					disabled={!token || !user}
 					title={!token || !user
@@ -255,33 +245,6 @@
 		color: var(--color-text-secondary);
 		font-size: 0.85rem;
 		line-height: 1.45;
-	}
-
-	.delete-btn {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.5rem;
-		background-color: var(--color-error-bg);
-		color: var(--color-error);
-		border: 1px solid var(--color-error-border);
-		padding: 0.6rem 1.15rem;
-		border-radius: var(--radius-sm);
-		cursor: pointer;
-		transition: all var(--transition-fast);
-		white-space: nowrap;
-		font-weight: 600;
-		font-size: 0.9rem;
-	}
-
-	.delete-btn:hover:not(:disabled) {
-		background-color: var(--color-error);
-		border-color: var(--color-error);
-		color: var(--color-text-on-error);
-	}
-
-	.delete-btn:disabled {
-		opacity: 0.5;
-		cursor: not-allowed;
 	}
 
 	@media (max-width: 640px) {

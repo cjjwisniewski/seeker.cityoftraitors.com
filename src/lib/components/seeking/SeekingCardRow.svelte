@@ -1,6 +1,7 @@
 <script>
 	import { createEventDispatcher } from 'svelte';
 	import {
+		CONDITION_OPTIONS,
 		getWebpImageUri,
 		getSetIconUrl,
 		handleSetIconError,
@@ -8,7 +9,8 @@
 		formatMinConditionLabel,
 		getLowestOffer,
 		getBestOfferDetails,
-		hasEnabledStock
+		hasEnabledStock,
+		parseDollarsToCents
 	} from '$lib/utils/seekingUtils.js';
 	import SeekingVendorCells from './SeekingVendorCells.svelte';
 	import SeekingCondensedOfferCell from './SeekingCondensedOfferCell.svelte';
@@ -111,16 +113,12 @@
 
 	function saveInlineCap() {
 		if (!editingCap) return;
-		const trimmed = String(capDraft).trim();
-		let nextCap = null;
-		if (trimmed !== '') {
-			const parsed = Math.round(parseFloat(trimmed) * 100);
-			if (isNaN(parsed) || parsed < 0) {
-				editingCap = false;
-				return;
-			}
-			nextCap = parsed > 0 ? parsed : null;
+		const parsed = parseDollarsToCents(capDraft);
+		if (Number.isNaN(parsed)) {
+			editingCap = false;
+			return;
 		}
+		const nextCap = parsed && parsed > 0 ? parsed : null;
 		editingCap = false;
 		const currentCap = card.max_price_cap > 0 ? card.max_price_cap : null;
 		if (nextCap !== currentCap) {
@@ -279,11 +277,9 @@
 								use:focusOnMount
 							>
 								<option value="">Account Default</option>
-								<option value="ANY">ANY</option>
-								<option value="HP">HP+</option>
-								<option value="MP">MP+</option>
-								<option value="SP">SP+</option>
-								<option value="NM">NM Only</option>
+								{#each [...CONDITION_OPTIONS].reverse() as opt (opt.value)}
+									<option value={opt.value}>{opt.inlineLabel}</option>
+								{/each}
 							</select>
 						</div>
 					{:else if card.min_condition}
@@ -803,11 +799,6 @@
 		height: 1.5em;
 		width: 1.5em;
 		vertical-align: middle;
-		filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.1));
-	}
-
-	:global([data-theme='dark']) .set-icon {
-		filter: invert(1) drop-shadow(0 1px 2px rgba(0, 0, 0, 0.1));
 	}
 
 	.set-variant-display {

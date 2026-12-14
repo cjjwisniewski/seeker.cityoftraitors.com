@@ -1,6 +1,13 @@
 import { browser } from '$app/environment';
 import * as staticPublicEnvModule from '$env/static/public';
 import { writable } from 'svelte/store';
+import { TCGPLAYER_LANG_MAP } from '$lib/utils/languageUtils';
+import {
+	MARKETPLACES,
+	formatMarketplaceNativePrice,
+	isLanguageSupportedByMarketplace
+} from '$lib/utils/marketplaces';
+import { CONDITION_RANK, getCardKey, sanitizeExternalUrl } from '$lib/utils/seekingUtils';
 import {
 	buildDemoVendorIdentifiers,
 	extractScryfallBaselineCents,
@@ -65,17 +72,6 @@ const ALLOWED_DEMO_SETTING_KEYS = new Set<keyof DemoUserSettings>([
 	'marketplaceRutenEnabled'
 ]);
 
-const CONDITION_RANK: Record<string, number> = {
-	NM: 5,
-	M: 5,
-	SP: 4,
-	LP: 4,
-	MP: 3,
-	HP: 2,
-	DMG: 1,
-	D: 1
-};
-
 export const demoAlertsStore = writable<DemoAlertPreview[]>([]);
 export const demoAlertModalOpen = writable<boolean>(false);
 export const demoSelectedAlertId = writable<string | null>(null);
@@ -126,17 +122,7 @@ function writeStorageItem(key: string, value: string): void {
 
 function sanitizeSafeUrl(raw: unknown): string {
 	if (typeof raw !== 'string') return '';
-	const trimmed = raw.trim().slice(0, 500);
-	if (!trimmed) return '';
-	try {
-		const parsed = new URL(trimmed);
-		if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
-			return parsed.href;
-		}
-	} catch {
-		return '';
-	}
-	return '';
+	return sanitizeExternalUrl(raw.slice(0, 500), '') || '';
 }
 
 function clampBoundedInt(value: unknown, min: number, max: number): number | null {
@@ -231,11 +217,7 @@ function sanitizeDemoSettings(input: unknown): DemoUserSettings {
 	};
 }
 
-function getDemoCardKey(
-	card: Pick<DemoCardRecord, 'set_code' | 'collector_number' | 'language' | 'finish'>
-): string {
-	return `${card.set_code}-${card.collector_number}-${card.language}-${card.finish}`;
-}
+const getDemoCardKey = getCardKey;
 
 function sanitizeCardRecord(
 	raw: unknown
@@ -460,7 +442,7 @@ function saveDemoAlerts(alerts: DemoAlertPreview[]): void {
 	demoAlertsStore.set(capped);
 }
 
-interface BestOfferSummary {
+export interface QualifiedDemoOffer {
 	vendor: string;
 	vendorDisplayName: string;
 	priceCents: number;
@@ -469,159 +451,94 @@ interface BestOfferSummary {
 	buyUrl: string;
 }
 
-function getBestQualifiedOffer(
-	card: DemoCardRecord,
-	settings: DemoUserSettings
-): BestOfferSummary | null {
-	const effectiveMinCond = (card.min_condition || settings.minCondition || 'ANY').toUpperCase();
-	const minRank = CONDITION_RANK[effectiveMinCond] ?? 0;
-
-	const tcgLangMap: Record<string, string> = {
-		en: 'English',
-		ja: 'Japanese',
-		jp: 'Japanese',
-		de: 'German',
-		fr: 'French',
-		it: 'Italian',
-		es: 'Spanish',
-		pt: 'Portuguese',
-		ru: 'Russian',
-		ko: 'Korean',
-		kr: 'Korean',
-		zht: 'Chinese (T)',
-		zhs: 'Chinese (S)'
-	};
-	const tcgLang = encodeURIComponent(tcgLangMap[card.language.toLowerCase()] || 'English');
+function buildDemoVendorBuyUrl(key: string, card: DemoCardRecord): string {
+	const tcgLang = encodeURIComponent(
+		(TCGPLAYER_LANG_MAP as Record<string, string>)[card.language.toLowerCase()] || 'English'
+	);
 	const tcgPrint = encodeURIComponent(
 		card.finish === 'foil' || card.finish === 'etched' ? 'Foil' : 'Normal'
 	);
-
-	const candidates: Array<{
-		vendor: string;
-		label: string;
-		enabled: boolean;
-		stock: boolean;
-		price: number | null;
-		nativeText: string | null;
-		cond: string | null;
-		url: string;
-	}> = [
-		{
-			vendor: 'cardtrader',
-			label: 'CardTrader',
-			enabled: settings.marketplaceCardtraderEnabled,
-			stock: card.cardtrader_stock,
-			price: card.cardtrader_low_price,
-			nativeText: null,
-			cond: card.cardtrader_condition,
-			url: card.cardtrader_id
+	switch (key) {
+		case 'cardtrader':
+			return card.cardtrader_id
 				? `https://www.cardtrader.com/cards/${encodeURIComponent(String(card.cardtrader_id))}`
-				: `https://www.cardtrader.com/cards?search=${encodeURIComponent(card.name)}`
-		},
-		{
-			vendor: 'tcgplayer',
-			label: 'TCGplayer',
-			enabled: settings.marketplaceTcgplayerEnabled,
-			stock: card.tcgplayer_stock,
-			price: card.tcgplayer_low_price,
-			nativeText: null,
-			cond: card.tcgplayer_condition,
-			url: card.tcgplayer_id
+				: `https://www.cardtrader.com/cards?search=${encodeURIComponent(card.name)}`;
+		case 'tcgplayer':
+			return card.tcgplayer_id
 				? `https://www.tcgplayer.com/product/${encodeURIComponent(String(card.tcgplayer_id))}?Language=${tcgLang}&Printing=${tcgPrint}`
-				: `https://www.tcgplayer.com/search/magic/product?q=${encodeURIComponent(card.name)}`
-		},
-		{
-			vendor: 'manapool',
-			label: 'Mana Pool',
-			enabled: settings.marketplaceManapoolEnabled,
-			stock: card.manapool_stock,
-			price: card.manapool_low_price,
-			nativeText: null,
-			cond: card.manapool_condition,
-			url: card.manapool_url || `https://manapool.com/cards?q=${encodeURIComponent(card.name)}`
-		},
-		{
-			vendor: 'cardkingdom',
-			label: 'Card Kingdom',
-			enabled: settings.marketplaceCardkingdomEnabled,
-			stock: card.cardkingdom_stock,
-			price: card.cardkingdom_low_price,
-			nativeText: null,
-			cond: card.cardkingdom_condition,
-			url:
+				: `https://www.tcgplayer.com/search/magic/product?q=${encodeURIComponent(card.name)}`;
+		case 'manapool':
+			return card.manapool_url || `https://manapool.com/cards?q=${encodeURIComponent(card.name)}`;
+		case 'cardkingdom':
+			return (
 				card.cardkingdom_url ||
 				`https://www.cardkingdom.com/catalog/search?filter%5Bname%5D=${encodeURIComponent(card.name)}`
-		},
-		{
-			vendor: 'himarket',
-			label: 'HiMarket',
-			enabled: settings.marketplaceHimarketEnabled,
-			stock: card.himarket_stock,
-			price: card.himarket_low_price,
-			nativeText: card.himarket_price_hkd ? `(HK$${card.himarket_price_hkd.toFixed(2)})` : null,
-			cond: card.himarket_condition,
-			url: card.himarket_url || `https://www.himarket.hk/search?q=${encodeURIComponent(card.name)}`
-		},
-		{
-			vendor: 'hareruya',
-			label: 'Hareruya',
-			enabled: settings.marketplaceHareruyaEnabled,
-			stock: card.hareruya_stock,
-			price: card.hareruya_low_price,
-			nativeText: card.hareruya_price_jpy
-				? `(¥${Math.round(card.hareruya_price_jpy).toLocaleString('en-US')})`
-				: null,
-			cond: card.hareruya_condition,
-			url:
+			);
+		case 'himarket':
+			return (
+				card.himarket_url || `https://www.himarket.hk/search?q=${encodeURIComponent(card.name)}`
+			);
+		case 'hareruya':
+			return (
 				card.hareruya_url ||
 				`https://www.hareruyamtg.com/en/products/search?product=${encodeURIComponent(card.name)}`
-		},
-		{
-			vendor: 'ruten',
-			label: 'Ruten',
-			enabled:
-				settings.marketplaceRutenEnabled && ['zht', 'en'].includes(card.language.toLowerCase()),
-			stock: card.ruten_stock,
-			price: card.ruten_low_price,
-			nativeText: card.ruten_price_twd
-				? `(NT$${Math.round(card.ruten_price_twd).toLocaleString('en-US')})`
-				: null,
-			cond: card.ruten_condition,
-			url: card.ruten_url || `https://www.ruten.com.tw/find/?q=${encodeURIComponent(card.name)}`
-		},
-		{
-			vendor: 'ebay',
-			label: 'eBay',
-			enabled: settings.marketplaceEbayEnabled,
-			stock: card.ebay_stock,
-			price: card.ebay_low_price,
-			nativeText: null,
-			cond: card.ebay_condition,
-			url: `https://www.ebay.com/sch/i.html?_nkw=${encodeURIComponent(card.name)}&_sop=15`
-		}
-	];
+			);
+		case 'ruten':
+			return card.ruten_url || `https://www.ruten.com.tw/find/?q=${encodeURIComponent(card.name)}`;
+		case 'ebay':
+			return `https://www.ebay.com/sch/i.html?_nkw=${encodeURIComponent(`${card.name} ${card.set_name || card.set_code}`)}&_sop=15`;
+		default:
+			return 'https://www.cardtrader.com';
+	}
+}
 
-	const qualified = candidates.filter((c) => {
-		if (!c.enabled || !c.stock || c.price === null || c.price <= 0) return false;
-		if (card.max_price_cap !== null && c.price > card.max_price_cap) return false;
+export function getQualifiedDemoOffers(
+	card: DemoCardRecord,
+	settings: DemoUserSettings
+): QualifiedDemoOffer[] {
+	const effectiveMinCond = (card.min_condition || settings.minCondition || 'ANY').toUpperCase();
+	const minRank = (CONDITION_RANK as Record<string, number>)[effectiveMinCond] ?? 0;
+	const rec = card as unknown as Record<string, any>;
+	const settingsRec = settings as unknown as Record<string, boolean>;
+
+	const offers: QualifiedDemoOffer[] = [];
+	for (const m of MARKETPLACES) {
+		if (m.key === 'cardmarket') continue;
+		if (!settingsRec[m.settingKey]) continue;
+		if (!isLanguageSupportedByMarketplace(m, card.language)) continue;
+		if (!rec[m.stockField]) continue;
+
+		const price = rec[m.priceField];
+		if (typeof price !== 'number' || price <= 0) continue;
+		if (card.max_price_cap !== null && price > card.max_price_cap) continue;
+
+		const cond = (rec[m.conditionField] as string | null) || 'NM';
 		if (minRank > 0) {
-			const condRank = CONDITION_RANK[(c.cond || 'NM').toUpperCase()] ?? 3;
-			if (condRank < minRank) return false;
+			const condRank = (CONDITION_RANK as Record<string, number>)[cond.toUpperCase()] ?? 3;
+			if (condRank < minRank) continue;
 		}
-		return true;
-	});
 
-	if (qualified.length === 0) return null;
-	qualified.sort((a, b) => (a.price ?? Infinity) - (b.price ?? Infinity));
-	const best = qualified[0];
-	return {
-		vendor: best.vendor,
-		vendorDisplayName: best.label,
-		priceCents: best.price!,
-		nativePriceText: best.nativeText,
-		condition: best.cond || 'NM',
-		buyUrl: sanitizeSafeUrl(best.url) || 'https://www.cardtrader.com'
-	};
+		const nativeFormatted = formatMarketplaceNativePrice(m, rec);
+		const buyUrl = sanitizeSafeUrl(buildDemoVendorBuyUrl(m.key, card)) || m.fallbackBaseUrl;
+		offers.push({
+			vendor: m.key,
+			vendorDisplayName: m.label,
+			priceCents: price,
+			nativePriceText: nativeFormatted ? `(${nativeFormatted})` : null,
+			condition: cond,
+			buyUrl
+		});
+	}
+
+	offers.sort((a, b) => a.priceCents - b.priceCents);
+	return offers;
+}
+
+function getBestQualifiedOffer(
+	card: DemoCardRecord,
+	settings: DemoUserSettings
+): QualifiedDemoOffer | null {
+	return getQualifiedDemoOffers(card, settings)[0] ?? null;
 }
 
 function recordAlertIfQualified(

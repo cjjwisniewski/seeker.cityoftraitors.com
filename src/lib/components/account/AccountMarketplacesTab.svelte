@@ -1,5 +1,5 @@
 <script>
-	import { MARKETPLACE_ICONS } from '$lib/utils/marketplaces';
+	import { ACCOUNT_MARKETPLACE_ORDER, MARKETPLACE_BY_KEY } from '$lib/utils/marketplaces';
 	import Icon from '$lib/components/Icon.svelte';
 
 	export let isUpdatingSetting = false;
@@ -15,6 +15,47 @@
 	export let marketplaceRutenEnabled = false;
 	export let marketplaceCardmarketEnabled = false;
 	export let updateSetting;
+
+	const DESCRIPTIONS = {
+		cardtrader: { text: 'Global storefront · USD/EUR · All languages.' },
+		tcgplayer: { text: 'US storefront · USD · All languages.' },
+		manapool: { text: 'US storefront · USD · All languages.' },
+		ebay: {
+			text: 'US storefront · USD (24h cadence). ',
+			emphasis: 'Seller-authored titles have a higher false-positive rate.'
+		},
+		cardkingdom: {
+			text: 'US storefront · USD. Primarily English singles and Japanese/Phyrexian specialty promos.'
+		},
+		himarket: {
+			text: 'Hong Kong · HKD. Primarily English, Japanese, and Chinese (Traditional & Simplified).'
+		},
+		hareruya: {
+			text: 'Japan · JPY. Primarily Japanese and English printings.'
+		},
+		ruten: {
+			text: 'Taiwan · TWD. Strictly Traditional Chinese (ZHT) and English (EN). ',
+			emphasis: 'Seller-authored titles have a higher false-positive rate.'
+		},
+		cardmarket: {
+			text: 'European Union · EUR (24h cadence). ',
+			emphasis: 'Still in beta — scans once a day.'
+		}
+	};
+
+	const ORDERED_MARKETPLACES = ACCOUNT_MARKETPLACE_ORDER.map((k) => MARKETPLACE_BY_KEY[k]);
+
+	$: enabledMap = {
+		cardtrader: marketplaceCardtraderEnabled,
+		tcgplayer: marketplaceTcgplayerEnabled,
+		manapool: marketplaceManapoolEnabled,
+		ebay: marketplaceEbayEnabled,
+		cardkingdom: marketplaceCardkingdomEnabled,
+		himarket: marketplaceHimarketEnabled,
+		hareruya: marketplaceHareruyaEnabled,
+		ruten: marketplaceRutenEnabled,
+		cardmarket: marketplaceCardmarketEnabled
+	};
 </script>
 
 <section class="profile-section">
@@ -25,281 +66,49 @@
 		<h2>Marketplace Integrations</h2>
 	</div>
 	<div class="settings-content marketplace-grid">
-		<div class="setting-item">
-			<div class="setting-item-left">
-				<div class="vendor-avatar ct-badge">
-					<Icon name={MARKETPLACE_ICONS.cardtrader} />
-				</div>
-				<div class="setting-info">
-					<span class="setting-title">CardTrader</span>
-					<span class="setting-desc">Global storefront · USD/EUR · All languages.</span>
-				</div>
-			</div>
-			<label class="toggle-switch">
-				<input
-					type="checkbox"
-					aria-label="Enable CardTrader stock checks"
-					checked={marketplaceCardtraderEnabled}
-					on:change={() =>
-						updateSetting('marketplaceCardtraderEnabled', !marketplaceCardtraderEnabled)}
-					disabled={isUpdatingSetting}
-				/>
-				<span class="slider round"></span>
-			</label>
-		</div>
-
-		<div class="setting-item">
-			<div class="setting-item-left">
-				<div class="vendor-avatar tcg-badge">
-					<Icon name={MARKETPLACE_ICONS.tcgplayer} />
-				</div>
-				<div class="setting-info">
-					<div class="label-with-tier">
-						<span class="setting-title">TCGplayer</span>
+		{#each ORDERED_MARKETPLACES as m (m.key)}
+			{@const isChecked = enabledMap[m.key]}
+			{@const desc = DESCRIPTIONS[m.key]}
+			<div class="setting-item">
+				<div class="setting-item-left">
+					<div class="vendor-avatar {m.badgeClass}-badge">
+						<Icon name={m.icon} />
 					</div>
-					<span class="setting-desc">US storefront · USD · All languages.</span>
-				</div>
-			</div>
-			<label class="toggle-switch">
-				<input
-					type="checkbox"
-					aria-label="Enable TCGplayer stock checks"
-					checked={marketplaceTcgplayerEnabled}
-					on:change={() =>
-						updateSetting('marketplaceTcgplayerEnabled', !marketplaceTcgplayerEnabled)}
-					disabled={isUpdatingSetting}
-				/>
-				<span class="slider round"></span>
-			</label>
-		</div>
-
-		<div class="setting-item">
-			<div class="setting-item-left">
-				<div class="vendor-avatar manapool-badge">
-					<Icon name={MARKETPLACE_ICONS.manapool} />
-				</div>
-				<div class="setting-info">
-					<div class="label-with-tier">
-						<span class="setting-title">Mana Pool</span>
-					</div>
-					<span class="setting-desc">US storefront · USD · All languages.</span>
-				</div>
-			</div>
-			<label class="toggle-switch">
-				<input
-					type="checkbox"
-					aria-label="Enable Mana Pool stock checks"
-					checked={marketplaceManapoolEnabled}
-					on:change={() => updateSetting('marketplaceManapoolEnabled', !marketplaceManapoolEnabled)}
-					disabled={isUpdatingSetting}
-				/>
-				<span class="slider round"></span>
-			</label>
-		</div>
-
-		<div class="setting-item">
-			<div class="setting-item-left">
-				<div class="vendor-avatar ebay-badge">
-					<Icon name={MARKETPLACE_ICONS.ebay} />
-				</div>
-				<div class="setting-info">
-					<div class="label-with-tier">
-						<span class="setting-title">eBay</span>
-						<span class="ebay-warn-badge">
-							<Icon name="alert-triangle" /> High False-Positive Rate
+					<div class="setting-info">
+						<div class="label-with-tier">
+							<span class="setting-title">{m.label}</span>
+							{#if m.warnBadge}
+								<span class="ebay-warn-badge">
+									<Icon name="alert-triangle" />
+									{m.warnBadge}
+								</span>
+							{/if}
+							{#if m.langScopeBadge}
+								<span class="lang-scope-badge">{m.langScopeBadge}</span>
+							{/if}
+							{#if m.premiumOnly && !isPremiumOrLegacy}
+								<span class="tier-pill-locked">
+									<Icon name="lock" /> Premium
+								</span>
+							{/if}
+						</div>
+						<span class="setting-desc">
+							{desc.text}{#if desc.emphasis}<em>{desc.emphasis}</em>{/if}
 						</span>
-						{#if !isPremiumOrLegacy}
-							<span class="tier-pill-locked">
-								<Icon name="lock" /> Premium
-							</span>
-						{/if}
 					</div>
-					<span class="setting-desc"
-						>US storefront · USD (24h cadence). <em
-							>Seller-authored titles have a higher false-positive rate.</em
-						></span
-					>
 				</div>
+				<label class="toggle-switch">
+					<input
+						type="checkbox"
+						aria-label="Enable {m.label} stock checks"
+						checked={isChecked}
+						on:change={() => updateSetting(m.settingKey, !isChecked)}
+						disabled={isUpdatingSetting || (m.premiumOnly && !isPremiumOrLegacy)}
+					/>
+					<span class="slider round"></span>
+				</label>
 			</div>
-			<label class="toggle-switch">
-				<input
-					type="checkbox"
-					aria-label="Enable eBay stock checks"
-					checked={marketplaceEbayEnabled}
-					on:change={() => updateSetting('marketplaceEbayEnabled', !marketplaceEbayEnabled)}
-					disabled={isUpdatingSetting || !isPremiumOrLegacy}
-				/>
-				<span class="slider round"></span>
-			</label>
-		</div>
-
-		<div class="setting-item">
-			<div class="setting-item-left">
-				<div class="vendor-avatar cardkingdom-badge">
-					<Icon name={MARKETPLACE_ICONS.cardkingdom} />
-				</div>
-				<div class="setting-info">
-					<div class="label-with-tier">
-						<span class="setting-title">Card Kingdom</span>
-						<span class="lang-scope-badge">EN · SPECIALTY PROMOS</span>
-						{#if !isPremiumOrLegacy}
-							<span class="tier-pill-locked">
-								<Icon name="lock" /> Premium
-							</span>
-						{/if}
-					</div>
-					<span class="setting-desc"
-						>US storefront · USD. Primarily <strong>English</strong> singles and
-						<strong>Japanese/Phyrexian specialty promos</strong>.</span
-					>
-				</div>
-			</div>
-			<label class="toggle-switch">
-				<input
-					type="checkbox"
-					aria-label="Enable Card Kingdom stock checks"
-					checked={marketplaceCardkingdomEnabled}
-					on:change={() =>
-						updateSetting('marketplaceCardkingdomEnabled', !marketplaceCardkingdomEnabled)}
-					disabled={isUpdatingSetting || !isPremiumOrLegacy}
-				/>
-				<span class="slider round"></span>
-			</label>
-		</div>
-
-		<div class="setting-item">
-			<div class="setting-item-left">
-				<div class="vendor-avatar himarket-badge">
-					<Icon name={MARKETPLACE_ICONS.himarket} />
-				</div>
-				<div class="setting-info">
-					<div class="label-with-tier">
-						<span class="setting-title">HiMarket</span>
-						<span class="lang-scope-badge">EN · JA · ZHT · ZHS</span>
-						{#if !isPremiumOrLegacy}
-							<span class="tier-pill-locked">
-								<Icon name="lock" /> Premium
-							</span>
-						{/if}
-					</div>
-					<span class="setting-desc"
-						>Hong Kong · HKD. Primarily <strong>English</strong>, <strong>Japanese</strong>, and
-						<strong>Chinese (Traditional &amp; Simplified)</strong>.</span
-					>
-				</div>
-			</div>
-			<label class="toggle-switch">
-				<input
-					type="checkbox"
-					aria-label="Enable HiMarket stock checks"
-					checked={marketplaceHimarketEnabled}
-					on:change={() => updateSetting('marketplaceHimarketEnabled', !marketplaceHimarketEnabled)}
-					disabled={isUpdatingSetting || !isPremiumOrLegacy}
-				/>
-				<span class="slider round"></span>
-			</label>
-		</div>
-
-		<div class="setting-item">
-			<div class="setting-item-left">
-				<div class="vendor-avatar hareruya-badge">
-					<Icon name={MARKETPLACE_ICONS.hareruya} />
-				</div>
-				<div class="setting-info">
-					<div class="label-with-tier">
-						<span class="setting-title">Hareruya</span>
-						<span class="lang-scope-badge">JA · EN</span>
-						{#if !isPremiumOrLegacy}
-							<span class="tier-pill-locked">
-								<Icon name="lock" /> Premium
-							</span>
-						{/if}
-					</div>
-					<span class="setting-desc"
-						>Japan · JPY. Primarily <strong>Japanese</strong> and <strong>English</strong> printings.</span
-					>
-				</div>
-			</div>
-			<label class="toggle-switch">
-				<input
-					type="checkbox"
-					aria-label="Enable Hareruya stock checks"
-					checked={marketplaceHareruyaEnabled}
-					on:change={() => updateSetting('marketplaceHareruyaEnabled', !marketplaceHareruyaEnabled)}
-					disabled={isUpdatingSetting || !isPremiumOrLegacy}
-				/>
-				<span class="slider round"></span>
-			</label>
-		</div>
-
-		<div class="setting-item">
-			<div class="setting-item-left">
-				<div class="vendor-avatar ruten-badge">
-					<Icon name={MARKETPLACE_ICONS.ruten} />
-				</div>
-				<div class="setting-info">
-					<div class="label-with-tier">
-						<span class="setting-title">Ruten</span>
-						<span class="ebay-warn-badge">
-							<Icon name="alert-triangle" /> High False-Positive Rate
-						</span>
-						{#if !isPremiumOrLegacy}
-							<span class="tier-pill-locked">
-								<Icon name="lock" /> Premium
-							</span>
-						{/if}
-					</div>
-					<span class="setting-desc"
-						>Taiwan · TWD. Strictly <strong>Traditional Chinese (ZHT)</strong> and
-						<strong>English (EN)</strong>.
-						<em>Seller-authored titles have a higher false-positive rate.</em></span
-					>
-				</div>
-			</div>
-			<label class="toggle-switch">
-				<input
-					type="checkbox"
-					aria-label="Enable Ruten stock checks"
-					checked={marketplaceRutenEnabled}
-					on:change={() => updateSetting('marketplaceRutenEnabled', !marketplaceRutenEnabled)}
-					disabled={isUpdatingSetting || !isPremiumOrLegacy}
-				/>
-				<span class="slider round"></span>
-			</label>
-		</div>
-
-		<div class="setting-item">
-			<div class="setting-item-left">
-				<div class="vendor-avatar cardmarket-badge">
-					<Icon name={MARKETPLACE_ICONS.cardmarket} />
-				</div>
-				<div class="setting-info">
-					<div class="label-with-tier">
-						<span class="setting-title">Cardmarket</span>
-						<span class="lang-scope-badge">BETA · DAILY</span>
-						{#if !isPremiumOrLegacy}
-							<span class="tier-pill-locked">
-								<Icon name="lock" /> Premium
-							</span>
-						{/if}
-					</div>
-					<span class="setting-desc"
-						>European Union · EUR (24h cadence). <em>Still in beta — scans once a day.</em></span
-					>
-				</div>
-			</div>
-			<label class="toggle-switch">
-				<input
-					type="checkbox"
-					aria-label="Enable Cardmarket stock checks"
-					checked={marketplaceCardmarketEnabled}
-					on:change={() =>
-						updateSetting('marketplaceCardmarketEnabled', !marketplaceCardmarketEnabled)}
-					disabled={isUpdatingSetting || !isPremiumOrLegacy}
-				/>
-				<span class="slider round"></span>
-			</label>
-		</div>
+		{/each}
 	</div>
 </section>
 
@@ -313,16 +122,6 @@
 		font-size: 0.95rem;
 		flex-shrink: 0;
 		margin-top: 2px;
-	}
-
-	.ct-badge,
-	.tcg-badge,
-	.ebay-badge,
-	.manapool-badge,
-	.cardkingdom-badge,
-	.himarket-badge,
-	.hareruya-badge,
-	.ruten-badge {
 		color: var(--color-text-muted);
 	}
 

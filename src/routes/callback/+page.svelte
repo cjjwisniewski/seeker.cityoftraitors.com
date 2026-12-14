@@ -86,8 +86,7 @@
 	{#if error}
 		<p class="error-message">Error: {error}</p>
 	{/if}
-	<!-- Optional: Add a spinner -->
-	<div class="spinner"></div>
+	<div class="loading-spinner callback-spinner"></div>
 </div>
 
 <style>
@@ -107,21 +106,7 @@
 		border-radius: var(--radius-xs);
 		background-color: var(--color-error-bg);
 	}
-	.spinner {
-		border: 4px solid var(--color-border);
-		width: 36px;
-		height: 36px;
-		border-radius: 50%;
-		border-left-color: var(--color-primary);
+	.callback-spinner {
 		margin-top: 1rem;
-		animation: spin 1s ease infinite;
-	}
-	@keyframes spin {
-		0% {
-			transform: rotate(0deg);
-		}
-		100% {
-			transform: rotate(360deg);
-		}
 	}
 </style>

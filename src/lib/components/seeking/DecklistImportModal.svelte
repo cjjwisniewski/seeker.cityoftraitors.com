@@ -1,5 +1,4 @@
 <script>
-	import { focusTrap } from '$lib/actions/focusTrap';
 	import { auth } from '$lib/stores/auth';
 	import { fetchWithAuth } from '$lib/utils/api';
 	import { SAMPLE_DEMO_DECKS } from '$lib/demo/demoSeed';
@@ -18,6 +17,7 @@
 	} from '$lib/utils/seekingUtils';
 	import { languageNames } from '$lib/utils/languageUtils';
 	import Icon from '$lib/components/Icon.svelte';
+	import Modal from '$lib/components/ui/Modal.svelte';
 
 	export let show = false;
 	export let cards = [];
@@ -749,479 +749,418 @@
 	}
 </script>
 
-{#if show}
-	<!-- svelte-ignore a11y-click-events-have-key-events -->
-	<!-- svelte-ignore a11y-no-static-element-interactions -->
-	<div class="overlay-backdrop" on:click={handleClose}>
-		<!-- svelte-ignore a11y-no-noninteractive-element-interactions -->
-		<div
-			class="modal-content import-modal-content"
-			use:focusTrap
-			role="dialog"
-			aria-modal="true"
-			aria-label="Import Decklist"
-			on:click|stopPropagation
-		>
-			<div class="modal-header">
-				<div class="import-modal-title-group">
-					<h2>
-						<Icon name="file-import" />
-						{importStep === 'input' ? 'Import Decklist' : importedDeckName || 'Confirm Import'}
-					</h2>
-					{#if importStep === 'preview'}
-						<span class="import-subtitle-badge">
-							{visibleImportPreviewCards.length} card{visibleImportPreviewCards.length === 1
-								? ''
-								: 's'} shown
-						</span>
-					{/if}
-				</div>
+<Modal
+	open={show}
+	ariaLabel="Import Decklist"
+	maxWidth="620px"
+	closeDisabled={isResolvingImport || isImportingCards}
+	onClose={handleClose}
+>
+	<svelte:fragment slot="header">
+		<div class="import-modal-title-group">
+			<h2>
+				<Icon name="file-import" />
+				{importStep === 'input' ? 'Import Decklist' : importedDeckName || 'Confirm Import'}
+			</h2>
+			{#if importStep === 'preview'}
+				<span class="import-subtitle-badge">
+					{visibleImportPreviewCards.length} card{visibleImportPreviewCards.length === 1 ? '' : 's'}
+					shown
+				</span>
+			{/if}
+		</div>
+	</svelte:fragment>
+
+	<div class="import-modal-body">
+		{#if importError}
+			<div class="alert-banner error mini">
+				<Icon name="alert-circle" />
+				<span>{importError}</span>
+			</div>
+		{/if}
+
+		{#if importStep === 'input'}
+			<div class="import-mode-tabs">
 				<button
-					class="close-modal-btn"
-					aria-label="Close modal"
-					on:click={handleClose}
-					disabled={isResolvingImport || isImportingCards}
+					type="button"
+					class="import-tab-btn"
+					class:active={importMode === 'moxfield'}
+					on:click={() => {
+						importMode = 'moxfield';
+						importError = null;
+					}}
+					disabled={isResolvingImport}
 				>
-					<Icon name="x" />
+					<Icon name="link" />
+					Moxfield URL
+				</button>
+				<button
+					type="button"
+					class="import-tab-btn"
+					class:active={importMode === 'text'}
+					on:click={() => {
+						importMode = 'text';
+						importError = null;
+					}}
+					disabled={isResolvingImport}
+				>
+					<Icon name="clipboard" />
+					Text / Clipboard
 				</button>
 			</div>
 
-			<div class="modal-body import-modal-body">
-				{#if importError}
-					<div class="import-alert error">
-						<Icon name="alert-circle" />
-						<span>{importError}</span>
-					</div>
-				{/if}
-
-				{#if importStep === 'input'}
-					<div class="import-mode-tabs">
-						<button
-							type="button"
-							class="import-tab-btn"
-							class:active={importMode === 'moxfield'}
-							on:click={() => {
-								importMode = 'moxfield';
-								importError = null;
-							}}
-							disabled={isResolvingImport}
-						>
-							<Icon name="link" />
-							Moxfield URL
-						</button>
-						<button
-							type="button"
-							class="import-tab-btn"
-							class:active={importMode === 'text'}
-							on:click={() => {
-								importMode = 'text';
-								importError = null;
-							}}
-							disabled={isResolvingImport}
-						>
-							<Icon name="clipboard" />
-							Text / Clipboard
-						</button>
-					</div>
-
-					{#if importMode === 'moxfield'}
-						<div class="settings-group">
-							{#if $auth.isDemo}
-								<div class="demo-moxfield-notice">
-									<Icon name="shield-halved" />
-									<div>
-										<strong>Demo Sample Decks</strong>
-										<span
-											>Live Moxfield URL proxying is disabled in Demo Mode to keep everything
-											client-side. Pick a Sample Deck below (resolved live via Scryfall) or switch
-											to the <strong>Text / Clipboard</strong> tab!</span
-										>
-									</div>
-								</div>
-
-								<div class="demo-sample-deck-list">
-									{#each SAMPLE_DEMO_DECKS as preset (preset.id)}
-										<button
-											type="button"
-											class="demo-sample-deck-btn"
-											disabled={isResolvingImport}
-											on:click={() => handleLoadSampleDeck(preset)}
-										>
-											<div class="sample-deck-info">
-												<strong>{preset.title}</strong>
-												<span>{preset.subtitle}</span>
-											</div>
-											<span class="sample-deck-cta">
-												Load Deck <Icon name="arrow-right" />
-											</span>
-										</button>
-									{/each}
-								</div>
-							{:else}
-								<label for="moxfield-url-input">Public Moxfield Deck URL</label>
-								<p class="setting-description">
-									Paste a link to any public Moxfield deck to import its exact printings, set codes,
-									collector numbers, and foil finishes.
-								</p>
-								<input
-									id="moxfield-url-input"
-									type="url"
-									bind:value={moxfieldUrlInput}
-									placeholder="https://www.moxfield.com/decks/..."
-									class="modal-input import-full-input"
-									disabled={isResolvingImport}
-									on:keydown={(e) => e.key === 'Enter' && handlePreviewImport()}
-								/>
-
-								<div class="import-defaults-row" style="margin-top: 0.75rem;">
-									<div class="import-default-field">
-										<label for="moxfield-default-lang">Language</label>
-										<select
-											id="moxfield-default-lang"
-											bind:value={importDefaultLanguage}
-											class="import-select"
-											disabled={isResolvingImport}
-										>
-											{#each Object.entries(languageNames) as [code, label]}
-												<option value={code}>{label}</option>
-											{/each}
-										</select>
-									</div>
-								</div>
-							{/if}
-						</div>
-					{:else}
-						<div class="settings-group">
-							<label for="decklist-text-input">Paste Decklist Text</label>
-							<p class="setting-description">
-								Supports Moxfield (<code>1 Card Name (SET) 123 *F*</code>), Archidekt, MTGO, Arena,
-								or plain card names (one per line).
-							</p>
-							<textarea
-								id="decklist-text-input"
-								rows="8"
-								bind:value={decklistTextInput}
-								placeholder={'1 City of Traitors (EXO) 143\n1 Lightning Bolt (LEA) 161 *F*\n1 Lotus Petal (TMP) 294'}
-								class="modal-input import-textarea"
-								disabled={isResolvingImport}
-							></textarea>
-
-							<div class="import-defaults-row">
-								<div class="import-default-field">
-									<label for="import-default-finish">Default Finish</label>
-									<select
-										id="import-default-finish"
-										bind:value={importDefaultFinish}
-										class="import-select"
-										disabled={isResolvingImport}
-									>
-										<option value="nonfoil">Nonfoil</option>
-										<option value="foil">Foil</option>
-										<option value="etched">Etched</option>
-									</select>
-								</div>
-								<div class="import-default-field">
-									<label for="import-default-lang">Language</label>
-									<select
-										id="import-default-lang"
-										bind:value={importDefaultLanguage}
-										class="import-select"
-										disabled={isResolvingImport}
-									>
-										{#each Object.entries(languageNames) as [code, label]}
-											<option value={code}>{label}</option>
-										{/each}
-									</select>
-								</div>
-							</div>
-						</div>
-					{/if}
-
-					<label class="import-checkbox-row">
-						<input type="checkbox" bind:checked={excludeBasicLands} disabled={isResolvingImport} />
-						<span
-							>Exclude standard Basic Lands (Plains, Island, Swamp, Mountain, Forest, Wastes)</span
-						>
-					</label>
-
-					{#if isResolvingImport && importResolveStatus}
-						<div class="import-status-banner">
-							<Icon name="loader" spin />
-							<span>{importResolveStatus}</span>
-						</div>
-					{/if}
-				{:else}
-					<div class="import-preview-toolbar">
-						<label class="import-checkbox-row compact">
-							<input
-								type="checkbox"
-								bind:checked={excludeBasicLands}
-								on:change={handleToggleExcludeBasicLands}
-								disabled={isImportingCards}
-							/>
-							<span>
-								Exclude Basic Lands
-								{#if hiddenBasicLandCount > 0}
-									<small
-										>({hiddenBasicLandCount} basic land{hiddenBasicLandCount === 1
-											? ''
-											: 's'})</small
-									>
-								{/if}
-							</span>
-						</label>
-
-						<div class="import-preview-actions">
-							<button
-								type="button"
-								class="import-mini-btn"
-								on:click={selectAllImportPreview}
-								disabled={isImportingCards}
-							>
-								Select All
-							</button>
-							<button
-								type="button"
-								class="import-mini-btn"
-								on:click={deselectAllImportPreview}
-								disabled={isImportingCards}
-							>
-								Clear
-							</button>
-						</div>
-					</div>
-
-					{#if isCapped}
-						<div
-							class="import-slot-notice"
-							class:warning={remainingSlots === 0 || selectedImportCards.length >= remainingSlots}
-						>
-							<Icon name="info" />
-							<span>
-								{membershipTier} Tier: <strong>{cards.length} / {tierLimit}</strong> slots used ({remainingSlots}
-								remaining).
-								{#if selectedImportCards.length > 0}
-									Importing <strong>{Math.min(selectedImportCards.length, remainingSlots)}</strong>
-									card{Math.min(selectedImportCards.length, remainingSlots) === 1 ? '' : 's'}.
-								{/if}
-							</span>
-						</div>
-					{/if}
-
-					<div class="import-preview-list">
-						{#each visibleImportPreviewCards as item (item.previewKey)}
-							<div
-								class="import-preview-row"
-								class:selected={item.selected && !item.alreadyExists}
-								class:exists={item.alreadyExists}
-							>
-								<label class="import-row-check">
-									<input
-										type="checkbox"
-										checked={item.selected && !item.alreadyExists}
-										disabled={item.alreadyExists ||
-											isImportingCards ||
-											(!item.selected && isCapped && selectedImportCards.length >= remainingSlots)}
-										on:change={(e) => {
-											item.selected = e.currentTarget.checked;
-											importPreviewCards = [...importPreviewCards];
-										}}
-									/>
-								</label>
-
-								<img
-									src={getWebpImageUri(item.image_uri)}
-									alt={item.name}
-									class="import-row-thumb"
-									loading="lazy"
-								/>
-
-								<div class="import-row-content">
-									<div class="import-row-info">
-										<div class="import-row-name" title={item.name}>{item.name}</div>
-										<div class="import-row-meta">
-											<img
-												src={getSetIconUrl(item.set_code)}
-												alt=""
-												class="import-set-icon"
-												on:error={handleSetIconError}
-											/>
-											<span>{item.set_code.toUpperCase()} #{item.collector_number}</span>
-										</div>
-									</div>
-
-									<div class="import-row-right">
-										{#if item.alreadyExists}
-											<span class="import-exists-badge">Already in Seeking</span>
-										{:else}
-											{#if item.availableLanguages && item.availableLanguages.length > 1}
-												<select
-													class="import-lang-mini-select"
-													value={item.language}
-													on:change={(e) => updateImportCardLanguage(item, e.currentTarget.value)}
-													disabled={isImportingCards}
-													title="Change card language"
-												>
-													{#each item.availableLanguages as code}
-														<option value={code}>{code.toUpperCase()}</option>
-													{/each}
-												</select>
-											{:else}
-												<span
-													class="import-lang-static-badge"
-													title="Card printing is {item.language.toUpperCase()} only"
-												>
-													{item.language.toUpperCase()}
-												</span>
-											{/if}
-
-											<button
-												type="button"
-												class="import-finish-pill"
-												class:foil={item.finish === 'foil' || item.finish === 'etched'}
-												on:click={() => toggleImportCardFinish(item)}
-												disabled={isImportingCards}
-												title="Click to toggle Finish"
-											>
-												{item.finish === 'etched'
-													? 'Etched'
-													: item.finish === 'foil'
-														? 'Foil'
-														: 'Nonfoil'}
-											</button>
-										{/if}
-									</div>
-								</div>
-							</div>
-						{/each}
-					</div>
-
-					{#if isImportingCards}
-						<div class="import-progress-box">
-							<div class="import-progress-label">
-								<span>Importing cards ({importProgress.current} / {importProgress.total})...</span>
+			{#if importMode === 'moxfield'}
+				<div class="settings-group">
+					{#if $auth.isDemo}
+						<div class="demo-moxfield-notice">
+							<Icon name="shield-halved" />
+							<div>
+								<strong>Demo Sample Decks</strong>
 								<span
-									>{Math.round(
-										(importProgress.current / Math.max(1, importProgress.total)) * 100
-									)}%</span
+									>Live Moxfield URL proxying is disabled in Demo Mode to keep everything
+									client-side. Pick a Sample Deck below (resolved live via Scryfall) or switch to
+									the <strong>Text / Clipboard</strong> tab!</span
 								>
 							</div>
-							<div class="import-progress-track">
-								<div
-									class="import-progress-fill"
-									style="width: {Math.round(
-										(importProgress.current / Math.max(1, importProgress.total)) * 100
-									)}%"
-								></div>
+						</div>
+
+						<div class="demo-sample-deck-list">
+							{#each SAMPLE_DEMO_DECKS as preset (preset.id)}
+								<button
+									type="button"
+									class="demo-sample-deck-btn"
+									disabled={isResolvingImport}
+									on:click={() => handleLoadSampleDeck(preset)}
+								>
+									<div class="sample-deck-info">
+										<strong>{preset.title}</strong>
+										<span>{preset.subtitle}</span>
+									</div>
+									<span class="sample-deck-cta">
+										Load Deck <Icon name="arrow-right" />
+									</span>
+								</button>
+							{/each}
+						</div>
+					{:else}
+						<label for="moxfield-url-input">Public Moxfield Deck URL</label>
+						<p class="setting-description">
+							Paste a link to any public Moxfield deck to import its exact printings, set codes,
+							collector numbers, and foil finishes.
+						</p>
+						<input
+							id="moxfield-url-input"
+							type="url"
+							bind:value={moxfieldUrlInput}
+							placeholder="https://www.moxfield.com/decks/..."
+							class="modal-input import-full-input"
+							disabled={isResolvingImport}
+							on:keydown={(e) => e.key === 'Enter' && handlePreviewImport()}
+						/>
+
+						<div class="import-defaults-row" style="margin-top: 0.75rem;">
+							<div class="import-default-field">
+								<label for="moxfield-default-lang">Language</label>
+								<select
+									id="moxfield-default-lang"
+									bind:value={importDefaultLanguage}
+									class="import-select"
+									disabled={isResolvingImport}
+								>
+									{#each Object.entries(languageNames) as [code, label]}
+										<option value={code}>{label}</option>
+									{/each}
+								</select>
 							</div>
 						</div>
 					{/if}
-				{/if}
-			</div>
+				</div>
+			{:else}
+				<div class="settings-group">
+					<label for="decklist-text-input">Paste Decklist Text</label>
+					<p class="setting-description">
+						Supports Moxfield (<code>1 Card Name (SET) 123 *F*</code>), Archidekt, MTGO, Arena, or
+						plain card names (one per line).
+					</p>
+					<textarea
+						id="decklist-text-input"
+						rows="8"
+						bind:value={decklistTextInput}
+						placeholder={'1 City of Traitors (EXO) 143\n1 Lightning Bolt (LEA) 161 *F*\n1 Lotus Petal (TMP) 294'}
+						class="modal-input import-textarea"
+						disabled={isResolvingImport}
+					></textarea>
 
-			<div class="modal-footer">
-				{#if importStep === 'preview'}
+					<div class="import-defaults-row">
+						<div class="import-default-field">
+							<label for="import-default-finish">Default Finish</label>
+							<select
+								id="import-default-finish"
+								bind:value={importDefaultFinish}
+								class="import-select"
+								disabled={isResolvingImport}
+							>
+								<option value="nonfoil">Nonfoil</option>
+								<option value="foil">Foil</option>
+								<option value="etched">Etched</option>
+							</select>
+						</div>
+						<div class="import-default-field">
+							<label for="import-default-lang">Language</label>
+							<select
+								id="import-default-lang"
+								bind:value={importDefaultLanguage}
+								class="import-select"
+								disabled={isResolvingImport}
+							>
+								{#each Object.entries(languageNames) as [code, label]}
+									<option value={code}>{label}</option>
+								{/each}
+							</select>
+						</div>
+					</div>
+				</div>
+			{/if}
+
+			<label class="import-checkbox-row">
+				<input type="checkbox" bind:checked={excludeBasicLands} disabled={isResolvingImport} />
+				<span>Exclude standard Basic Lands (Plains, Island, Swamp, Mountain, Forest, Wastes)</span>
+			</label>
+
+			{#if isResolvingImport && importResolveStatus}
+				<div class="import-status-banner">
+					<Icon name="loader" spin />
+					<span>{importResolveStatus}</span>
+				</div>
+			{/if}
+		{:else}
+			<div class="import-preview-toolbar">
+				<label class="import-checkbox-row compact">
+					<input
+						type="checkbox"
+						bind:checked={excludeBasicLands}
+						on:change={handleToggleExcludeBasicLands}
+						disabled={isImportingCards}
+					/>
+					<span>
+						Exclude Basic Lands
+						{#if hiddenBasicLandCount > 0}
+							<small
+								>({hiddenBasicLandCount} basic land{hiddenBasicLandCount === 1 ? '' : 's'})</small
+							>
+						{/if}
+					</span>
+				</label>
+
+				<div class="import-preview-actions">
 					<button
 						type="button"
-						class="modal-btn secondary"
-						on:click={() => {
-							importStep = 'input';
-							importError = null;
-						}}
+						class="import-mini-btn"
+						on:click={selectAllImportPreview}
 						disabled={isImportingCards}
 					>
-						<Icon name="arrow-left" /> Back
+						Select All
 					</button>
 					<button
 						type="button"
-						class="modal-btn primary"
-						on:click={handleConfirmImport}
-						disabled={isImportingCards ||
-							selectedImportCards.length === 0 ||
-							(isCapped && remainingSlots === 0)}
+						class="import-mini-btn"
+						on:click={deselectAllImportPreview}
+						disabled={isImportingCards}
 					>
-						{#if isImportingCards}
-							<Icon name="loader" spin /> Importing...
-						{:else}
-							Import {isCapped
-								? Math.min(selectedImportCards.length, remainingSlots)
-								: selectedImportCards.length} Card{(isCapped
-								? Math.min(selectedImportCards.length, remainingSlots)
-								: selectedImportCards.length) === 1
-								? ''
-								: 's'}
-						{/if}
+						Clear
 					</button>
-				{:else}
-					<button
-						type="button"
-						class="modal-btn secondary"
-						on:click={handleClose}
-						disabled={isResolvingImport}
-					>
-						Cancel
-					</button>
-					{#if !(importMode === 'moxfield' && $auth.isDemo)}
-						<button
-							type="button"
-							class="modal-btn primary"
-							on:click={handlePreviewImport}
-							disabled={isResolvingImport}
-						>
-							{#if isResolvingImport}
-								<Icon name="loader" spin /> Resolving...
-							{:else}
-								Preview Cards <Icon name="arrow-right" />
-							{/if}
-						</button>
-					{/if}
-				{/if}
+				</div>
 			</div>
-		</div>
+
+			{#if isCapped}
+				<div
+					class="import-slot-notice"
+					class:warning={remainingSlots === 0 || selectedImportCards.length >= remainingSlots}
+				>
+					<Icon name="info" />
+					<span>
+						{membershipTier} Tier: <strong>{cards.length} / {tierLimit}</strong> slots used ({remainingSlots}
+						remaining).
+						{#if selectedImportCards.length > 0}
+							Importing <strong>{Math.min(selectedImportCards.length, remainingSlots)}</strong>
+							card{Math.min(selectedImportCards.length, remainingSlots) === 1 ? '' : 's'}.
+						{/if}
+					</span>
+				</div>
+			{/if}
+
+			<div class="import-preview-list">
+				{#each visibleImportPreviewCards as item (item.previewKey)}
+					<div
+						class="import-preview-row"
+						class:selected={item.selected && !item.alreadyExists}
+						class:exists={item.alreadyExists}
+					>
+						<label class="import-row-check">
+							<input
+								type="checkbox"
+								checked={item.selected && !item.alreadyExists}
+								disabled={item.alreadyExists ||
+									isImportingCards ||
+									(!item.selected && isCapped && selectedImportCards.length >= remainingSlots)}
+								on:change={(e) => {
+									item.selected = e.currentTarget.checked;
+									importPreviewCards = [...importPreviewCards];
+								}}
+							/>
+						</label>
+
+						<img
+							src={getWebpImageUri(item.image_uri)}
+							alt={item.name}
+							class="import-row-thumb"
+							loading="lazy"
+						/>
+
+						<div class="import-row-content">
+							<div class="import-row-info">
+								<div class="import-row-name" title={item.name}>{item.name}</div>
+								<div class="import-row-meta">
+									<img
+										src={getSetIconUrl(item.set_code)}
+										alt=""
+										class="import-set-icon"
+										on:error={handleSetIconError}
+									/>
+									<span>{item.set_code.toUpperCase()} #{item.collector_number}</span>
+								</div>
+							</div>
+
+							<div class="import-row-right">
+								{#if item.alreadyExists}
+									<span class="import-exists-badge">Already in Seeking</span>
+								{:else}
+									{#if item.availableLanguages && item.availableLanguages.length > 1}
+										<select
+											class="import-lang-mini-select"
+											value={item.language}
+											on:change={(e) => updateImportCardLanguage(item, e.currentTarget.value)}
+											disabled={isImportingCards}
+											title="Change card language"
+										>
+											{#each item.availableLanguages as code}
+												<option value={code}>{code.toUpperCase()}</option>
+											{/each}
+										</select>
+									{:else}
+										<span
+											class="import-lang-static-badge"
+											title="Card printing is {item.language.toUpperCase()} only"
+										>
+											{item.language.toUpperCase()}
+										</span>
+									{/if}
+
+									<button
+										type="button"
+										class="import-finish-pill"
+										class:foil={item.finish === 'foil' || item.finish === 'etched'}
+										on:click={() => toggleImportCardFinish(item)}
+										disabled={isImportingCards}
+										title="Click to toggle Finish"
+									>
+										{item.finish === 'etched'
+											? 'Etched'
+											: item.finish === 'foil'
+												? 'Foil'
+												: 'Nonfoil'}
+									</button>
+								{/if}
+							</div>
+						</div>
+					</div>
+				{/each}
+			</div>
+
+			{#if isImportingCards}
+				<div class="import-progress-box">
+					<div class="import-progress-label">
+						<span>Importing cards ({importProgress.current} / {importProgress.total})...</span>
+						<span
+							>{Math.round(
+								(importProgress.current / Math.max(1, importProgress.total)) * 100
+							)}%</span
+						>
+					</div>
+					<div class="import-progress-track">
+						<div
+							class="import-progress-fill"
+							style="width: {Math.round(
+								(importProgress.current / Math.max(1, importProgress.total)) * 100
+							)}%"
+						></div>
+					</div>
+				</div>
+			{/if}
+		{/if}
 	</div>
-{/if}
+
+	<svelte:fragment slot="footer">
+		{#if importStep === 'preview'}
+			<button
+				type="button"
+				class="btn btn-secondary"
+				on:click={() => {
+					importStep = 'input';
+					importError = null;
+				}}
+				disabled={isImportingCards}
+			>
+				<Icon name="arrow-left" /> Back
+			</button>
+			<button
+				type="button"
+				class="btn btn-primary"
+				on:click={handleConfirmImport}
+				disabled={isImportingCards ||
+					selectedImportCards.length === 0 ||
+					(isCapped && remainingSlots === 0)}
+			>
+				{#if isImportingCards}
+					<Icon name="loader" spin /> Importing...
+				{:else}
+					Import {isCapped
+						? Math.min(selectedImportCards.length, remainingSlots)
+						: selectedImportCards.length} Card{(isCapped
+						? Math.min(selectedImportCards.length, remainingSlots)
+						: selectedImportCards.length) === 1
+						? ''
+						: 's'}
+				{/if}
+			</button>
+		{:else}
+			<button
+				type="button"
+				class="btn btn-secondary"
+				on:click={handleClose}
+				disabled={isResolvingImport}
+			>
+				Cancel
+			</button>
+			{#if !(importMode === 'moxfield' && $auth.isDemo)}
+				<button
+					type="button"
+					class="btn btn-primary"
+					on:click={handlePreviewImport}
+					disabled={isResolvingImport}
+				>
+					{#if isResolvingImport}
+						<Icon name="loader" spin /> Resolving...
+					{:else}
+						Preview Cards <Icon name="arrow-right" />
+					{/if}
+				</button>
+			{/if}
+		{/if}
+	</svelte:fragment>
+</Modal>
 
 <style>
-	.overlay-backdrop {
-		position: fixed;
-		top: 0;
-		left: 0;
-		width: 100%;
-		height: 100%;
-		background-color: var(--color-backdrop);
-		z-index: 1100;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		padding: 0.75rem;
-		box-sizing: border-box;
-		animation: fadeIn 0.3s ease;
-	}
-
-	.modal-content {
-		background: var(--color-bg-elevated);
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-md);
-		max-width: 620px;
-		width: 94%;
-		max-height: calc(100vh - 1.5rem);
-		overflow-y: auto;
-		box-sizing: border-box;
-		padding: 1.15rem 1.25rem;
-		box-shadow: var(--shadow-lg);
-		animation: scaleIn 0.2s ease-out;
-	}
-
-	.modal-header {
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		gap: 0.75rem;
-		margin-bottom: 1rem;
-		border-bottom: 1px solid var(--color-border);
-		padding-bottom: 0.75rem;
-	}
-
 	.import-modal-title-group {
 		display: flex;
 		align-items: center;
@@ -1251,44 +1190,10 @@
 		font-weight: 600;
 	}
 
-	.close-modal-btn {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		width: 32px;
-		height: 32px;
-		background: none;
-		border: none;
-		border-radius: var(--radius-sm);
-		color: var(--color-text-muted);
-		cursor: pointer;
-		transition:
-			background-color var(--transition-fast),
-			color var(--transition-fast);
-	}
-
-	.close-modal-btn:hover {
-		background: var(--color-bg-hover);
-		color: var(--color-text-primary);
-	}
-
 	.import-modal-body {
 		display: flex;
 		flex-direction: column;
 		gap: 1rem;
-	}
-
-	.import-alert.error {
-		display: flex;
-		align-items: flex-start;
-		gap: 0.6rem;
-		padding: 0.75rem 0.9rem;
-		border-radius: var(--radius-md);
-		background: var(--color-error-bg);
-		border: 1px solid var(--color-error-border);
-		color: var(--color-error);
-		font-size: 0.85rem;
-		line-height: 1.4;
 	}
 
 	.import-mode-tabs {
@@ -1652,63 +1557,7 @@
 		transition: width 0.2s ease;
 	}
 
-	.modal-footer {
-		display: flex;
-		justify-content: flex-end;
-		gap: 0.6rem;
-		margin-top: 1.15rem;
-		border-top: 1px solid var(--color-border);
-		padding-top: 0.85rem;
-	}
-
-	.modal-btn {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		gap: 0.4rem;
-		padding: 0.55rem 1rem;
-		border-radius: var(--radius-sm);
-		cursor: pointer;
-		font-size: 0.85rem;
-		font-weight: 600;
-		transition:
-			background-color var(--transition-fast),
-			border-color var(--transition-fast),
-			color var(--transition-fast);
-	}
-
-	.modal-btn.primary {
-		background: var(--color-primary-alpha);
-		color: var(--color-primary);
-		border: 1px solid var(--color-primary-border);
-	}
-
-	.modal-btn.primary:hover:not(:disabled) {
-		background: var(--color-primary);
-		border-color: var(--color-primary);
-		color: var(--color-text-on-primary);
-	}
-
-	.modal-btn.secondary {
-		background: transparent;
-		border: 1px solid var(--color-border);
-		color: var(--color-text-primary);
-	}
-
-	.modal-btn.secondary:hover:not(:disabled) {
-		background-color: var(--color-bg-hover);
-	}
-
-	.modal-btn:disabled {
-		opacity: 0.55;
-		cursor: not-allowed;
-	}
-
 	@media (max-width: 580px) {
-		.modal-content {
-			width: 96%;
-			padding: 1rem;
-		}
 		.import-modal-title-group h2 {
 			font-size: 1.15rem;
 		}
@@ -1759,17 +1608,6 @@
 		}
 		.import-defaults-row {
 			grid-template-columns: 1fr;
-		}
-		.modal-footer {
-			margin-top: 1.25rem;
-			padding-top: 1rem;
-			gap: 0.6rem;
-		}
-		.modal-btn {
-			flex: 1;
-			min-height: 44px;
-			padding: 0.7rem 1rem;
-			text-align: center;
 		}
 	}
 

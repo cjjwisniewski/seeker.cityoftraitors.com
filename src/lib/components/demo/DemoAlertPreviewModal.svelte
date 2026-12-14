@@ -6,6 +6,7 @@
 		demoAlertModalOpen,
 		demoAlertsStore,
 		demoSelectedAlertId,
+		getQualifiedDemoOffers,
 		loadDemoCards,
 		loadDemoSettings
 	} from '$lib/demo/demoStore';
@@ -13,6 +14,7 @@
 	import {
 		formatPrice,
 		formatVendorDisplayName,
+		getCardKey,
 		getWebpImageUri,
 		sanitizeExternalUrl
 	} from '$lib/utils/seekingUtils';
@@ -20,33 +22,6 @@
 
 	let activeTab: 'alerts' | 'digest' = 'alerts';
 	let alertViewMode: 'single' | 'batched' = 'single';
-
-	const CONDITION_RANK: Record<string, number> = {
-		NM: 5,
-		M: 5,
-		SP: 4,
-		LP: 4,
-		MP: 3,
-		HP: 2,
-		DMG: 1,
-		D: 1
-	};
-
-	const TCGPLAYER_LANG_MAP: Record<string, string> = {
-		en: 'English',
-		ja: 'Japanese',
-		jp: 'Japanese',
-		de: 'German',
-		fr: 'French',
-		it: 'Italian',
-		es: 'Spanish',
-		pt: 'Portuguese',
-		ru: 'Russian',
-		ko: 'Korean',
-		kr: 'Korean',
-		zht: 'Chinese (T)',
-		zhs: 'Chinese (S)'
-	};
 
 	function handleKeydown(event: KeyboardEvent) {
 		if (event.key === 'Escape' && $demoAlertModalOpen) {
@@ -123,138 +98,22 @@
 		const entries: DigestCardEntry[] = [];
 
 		for (const card of cards) {
-			const langLower = String(card.language || 'en').toLowerCase();
-			const finishLower = String(card.finish || 'nonfoil').toLowerCase();
-			const effMinCond = (card.min_condition || settings.minCondition || 'ANY').toUpperCase();
-			const minRank = CONDITION_RANK[effMinCond] ?? 0;
-
-			const tcgLang = encodeURIComponent(TCGPLAYER_LANG_MAP[langLower] || 'English');
-			const tcgPrint = encodeURIComponent(
-				finishLower === 'foil' || finishLower === 'etched' ? 'Foil' : 'Normal'
-			);
-
-			const rawOffers: Array<{
-				enabled: boolean;
-				stock: boolean;
-				vendorName: string;
-				price: number | null;
-				nativeText: string | null;
-				cond: string | null;
-				url: string;
-			}> = [
-				{
-					enabled: settings.marketplaceCardtraderEnabled,
-					stock: card.cardtrader_stock,
-					vendorName: 'CardTrader',
-					price: card.cardtrader_low_price,
-					nativeText: null,
-					cond: card.cardtrader_condition,
-					url: card.cardtrader_id
-						? `https://www.cardtrader.com/cards/${encodeURIComponent(String(card.cardtrader_id))}`
-						: `https://www.cardtrader.com/cards?search=${encodeURIComponent(card.name)}`
-				},
-				{
-					enabled: settings.marketplaceTcgplayerEnabled,
-					stock: card.tcgplayer_stock,
-					vendorName: 'TCGplayer',
-					price: card.tcgplayer_low_price,
-					nativeText: null,
-					cond: card.tcgplayer_condition,
-					url: card.tcgplayer_id
-						? `https://www.tcgplayer.com/product/${encodeURIComponent(String(card.tcgplayer_id))}?Language=${tcgLang}&Printing=${tcgPrint}`
-						: `https://www.tcgplayer.com/search/magic/product?q=${encodeURIComponent(card.name)}`
-				},
-				{
-					enabled: settings.marketplaceManapoolEnabled,
-					stock: card.manapool_stock,
-					vendorName: 'Mana Pool',
-					price: card.manapool_low_price,
-					nativeText: null,
-					cond: card.manapool_condition,
-					url: card.manapool_url || `https://manapool.com/cards?q=${encodeURIComponent(card.name)}`
-				},
-				{
-					enabled: settings.marketplaceHimarketEnabled,
-					stock: card.himarket_stock,
-					vendorName: 'HiMarket',
-					price: card.himarket_low_price,
-					nativeText: card.himarket_price_hkd ? `(HK$${card.himarket_price_hkd.toFixed(2)})` : null,
-					cond: card.himarket_condition,
-					url:
-						card.himarket_url || `https://www.himarket.hk/search?q=${encodeURIComponent(card.name)}`
-				},
-				{
-					enabled: settings.marketplaceCardkingdomEnabled,
-					stock: card.cardkingdom_stock,
-					vendorName: 'Card Kingdom',
-					price: card.cardkingdom_low_price,
-					nativeText: null,
-					cond: card.cardkingdom_condition,
-					url:
-						card.cardkingdom_url ||
-						`https://www.cardkingdom.com/catalog/search?filter%5Bname%5D=${encodeURIComponent(card.name)}`
-				},
-				{
-					enabled: settings.marketplaceHareruyaEnabled,
-					stock: card.hareruya_stock,
-					vendorName: 'Hareruya',
-					price: card.hareruya_low_price,
-					nativeText: card.hareruya_price_jpy
-						? `(¥${Math.round(card.hareruya_price_jpy).toLocaleString('en-US')})`
-						: null,
-					cond: card.hareruya_condition,
-					url:
-						card.hareruya_url ||
-						`https://www.hareruyamtg.com/en/products/search?product=${encodeURIComponent(card.name)}`
-				},
-				{
-					enabled: settings.marketplaceRutenEnabled && ['zht', 'en'].includes(langLower),
-					stock: card.ruten_stock,
-					vendorName: 'Ruten',
-					price: card.ruten_low_price,
-					nativeText: card.ruten_price_twd
-						? `(NT$${Math.round(card.ruten_price_twd).toLocaleString('en-US')})`
-						: null,
-					cond: card.ruten_condition,
-					url: card.ruten_url || `https://www.ruten.com.tw/find/?q=${encodeURIComponent(card.name)}`
-				},
-				{
-					enabled: settings.marketplaceEbayEnabled,
-					stock: card.ebay_stock,
-					vendorName: 'eBay',
-					price: card.ebay_low_price,
-					nativeText: null,
-					cond: card.ebay_condition,
-					url: `https://www.ebay.com/sch/i.html?_nkw=${encodeURIComponent(`${card.name} ${card.set_name || card.set_code}`)}&_sop=15`
-				}
-			];
-
-			const offers: DigestVendorOffer[] = [];
-			for (const o of rawOffers) {
-				if (!o.enabled || !o.stock || !o.price || o.price <= 0) continue;
-				if (card.max_price_cap !== null && o.price > card.max_price_cap) continue;
-				if (minRank > 0) {
-					const condRank = CONDITION_RANK[(o.cond || 'NM').toUpperCase()] ?? 3;
-					if (condRank < minRank) continue;
-				}
-				const safeUrl = sanitizeExternalUrl(o.url, '');
-				if (!safeUrl) continue;
-				offers.push({
-					vendorName: o.vendorName,
-					priceCents: o.price,
-					nativeText: o.nativeText,
-					condition: o.cond,
-					url: safeUrl
-				});
-			}
+			const offers: DigestVendorOffer[] = getQualifiedDemoOffers(card, settings)
+				.map((o) => ({
+					vendorName: o.vendorDisplayName,
+					priceCents: o.priceCents,
+					nativeText: o.nativePriceText,
+					condition: o.condition,
+					url: o.buyUrl
+				}))
+				.filter((o) => Boolean(o.url));
 
 			if (offers.length === 0) continue;
-			offers.sort((a, b) => a.priceCents - b.priceCents);
 
 			const setUpper = String(card.set_code || '').toUpperCase();
 			const cnStr = card.collector_number ? ` #${card.collector_number}` : '';
 			entries.push({
-				key: `${card.set_code}-${card.collector_number}-${card.language}-${card.finish}`,
+				key: getCardKey(card),
 				fieldTitle: `${card.name} (${setUpper}${cnStr})`,
 				languageUpper: String(card.language || 'en').toUpperCase(),
 				finishLabel: formatDiscordFinish(card.finish),
@@ -871,14 +730,33 @@
 	}
 
 	.preview-modal {
+		--discord-bg-dark: #1e1f22;
+		--discord-bg-shell: #232428;
+		--discord-bg-embed: #2b2d31;
+		--discord-bg-chat: #313338;
+		--discord-border: #3f4147;
+		--discord-border-hover: #6d6f78;
+		--discord-text-bright: #ffffff;
+		--discord-text-primary: #f2f3f5;
+		--discord-text-body: #dbdee1;
+		--discord-text-code: #e3e5e8;
+		--discord-text-secondary: #b5bac1;
+		--discord-text-muted: #949ba4;
+		--discord-link: #00a8fc;
+		--discord-embed-restock: #2563eb;
+		--discord-embed-drop: #10b981;
+		--discord-embed-atl: #ff4500;
+		--discord-embed-digest: #4f46e5;
+		--discord-warn-text: #fcd34d;
+
 		width: 100%;
 		max-width: 820px;
 		max-height: 88vh;
 		display: flex;
 		flex-direction: column;
-		background: #232428;
-		color: #f2f3f5;
-		border: 1px solid #3f4147;
+		background: var(--discord-bg-shell);
+		color: var(--discord-text-primary);
+		border: 1px solid var(--discord-border);
 		border-radius: var(--radius-md);
 		box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
 		overflow: hidden;
@@ -890,8 +768,8 @@
 		justify-content: space-between;
 		gap: 1rem;
 		padding: 1rem 1.25rem;
-		background: #1e1f22;
-		border-bottom: 1px solid #3f4147;
+		background: var(--discord-bg-dark);
+		border-bottom: 1px solid var(--discord-border);
 	}
 
 	.preview-title {
@@ -902,25 +780,25 @@
 
 	.preview-title :global(.discord-icon) {
 		font-size: 1.65rem;
-		color: #5865f2;
+		color: var(--color-discord);
 	}
 
 	.preview-title h2 {
 		margin: 0;
 		font-size: 1.08rem;
-		color: #fff;
+		color: var(--discord-text-bright);
 	}
 
 	.preview-title p {
 		margin: 0.15rem 0 0;
 		font-size: 0.82rem;
-		color: #b5bac1;
+		color: var(--discord-text-secondary);
 	}
 
 	.close-btn {
 		background: transparent;
-		border: 1px solid #3f4147;
-		color: #b5bac1;
+		border: 1px solid var(--discord-border);
+		color: var(--discord-text-secondary);
 		width: 2rem;
 		height: 2rem;
 		border-radius: var(--radius-sm);
@@ -931,8 +809,8 @@
 	}
 
 	.close-btn:hover {
-		color: #fff;
-		border-color: #6d6f78;
+		color: var(--discord-text-bright);
+		border-color: var(--discord-border-hover);
 	}
 
 	.preview-tabs-bar {
@@ -942,8 +820,8 @@
 		gap: 0.75rem;
 		flex-wrap: wrap;
 		padding: 0.65rem 1.25rem;
-		background: #2b2d31;
-		border-bottom: 1px solid #3f4147;
+		background: var(--discord-bg-embed);
+		border-bottom: 1px solid var(--discord-border);
 	}
 
 	.preview-tabs {
@@ -959,7 +837,7 @@
 		border-radius: var(--radius-sm);
 		border: 1px solid transparent;
 		background: transparent;
-		color: #b5bac1;
+		color: var(--discord-text-secondary);
 		font-weight: 600;
 		font-size: 0.84rem;
 		cursor: pointer;
@@ -968,21 +846,21 @@
 	.preview-tabs button.active {
 		background: rgba(88, 101, 242, 0.22);
 		border-color: rgba(88, 101, 242, 0.55);
-		color: #fff;
+		color: var(--discord-text-bright);
 	}
 
 	.mode-switch {
 		display: inline-flex;
-		background: #1e1f22;
+		background: var(--discord-bg-dark);
 		border-radius: var(--radius-sm);
 		padding: 0.18rem;
-		border: 1px solid #3f4147;
+		border: 1px solid var(--discord-border);
 	}
 
 	.mode-switch button {
 		background: transparent;
 		border: none;
-		color: #949ba4;
+		color: var(--discord-text-muted);
 		font-size: 0.76rem;
 		font-weight: 600;
 		padding: 0.28rem 0.6rem;
@@ -991,13 +869,13 @@
 	}
 
 	.mode-switch button.selected {
-		background: #3f4147;
-		color: #fff;
+		background: var(--discord-border);
+		color: var(--discord-text-bright);
 	}
 
 	.discord-chat-surface {
 		padding: 1rem 1.25rem;
-		background: #313338;
+		background: var(--discord-bg-chat);
 		overflow-y: auto;
 		display: flex;
 		flex-direction: column;
@@ -1009,19 +887,19 @@
 		border-radius: var(--radius-md);
 		background: rgba(245, 158, 11, 0.14);
 		border: 1px solid rgba(245, 158, 11, 0.4);
-		color: #fcd34d;
+		color: var(--discord-warn-text);
 		font-size: 0.84rem;
 	}
 
 	.paused-note a {
-		color: #fff;
+		color: var(--discord-text-bright);
 		font-weight: 600;
 	}
 
 	.empty-preview {
 		text-align: center;
 		padding: 2rem 1rem;
-		color: #b5bac1;
+		color: var(--discord-text-secondary);
 	}
 
 	.discord-message {
@@ -1040,7 +918,7 @@
 		height: 38px;
 		border-radius: 50%;
 		object-fit: cover;
-		background: #1e1f22;
+		background: var(--discord-bg-dark);
 		flex-shrink: 0;
 	}
 
@@ -1060,7 +938,7 @@
 
 	.bot-name {
 		font-weight: 600;
-		color: #fff;
+		color: var(--discord-text-bright);
 		font-size: 0.94rem;
 	}
 
@@ -1068,8 +946,8 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 0.2rem;
-		background: #5865f2;
-		color: #fff;
+		background: var(--color-discord);
+		color: var(--color-text-on-discord);
 		font-size: 0.62rem;
 		font-weight: 700;
 		padding: 0.08rem 0.34rem;
@@ -1083,32 +961,32 @@
 
 	.msg-time {
 		font-size: 0.74rem;
-		color: #949ba4;
+		color: var(--discord-text-muted);
 	}
 
 	/* Discord Embed Theme Colors matching sendStockAlert & sendStockDigest */
 	.discord-embed {
-		background: #2b2d31;
+		background: var(--discord-bg-embed);
 		border-radius: 4px;
-		border-left: 4px solid #2563eb;
+		border-left: 4px solid var(--discord-embed-restock);
 		padding: 0.75rem 1rem 0.85rem;
 		max-width: 560px;
 	}
 
 	.discord-embed.embed-restock {
-		border-left-color: #2563eb;
+		border-left-color: var(--discord-embed-restock);
 	}
 
 	.discord-embed.embed-drop {
-		border-left-color: #10b981;
+		border-left-color: var(--discord-embed-drop);
 	}
 
 	.discord-embed.embed-atl {
-		border-left-color: #ff4500;
+		border-left-color: var(--discord-embed-atl);
 	}
 
 	.discord-embed.embed-digest {
-		border-left-color: #4f46e5;
+		border-left-color: var(--discord-embed-digest);
 	}
 
 	.embed-content {
@@ -1139,7 +1017,7 @@
 	}
 
 	.embed-title-link {
-		color: #00a8fc;
+		color: var(--discord-link);
 		text-decoration: none;
 	}
 
@@ -1148,21 +1026,21 @@
 	}
 
 	.embed-title-plain {
-		color: #ffffff;
+		color: var(--discord-text-bright);
 	}
 
 	.embed-desc {
 		font-size: 0.86rem;
 		line-height: 1.4;
-		color: #dbdee1;
+		color: var(--discord-text-body);
 	}
 
 	.embed-desc s {
-		color: #949ba4;
+		color: var(--discord-text-muted);
 	}
 
 	.discord-link {
-		color: #00a8fc;
+		color: var(--discord-link);
 		text-decoration: none;
 	}
 
@@ -1172,7 +1050,7 @@
 
 	.native-fx {
 		font-style: italic;
-		color: #b5bac1;
+		color: var(--discord-text-secondary);
 	}
 
 	.embed-fields-grid {
@@ -1196,19 +1074,19 @@
 	.discord-field-name {
 		font-size: 0.8rem;
 		font-weight: 700;
-		color: #ffffff;
+		color: var(--discord-text-bright);
 		margin-bottom: 0.16rem;
 	}
 
 	.discord-field-val {
 		font-size: 0.83rem;
 		line-height: 1.42;
-		color: #dbdee1;
+		color: var(--discord-text-body);
 	}
 
 	.discord-field-val code {
-		background: #1e1f22;
-		color: #e3e5e8;
+		background: var(--discord-bg-dark);
+		color: var(--discord-text-code);
 		padding: 0.08rem 0.32rem;
 		border-radius: var(--radius-xs);
 		font-family: var(--font-mono);
@@ -1233,7 +1111,7 @@
 		gap: 0.4rem;
 		margin-top: 0.25rem;
 		font-size: 0.74rem;
-		color: #949ba4;
+		color: var(--discord-text-muted);
 	}
 
 	.footer-icon {

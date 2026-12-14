@@ -1,4 +1,5 @@
 <script>
+	import { MARKETPLACES } from '$lib/utils/marketplaces';
 	import { formatExactTimestamp, formatRelativeTime } from '$lib/utils/seekingUtils.js';
 	import Icon from '$lib/components/Icon.svelte';
 
@@ -19,63 +20,6 @@
 	export let showHareruya = true;
 	export let showRuten = true;
 
-	const VENDOR_HEADER_DEFS = [
-		{
-			key: 'cardtrader',
-			sortField: 'cardtrader_low_price',
-			label: 'CardTrader',
-			fallbackTitle: 'CardTrader stock & lowest price'
-		},
-		{
-			key: 'tcgplayer',
-			sortField: 'tcgplayer_low_price',
-			label: 'TCGplayer',
-			fallbackTitle: 'TCGplayer stock & lowest price'
-		},
-		{
-			key: 'manapool',
-			sortField: 'manapool_low_price',
-			label: 'Mana Pool',
-			fallbackTitle: 'Mana Pool stock & lowest price'
-		},
-		{
-			key: 'cardkingdom',
-			sortField: 'cardkingdom_low_price',
-			label: 'Card Kingdom',
-			fallbackTitle: 'Card Kingdom stock & lowest price'
-		},
-		{
-			key: 'cardmarket',
-			sortField: 'cardmarket_low_price',
-			label: 'Cardmarket',
-			fallbackTitle: 'Cardmarket stock & lowest price (Beta · scans once daily)'
-		},
-		{
-			key: 'ebay',
-			sortField: 'ebay_low_price',
-			label: 'eBay',
-			fallbackTitle: 'eBay stock & lowest price'
-		},
-		{
-			key: 'himarket',
-			sortField: 'himarket_low_price',
-			label: 'HiMarket',
-			fallbackTitle: 'HiMarket stock & lowest price'
-		},
-		{
-			key: 'hareruya',
-			sortField: 'hareruya_low_price',
-			label: 'Hareruya',
-			fallbackTitle: 'Hareruya stock & lowest price'
-		},
-		{
-			key: 'ruten',
-			sortField: 'ruten_low_price',
-			label: 'Ruten',
-			fallbackTitle: 'Ruten stock & lowest price (ZHT & EN only)'
-		}
-	];
-
 	$: visibleMap = {
 		cardtrader: showCardTrader,
 		tcgplayer: showTCGPlayer,
@@ -88,7 +32,12 @@
 		ruten: showRuten
 	};
 
-	$: visibleVendorHeaders = VENDOR_HEADER_DEFS.filter((v) => visibleMap[v.key]);
+	$: visibleVendorHeaders = MARKETPLACES.filter((m) => visibleMap[m.key]).map((m) => ({
+		key: m.key,
+		sortField: m.priceField,
+		label: m.label,
+		fallbackTitle: m.headerFallbackTitle
+	}));
 </script>
 
 <thead class:is-pinned={isHeaderPinned}>

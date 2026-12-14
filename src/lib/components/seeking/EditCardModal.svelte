@@ -1,18 +1,20 @@
 <script>
-	import { focusTrap } from '$lib/actions/focusTrap';
 	import { fetchWithAuth } from '$lib/utils/api';
 	import { getLanguageName } from '$lib/utils/languageUtils';
+	import { fetchPrintVariants, getCardImageUri } from '$lib/utils/scryfallUtils';
 	import { PUBLIC_UPDATE_SEEKING_CARD_FUNCTION_URL } from '$env/static/public';
 	import {
+		CONDITION_OPTIONS,
 		getCardKey,
 		getWebpImageUri,
-		extractScryfallImage,
+		parseDollarsToCents,
 		formatMinConditionLabel,
 		getCardCooldownRemainingSec,
 		formatRelativeTime,
 		formatCooldownRemaining
 	} from '$lib/utils/seekingUtils';
 	import Icon from '$lib/components/Icon.svelte';
+	import Modal from '$lib/components/ui/Modal.svelte';
 
 	export let show = false;
 	export let card = null;
@@ -101,41 +103,28 @@
 		}
 		isLoadingCardPrintInfo = true;
 		try {
-			const url = `https://api.scryfall.com/cards/search?q=cn%3A${encodeURIComponent(targetCard.collector_number)}+set%3A${encodeURIComponent(targetCard.set_code)}&include_multilingual=true&unique=prints`;
-			const res = await fetch(url);
-			if (reqId !== printVariantsRequestId) return;
-			if (!res.ok) return;
-			const data = await res.json();
-			if (reqId !== printVariantsRequestId) return;
-			const prints = data.data || [];
-			if (prints.length === 0) return;
+			const variantData = await fetchPrintVariants(
+				targetCard.set_code,
+				targetCard.collector_number
+			);
+			if (reqId !== printVariantsRequestId || !variantData) return;
 
-			const langs = [];
+			const langs = [...variantData.languages];
 			const imgMap = { ...editLanguageImageMap };
 			const metaMap = {};
-			const finishesSet = new Set();
+			const finishesSet = new Set(variantData.finishes);
 
-			for (const p of prints) {
+			for (const p of variantData.prints) {
 				if (p.lang) {
 					const code = p.lang.toLowerCase();
-					if (!langs.includes(code)) {
-						langs.push(code);
-					}
-					const img = extractScryfallImage(p);
-					if (img) {
-						imgMap[code] = img;
-					}
+					const img = getCardImageUri(p);
+					if (img) imgMap[code] = img;
 					metaMap[code] = {
 						id: p.id || null,
 						tcgplayer_id: p.tcgplayer_id ?? null,
 						tcgplayer_etched_id: p.tcgplayer_etched_id ?? null,
 						cardmarket_id: p.cardmarket_id ?? null
 					};
-				}
-				if (Array.isArray(p.finishes)) {
-					if (p.finishes.includes('nonfoil')) finishesSet.add('nonfoil');
-					if (p.finishes.includes('foil')) finishesSet.add('foil');
-					if (p.finishes.includes('etched')) finishesSet.add('etched');
 				}
 			}
 
@@ -175,15 +164,8 @@
 		settingsModalError = null;
 
 		try {
-			let max_price_cap = null;
-			if (
-				maxPriceInput !== null &&
-				maxPriceInput !== undefined &&
-				String(maxPriceInput).trim() !== ''
-			) {
-				max_price_cap = Math.round(parseFloat(maxPriceInput) * 100);
-				if (isNaN(max_price_cap) || max_price_cap < 0) throw new Error('Invalid price cap format.');
-			}
+			const max_price_cap = parseDollarsToCents(maxPriceInput);
+			if (Number.isNaN(max_price_cap)) throw new Error('Invalid price cap format.');
 
 			const min_condition = minConditionInput ? minConditionInput : null;
 			const variantMeta = editLanguageMetaMap[editLanguageInput] || null;
@@ -323,296 +305,205 @@
 	}
 </script>
 
-{#if show && card}
-	<!-- svelte-ignore a11y-click-events-have-key-events -->
-	<!-- svelte-ignore a11y-no-static-element-interactions -->
-	<div class="overlay-backdrop" on:click={() => !isSavingSettings && onClose()}>
-		<!-- svelte-ignore a11y-no-noninteractive-element-interactions -->
-		<div
-			class="modal-content"
-			use:focusTrap
-			role="dialog"
-			aria-modal="true"
-			aria-label="Edit Card"
-			on:click|stopPropagation
-		>
-			<div class="modal-header">
-				<h2>Edit Card</h2>
-				<button
-					type="button"
-					class="close-modal-btn"
-					aria-label="Close modal"
-					on:click={() => !isSavingSettings && onClose()}
-				>
-					<Icon name="x" />
-				</button>
+<Modal
+	open={Boolean(show && card)}
+	title="Edit Card"
+	maxWidth="500px"
+	closeDisabled={isSavingSettings}
+	{onClose}
+>
+	{#if card}
+		<div class="modal-body">
+			{#if settingsModalError}
+				<div class="alert-banner error mini">
+					<Icon name="alert-circle" />
+					<span>{settingsModalError}</span>
+				</div>
+			{/if}
+
+			<div class="card-summary">
+				<img src={getWebpImageUri(editPreviewImageUri || card.image_uri)} alt={card.name} />
+				<div class="card-summary-meta">
+					<h3>{card.name}</h3>
+					<p class="printing-line">
+						{card.set_code.toUpperCase()} #{card.collector_number}
+						&middot; {editLanguageInput.toUpperCase()}
+						&middot; {editFinishInput === 'etched'
+							? 'Etched'
+							: editFinishInput === 'foil'
+								? 'Foil'
+								: 'Nonfoil'}
+					</p>
+				</div>
 			</div>
 
-			<div class="modal-body">
-				{#if settingsModalError}
-					<div class="modal-alert error">
-						<Icon name="alert-circle" />
-						<span>{settingsModalError}</span>
-					</div>
-				{/if}
-
-				<div class="card-summary">
-					<img src={getWebpImageUri(editPreviewImageUri || card.image_uri)} alt={card.name} />
-					<div class="card-summary-meta">
-						<h3>{card.name}</h3>
-						<p class="printing-line">
-							{card.set_code.toUpperCase()} #{card.collector_number}
-							&middot; {editLanguageInput.toUpperCase()}
-							&middot; {editFinishInput === 'etched'
-								? 'Etched'
-								: editFinishInput === 'foil'
-									? 'Foil'
-									: 'Nonfoil'}
-						</p>
-					</div>
+			<div class="fields-grid">
+				<div class="field-group">
+					<label for="edit-card-language">
+						Language
+						{#if isLoadingCardPrintInfo}
+							<Icon name="loader" spin size="0.8em" class="inline-spinner" />
+						{/if}
+					</label>
+					<select
+						id="edit-card-language"
+						bind:value={editLanguageInput}
+						on:change={handleEditLanguageChange}
+						class="field-select"
+						disabled={isSavingSettings}
+					>
+						{#each editAvailableLanguages as langCode}
+							<option value={langCode}>
+								{getLanguageName(langCode)} ({langCode.toUpperCase()})
+							</option>
+						{/each}
+					</select>
 				</div>
 
-				<div class="fields-grid">
-					<div class="field-group">
-						<label for="edit-card-language">
-							Language
-							{#if isLoadingCardPrintInfo}
-								<Icon name="loader" spin size="0.8em" class="inline-spinner" />
-							{/if}
-						</label>
-						<select
-							id="edit-card-language"
-							bind:value={editLanguageInput}
-							on:change={handleEditLanguageChange}
-							class="field-select"
-							disabled={isSavingSettings}
+				<div class="field-group">
+					<span class="field-label">Finish</span>
+					<div class="finish-segmented" role="group" aria-label="Card Finish">
+						<button
+							type="button"
+							class="finish-option"
+							class:active={editFinishInput === 'nonfoil'}
+							disabled={isSavingSettings || !editAvailableFinishes.includes('nonfoil')}
+							on:click={() => (editFinishInput = 'nonfoil')}
 						>
-							{#each editAvailableLanguages as langCode}
-								<option value={langCode}>
-									{getLanguageName(langCode)} ({langCode.toUpperCase()})
-								</option>
-							{/each}
-						</select>
-					</div>
-
-					<div class="field-group">
-						<span class="field-label">Finish</span>
-						<div class="finish-segmented" role="group" aria-label="Card Finish">
-							<button
-								type="button"
-								class="finish-option"
-								class:active={editFinishInput === 'nonfoil'}
-								disabled={isSavingSettings || !editAvailableFinishes.includes('nonfoil')}
-								on:click={() => (editFinishInput = 'nonfoil')}
-							>
-								Nonfoil
-							</button>
+							Nonfoil
+						</button>
+						<button
+							type="button"
+							class="finish-option foil"
+							class:active={editFinishInput === 'foil'}
+							disabled={isSavingSettings || !editAvailableFinishes.includes('foil')}
+							on:click={() => (editFinishInput = 'foil')}
+						>
+							Foil
+						</button>
+						{#if editAvailableFinishes.includes('etched')}
 							<button
 								type="button"
 								class="finish-option foil"
-								class:active={editFinishInput === 'foil'}
-								disabled={isSavingSettings || !editAvailableFinishes.includes('foil')}
-								on:click={() => (editFinishInput = 'foil')}
-							>
-								Foil
-							</button>
-							{#if editAvailableFinishes.includes('etched')}
-								<button
-									type="button"
-									class="finish-option foil"
-									class:active={editFinishInput === 'etched'}
-									disabled={isSavingSettings}
-									on:click={() => (editFinishInput = 'etched')}
-								>
-									Etched
-								</button>
-							{/if}
-						</div>
-					</div>
-				</div>
-
-				{#if isEditVariantDuplicate}
-					<div class="modal-alert error">
-						<Icon name="alert-triangle" />
-						<span>This language and finish is already in your Seeking list.</span>
-					</div>
-				{:else if isEditVariantChanged}
-					<div class="rekey-notice">
-						<Icon name="refresh" />
-						<span>Changing language or finish resets stock status and queues a fresh check.</span>
-					</div>
-				{/if}
-
-				<div class="fields-grid">
-					<div class="field-group">
-						<label for="max-price-cap">Max Price Cap</label>
-						<div class="input-with-prefix">
-							<span class="input-prefix">$</span>
-							<input
-								id="max-price-cap"
-								type="number"
-								step="0.01"
-								min="0"
-								bind:value={maxPriceInput}
-								placeholder="No limit"
-								class="field-input"
+								class:active={editFinishInput === 'etched'}
 								disabled={isSavingSettings}
-							/>
-						</div>
-						<p class="field-hint">Alert only at or below this price.</p>
-					</div>
-
-					<div class="field-group">
-						<label for="edit-min-condition">Min Condition</label>
-						<select
-							id="edit-min-condition"
-							bind:value={minConditionInput}
-							class="field-select"
-							disabled={isSavingSettings}
-						>
-							<option value="">Default ({formatMinConditionLabel(accountMinCondition)})</option>
-							<option value="ANY">Any Condition</option>
-							<option value="HP">HP or Better</option>
-							<option value="MP">MP or Better</option>
-							<option value="SP">LP / SP or Better</option>
-							<option value="NM">Near Mint Only</option>
-						</select>
-						<p class="field-hint">Overrides account-wide default.</p>
+								on:click={() => (editFinishInput = 'etched')}
+							>
+								Etched
+							</button>
+						{/if}
 					</div>
 				</div>
+			</div>
 
-				{#if canManualCheckStock}
-					{@const modalCooldownSec = getCardCooldownRemainingSec(card, isAdmin, nowTick)}
-					{@const isModalChecking = checkingStockCardKeys.has(getCardKey(card))}
-					<div class="manual-check-row">
-						<div class="manual-check-info">
-							<span class="manual-check-title">Manual Stock Check</span>
-							<span class="manual-check-sub">
-								{#if card.last_manual_check}
-									Last checked {formatRelativeTime(card.last_manual_check, nowTick) || 'recently'}
-								{:else}
-									Queue an immediate check across enabled stores
-								{/if}
-							</span>
-						</div>
-						<button
-							type="button"
-							class="manual-check-btn"
-							disabled={isSavingSettings ||
-								isModalChecking ||
-								modalCooldownSec > 0 ||
-								isEditVariantChanged}
-							title={isEditVariantChanged
-								? 'Save language/finish changes first'
-								: modalCooldownSec > 0
-									? `Available in ${formatCooldownRemaining(modalCooldownSec)}`
-									: 'Check stock now'}
-							on:click={() => onManualStockCheck(card)}
-						>
-							{#if isModalChecking}
-								<Icon name="refresh" spin />
-								<span>Checking...</span>
-							{:else if modalCooldownSec > 0}
-								<Icon name="clock" />
-								<span>{formatCooldownRemaining(modalCooldownSec)}</span>
-							{:else}
-								<Icon name="refresh" />
-								<span>Check Now</span>
-							{/if}
-						</button>
+			{#if isEditVariantDuplicate}
+				<div class="alert-banner error mini">
+					<Icon name="alert-triangle" />
+					<span>This language and finish is already in your Seeking list.</span>
+				</div>
+			{:else if isEditVariantChanged}
+				<div class="rekey-notice">
+					<Icon name="refresh" />
+					<span>Changing language or finish resets stock status and queues a fresh check.</span>
+				</div>
+			{/if}
+
+			<div class="fields-grid">
+				<div class="field-group">
+					<label for="max-price-cap">Max Price Cap</label>
+					<div class="input-with-prefix">
+						<span class="input-prefix">$</span>
+						<input
+							id="max-price-cap"
+							type="number"
+							step="0.01"
+							min="0"
+							bind:value={maxPriceInput}
+							placeholder="No limit"
+							class="field-input"
+							disabled={isSavingSettings}
+						/>
 					</div>
-				{/if}
+					<p class="field-hint">Alert only at or below this price.</p>
+				</div>
+
+				<div class="field-group">
+					<label for="edit-min-condition">Min Condition</label>
+					<select
+						id="edit-min-condition"
+						bind:value={minConditionInput}
+						class="field-select"
+						disabled={isSavingSettings}
+					>
+						<option value="">Default ({formatMinConditionLabel(accountMinCondition)})</option>
+						{#each [...CONDITION_OPTIONS].reverse() as opt (opt.value)}
+							<option value={opt.value}>{opt.label}</option>
+						{/each}
+					</select>
+					<p class="field-hint">Overrides account-wide default.</p>
+				</div>
 			</div>
 
-			<div class="modal-footer">
-				<button
-					type="button"
-					class="modal-btn secondary"
-					on:click={onClose}
-					disabled={isSavingSettings}
-				>
-					Cancel
-				</button>
-				<button
-					type="button"
-					class="modal-btn primary"
-					on:click={handleUpdateSettings}
-					disabled={isSavingSettings || isEditVariantDuplicate}
-				>
-					{isSavingSettings ? 'Saving...' : 'Save'}
-				</button>
-			</div>
+			{#if canManualCheckStock}
+				{@const modalCooldownSec = getCardCooldownRemainingSec(card, isAdmin, nowTick)}
+				{@const isModalChecking = checkingStockCardKeys.has(getCardKey(card))}
+				<div class="manual-check-row">
+					<div class="manual-check-info">
+						<span class="manual-check-title">Manual Stock Check</span>
+						<span class="manual-check-sub">
+							{#if card.last_manual_check}
+								Last checked {formatRelativeTime(card.last_manual_check, nowTick) || 'recently'}
+							{:else}
+								Queue an immediate check across enabled stores
+							{/if}
+						</span>
+					</div>
+					<button
+						type="button"
+						class="manual-check-btn"
+						disabled={isSavingSettings ||
+							isModalChecking ||
+							modalCooldownSec > 0 ||
+							isEditVariantChanged}
+						title={isEditVariantChanged
+							? 'Save language/finish changes first'
+							: modalCooldownSec > 0
+								? `Available in ${formatCooldownRemaining(modalCooldownSec)}`
+								: 'Check stock now'}
+						on:click={() => onManualStockCheck(card)}
+					>
+						{#if isModalChecking}
+							<Icon name="refresh" spin />
+							<span>Checking...</span>
+						{:else if modalCooldownSec > 0}
+							<Icon name="clock" />
+							<span>{formatCooldownRemaining(modalCooldownSec)}</span>
+						{:else}
+							<Icon name="refresh" />
+							<span>Check Now</span>
+						{/if}
+					</button>
+				</div>
+			{/if}
 		</div>
-	</div>
-{/if}
+	{/if}
+
+	<svelte:fragment slot="footer">
+		<button type="button" class="btn btn-secondary" on:click={onClose} disabled={isSavingSettings}>
+			Cancel
+		</button>
+		<button
+			type="button"
+			class="btn btn-primary"
+			on:click={handleUpdateSettings}
+			disabled={isSavingSettings || isEditVariantDuplicate}
+		>
+			{isSavingSettings ? 'Saving...' : 'Save'}
+		</button>
+	</svelte:fragment>
+</Modal>
 
 <style>
-	.overlay-backdrop {
-		position: fixed;
-		inset: 0;
-		background-color: var(--color-backdrop);
-		z-index: 1100;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		padding: 0.75rem;
-		box-sizing: border-box;
-		animation: fadeIn 0.2s ease;
-	}
-
-	.modal-content {
-		background: var(--color-bg-elevated);
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-md);
-		width: 100%;
-		max-width: 500px;
-		max-height: calc(100vh - 1.5rem);
-		overflow-y: auto;
-		box-sizing: border-box;
-		padding: 1.15rem 1.25rem;
-		box-shadow: var(--shadow-lg);
-		animation: scaleIn 0.2s ease-out;
-	}
-
-	.modal-header {
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		gap: 0.75rem;
-		padding-bottom: 0.75rem;
-		margin-bottom: 1rem;
-		border-bottom: 1px solid var(--color-border);
-	}
-
-	.modal-header h2 {
-		margin: 0;
-		font-size: 1.05rem;
-		font-weight: 700;
-		color: var(--color-text-primary);
-		letter-spacing: -0.01em;
-	}
-
-	.close-modal-btn {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		width: 32px;
-		height: 32px;
-		background: none;
-		border: none;
-		border-radius: var(--radius-sm);
-		color: var(--color-text-muted);
-		cursor: pointer;
-		transition:
-			background-color var(--transition-fast),
-			color var(--transition-fast);
-	}
-
-	.close-modal-btn:hover {
-		background: var(--color-bg-hover);
-		color: var(--color-text-primary);
-	}
-
 	.modal-body {
 		display: flex;
 		flex-direction: column;
@@ -803,19 +694,6 @@
 		flex-shrink: 0;
 	}
 
-	.modal-alert.error {
-		display: flex;
-		align-items: center;
-		gap: 0.5rem;
-		padding: 0.6rem 0.75rem;
-		border-radius: var(--radius-sm);
-		background: var(--color-error-bg);
-		border: 1px solid var(--color-error-border);
-		color: var(--color-error);
-		font-size: 0.8rem;
-		line-height: 1.35;
-	}
-
 	.manual-check-row {
 		display: flex;
 		align-items: center;
@@ -876,63 +754,7 @@
 		cursor: not-allowed;
 	}
 
-	.modal-footer {
-		display: flex;
-		justify-content: flex-end;
-		gap: 0.6rem;
-		margin-top: 1.1rem;
-		padding-top: 0.85rem;
-		border-top: 1px solid var(--color-border);
-	}
-
-	.modal-btn {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		gap: 0.4rem;
-		padding: 0.55rem 1rem;
-		border-radius: var(--radius-sm);
-		cursor: pointer;
-		font-size: 0.85rem;
-		font-weight: 600;
-		transition:
-			background-color var(--transition-fast),
-			border-color var(--transition-fast),
-			color var(--transition-fast);
-	}
-
-	.modal-btn.primary {
-		background: var(--color-primary-alpha);
-		color: var(--color-primary);
-		border: 1px solid var(--color-primary-border);
-	}
-
-	.modal-btn.primary:hover:not(:disabled) {
-		background: var(--color-primary);
-		border-color: var(--color-primary);
-		color: var(--color-text-on-primary);
-	}
-
-	.modal-btn.secondary {
-		background: transparent;
-		border: 1px solid var(--color-border);
-		color: var(--color-text-primary);
-	}
-
-	.modal-btn.secondary:hover:not(:disabled) {
-		background-color: var(--color-bg-hover);
-	}
-
-	.modal-btn:disabled {
-		opacity: 0.55;
-		cursor: not-allowed;
-	}
-
 	@media (max-width: 540px) {
-		.modal-content {
-			padding: 1rem;
-		}
-
 		.fields-grid {
 			grid-template-columns: 1fr;
 		}
@@ -946,15 +768,6 @@
 		.manual-check-btn {
 			width: 100%;
 			height: 38px;
-		}
-
-		.modal-footer {
-			margin-top: 1rem;
-		}
-
-		.modal-btn {
-			flex: 1;
-			min-height: 40px;
 		}
 	}
 </style>

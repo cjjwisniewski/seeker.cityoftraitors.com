@@ -1,6 +1,6 @@
 <script>
-	import { focusTrap } from '$lib/actions/focusTrap';
 	import { auth } from '$lib/stores/auth';
+	import { getCatalogMarketplaceKeys } from '$lib/utils/marketplaces';
 	import {
 		getWebpImageUri,
 		formatExactTimestamp,
@@ -9,6 +9,7 @@
 		formatRelativeTime
 	} from '$lib/utils/seekingUtils';
 	import Icon from '$lib/components/Icon.svelte';
+	import Modal from '$lib/components/ui/Modal.svelte';
 
 	export let show = false;
 	export let card = null;
@@ -16,9 +17,7 @@
 	export let onClose = () => {};
 	export let onEditCard = () => {};
 
-	$: vendorKeys = $auth.user?.isAdmin
-		? ['cardtrader', 'tcgplayer', 'manapool', 'cardkingdom', 'cardmarket', 'himarket', 'hareruya']
-		: ['cardtrader', 'tcgplayer', 'manapool', 'cardkingdom', 'himarket', 'hareruya'];
+	$: vendorKeys = getCatalogMarketplaceKeys(Boolean($auth.user?.isAdmin));
 
 	function formatFinish(finish) {
 		const f = String(finish || '').toLowerCase();
@@ -95,277 +94,225 @@
 	})();
 </script>
 
-{#if show && card}
-	{@const hp = card.historical_pricing}
-	<!-- svelte-ignore a11y-click-events-have-key-events -->
-	<!-- svelte-ignore a11y-no-static-element-interactions -->
-	<div class="overlay-backdrop" on:click={onClose}>
-		<!-- svelte-ignore a11y-no-noninteractive-element-interactions -->
-		<div
-			class="modal-content"
-			use:focusTrap
-			role="dialog"
-			aria-modal="true"
-			aria-label="Price History"
-			on:click|stopPropagation
-		>
-			<div class="modal-header">
-				<div class="header-title-group">
-					<h2>Price History</h2>
-					{#if hp && !hp.is_calibrated}
-						<span class="calibrating-pill">Calibrating</span>
+<Modal open={Boolean(show && card)} ariaLabel="Price History" maxWidth="520px" {onClose}>
+	<svelte:fragment slot="header">
+		<div class="header-title-group">
+			<h2>Price History</h2>
+			{#if card?.historical_pricing && !card.historical_pricing.is_calibrated}
+				<span class="calibrating-pill">Calibrating</span>
+			{/if}
+		</div>
+	</svelte:fragment>
+
+	{#if card}
+		{@const hp = card.historical_pricing}
+		<div class="modal-body">
+			<div class="card-summary">
+				<img src={getWebpImageUri(card.image_uri)} alt={card.name} />
+				<div class="card-summary-meta">
+					<h3>{card.name}</h3>
+					<p class="printing-line">
+						{card.set_code.toUpperCase()} #{card.collector_number}
+						&middot; {card.language.toUpperCase()}
+						&middot; {formatFinish(card.finish)}
+					</p>
+					{#if hp?.first_observed_at}
+						<p class="tracked-line">
+							Since {formatExactTimestamp(hp.first_observed_at)} &middot; {hp.observation_count ||
+								1}
+							{hp.observation_count === 1 ? 'check' : 'checks'}
+						</p>
 					{/if}
 				</div>
-				<button type="button" class="close-modal-btn" aria-label="Close modal" on:click={onClose}>
-					<Icon name="x" />
-				</button>
 			</div>
 
-			<div class="modal-body">
-				<div class="card-summary">
-					<img src={getWebpImageUri(card.image_uri)} alt={card.name} />
-					<div class="card-summary-meta">
-						<h3>{card.name}</h3>
-						<p class="printing-line">
-							{card.set_code.toUpperCase()} #{card.collector_number}
-							&middot; {card.language.toUpperCase()}
-							&middot; {formatFinish(card.finish)}
-						</p>
-						{#if hp?.first_observed_at}
-							<p class="tracked-line">
-								Since {formatExactTimestamp(hp.first_observed_at)} &middot; {hp.observation_count ||
-									1}
-								{hp.observation_count === 1 ? 'check' : 'checks'}
-							</p>
+			{#if !hp || (!hp.nm_low_cents && !hp.played_low_cents && !hp.last_seen_cents)}
+				<div class="empty-state">
+					<p class="empty-title">No price history yet</p>
+					<p class="empty-sub">
+						Floors are recorded automatically the next time this printing appears in stock.
+					</p>
+				</div>
+			{:else}
+				<div class="tiers-grid">
+					<div class="tier-cell">
+						<span class="tier-label">NM / LP Floor</span>
+						{#if hp.nm_low_cents > 0}
+							<div class="tier-price-row">
+								<span class="tier-price">{formatPrice(hp.nm_low_cents)}</span>
+								{#if hp.nm_low_condition}
+									<span class="cond-tag">{hp.nm_low_condition}</span>
+								{/if}
+							</div>
+							<div class="tier-detail">
+								{formatVendorDisplayName(hp.nm_low_vendor)}
+								{#if hp.nm_low_at}
+									&middot; {formatRelativeTime(hp.nm_low_at, nowTick) || 'Recently'}
+								{/if}
+							</div>
+							{#if hp.nm_last_seen_cents > 0}
+								<div class="tier-last">
+									Last {formatPrice(hp.nm_last_seen_cents)} ({formatVendorDisplayName(
+										hp.nm_last_seen_vendor
+									)}, {formatRelativeTime(hp.nm_last_seen_at, nowTick) || 'Recently'})
+								</div>
+							{/if}
+						{:else}
+							<div class="tier-none">No data</div>
+						{/if}
+					</div>
+
+					<div class="tier-cell">
+						<span class="tier-label">Played Floor</span>
+						{#if hp.played_low_cents > 0}
+							<div class="tier-price-row">
+								<span class="tier-price">{formatPrice(hp.played_low_cents)}</span>
+								{#if hp.played_low_condition}
+									<span class="cond-tag">{hp.played_low_condition}</span>
+								{/if}
+							</div>
+							<div class="tier-detail">
+								{formatVendorDisplayName(hp.played_low_vendor)}
+								{#if hp.played_low_at}
+									&middot; {formatRelativeTime(hp.played_low_at, nowTick) || 'Recently'}
+								{/if}
+							</div>
+							{#if hp.played_last_seen_cents > 0}
+								<div class="tier-last">
+									Last {formatPrice(hp.played_last_seen_cents)} ({formatVendorDisplayName(
+										hp.played_last_seen_vendor
+									)}, {formatRelativeTime(hp.played_last_seen_at, nowTick) || 'Recently'})
+								</div>
+							{/if}
+						{:else}
+							<div class="tier-none">No data</div>
 						{/if}
 					</div>
 				</div>
 
-				{#if !hp || (!hp.nm_low_cents && !hp.played_low_cents && !hp.last_seen_cents)}
-					<div class="empty-state">
-						<p class="empty-title">No price history yet</p>
-						<p class="empty-sub">
-							Floors are recorded automatically the next time this printing appears in stock.
-						</p>
-					</div>
-				{:else}
-					<div class="tiers-grid">
-						<div class="tier-cell">
-							<span class="tier-label">NM / LP Floor</span>
-							{#if hp.nm_low_cents > 0}
-								<div class="tier-price-row">
-									<span class="tier-price">{formatPrice(hp.nm_low_cents)}</span>
-									{#if hp.nm_low_condition}
-										<span class="cond-tag">{hp.nm_low_condition}</span>
-									{/if}
-								</div>
-								<div class="tier-detail">
-									{formatVendorDisplayName(hp.nm_low_vendor)}
-									{#if hp.nm_low_at}
-										&middot; {formatRelativeTime(hp.nm_low_at, nowTick) || 'Recently'}
-									{/if}
-								</div>
-								{#if hp.nm_last_seen_cents > 0}
-									<div class="tier-last">
-										Last {formatPrice(hp.nm_last_seen_cents)} ({formatVendorDisplayName(
-											hp.nm_last_seen_vendor
-										)}, {formatRelativeTime(hp.nm_last_seen_at, nowTick) || 'Recently'})
-									</div>
+				{#if sparkline}
+					<div class="section-block">
+						<div class="section-header">
+							<span class="section-label">Trend</span>
+							<div class="sparkline-legend">
+								{#if sparkline.nmPts.length >= 2}
+									<span class="legend-item nm"><span class="legend-dot"></span>NM/LP</span>
 								{/if}
-							{:else}
-								<div class="tier-none">No data</div>
-							{/if}
-						</div>
-
-						<div class="tier-cell">
-							<span class="tier-label">Played Floor</span>
-							{#if hp.played_low_cents > 0}
-								<div class="tier-price-row">
-									<span class="tier-price">{formatPrice(hp.played_low_cents)}</span>
-									{#if hp.played_low_condition}
-										<span class="cond-tag">{hp.played_low_condition}</span>
-									{/if}
-								</div>
-								<div class="tier-detail">
-									{formatVendorDisplayName(hp.played_low_vendor)}
-									{#if hp.played_low_at}
-										&middot; {formatRelativeTime(hp.played_low_at, nowTick) || 'Recently'}
-									{/if}
-								</div>
-								{#if hp.played_last_seen_cents > 0}
-									<div class="tier-last">
-										Last {formatPrice(hp.played_last_seen_cents)} ({formatVendorDisplayName(
-											hp.played_last_seen_vendor
-										)}, {formatRelativeTime(hp.played_last_seen_at, nowTick) || 'Recently'})
-									</div>
+								{#if sparkline.plPts.length >= 2}
+									<span class="legend-item pl"><span class="legend-dot"></span>Played</span>
 								{/if}
-							{:else}
-								<div class="tier-none">No data</div>
-							{/if}
-						</div>
-					</div>
-
-					{#if sparkline}
-						<div class="section-block">
-							<div class="section-header">
-								<span class="section-label">Trend</span>
-								<div class="sparkline-legend">
-									{#if sparkline.nmPts.length >= 2}
-										<span class="legend-item nm"><span class="legend-dot"></span>NM/LP</span>
-									{/if}
-									{#if sparkline.plPts.length >= 2}
-										<span class="legend-item pl"><span class="legend-dot"></span>Played</span>
-									{/if}
-									<span class="legend-range">
-										{formatPrice(sparkline.minVal)} &ndash; {formatPrice(sparkline.maxVal)}
-									</span>
-								</div>
+								<span class="legend-range">
+									{formatPrice(sparkline.minVal)} &ndash; {formatPrice(sparkline.maxVal)}
+								</span>
 							</div>
-							<svg
-								class="sparkline-svg"
-								viewBox="0 0 {sparkline.width} {sparkline.height}"
-								role="img"
-								aria-label="Historical floor price trend from {sparkline.startDate} to {sparkline.endDate}"
-							>
-								<line
-									x1="0"
-									y1={sparkline.midY}
-									x2={sparkline.width}
-									y2={sparkline.midY}
-									stroke="var(--color-border)"
-									stroke-dasharray="3 3"
-									stroke-width="1"
+						</div>
+						<svg
+							class="sparkline-svg"
+							viewBox="0 0 {sparkline.width} {sparkline.height}"
+							role="img"
+							aria-label="Historical floor price trend from {sparkline.startDate} to {sparkline.endDate}"
+						>
+							<line
+								x1="0"
+								y1={sparkline.midY}
+								x2={sparkline.width}
+								y2={sparkline.midY}
+								stroke="var(--color-border)"
+								stroke-dasharray="3 3"
+								stroke-width="1"
+							/>
+							{#if sparkline.plPath}
+								<path
+									d={sparkline.plPath}
+									fill="none"
+									stroke="var(--color-warning)"
+									stroke-width="2"
+									stroke-linejoin="round"
+									stroke-linecap="round"
 								/>
-								{#if sparkline.plPath}
-									<path
-										d={sparkline.plPath}
-										fill="none"
-										stroke="var(--color-warning)"
-										stroke-width="2"
-										stroke-linejoin="round"
-										stroke-linecap="round"
-									/>
-								{/if}
-								{#if sparkline.nmPath}
-									<path
-										d={sparkline.nmPath}
-										fill="none"
-										stroke="var(--color-success)"
-										stroke-width="2"
-										stroke-linejoin="round"
-										stroke-linecap="round"
-									/>
-								{/if}
-								{#each sparkline.plPts as pt}
-									<circle cx={pt.x} cy={pt.y} r="2.75" fill="var(--color-warning)">
-										<title>{pt.date}: Played {formatPrice(pt.cents)}</title>
-									</circle>
-								{/each}
-								{#each sparkline.nmPts as pt}
-									<circle cx={pt.x} cy={pt.y} r="2.75" fill="var(--color-success)">
-										<title>{pt.date}: NM/LP {formatPrice(pt.cents)}</title>
-									</circle>
-								{/each}
-							</svg>
-							<div class="sparkline-dates">
-								<span>{sparkline.startDate}</span>
-								<span>{sparkline.endDate}</span>
-							</div>
+							{/if}
+							{#if sparkline.nmPath}
+								<path
+									d={sparkline.nmPath}
+									fill="none"
+									stroke="var(--color-success)"
+									stroke-width="2"
+									stroke-linejoin="round"
+									stroke-linecap="round"
+								/>
+							{/if}
+							{#each sparkline.plPts as pt}
+								<circle cx={pt.x} cy={pt.y} r="2.75" fill="var(--color-warning)">
+									<title>{pt.date}: Played {formatPrice(pt.cents)}</title>
+								</circle>
+							{/each}
+							{#each sparkline.nmPts as pt}
+								<circle cx={pt.x} cy={pt.y} r="2.75" fill="var(--color-success)">
+									<title>{pt.date}: NM/LP {formatPrice(pt.cents)}</title>
+								</circle>
+							{/each}
+						</svg>
+						<div class="sparkline-dates">
+							<span>{sparkline.startDate}</span>
+							<span>{sparkline.endDate}</span>
 						</div>
-					{/if}
-
-					{#if activeVendors.length > 0}
-						<div class="section-block">
-							<div class="section-header">
-								<span class="section-label">By Marketplace</span>
-							</div>
-							<div class="vendor-list">
-								{#each activeVendors as { key, data }}
-									<div class="vendor-row">
-										<span class="vendor-name">{formatVendorDisplayName(key)}</span>
-										<div class="vendor-stats">
-											<span class="vendor-floor">
-												{formatPrice(data.low_cents)}
-												{#if data.low_cond}
-													<span class="cond-tag subtle">{data.low_cond}</span>
-												{/if}
-											</span>
-											{#if data.last_cents > 0}
-												<span class="vendor-last">
-													Last {formatPrice(data.last_cents)} &middot; {formatRelativeTime(
-														data.last_at,
-														nowTick
-													) || 'Recently'}
-												</span>
-											{/if}
-										</div>
-									</div>
-								{/each}
-							</div>
-						</div>
-					{/if}
+					</div>
 				{/if}
 
-				<p class="footnote">Catalog stores only &middot; eBay &amp; Ruten excluded.</p>
-			</div>
+				{#if activeVendors.length > 0}
+					<div class="section-block">
+						<div class="section-header">
+							<span class="section-label">By Marketplace</span>
+						</div>
+						<div class="vendor-list">
+							{#each activeVendors as { key, data }}
+								<div class="vendor-row">
+									<span class="vendor-name">{formatVendorDisplayName(key)}</span>
+									<div class="vendor-stats">
+										<span class="vendor-floor">
+											{formatPrice(data.low_cents)}
+											{#if data.low_cond}
+												<span class="cond-tag subtle">{data.low_cond}</span>
+											{/if}
+										</span>
+										{#if data.last_cents > 0}
+											<span class="vendor-last">
+												Last {formatPrice(data.last_cents)} &middot; {formatRelativeTime(
+													data.last_at,
+													nowTick
+												) || 'Recently'}
+											</span>
+										{/if}
+									</div>
+								</div>
+							{/each}
+						</div>
+					</div>
+				{/if}
+			{/if}
 
-			<div class="modal-footer">
-				<button
-					type="button"
-					class="modal-btn secondary"
-					on:click={() => {
-						const target = card;
-						onClose();
-						onEditCard(target);
-					}}
-				>
-					<Icon name="sliders" />
-					<span>Edit Card</span>
-				</button>
-				<button type="button" class="modal-btn primary" on:click={onClose}>Done</button>
-			</div>
+			<p class="footnote">Catalog stores only &middot; eBay &amp; Ruten excluded.</p>
 		</div>
-	</div>
-{/if}
+	{/if}
+
+	<svelte:fragment slot="footer">
+		<button
+			type="button"
+			class="btn btn-secondary"
+			on:click={() => {
+				const target = card;
+				onClose();
+				onEditCard(target);
+			}}
+		>
+			<Icon name="sliders" />
+			<span>Edit Card</span>
+		</button>
+		<button type="button" class="btn btn-primary" on:click={onClose}>Done</button>
+	</svelte:fragment>
+</Modal>
 
 <style>
-	.overlay-backdrop {
-		position: fixed;
-		inset: 0;
-		background-color: var(--color-backdrop);
-		z-index: 1100;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		padding: 0.75rem;
-		box-sizing: border-box;
-		animation: fadeIn 0.2s ease;
-	}
-
-	.modal-content {
-		background: var(--color-bg-elevated);
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-md);
-		width: 100%;
-		max-width: 520px;
-		max-height: calc(100vh - 1.5rem);
-		overflow-y: auto;
-		box-sizing: border-box;
-		padding: 1.15rem 1.25rem;
-		box-shadow: var(--shadow-lg);
-		animation: scaleIn 0.2s ease-out;
-	}
-
-	.modal-header {
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		gap: 0.75rem;
-		padding-bottom: 0.75rem;
-		margin-bottom: 1rem;
-		border-bottom: 1px solid var(--color-border);
-	}
-
 	.header-title-group {
 		display: flex;
 		align-items: center;
@@ -392,27 +339,6 @@
 		background: var(--color-bg-secondary);
 		border: 1px solid var(--color-border);
 		color: var(--color-text-secondary);
-	}
-
-	.close-modal-btn {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		width: 32px;
-		height: 32px;
-		background: none;
-		border: none;
-		border-radius: var(--radius-sm);
-		color: var(--color-text-muted);
-		cursor: pointer;
-		transition:
-			background-color var(--transition-fast),
-			color var(--transition-fast);
-	}
-
-	.close-modal-btn:hover {
-		background: var(--color-bg-hover);
-		color: var(--color-text-primary);
 	}
 
 	.modal-body {
@@ -693,58 +619,7 @@
 		color: var(--color-text-muted);
 	}
 
-	.modal-footer {
-		display: flex;
-		justify-content: flex-end;
-		gap: 0.6rem;
-		margin-top: 1.1rem;
-		padding-top: 0.85rem;
-		border-top: 1px solid var(--color-border);
-	}
-
-	.modal-btn {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		gap: 0.4rem;
-		padding: 0.55rem 1rem;
-		border-radius: var(--radius-sm);
-		cursor: pointer;
-		font-size: 0.85rem;
-		font-weight: 600;
-		transition:
-			background-color var(--transition-fast),
-			border-color var(--transition-fast),
-			color var(--transition-fast);
-	}
-
-	.modal-btn.primary {
-		background: var(--color-primary-alpha);
-		color: var(--color-primary);
-		border: 1px solid var(--color-primary-border);
-	}
-
-	.modal-btn.primary:hover:not(:disabled) {
-		background: var(--color-primary);
-		border-color: var(--color-primary);
-		color: var(--color-text-on-primary);
-	}
-
-	.modal-btn.secondary {
-		background: transparent;
-		border: 1px solid var(--color-border);
-		color: var(--color-text-primary);
-	}
-
-	.modal-btn.secondary:hover {
-		background-color: var(--color-bg-hover);
-	}
-
 	@media (max-width: 580px) {
-		.modal-content {
-			padding: 1rem;
-		}
-
 		.tiers-grid {
 			grid-template-columns: 1fr;
 		}
@@ -758,15 +633,6 @@
 		.vendor-stats {
 			justify-content: flex-start;
 			text-align: left;
-		}
-
-		.modal-footer {
-			margin-top: 1rem;
-		}
-
-		.modal-btn {
-			flex: 1;
-			min-height: 40px;
 		}
 	}
 </style>

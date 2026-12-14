@@ -10,9 +10,15 @@
 	import {
 		getCardImageUri,
 		normalizePrint,
-		extractLocalizedCardData
+		extractLocalizedCardData,
+		resolvePreferredLanguage
 	} from '$lib/utils/scryfallUtils';
-	import { getSetIconUrl, handleSetIconError } from '$lib/utils/seekingUtils';
+	import {
+		CONDITION_OPTIONS,
+		getSetIconUrl,
+		handleSetIconError,
+		parseDollarsToCents
+	} from '$lib/utils/seekingUtils';
 
 	const dispatch = createEventDispatcher();
 
@@ -103,14 +109,10 @@
 		card.available_languages = newPrint.languages;
 		card.languages_loaded = true;
 
-		const preferredLang = $auth.user?.settings?.preferredLanguage || 'en';
-		if (card.available_languages.includes(preferredLang)) {
-			card.selected_language = preferredLang;
-		} else if (card.available_languages.includes('en')) {
-			card.selected_language = 'en';
-		} else {
-			card.selected_language = card.available_languages[0] || 'en';
-		}
+		card.selected_language = resolvePreferredLanguage(
+			card.available_languages,
+			$auth.user?.settings?.preferredLanguage
+		);
 
 		card.flavor_text = newPrint.flavor_text;
 		card.oracle_text = newPrint.oracle_text;
@@ -315,14 +317,8 @@
 						cardPrices.eur ||
 						cardPrices.eur_foil)
 			);
-			const rawCapStr = String(initialCaps[card.id] ?? '').trim();
-			let parsedMaxPriceCap = null;
-			if (rawCapStr !== '') {
-				const capFloat = parseFloat(rawCapStr);
-				if (Number.isFinite(capFloat) && capFloat >= 0) {
-					parsedMaxPriceCap = Math.round(capFloat * 100);
-				}
-			}
+			const rawParsedCap = parseDollarsToCents(initialCaps[card.id]);
+			const parsedMaxPriceCap = Number.isNaN(rawParsedCap) ? null : rawParsedCap;
 			const chosenMinCond = String(initialConditions[card.id] || '').trim() || null;
 
 			const payload = {
@@ -844,11 +840,9 @@
 											bind:value={initialConditions[card.id]}
 										>
 											<option value="">Default</option>
-											<option value="NM">NM</option>
-											<option value="SP">SP / LP</option>
-											<option value="MP">MP</option>
-											<option value="HP">HP</option>
-											<option value="ANY">Any</option>
+											{#each CONDITION_OPTIONS as opt (opt.value)}
+												<option value={opt.value}>{opt.shortLabel}</option>
+											{/each}
 										</select>
 									</div>
 								</div>
