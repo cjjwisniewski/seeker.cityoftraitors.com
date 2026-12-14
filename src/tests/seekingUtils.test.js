@@ -5,7 +5,6 @@ import {
 	formatCardAsDecklistLine,
 	formatPrice,
 	getCardHistoricalBadgeInfo,
-	getCardmarketConditionClass,
 	getCardmarketUrl,
 	getLowestOffer,
 	getNormalizedConditionClass,
@@ -218,15 +217,6 @@ describe('seekingUtils core pricing, badges, decklist parser, and CSV export', (
 		assert.equal(getNormalizedConditionClass('PO'), 'dmg');
 		assert.equal(getNormalizedConditionClass('PL'), 'dmg');
 		assert.equal(getNormalizedConditionClass('DMG'), 'dmg');
-
-		assert.equal(getCardmarketConditionClass('NM'), 'nm');
-		assert.equal(getCardmarketConditionClass('SP'), 'sp');
-		assert.equal(getCardmarketConditionClass('MP'), 'mp');
-		assert.equal(getCardmarketConditionClass('HP'), 'hp');
-		assert.equal(getCardmarketConditionClass('PO'), 'dmg');
-		assert.equal(getCardmarketConditionClass('EX'), 'sp');
-		assert.equal(getCardmarketConditionClass('GD'), 'mp');
-		assert.equal(getCardmarketConditionClass('LP'), 'hp');
 	});
 
 	it('maps corner-case Scryfall set codes to their canonical set icon SVG', () => {

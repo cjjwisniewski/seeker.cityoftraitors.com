@@ -259,13 +259,6 @@ export function getCardmarketUrl(card) {
 	return url;
 }
 
-export function getCardmarketConditionClass(cond) {
-	if (!cond) return 'nm';
-	const c = String(cond).trim().toUpperCase();
-	if (c === 'LP') return 'hp';
-	return getNormalizedConditionClass(c);
-}
-
 /**
  * Returns true if the card reports available stock on at least one enabled marketplace
  * (respecting Ruten's Traditional Chinese / English language scope).
