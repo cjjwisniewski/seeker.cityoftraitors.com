@@ -112,21 +112,26 @@
 		opacity: 1;
 	}
 
-	/* Banner Types */
+	/* Banner Types: opaque tinted surface over elevated bg so page pattern never bleeds through */
 	.banner-info {
-		background: var(--color-primary-alpha);
+		background:
+			linear-gradient(0deg, var(--color-primary-alpha), var(--color-primary-alpha)),
+			var(--color-bg-elevated);
 		color: var(--color-primary);
 		border-bottom-color: var(--color-primary-border);
 	}
 
 	.banner-warning {
-		background: var(--color-warning-bg);
+		background:
+			linear-gradient(0deg, var(--color-warning-bg), var(--color-warning-bg)),
+			var(--color-bg-elevated);
 		color: var(--color-warning);
 		border-bottom-color: var(--color-warning-border);
 	}
 
 	.banner-error {
-		background: var(--color-error-bg);
+		background:
+			linear-gradient(0deg, var(--color-error-bg), var(--color-error-bg)), var(--color-bg-elevated);
 		color: var(--color-error);
 		border-bottom-color: var(--color-error-border);
 	}
