@@ -28,7 +28,10 @@
 		const cmWorkers = (systemStatus?.workers || []).filter(isCardmarketWorker);
 		if (cmWorkers.length === 0) return null;
 		const healthy = cmWorkers.filter((w) => w.status === 'running' || w.status === 'idle');
-		const totalSph = healthy.reduce((sum, w) => sum + (Number(w.scans_per_hour) > 0 ? Number(w.scans_per_hour) : 0), 0);
+		const totalSph = healthy.reduce(
+			(sum, w) => sum + (Number(w.scans_per_hour) > 0 ? Number(w.scans_per_hour) : 0),
+			0
+		);
 		const activeQ = Number(cmWorkers[0]?.active_queue_messages || 0);
 		return {
 			worker_count: cmWorkers.length,
@@ -37,7 +40,8 @@
 			total_processed: cmWorkers.reduce((sum, w) => sum + Number(w.total_processed || 0), 0),
 			total_attempts: cmWorkers.reduce((sum, w) => sum + Number(w.total_attempts || 0), 0),
 			total_scan_time_s: cmWorkers.reduce((sum, w) => sum + Number(w.total_scan_time_s || 0), 0),
-			estimated_drain_hours: activeQ > 0 && totalSph > 0 ? Number((activeQ / totalSph).toFixed(1)) : null,
+			estimated_drain_hours:
+				activeQ > 0 && totalSph > 0 ? Number((activeQ / totalSph).toFixed(1)) : null,
 			active_queue_messages: activeQ,
 			poison_queue_messages: Number(cmWorkers[0]?.poison_queue_messages || 0)
 		};
@@ -222,7 +226,10 @@
 						</div>
 						<div class="func-details">
 							{#if cardmarketFleet.total_scans_per_hour > 0}
-								<span class="metric-pill" title="Combined successful scans per hour across healthy nodes">
+								<span
+									class="metric-pill"
+									title="Combined successful scans per hour across healthy nodes"
+								>
 									<Icon name="signal" />
 									Total Rate: {Number(cardmarketFleet.total_scans_per_hour).toFixed(1)}/hr
 								</span>
@@ -236,19 +243,28 @@
 									Est. Drain: {Number(cardmarketFleet.estimated_drain_hours).toFixed(1)}h
 								</span>
 							{/if}
-							<span class="metric-pill" title="Combined successful scans across all Cardmarket nodes">
+							<span
+								class="metric-pill"
+								title="Combined successful scans across all Cardmarket nodes"
+							>
 								<Icon name="check-double" />
 								Processed: {cardmarketFleet.total_processed}{#if cardmarketFleet.total_attempts > 0}
 									/ {cardmarketFleet.total_attempts}{/if}
 							</span>
 							{#if cardmarketFleet.total_scan_time_s > 0}
-								<span class="metric-pill" title="Combined active scan compute time across all nodes">
+								<span
+									class="metric-pill"
+									title="Combined active scan compute time across all nodes"
+								>
 									<Icon name="activity" />
 									Compute: {formatDurationCompact(cardmarketFleet.total_scan_time_s)}
 								</span>
 							{/if}
 							{#if cardmarketFleet.active_queue_messages > 0}
-								<span class="metric-pill" title="Shared active messages in cardmarketstockcheck queue">
+								<span
+									class="metric-pill"
+									title="Shared active messages in cardmarketstockcheck queue"
+								>
 									<Icon name="layers" />
 									Queued: {cardmarketFleet.active_queue_messages}
 								</span>

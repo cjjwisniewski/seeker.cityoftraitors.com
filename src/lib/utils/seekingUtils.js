@@ -407,17 +407,16 @@ export function getNormalizedConditionClass(cond) {
 	if (c === 'NM' || c === 'MT' || c === 'MINT' || c === 'NEAR MINT') return 'nm';
 	if (c === 'SP' || c === 'EX' || c === 'EXCELLENT' || c === 'SLIGHTLY PLAYED') return 'sp';
 	if (c === 'LP' || c === 'LIGHT PLAY' || c === 'LIGHTLY PLAYED') return 'lp';
-	if (c === 'MP' || c === 'GD' || c === 'MODERATE PLAY' || c === 'MODERATELY PLAYED' || c === 'GOOD')
+	if (
+		c === 'MP' ||
+		c === 'GD' ||
+		c === 'MODERATE PLAY' ||
+		c === 'MODERATELY PLAYED' ||
+		c === 'GOOD'
+	)
 		return 'mp';
 	if (c === 'HP' || c === 'HEAVY PLAY' || c === 'HEAVILY PLAYED') return 'hp';
-	if (
-		c === 'PO' ||
-		c === 'PL' ||
-		c === 'DMG' ||
-		c === 'DAMAGED' ||
-		c === 'POOR' ||
-		c === 'PLAYED'
-	)
+	if (c === 'PO' || c === 'PL' || c === 'DMG' || c === 'DAMAGED' || c === 'POOR' || c === 'PLAYED')
 		return 'dmg';
 	return 'sp';
 }
