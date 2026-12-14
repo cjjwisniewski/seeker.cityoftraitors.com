@@ -261,13 +261,9 @@ export function getCardmarketUrl(card) {
 
 export function getCardmarketConditionClass(cond) {
 	if (!cond) return 'nm';
-	const c = cond.toUpperCase();
-	if (c === 'MT' || c === 'NM') return 'nm';
-	if (c === 'EX') return 'sp';
-	if (c === 'GD') return 'mp';
+	const c = String(cond).trim().toUpperCase();
 	if (c === 'LP') return 'hp';
-	if (c === 'PL' || c === 'PO') return 'po';
-	return 'sp';
+	return getNormalizedConditionClass(c);
 }
 
 /**
@@ -414,13 +410,22 @@ export function isBestVendorPrice(
 
 export function getNormalizedConditionClass(cond) {
 	if (!cond) return 'nm';
-	const c = cond.toUpperCase();
+	const c = String(cond).trim().toUpperCase();
 	if (c === 'NM' || c === 'MT' || c === 'MINT' || c === 'NEAR MINT') return 'nm';
-	if (c === 'SP' || c === 'EX' || c === 'EXCELLENT') return 'sp';
-	if (c === 'LP' || c === 'LIGHT PLAY') return 'lp';
-	if (c === 'MP' || c === 'GD' || c === 'MODERATE PLAY' || c === 'GOOD') return 'mp';
-	if (c === 'HP' || c === 'HEAVY PLAY') return 'hp';
-	if (c === 'PO' || c === 'PL' || c === 'DMG' || c === 'DAMAGED' || c === 'POOR') return 'dmg';
+	if (c === 'SP' || c === 'EX' || c === 'EXCELLENT' || c === 'SLIGHTLY PLAYED') return 'sp';
+	if (c === 'LP' || c === 'LIGHT PLAY' || c === 'LIGHTLY PLAYED') return 'lp';
+	if (c === 'MP' || c === 'GD' || c === 'MODERATE PLAY' || c === 'MODERATELY PLAYED' || c === 'GOOD')
+		return 'mp';
+	if (c === 'HP' || c === 'HEAVY PLAY' || c === 'HEAVILY PLAYED') return 'hp';
+	if (
+		c === 'PO' ||
+		c === 'PL' ||
+		c === 'DMG' ||
+		c === 'DAMAGED' ||
+		c === 'POOR' ||
+		c === 'PLAYED'
+	)
+		return 'dmg';
 	return 'sp';
 }
 

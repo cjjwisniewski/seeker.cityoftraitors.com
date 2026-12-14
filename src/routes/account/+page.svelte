@@ -105,11 +105,13 @@
 				? (s?.marketplaceHareruyaEnabled ?? false)
 				: false,
 			marketplaceRutenEnabled: isPremiumOrLegacy ? (s?.marketplaceRutenEnabled ?? false) : false,
-			marketplaceCardmarketEnabled: isAdmin ? (s?.marketplaceCardmarketEnabled ?? false) : false
+			marketplaceCardmarketEnabled: isPremiumOrLegacy
+				? (s?.marketplaceCardmarketEnabled ?? false)
+				: false
 		};
 	}
 
-	$: totalMarketplaceCount = isAdmin ? 9 : 8;
+	$: totalMarketplaceCount = 9;
 	$: enabledMarketplaceCount = [
 		settings.marketplaceCardtraderEnabled,
 		settings.marketplaceTcgplayerEnabled,
@@ -119,7 +121,7 @@
 		settings.marketplaceHimarketEnabled,
 		settings.marketplaceHareruyaEnabled,
 		settings.marketplaceRutenEnabled,
-		...(isAdmin ? [settings.marketplaceCardmarketEnabled] : [])
+		settings.marketplaceCardmarketEnabled
 	].filter(Boolean).length;
 
 	async function copyUserId() {

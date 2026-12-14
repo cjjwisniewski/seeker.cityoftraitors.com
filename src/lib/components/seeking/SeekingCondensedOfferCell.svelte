@@ -5,7 +5,6 @@
 
 	const dispatch = createEventDispatcher();
 
-	export let card;
 	export let bestOffer = null;
 	export let showOtherOffers = false;
 	export let isDropUp = false;
@@ -106,17 +105,6 @@
 				</div>
 			{/if}
 		</div>
-	{:else if card?.historical_pricing?.last_seen_cents}
-		<div
-			class="oos-compact"
-			title="Out of stock. Last seen on {card.historical_pricing.last_seen_vendor ||
-				'vendor'} at ${(card.historical_pricing.last_seen_cents / 100).toFixed(2)}"
-		>
-			<Icon name="x-circle" class="text-muted" />
-			<span class="last-seen-text"
-				>Last: ${(card.historical_pricing.last_seen_cents / 100).toFixed(2)}</span
-			>
-		</div>
 	{:else}
 		<div class="stock-indicator">
 			<Icon name="x-circle" class="text-muted" title="Out of stock across all enabled stores" />
@@ -126,8 +114,9 @@
 
 <style>
 	.col-best-price {
-		min-width: 170px;
-		width: auto;
+		width: 235px;
+		min-width: 195px;
+		max-width: 255px;
 	}
 
 	.vendor-stock-cell {
@@ -291,24 +280,7 @@
 		color: var(--color-success);
 	}
 
-	.oos-compact {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		gap: 0.35rem;
-		color: var(--color-text-muted);
-		font-size: 0.74rem;
-	}
-
-	.oos-compact .last-seen-text {
-		font-family: var(--font-mono);
-		font-variant-numeric: tabular-nums;
-		font-size: 0.68rem;
-		opacity: 0.85;
-	}
-
-	.stock-indicator :global(.text-muted),
-	.oos-compact :global(.text-muted) {
+	.stock-indicator :global(.text-muted) {
 		color: var(--color-text-muted);
 	}
 
@@ -371,10 +343,6 @@
 			min-width: 0;
 			margin-top: 0.35rem;
 			box-shadow: none;
-		}
-
-		td[data-label='Best Price'] .oos-compact {
-			justify-content: flex-start;
 		}
 	}
 </style>

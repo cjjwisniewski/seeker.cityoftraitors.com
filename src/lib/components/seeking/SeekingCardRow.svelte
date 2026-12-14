@@ -360,7 +360,6 @@
 
 	{#if isCondensed}
 		<SeekingCondensedOfferCell
-			{card}
 			{bestOffer}
 			{showOtherOffers}
 			{isDropUp}
@@ -433,6 +432,11 @@
 		width: 21%;
 		min-width: 235px;
 		text-align: left;
+	}
+
+	tr.condensed .col-card {
+		width: auto;
+		min-width: 240px;
 	}
 
 	.col-set {

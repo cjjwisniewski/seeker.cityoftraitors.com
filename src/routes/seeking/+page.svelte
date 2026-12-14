@@ -146,7 +146,7 @@
 	$: showRuten = isPremiumOrLegacy
 		? ($auth.user?.settings?.marketplaceRutenEnabled ?? false)
 		: false;
-	$: showCardmarket = isAdmin
+	$: showCardmarket = isPremiumOrLegacy
 		? ($auth.user?.settings?.marketplaceCardmarketEnabled ?? false)
 		: false;
 	$: enabledVendorCount = isCondensed
@@ -1486,6 +1486,7 @@
 	<div class="seeking-list">
 		<div
 			class="table-scroll-container"
+			class:is-condensed={isCondensed}
 			class:is-pinned={isHeaderPinned}
 			bind:this={tableContainerEl}
 		>
@@ -1768,6 +1769,12 @@
 	}
 
 	@media (min-width: 769px) {
+		.table-scroll-container.is-condensed {
+			max-width: 880px;
+			margin-left: auto;
+			margin-right: auto;
+		}
+
 		table {
 			min-width: max(100%, var(--table-min-width, 0px));
 		}

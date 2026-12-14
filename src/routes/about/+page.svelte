@@ -69,7 +69,12 @@
 		{ name: 'HiMarket', region: 'HK', notes: 'Premium · Asia-Pacific inventory' },
 		{ name: 'Hareruya', region: 'JP', notes: 'Premium · Japanese & English singles' },
 		{ name: 'Ruten', region: 'TW', notes: 'Premium · Traditional Chinese & JP' },
-		{ name: 'Cardmarket', region: 'EU', notes: 'Limited beta rollout', beta: true }
+		{
+			name: 'Cardmarket',
+			region: 'EU',
+			notes: 'Premium · Beta · Scans once daily (24h cadence)',
+			beta: true
+		}
 	];
 
 	const slashCommands = [

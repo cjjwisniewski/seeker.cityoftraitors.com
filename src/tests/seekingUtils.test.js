@@ -5,8 +5,10 @@ import {
 	formatCardAsDecklistLine,
 	formatPrice,
 	getCardHistoricalBadgeInfo,
+	getCardmarketConditionClass,
 	getCardmarketUrl,
 	getLowestOffer,
+	getNormalizedConditionClass,
 	getSetIconCode,
 	getSetIconUrl,
 	parseDecklistText,
@@ -202,6 +204,29 @@ describe('seekingUtils core pricing, badges, decklist parser, and CSV export', (
 		assert.equal(dataRow.includes(',"\'-143",'), true);
 		assert.equal(dataRow.includes(',"\'@NM",'), true);
 		assert.equal(dataRow.includes('"\'=HYPERLINK('), true);
+	});
+
+	it('maps condition badges consistently across all marketplaces including Cardmarket', () => {
+		assert.equal(getNormalizedConditionClass('NM'), 'nm');
+		assert.equal(getNormalizedConditionClass('MT'), 'nm');
+		assert.equal(getNormalizedConditionClass('SP'), 'sp');
+		assert.equal(getNormalizedConditionClass('EX'), 'sp');
+		assert.equal(getNormalizedConditionClass('LP'), 'lp');
+		assert.equal(getNormalizedConditionClass('MP'), 'mp');
+		assert.equal(getNormalizedConditionClass('GD'), 'mp');
+		assert.equal(getNormalizedConditionClass('HP'), 'hp');
+		assert.equal(getNormalizedConditionClass('PO'), 'dmg');
+		assert.equal(getNormalizedConditionClass('PL'), 'dmg');
+		assert.equal(getNormalizedConditionClass('DMG'), 'dmg');
+
+		assert.equal(getCardmarketConditionClass('NM'), 'nm');
+		assert.equal(getCardmarketConditionClass('SP'), 'sp');
+		assert.equal(getCardmarketConditionClass('MP'), 'mp');
+		assert.equal(getCardmarketConditionClass('HP'), 'hp');
+		assert.equal(getCardmarketConditionClass('PO'), 'dmg');
+		assert.equal(getCardmarketConditionClass('EX'), 'sp');
+		assert.equal(getCardmarketConditionClass('GD'), 'mp');
+		assert.equal(getCardmarketConditionClass('LP'), 'hp');
 	});
 
 	it('maps corner-case Scryfall set codes to their canonical set icon SVG', () => {

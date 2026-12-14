@@ -4,7 +4,7 @@
 
 	export let isUpdatingSetting = false;
 	export let isPremiumOrLegacy = false;
-	export let isAdmin = false;
+	export const isAdmin = false;
 	export let marketplaceCardtraderEnabled = true;
 	export let marketplaceTcgplayerEnabled = true;
 	export let marketplaceManapoolEnabled = true;
@@ -268,33 +268,38 @@
 			</label>
 		</div>
 
-		{#if isAdmin}
-			<div class="setting-item">
-				<div class="setting-item-left">
-					<div class="vendor-avatar cardmarket-badge">
-						<Icon name={MARKETPLACE_ICONS.cardmarket} />
-					</div>
-					<div class="setting-info">
-						<div class="label-with-tier">
-							<span class="setting-title">Cardmarket</span>
-							<span class="lang-scope-badge">ADMIN ONLY</span>
-						</div>
-						<span class="setting-desc">European Union · EUR · Admin-enabled beta.</span>
-					</div>
+		<div class="setting-item">
+			<div class="setting-item-left">
+				<div class="vendor-avatar cardmarket-badge">
+					<Icon name={MARKETPLACE_ICONS.cardmarket} />
 				</div>
-				<label class="toggle-switch">
-					<input
-						type="checkbox"
-						aria-label="Enable Cardmarket stock checks"
-						checked={marketplaceCardmarketEnabled}
-						on:change={() =>
-							updateSetting('marketplaceCardmarketEnabled', !marketplaceCardmarketEnabled)}
-						disabled={isUpdatingSetting}
-					/>
-					<span class="slider round"></span>
-				</label>
+				<div class="setting-info">
+					<div class="label-with-tier">
+						<span class="setting-title">Cardmarket</span>
+						<span class="lang-scope-badge">BETA · DAILY</span>
+						{#if !isPremiumOrLegacy}
+							<span class="tier-pill-locked">
+								<Icon name="lock" /> Premium
+							</span>
+						{/if}
+					</div>
+					<span class="setting-desc"
+						>European Union · EUR (24h cadence). <em>Still in beta — scans once a day.</em></span
+					>
+				</div>
 			</div>
-		{/if}
+			<label class="toggle-switch">
+				<input
+					type="checkbox"
+					aria-label="Enable Cardmarket stock checks"
+					checked={marketplaceCardmarketEnabled}
+					on:change={() =>
+						updateSetting('marketplaceCardmarketEnabled', !marketplaceCardmarketEnabled)}
+					disabled={isUpdatingSetting || !isPremiumOrLegacy}
+				/>
+				<span class="slider round"></span>
+			</label>
+		</div>
 	</div>
 </section>
 

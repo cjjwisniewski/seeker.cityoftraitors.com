@@ -7,7 +7,6 @@
 		getTCGPlayerUrl,
 		getEbayUrl,
 		getCardmarketUrl,
-		getCardmarketConditionClass,
 		getNormalizedConditionClass,
 		sanitizeExternalUrl
 	} from '$lib/utils/seekingUtils.js';
@@ -132,7 +131,7 @@
 				priceCents: c.cardmarket_low_price,
 				condition: c.cardmarket_condition,
 				conditionClass: c.cardmarket_condition
-					? getCardmarketConditionClass(c.cardmarket_condition)
+					? getNormalizedConditionClass(c.cardmarket_condition)
 					: '',
 				nativeTitle: nativeFormatted,
 				currencyTag: c.cardmarket_price_eur ? 'EUR' : '',

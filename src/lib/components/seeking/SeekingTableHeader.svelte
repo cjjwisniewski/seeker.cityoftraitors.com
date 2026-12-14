@@ -48,7 +48,7 @@
 			key: 'cardmarket',
 			sortField: 'cardmarket_low_price',
 			label: 'Cardmarket',
-			fallbackTitle: 'Cardmarket stock & lowest price'
+			fallbackTitle: 'Cardmarket stock & lowest price (Beta · scans once daily)'
 		},
 		{
 			key: 'ebay',
@@ -263,7 +263,8 @@
 	}
 
 	:global(table.is-condensed) .col-card {
-		width: 44%;
+		width: auto;
+		min-width: 240px;
 	}
 
 	.col-set {
@@ -297,8 +298,9 @@
 	}
 
 	.col-vendor.col-best-price {
-		min-width: 170px;
-		max-width: 250px;
+		width: 235px;
+		min-width: 195px;
+		max-width: 255px;
 	}
 
 	.col-actions {
