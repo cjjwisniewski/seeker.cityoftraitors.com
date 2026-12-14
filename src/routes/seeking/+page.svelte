@@ -58,6 +58,8 @@
 	let cooldownInterval = null;
 	let error = null;
 	let loading = true;
+	let loadingMoreBatches = false;
+	let seekingFetchSeq = 0;
 	let setCodeToNameMap = {};
 	let unsubscribe;
 	let isCondensed = false;
@@ -882,14 +884,27 @@
 		clearAutoPollTimers();
 	});
 
+	function buildSeekingListUrl(pageSize, cursor = null) {
+		const sep = PUBLIC_GET_SEEKING_LIST_FUNCTION_URL.includes('?') ? '&' : '?';
+		let url = `${PUBLIC_GET_SEEKING_LIST_FUNCTION_URL}${sep}pageSize=${pageSize}`;
+		if (cursor) {
+			url += `&cursor=${encodeURIComponent(cursor)}`;
+		}
+		return url;
+	}
+
 	async function fetchSeekingList(silent = false) {
+		const seq = ++seekingFetchSeq;
 		if (!silent) {
 			loading = true;
 		}
+		loadingMoreBatches = false;
 		error = null;
 
 		try {
-			const response = await fetchWithAuth(PUBLIC_GET_SEEKING_LIST_FUNCTION_URL);
+			const response = await fetchWithAuth(buildSeekingListUrl(150));
+
+			if (seq !== seekingFetchSeq) return;
 
 			if (!response) {
 				if (!silent) {
@@ -911,10 +926,13 @@
 			}
 
 			const data = await response.json();
+			if (seq !== seekingFetchSeq) return;
+
 			const pendingKey = pendingDelete ? getCardKey(pendingDelete.card) : null;
-			cards = pendingKey
+			const firstPage = pendingKey
 				? (data.cards || []).filter((c) => getCardKey(c) !== pendingKey)
 				: data.cards || [];
+			cards = firstPage;
 			if (data.lastChecked) {
 				lastChecked = {
 					cardtrader: data.lastChecked.cardtrader || null,
@@ -928,14 +946,55 @@
 					cardmarket: data.lastChecked.cardmarket || null
 				};
 			}
+
+			// Render first batch immediately, then fetch remaining pages in the background
+			if (!silent) {
+				loading = false;
+			}
+
+			let nextCursor = data.hasMore && data.nextCursor ? data.nextCursor : null;
+			if (nextCursor) {
+				loadingMoreBatches = true;
+				const seenKeys = new Set(firstPage.map((c) => getCardKey(c)));
+				let accumulated = [...firstPage];
+
+				while (nextCursor && seq === seekingFetchSeq) {
+					const batchRes = await fetchWithAuth(buildSeekingListUrl(200, nextCursor));
+					if (seq !== seekingFetchSeq || !batchRes || !batchRes.ok) break;
+					const batchData = await batchRes.json();
+					if (seq !== seekingFetchSeq) break;
+
+					const currentPendingKey = pendingDelete ? getCardKey(pendingDelete.card) : null;
+					const incoming = (batchData.cards || []).filter((c) => {
+						const k = getCardKey(c);
+						if (k === currentPendingKey || seenKeys.has(k)) return false;
+						seenKeys.add(k);
+						return true;
+					});
+
+					if (incoming.length > 0) {
+						accumulated = [...accumulated, ...incoming];
+						cards = accumulated;
+					}
+
+					nextCursor = batchData.hasMore && batchData.nextCursor ? batchData.nextCursor : null;
+				}
+				if (seq === seekingFetchSeq) {
+					loadingMoreBatches = false;
+				}
+			}
 		} catch (e) {
+			if (seq !== seekingFetchSeq) return;
 			if (!silent) {
 				error = e.message;
 			}
 			console.error('Error fetching cards:', e);
 		} finally {
-			if (!silent) {
-				loading = false;
+			if (seq === seekingFetchSeq) {
+				if (!silent) {
+					loading = false;
+				}
+				loadingMoreBatches = false;
 			}
 		}
 	}
@@ -1451,6 +1510,12 @@
 	</div>
 {:else}
 	<div class="seeking-list">
+		{#if loadingMoreBatches}
+			<div class="batch-loading-bar" role="status" aria-live="polite">
+				<span class="loading-spinner sm"></span>
+				<span>Loading remaining cards ({cards.length} loaded)...</span>
+			</div>
+		{/if}
 		<div
 			class="table-scroll-container"
 			class:is-condensed={isCondensed}
@@ -1653,6 +1718,20 @@
 		box-sizing: border-box;
 		width: 100%;
 		animation: fadeIn 0.5s ease-out;
+	}
+
+	.batch-loading-bar {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		margin-bottom: 0.6rem;
+		padding: 0.35rem 0.75rem;
+		border-radius: var(--radius-sm);
+		background: var(--color-bg-elevated);
+		border: 1px solid var(--color-border);
+		color: var(--color-text-secondary);
+		font-size: 0.8rem;
+		font-weight: 500;
 	}
 
 	@media (max-width: 768px) {
