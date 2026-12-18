@@ -146,7 +146,7 @@
 			<div class="nav-content">
 				<div class="nav-left">
 					<a href="/" class="brand-link">
-						<Logo size="1.75rem" className="nav-logo" />
+						<Logo size="1.75rem" variant="sm" className="nav-logo" />
 						<span class="brand-name">Seeker</span>
 					</a>
 				</div>
