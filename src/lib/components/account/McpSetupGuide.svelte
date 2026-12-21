@@ -53,11 +53,7 @@
 
 	<div class="snippet-head">
 		<div class="snippet-lbl mono">{configHeaderLabel}</div>
-		<button
-			type="button"
-			class="btn-sec sm"
-			on:click={() => onCopyConfig(activeConfigSnippet)}
-		>
+		<button type="button" class="btn-sec sm" on:click={() => onCopyConfig(activeConfigSnippet)}>
 			<Icon name={copiedConfig ? 'check' : 'copy'} />
 			<span>{copiedConfig ? 'Copied' : 'Copy JSON'}</span>
 		</button>

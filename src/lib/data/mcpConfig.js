@@ -7,7 +7,8 @@ export const MCP_TOOLS = [
 	},
 	{
 		name: 'add_seeking_card',
-		params: 'name?, set_code?, collector_number?, language?, finish?, min_condition?, max_price_cap_cents?',
+		params:
+			'name?, set_code?, collector_number?, language?, finish?, min_condition?, max_price_cap_cents?',
 		description:
 			'Resolve a Magic card printing via Scryfall and add it to your Seeker watchlist, enforcing your tier card limit and duplicate protection.'
 	},
