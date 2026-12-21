@@ -79,9 +79,7 @@
 	);
 	$: totalNewLabel = manifest ? manifest.total_new_items.toLocaleString() : '0';
 	$: updatedLabel = formatTimestamp(langGeneratedAt || manifest?.generated_at);
-	$: availableSources = manifest?.sources?.length
-		? manifest.sources
-		: ['cardkingdom', 'himarket'];
+	$: availableSources = manifest?.sources?.length ? manifest.sources : ['cardkingdom', 'himarket'];
 	$: sourcesLabel = availableSources.map((s) => formatVendorDisplayName(s)).join(' · ');
 
 	function sortedOffers(item: CatalogItem): Array<[string, CatalogOffer]> {
