@@ -776,23 +776,29 @@
 								</td>
 								<td class="col-action">
 									{#if isSeeking}
-										<span class="seeking-badge">
+										<span
+											class="seeking-badge"
+											title="Already on your Seeking list"
+											aria-label={`Seeking ${item.name}`}
+										>
 											<Icon name="check" />
-											<span>Seeking</span>
+											<span class="seek-label">Seeking</span>
 										</span>
 									{:else}
 										<button
 											type="button"
 											class="btn btn-primary btn-sm seek-btn"
+											title={`Add ${item.name} to Seeking`}
+											aria-label={isAdding ? `Adding ${item.name}` : `Seek ${item.name}`}
 											disabled={isAdding || (addingKey !== null && !isAdding)}
 											on:click={() => handleSeek(item)}
 										>
 											{#if isAdding}
 												<Icon name="loader" />
-												<span>Adding</span>
+												<span class="seek-label">Adding</span>
 											{:else}
 												<Icon name="plus" />
-												<span>Seek</span>
+												<span class="seek-label">Seek</span>
 											{/if}
 										</button>
 									{/if}
@@ -1479,6 +1485,7 @@
 		}
 
 		.catalog-table tbody tr {
+			position: relative;
 			display: grid;
 			grid-template-columns: minmax(0, 1fr) auto;
 			gap: 0.5rem 0.65rem;
@@ -1505,6 +1512,7 @@
 
 		.catalog-table td.col-card {
 			grid-column: 1 / -1;
+			padding-right: 2.5rem;
 			padding-bottom: 0.55rem;
 			border-bottom: 1px solid var(--color-border-light);
 		}
@@ -1538,14 +1546,34 @@
 		}
 
 		.catalog-table td.col-action {
-			grid-column: 1 / -1;
-			text-align: left;
+			position: absolute;
+			top: 0.75rem;
+			right: 0.75rem;
+			text-align: right;
+		}
+
+		.seek-label {
+			display: none;
 		}
 
 		.seek-btn,
 		.seeking-badge {
-			width: 100%;
+			width: 32px;
+			height: 32px;
+			padding: 0;
 			justify-content: center;
+		}
+
+		.seek-btn {
+			background: var(--color-primary-alpha);
+			color: var(--color-primary);
+			border-color: var(--color-primary-border);
+		}
+
+		.seek-btn:hover:not(:disabled) {
+			background: var(--color-primary);
+			color: var(--color-text-on-primary);
+			border-color: var(--color-primary);
 		}
 	}
 </style>
