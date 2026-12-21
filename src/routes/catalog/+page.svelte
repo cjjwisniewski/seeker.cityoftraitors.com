@@ -29,6 +29,7 @@
 		type CatalogSortKey
 	} from '$lib/utils/catalogFilters';
 	import { getLanguageName } from '$lib/utils/languageUtils';
+	import { formatVendorDisplayName } from '$lib/utils/marketplaces';
 	import { getCardImageUri } from '$lib/utils/scryfallUtils';
 	import { getSetIconUrl, handleSetIconError } from '$lib/utils/setIcons';
 
@@ -77,6 +78,9 @@
 	);
 	$: totalNewLabel = manifest ? manifest.total_new_items.toLocaleString() : '0';
 	$: updatedLabel = formatTimestamp(langGeneratedAt || manifest?.generated_at);
+	$: sourcesLabel = manifest?.sources?.length
+		? manifest.sources.map((s) => formatVendorDisplayName(s)).join(' · ')
+		: 'Card Kingdom · HiMarket';
 	$: selectedSnapshotSize = formatBytes(summaryByCode.get(selectedLang)?.bytes_gz);
 	$: filteredItems = filterAndSortCatalogItems(rawItems, {
 		search: searchQuery,
@@ -431,20 +435,14 @@
 					<span class="stat-value tabular-nums accent">{totalNewLabel}</span>
 				</div>
 				<div class="stat-box">
+					<span class="stat-label">Sources</span>
+					<span class="stat-value small">{sourcesLabel}</span>
+				</div>
+				<div class="stat-box">
 					<span class="stat-label">Updated</span>
 					<span class="stat-value small">{updatedLabel}</span>
 				</div>
 			{/if}
-			<button
-				type="button"
-				class="btn btn-secondary btn-sm refresh-btn"
-				aria-label="Refresh catalog"
-				disabled={manifestLoading || langLoading}
-				on:click={() => loadManifestAndInitialLanguage(true)}
-			>
-				<Icon name="refresh" />
-				<span>Refresh</span>
-			</button>
 		</div>
 	</header>
 
@@ -952,10 +950,6 @@
 	.stat-value.small {
 		font-size: 0.78rem;
 		font-weight: 600;
-	}
-
-	.refresh-btn {
-		align-self: center;
 	}
 
 	.feedback-banner {
