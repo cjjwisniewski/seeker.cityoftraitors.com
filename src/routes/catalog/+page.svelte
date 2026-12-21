@@ -62,8 +62,11 @@
 	let sortBy: CatalogSortKey = 'new_first';
 
 	let visibleCount = PAGE_STEP;
+	let scrollY = 0;
 	let sentinelEl: HTMLDivElement | null = null;
 	let observer: IntersectionObserver | null = null;
+
+	$: showBackToTop = scrollY > 400;
 
 	let seekingKeys = new Set<string>();
 	let loadedSeekingForToken: string | null = null;
@@ -422,7 +425,7 @@
 	});
 </script>
 
-<svelte:window on:keydown={handleWindowKeydown} />
+<svelte:window bind:scrollY on:keydown={handleWindowKeydown} />
 
 <svelte:head>
 	<title>Listing Catalog — Seeker</title>
@@ -825,6 +828,18 @@
 </div>
 
 <CardLightboxModal bind:enlargedCardImage />
+
+{#if showBackToTop}
+	<button
+		type="button"
+		class="scroll-top-btn"
+		on:click={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+		title="Scroll to top"
+		aria-label="Scroll to top"
+	>
+		<Icon name="arrow-up" />
+	</button>
+{/if}
 
 {#if showLoginPrompt}
 	<!-- svelte-ignore a11y-click-events-have-key-events a11y-no-static-element-interactions -->
@@ -1353,6 +1368,34 @@
 		padding: 1.25rem 0 0.25rem;
 	}
 
+	.scroll-top-btn {
+		position: fixed;
+		bottom: 1.5rem;
+		right: 1.5rem;
+		width: 42px;
+		height: 42px;
+		border-radius: var(--radius-md);
+		background: var(--color-bg-elevated);
+		border: 1px solid var(--color-border);
+		color: var(--color-text-primary);
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		font-size: 1rem;
+		box-shadow: var(--shadow-md);
+		cursor: pointer;
+		z-index: 850;
+		transition: all var(--transition-fast);
+		opacity: 0.9;
+	}
+
+	.scroll-top-btn:hover {
+		opacity: 1;
+		border-color: var(--color-primary);
+		color: var(--color-primary);
+		box-shadow: var(--shadow-lg);
+	}
+
 	.prompt-backdrop {
 		position: fixed;
 		inset: 0;
@@ -1611,6 +1654,11 @@
 			background: var(--color-primary);
 			color: var(--color-text-on-primary);
 			border-color: var(--color-primary);
+		}
+
+		.scroll-top-btn {
+			bottom: calc(72px + env(safe-area-inset-bottom));
+			right: 1rem;
 		}
 	}
 </style>
