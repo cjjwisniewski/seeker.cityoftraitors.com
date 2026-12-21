@@ -520,9 +520,12 @@
 			</div>
 
 			<div class="toolbar-controls">
-				<div class="select-wrapper">
+				<div class="select-wrapper lang-select-wrapper">
+					<span class="custom-select lang-select-display" aria-hidden="true">
+						{getLanguageName(selectedLang)}
+					</span>
 					<select
-						class="custom-select"
+						class="custom-select lang-select-native"
 						aria-label="Filter by language"
 						value={selectedLang}
 						on:change={(e) => loadLanguage(e.currentTarget.value)}
@@ -1025,6 +1028,40 @@
 		flex-wrap: wrap;
 		align-items: center;
 		gap: 0.5rem;
+	}
+
+	.lang-select-display {
+		display: inline-flex;
+		align-items: center;
+		width: 100%;
+		box-sizing: border-box;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.lang-select-native {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		opacity: 0;
+		cursor: pointer;
+		z-index: 1;
+	}
+
+	.lang-select-native option {
+		background-color: var(--color-bg-elevated);
+		color: var(--color-text-primary);
+	}
+
+	.lang-select-wrapper:hover .lang-select-display {
+		border-color: var(--color-border-hover);
+	}
+
+	.lang-select-wrapper:focus-within .lang-select-display {
+		border-color: var(--color-primary);
+		box-shadow: 0 0 0 2px var(--color-primary-alpha);
 	}
 
 	.filter-toggle {
