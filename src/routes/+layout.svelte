@@ -287,97 +287,97 @@
 
 {#if showChrome}
 	<nav class="mobile-bottom-nav" aria-label="Mobile navigation">
-			{#if $auth.isAuthenticated && $auth.user}
-				<a
-					href="/"
-					class="mob-tab"
-					class:active={$page.url.pathname === '/'}
-					aria-current={$page.url.pathname === '/' ? 'page' : undefined}
-				>
-					<Icon name="search" />
-					<span>Search</span>
-				</a>
-				<a
-					href="/seeking"
-					class="mob-tab"
-					class:active={$page.url.pathname === '/seeking'}
-					aria-current={$page.url.pathname === '/seeking' ? 'page' : undefined}
-				>
-					<Icon name="layers" />
-					<span>Seeking</span>
-				</a>
-				<a
-					href="/catalog"
-					class="mob-tab"
-					class:active={$page.url.pathname === '/catalog'}
-					aria-current={$page.url.pathname === '/catalog' ? 'page' : undefined}
-				>
-					<Icon name="tag" />
-					<span>Catalog</span>
-				</a>
-				<a
-					href="/account"
-					class="mob-tab"
-					class:active={$page.url.pathname === '/account'}
-					aria-current={$page.url.pathname === '/account' ? 'page' : undefined}
-				>
-					<Icon name="user" />
-					<span>Account</span>
-				</a>
-			{:else if !$auth.isLoading}
-				<a
-					href="/"
-					class="mob-tab"
-					class:active={$page.url.pathname === '/'}
-					aria-current={$page.url.pathname === '/' ? 'page' : undefined}
-				>
-					<Icon name="search" />
-					<span>Search</span>
-				</a>
-				<a
-					href="/catalog"
-					class="mob-tab"
-					class:active={$page.url.pathname === '/catalog'}
-					aria-current={$page.url.pathname === '/catalog' ? 'page' : undefined}
-				>
-					<Icon name="tag" />
-					<span>Catalog</span>
-				</a>
-				<a href="/demo" data-sveltekit-preload-data="off" class="mob-tab mob-demo-tab">
-					<Icon name="flask" />
-					<span>Demo</span>
-				</a>
-				<a
-					href="/about"
-					class="mob-tab"
-					class:active={$page.url.pathname === '/about'}
-					aria-current={$page.url.pathname === '/about' ? 'page' : undefined}
-				>
-					<Icon name="info" />
-					<span>About</span>
-				</a>
-			{:else}
-				<a
-					href="/"
-					class="mob-tab"
-					class:active={$page.url.pathname === '/'}
-					aria-current={$page.url.pathname === '/' ? 'page' : undefined}
-				>
-					<Icon name="search" />
-					<span>Search</span>
-				</a>
-				<a
-					href="/about"
-					class="mob-tab"
-					class:active={$page.url.pathname === '/about'}
-					aria-current={$page.url.pathname === '/about' ? 'page' : undefined}
-				>
-					<Icon name="info" />
-					<span>About</span>
-				</a>
-			{/if}
-		</nav>
-	{/if}
+		{#if $auth.isAuthenticated && $auth.user}
+			<a
+				href="/"
+				class="mob-tab"
+				class:active={$page.url.pathname === '/'}
+				aria-current={$page.url.pathname === '/' ? 'page' : undefined}
+			>
+				<Icon name="search" />
+				<span>Search</span>
+			</a>
+			<a
+				href="/seeking"
+				class="mob-tab"
+				class:active={$page.url.pathname === '/seeking'}
+				aria-current={$page.url.pathname === '/seeking' ? 'page' : undefined}
+			>
+				<Icon name="layers" />
+				<span>Seeking</span>
+			</a>
+			<a
+				href="/catalog"
+				class="mob-tab"
+				class:active={$page.url.pathname === '/catalog'}
+				aria-current={$page.url.pathname === '/catalog' ? 'page' : undefined}
+			>
+				<Icon name="tag" />
+				<span>Catalog</span>
+			</a>
+			<a
+				href="/account"
+				class="mob-tab"
+				class:active={$page.url.pathname === '/account'}
+				aria-current={$page.url.pathname === '/account' ? 'page' : undefined}
+			>
+				<Icon name="user" />
+				<span>Account</span>
+			</a>
+		{:else if !$auth.isLoading}
+			<a
+				href="/"
+				class="mob-tab"
+				class:active={$page.url.pathname === '/'}
+				aria-current={$page.url.pathname === '/' ? 'page' : undefined}
+			>
+				<Icon name="search" />
+				<span>Search</span>
+			</a>
+			<a
+				href="/catalog"
+				class="mob-tab"
+				class:active={$page.url.pathname === '/catalog'}
+				aria-current={$page.url.pathname === '/catalog' ? 'page' : undefined}
+			>
+				<Icon name="tag" />
+				<span>Catalog</span>
+			</a>
+			<a href="/demo" data-sveltekit-preload-data="off" class="mob-tab mob-demo-tab">
+				<Icon name="flask" />
+				<span>Demo</span>
+			</a>
+			<a
+				href="/about"
+				class="mob-tab"
+				class:active={$page.url.pathname === '/about'}
+				aria-current={$page.url.pathname === '/about' ? 'page' : undefined}
+			>
+				<Icon name="info" />
+				<span>About</span>
+			</a>
+		{:else}
+			<a
+				href="/"
+				class="mob-tab"
+				class:active={$page.url.pathname === '/'}
+				aria-current={$page.url.pathname === '/' ? 'page' : undefined}
+			>
+				<Icon name="search" />
+				<span>Search</span>
+			</a>
+			<a
+				href="/about"
+				class="mob-tab"
+				class:active={$page.url.pathname === '/about'}
+				aria-current={$page.url.pathname === '/about' ? 'page' : undefined}
+			>
+				<Icon name="info" />
+				<span>About</span>
+			</a>
+		{/if}
+	</nav>
+{/if}
 
 <style>
 	/* Define nav height as variable (adjust value as needed) */
