@@ -156,9 +156,8 @@
 	</div>
 
 	<p class="mcp-desc">
-		Connect AI assistants (Claude Desktop, Cursor, etc.) directly to your Seeker watchlist using
-		the remote Streamable HTTP MCP server. Permissions mirror your live membership tier and account
-		status.
+		Connect AI assistants to your Seeker watchlist over the remote MCP server. Permissions follow
+		your live membership tier and account status.
 	</p>
 
 	<div class="mcp-endpoint-row">
@@ -234,8 +233,9 @@
 						<div class="mcp-token-info">
 							<span class="mcp-token-label">{t.label}</span>
 							<span class="mcp-token-meta">
-								<code>{t.token_prefix}…</code> · Created {formatDate(t.created_utc)} · Last used
-								{formatDate(t.last_used_utc)}
+								<code>{t.token_prefix}…</code>
+								· Created {formatDate(t.created_utc)}
+								· Last used {formatDate(t.last_used_utc)}
 							</span>
 						</div>
 						<button
@@ -243,7 +243,7 @@
 							class="btn btn-danger revoke-btn"
 							on:click={() => revokeToken(t.token_id)}
 							disabled={revokingId === t.token_id}
-							aria-label={`Revoke token ${t.label}`}
+							aria-label="Revoke token {t.label}"
 						>
 							<Icon name="trash" />
 							<span>{revokingId === t.token_id ? 'Revoking…' : 'Revoke'}</span>

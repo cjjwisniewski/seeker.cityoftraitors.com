@@ -135,7 +135,7 @@ jobs:
         env:
           ACCOUNT_NAME: ${{ secrets.STORAGE_ACCOUNT_NAME || vars.STORAGE_ACCOUNT_NAME }}
         with:
-          azcliversion: '2.67.0'
+          azcliversion: latest
           inlineScript: |
             echo "Deploying ./build to $web container (immutable assets first, then shell, then stale-blob pruning)"
 
