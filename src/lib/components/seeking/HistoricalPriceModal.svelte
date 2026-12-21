@@ -18,9 +18,7 @@
 	export let onEditCard = () => {};
 
 	$: canAccessCardmarket =
-		Boolean($auth.user?.isAdmin) ||
-		$auth.user?.membershipTier === 'Premium' ||
-		$auth.user?.membershipTier === 'Legacy';
+		$auth.user?.membershipTier === 'Premium' || $auth.user?.membershipTier === 'Legacy';
 	$: vendorKeys = getCatalogMarketplaceKeys(canAccessCardmarket);
 
 	function formatFinish(finish) {
