@@ -3,10 +3,7 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/stores';
 	import { onDestroy, onMount } from 'svelte';
-	import {
-		PUBLIC_ADD_TO_SEEKING_FUNCTION_URL,
-		PUBLIC_GET_SEEKING_LIST_FUNCTION_URL
-	} from '$env/static/public';
+	import { env as publicEnv } from '$env/dynamic/public';
 	import Icon from '$lib/components/Icon.svelte';
 	import CardLightboxModal from '$lib/components/seeking/CardLightboxModal.svelte';
 	import { auth } from '$lib/stores/auth';
@@ -36,6 +33,12 @@
 	import { getSetIconUrl, handleSetIconError } from '$lib/utils/setIcons';
 
 	const PAGE_STEP = 100;
+	const getSeekingListUrl =
+		publicEnv.PUBLIC_GET_SEEKING_LIST_FUNCTION_URL?.trim() ||
+		'https://seeker.azure-api.net/seeker/getSeekingList';
+	const addToSeekingUrl =
+		publicEnv.PUBLIC_ADD_TO_SEEKING_FUNCTION_URL?.trim() ||
+		'https://seeker.azure-api.net/seeker/addToSeeking';
 
 	let manifest: CatalogManifest | null = null;
 	let manifestLoading = true;
@@ -193,8 +196,8 @@
 			const keys = new Set<string>();
 			let cursor: string | null = null;
 			for (let pageIdx = 0; pageIdx < 10; pageIdx++) {
-				const sep = PUBLIC_GET_SEEKING_LIST_FUNCTION_URL.includes('?') ? '&' : '?';
-				let url = `${PUBLIC_GET_SEEKING_LIST_FUNCTION_URL}${sep}pageSize=500`;
+				const sep = getSeekingListUrl.includes('?') ? '&' : '?';
+				let url = `${getSeekingListUrl}${sep}pageSize=500`;
 				if (cursor) url += `&cursor=${encodeURIComponent(cursor)}`;
 				const res = await fetchWithAuth(url);
 				if (!res || !res.ok) break;
@@ -338,7 +341,7 @@
 				timestamp: new Date().toISOString()
 			};
 
-			const result = await fetchJsonWithAuth(PUBLIC_ADD_TO_SEEKING_FUNCTION_URL, {
+			const result = await fetchJsonWithAuth(addToSeekingUrl, {
 				method: 'POST',
 				body: payload
 			});

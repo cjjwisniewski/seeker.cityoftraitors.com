@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { describe, it } from 'node:test';
 import {
 	clearCatalogCache,
 	getCatalogBaseUrl,
@@ -81,97 +81,105 @@ const sampleItems: CatalogItem[] = [
 	}
 ];
 
-test('catalog helpers validate languages and format keys/prices', () => {
-	assert.equal(getCatalogBaseUrl(), 'https://seeker.azure-api.net/catalog');
-	assert.equal(isValidCatalogLanguage('ja'), true);
-	assert.equal(isValidCatalogLanguage('zht'), true);
-	assert.equal(isValidCatalogLanguage('en'), false);
-	assert.equal(isValidCatalogLanguage('../bad'), false);
-	assert.equal(getCatalogItemKey(sampleItems[0]), 'mh3-199-ja-nonfoil');
-	assert.equal(formatCatalogUsd(1220), '$12.20');
-	assert.equal(formatCatalogUsd(null), '—');
-});
-
-test('filterAndSortCatalogItems enforces marketplace, finish, condition, newOnly, and sort', () => {
-	const newFirst = filterAndSortCatalogItems(sampleItems, { sort: 'new_first' });
-	assert.equal(newFirst[0].finish, 'foil');
-	assert.equal(newFirst[0].is_new, true);
-
-	const ckNm = filterAndSortCatalogItems(sampleItems, {
-		marketplace: 'cardkingdom',
-		minCondition: 'NM'
+describe('catalogApi and catalogFilters', () => {
+	it('validates languages and formats keys/prices', () => {
+		assert.equal(getCatalogBaseUrl(), 'https://seeker.azure-api.net/catalog');
+		assert.equal(isValidCatalogLanguage('ja'), true);
+		assert.equal(isValidCatalogLanguage('zht'), true);
+		assert.equal(isValidCatalogLanguage('en'), false);
+		assert.equal(isValidCatalogLanguage('../bad'), false);
+		assert.equal(getCatalogItemKey(sampleItems[0]), 'mh3-199-ja-nonfoil');
+		assert.equal(formatCatalogUsd(1220), '$12.20');
+		assert.equal(formatCatalogUsd(null), '—');
 	});
-	assert.equal(ckNm.length, 0);
 
-	const ckSp = filterAndSortCatalogItems(sampleItems, {
-		marketplace: 'cardkingdom',
-		minCondition: 'SP'
+	it('enforces marketplace, finish, condition, newOnly, and sort', () => {
+		const newFirst = filterAndSortCatalogItems(sampleItems, { sort: 'new_first' });
+		assert.equal(newFirst[0].finish, 'foil');
+		assert.equal(newFirst[0].is_new, true);
+
+		const ckNm = filterAndSortCatalogItems(sampleItems, {
+			marketplace: 'cardkingdom',
+			minCondition: 'NM'
+		});
+		assert.equal(ckNm.length, 0);
+
+		const ckSp = filterAndSortCatalogItems(sampleItems, {
+			marketplace: 'cardkingdom',
+			minCondition: 'SP'
+		});
+		assert.equal(ckSp.length, 1);
+		assert.equal(ckSp[0].finish, 'foil');
+
+		const hmSearch = filterAndSortCatalogItems(sampleItems, {
+			marketplace: 'himarket',
+			search: 'ring'
+		});
+		assert.equal(hmSearch.length, 1);
+		assert.equal(hmSearch[0].name, 'The One Ring');
+
+		const priceDesc = filterAndSortCatalogItems(sampleItems, { sort: 'price_desc' });
+		assert.equal(priceDesc[0].lowest_price_cents, 8900);
 	});
-	assert.equal(ckSp.length, 1);
-	assert.equal(ckSp[0].finish, 'foil');
 
-	const hmSearch = filterAndSortCatalogItems(sampleItems, {
-		marketplace: 'himarket',
-		search: 'ring'
-	});
-	assert.equal(hmSearch.length, 1);
-	assert.equal(hmSearch[0].name, 'The One Ring');
+	it('caches manifest and language responses', async () => {
+		clearCatalogCache();
+		const origFetch = globalThis.fetch;
+		let calls = 0;
 
-	const priceDesc = filterAndSortCatalogItems(sampleItems, { sort: 'price_desc' });
-	assert.equal(priceDesc[0].lowest_price_cents, 8900);
-});
-
-test('getCatalogManifest and getCatalogLanguage cache responses', async () => {
-	clearCatalogCache();
-	const origFetch = globalThis.fetch;
-	let calls = 0;
-
-	globalThis.fetch = (async (url: RequestInfo | URL) => {
-		calls += 1;
-		const s = String(url);
-		if (s.includes('?lang=ja')) {
+		globalThis.fetch = (async (url: RequestInfo | URL) => {
+			calls += 1;
+			const s = String(url);
+			if (s.includes('?lang=ja')) {
+				return new Response(
+					JSON.stringify({
+						version: 1,
+						language: 'ja',
+						generated_at: '2026-12-21T06:45:00Z',
+						total_items: 3,
+						new_items: 1,
+						by_marketplace: { cardkingdom: 2, himarket: 2 },
+						items: sampleItems
+					}),
+					{ status: 200, headers: { 'Content-Type': 'application/json' } }
+				);
+			}
 			return new Response(
 				JSON.stringify({
 					version: 1,
-					language: 'ja',
 					generated_at: '2026-12-21T06:45:00Z',
+					sources: ['cardkingdom', 'himarket'],
 					total_items: 3,
-					new_items: 1,
-					by_marketplace: { cardkingdom: 2, himarket: 2 },
-					items: sampleItems
+					total_new_items: 1,
+					languages: []
 				}),
 				{ status: 200, headers: { 'Content-Type': 'application/json' } }
 			);
+		}) as typeof fetch;
+
+		try {
+			const m1 = await getCatalogManifest();
+			const m2 = await getCatalogManifest();
+			assert.equal(m1.total_items, 3);
+			assert.equal(m2.total_items, 3);
+			assert.equal(calls, 1);
+
+			const l1 = await getCatalogLanguage('ja');
+			const l2 = await getCatalogLanguage('ja');
+			assert.equal(l1.items.length, 3);
+			assert.equal(l2.items.length, 3);
+			assert.equal(calls, 2);
+
+			let rejected = false;
+			try {
+				await getCatalogLanguage('en');
+			} catch (err) {
+				rejected = err instanceof Error && /Unsupported catalog language/.test(err.message);
+			}
+			assert.equal(rejected, true);
+		} finally {
+			globalThis.fetch = origFetch;
+			clearCatalogCache();
 		}
-		return new Response(
-			JSON.stringify({
-				version: 1,
-				generated_at: '2026-12-21T06:45:00Z',
-				sources: ['cardkingdom', 'himarket'],
-				total_items: 3,
-				total_new_items: 1,
-				languages: []
-			}),
-			{ status: 200, headers: { 'Content-Type': 'application/json' } }
-		);
-	}) as typeof fetch;
-
-	try {
-		const m1 = await getCatalogManifest();
-		const m2 = await getCatalogManifest();
-		assert.equal(m1.total_items, 3);
-		assert.equal(m2.total_items, 3);
-		assert.equal(calls, 1);
-
-		const l1 = await getCatalogLanguage('ja');
-		const l2 = await getCatalogLanguage('ja');
-		assert.equal(l1.items.length, 3);
-		assert.equal(l2.items.length, 3);
-		assert.equal(calls, 2);
-
-		await assert.rejects(() => getCatalogLanguage('en'), /Unsupported catalog language/);
-	} finally {
-		globalThis.fetch = origFetch;
-		clearCatalogCache();
-	}
+	});
 });

@@ -2,6 +2,7 @@
 	import { focusTrap } from '$lib/actions/focusTrap';
 	import Icon from '$lib/components/Icon.svelte';
 
+	/** @type {string | null} */
 	export let enlargedCardImage = null;
 
 	function close() {
