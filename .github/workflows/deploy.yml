@@ -10,12 +10,7 @@ on:
   workflow_dispatch: 
   
 permissions:
-  id-token: write
   contents: read
-
-concurrency:
-  group: deploy-production
-  cancel-in-progress: false
 
 jobs:
   test:
@@ -50,6 +45,12 @@ jobs:
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     environment: production
+    permissions:
+      id-token: write
+      contents: read
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
 
     steps:
       - name: Checkout code
@@ -69,6 +70,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.REPO_PAT }}
           OLD_VERSION: ${{ vars.PUBLIC_VERSION }}
+          GITHUB_REPO: ${{ github.repository }}
         run: |
           if [[ $OLD_VERSION =~ ^([0-9]+\.[0-9]+\.)([0-9]+)$ ]]; then
             PREFIX="${BASH_REMATCH[1]}"
@@ -82,7 +84,7 @@ jobs:
                 --method PATCH \
                 -H "Accept: application/vnd.github+json" \
                 -H "X-GitHub-Api-Version: 2022-11-28" \
-                /repos/${{ github.repository }}/actions/variables/PUBLIC_VERSION \
+                "/repos/${GITHUB_REPO}/actions/variables/PUBLIC_VERSION" \
                 -f name='PUBLIC_VERSION' \
                 -f value="$NEW_VERSION" || echo "Failed to update variable. Is REPO_PAT correct?"
             else
@@ -130,10 +132,11 @@ jobs:
 
       - name: Sync Files to Azure Storage
         uses: azure/CLI@d4515bc8e518874d3c814bf5c307a1cb08ec9b35 # v2
+        env:
+          ACCOUNT_NAME: ${{ secrets.STORAGE_ACCOUNT_NAME || vars.STORAGE_ACCOUNT_NAME }}
         with:
-          azcliversion: latest
+          azcliversion: '2.67.0'
           inlineScript: |
-            ACCOUNT_NAME="${{ secrets.STORAGE_ACCOUNT_NAME || vars.STORAGE_ACCOUNT_NAME }}"
             echo "Deploying ./build to $web container (immutable assets first, then shell, then stale-blob pruning)"
 
             # 1. Immutable content-hashed SvelteKit assets first (1 year cache) so active shells never 404
