@@ -10,6 +10,9 @@
 	export let openPoisonInspectModal;
 	export let handleReplayPoison;
 	export let requestClearPoison;
+	export let catalogRebuildLoading = false;
+	export let catalogRebuildFeedback = null;
+	export let handleRebuildCatalog = () => {};
 
 	function formatDurationCompact(seconds) {
 		const s = Number(seconds);
@@ -376,6 +379,38 @@
 				</div>
 			</div>
 		{/if}
+
+		<div class="subsection">
+			<h3 class="subsection-title">Listing Catalog Snapshot</h3>
+			<div class="function-card">
+				<div class="func-header">
+					<span class="func-name">Public Daily Listing Catalog (/catalog)</span>
+					<button
+						type="button"
+						class="btn btn-primary btn-sm"
+						disabled={catalogRebuildLoading}
+						on:click={handleRebuildCatalog}
+					>
+						<Icon name="refresh" spin={catalogRebuildLoading} />
+						<span>{catalogRebuildLoading ? 'Rebuilding…' : 'Rebuild Catalog'}</span>
+					</button>
+				</div>
+				{#if catalogRebuildFeedback}
+					<div
+						class="alert-banner mini"
+						class:success={catalogRebuildFeedback.type === 'success'}
+						class:error={catalogRebuildFeedback.type === 'error'}
+						role="status"
+						style="margin-top: 0.65rem;"
+					>
+						<Icon
+							name={catalogRebuildFeedback.type === 'success' ? 'check' : 'alert-triangle'}
+						/>
+						<span>{catalogRebuildFeedback.text}</span>
+					</div>
+				{/if}
+			</div>
+		</div>
 	{/if}
 </section>
 

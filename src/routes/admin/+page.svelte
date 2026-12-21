@@ -512,6 +512,38 @@
 
 	let showClearPoisonModal = false;
 	let poisonQueueToClear = null;
+	let catalogRebuildLoading = false;
+	let catalogRebuildFeedback = null;
+
+	async function handleRebuildCatalog() {
+		if (catalogRebuildLoading) return;
+		catalogRebuildLoading = true;
+		catalogRebuildFeedback = null;
+		try {
+			const url = `${PUBLIC_GET_SYSTEM_STATUS_FUNCTION_URL}?action=rebuild_catalog`;
+			const response = await fetchWithAuth(url, { method: 'POST' });
+			if (response && response.ok) {
+				const data = await response.json();
+				const rem = Number(data.scryfall_remaining || 0);
+				const remNote =
+					rem > 0 ? ` (${rem} Scryfall IDs remaining — click again to finish)` : '';
+				catalogRebuildFeedback = {
+					type: 'success',
+					text:
+						`Catalog rebuilt: ${data.total_items} items ` +
+						`(CK ${data.ck_included}, HiMarket ${data.hm_included}, ` +
+						`+${data.scryfall_added} Scryfall IDs cached)${remNote}.`
+				};
+			} else {
+				const errText = response ? await response.text() : 'Failed to rebuild listing catalog.';
+				catalogRebuildFeedback = { type: 'error', text: errText };
+			}
+		} catch (e) {
+			catalogRebuildFeedback = { type: 'error', text: e.message || 'Failed to rebuild catalog.' };
+		} finally {
+			catalogRebuildLoading = false;
+		}
+	}
 
 	function requestClearPoison(queueName) {
 		poisonQueueToClear = queueName;
@@ -974,6 +1006,9 @@
 					{openPoisonInspectModal}
 					{handleReplayPoison}
 					{requestClearPoison}
+					{catalogRebuildLoading}
+					{catalogRebuildFeedback}
+					{handleRebuildCatalog}
 				/>
 			{/if}
 
