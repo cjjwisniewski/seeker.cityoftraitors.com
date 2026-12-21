@@ -13,6 +13,7 @@
 	import AccountPreferencesTab from '$lib/components/account/AccountPreferencesTab.svelte';
 	import AccountMarketplacesTab from '$lib/components/account/AccountMarketplacesTab.svelte';
 	import AccountProfileTab from '$lib/components/account/AccountProfileTab.svelte';
+	import McpTokenManager from '$lib/components/account/McpTokenManager.svelte';
 	import Icon from '$lib/components/Icon.svelte';
 	import TierBadge from '$lib/components/ui/TierBadge.svelte';
 	import SuspendedBanner from '$lib/components/ui/SuspendedBanner.svelte';
@@ -24,13 +25,14 @@
 	let settingsError = null;
 	let isUpdatingSetting = false;
 	let copiedUserId = false;
-	let activeTab = 'preferences'; // 'preferences' | 'marketplaces' | 'profile'
+	let activeTab = 'preferences'; // 'preferences' | 'marketplaces' | 'mcp' | 'profile'
 	let accountTabReady = false;
+	let mcpTokenCount = 0;
 
 	onMount(() => {
 		try {
 			const saved = localStorage.getItem('seeker_account_tab');
-			if (saved && ['preferences', 'marketplaces', 'profile'].includes(saved)) {
+			if (saved && ['preferences', 'marketplaces', 'mcp', 'profile'].includes(saved)) {
 				activeTab = saved;
 			}
 		} catch (e) {
@@ -254,7 +256,7 @@
 		setTimeout(() => (demoResetDone = false), 3000);
 	}
 
-	const ACCOUNT_TABS = ['preferences', 'marketplaces', 'profile'];
+	const ACCOUNT_TABS = ['preferences', 'marketplaces', 'mcp', 'profile'];
 
 	function handleAccountTabKeydown(event) {
 		const idx = ACCOUNT_TABS.indexOf(activeTab);
@@ -376,6 +378,23 @@
 				<span class="tab-badge">{enabledMarketplaceCount}/{totalMarketplaceCount}</span>
 			</button>
 			<button
+				id="account-tab-mcp"
+				type="button"
+				role="tab"
+				aria-selected={activeTab === 'mcp'}
+				aria-controls="account-panel-mcp"
+				tabindex={activeTab === 'mcp' ? 0 : -1}
+				class="tab-item"
+				class:active={activeTab === 'mcp'}
+				on:click={() => (activeTab = 'mcp')}
+			>
+				<Icon name="link" />
+				<span>MCP Integration</span>
+				{#if mcpTokenCount > 0}
+					<span class="tab-badge">{mcpTokenCount}</span>
+				{/if}
+			</button>
+			<button
 				id="account-tab-profile"
 				type="button"
 				role="tab"
@@ -431,6 +450,10 @@
 					marketplaceCardmarketEnabled={settings.marketplaceCardmarketEnabled}
 					{updateSetting}
 				/>
+			{/if}
+
+			{#if activeTab === 'mcp'}
+				<McpTokenManager {isDemo} {token} bind:tokenCount={mcpTokenCount} />
 			{/if}
 
 			{#if activeTab === 'profile'}
