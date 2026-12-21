@@ -634,15 +634,13 @@
 					{#if activeFilters}
 						Try loosening your search or filter settings.
 					{:else}
-						No active in-stock {getLanguageName(selectedLang)} listings were found in today&rsquo;s
-						Card Kingdom or HiMarket syncs.
+						No active in-stock {getLanguageName(selectedLang)} listings were found in today&rsquo;s Card
+						Kingdom or HiMarket syncs.
 					{/if}
 				</p>
 				{#if activeFilters}
-					<button
-						type="button"
-						class="btn btn-secondary btn-sm"
-						on:click={clearFilters}>Clear filters</button
+					<button type="button" class="btn btn-secondary btn-sm" on:click={clearFilters}
+						>Clear filters</button
 					>
 				{/if}
 			</div>
@@ -821,10 +819,8 @@
 			{#if hasMore}
 				{@const rem = (filteredItems.length - visibleItems.length).toLocaleString()}
 				<div class="load-more-wrap" bind:this={sentinelEl}>
-					<button
-						type="button"
-						class="btn btn-secondary btn-sm"
-						on:click={loadMore}>Load more ({rem} remaining)</button
+					<button type="button" class="btn btn-secondary btn-sm" on:click={loadMore}
+						>Load more ({rem} remaining)</button
 					>
 				</div>
 			{/if}
@@ -865,10 +861,8 @@
 					<Icon name="flask" />
 					<span>Try Demo Mode</span>
 				</a>
-				<button
-					type="button"
-					class="btn btn-secondary"
-					on:click={() => (showLoginPrompt = false)}>Cancel</button
+				<button type="button" class="btn btn-secondary" on:click={() => (showLoginPrompt = false)}
+					>Cancel</button
 				>
 			</div>
 		</div>
