@@ -137,7 +137,7 @@
 <section class="profile-section mcp-panel">
 	<div class="section-title-row">
 		<div class="section-title-icon">
-			<Icon name="lock" />
+			<Icon name="key" />
 		</div>
 		<h2>MCP API Integration</h2>
 	</div>

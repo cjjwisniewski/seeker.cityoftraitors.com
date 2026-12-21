@@ -388,7 +388,7 @@
 				class:active={activeTab === 'mcp'}
 				on:click={() => (activeTab = 'mcp')}
 			>
-				<Icon name="link" />
+				<Icon name="plug" />
 				<span>MCP Integration</span>
 				{#if mcpTokenCount > 0}
 					<span class="tab-badge">{mcpTokenCount}</span>

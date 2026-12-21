@@ -40,6 +40,7 @@
 		| 'hourglass'
 		| 'id-card'
 		| 'info'
+		| 'key'
 		| 'languages'
 		| 'layers'
 		| 'line-chart'
@@ -61,6 +62,7 @@
 		| 'percent'
 		| 'pie-chart'
 		| 'play'
+		| 'plug'
 		| 'plus'
 		| 'radar'
 		| 'refresh'
@@ -352,6 +354,16 @@
 			d="M12.5 4H5.5A1.5 1.5 0 0 0 4 5.5v7l7.8 7.8a1.5 1.5 0 0 0 2.1 0l6.4-6.4a1.5 1.5 0 0 0 0-2.1L12.5 4z"
 		/>
 		<circle cx="8.5" cy="8.5" r="1.1" fill="currentColor" stroke="none" />
+	{:else if name === 'key'}
+		<circle cx="8" cy="15" r="4" />
+		<path d="M11 12 20 3" />
+		<path d="m17 6 2.5 2.5" />
+		<path d="m14.5 8.5 2 2" />
+	{:else if name === 'plug'}
+		<path d="M9 3v5" />
+		<path d="M15 3v5" />
+		<path d="M6 8h12v3a6 6 0 0 1-12 0V8Z" />
+		<path d="M12 17v4" />
 	{:else if name === 'plus'}
 		<line x1="12" y1="5" x2="12" y2="19" />
 		<line x1="5" y1="12" x2="19" y2="12" />
