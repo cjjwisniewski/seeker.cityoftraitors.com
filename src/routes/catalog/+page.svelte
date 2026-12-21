@@ -453,11 +453,11 @@
 					<span class="stat-label">New Today</span>
 					<span class="stat-value tabular-nums accent">{totalNewLabel}</span>
 				</div>
-				<div class="stat-box">
+				<div class="stat-box stat-sources">
 					<span class="stat-label">Sources</span>
 					<span class="stat-value small">{sourcesLabel}</span>
 				</div>
-				<div class="stat-box">
+				<div class="stat-box stat-updated">
 					<span class="stat-label">Updated</span>
 					<span class="stat-value small">{updatedLabel}</span>
 				</div>
@@ -590,10 +590,10 @@
 				>
 					<Icon name="sparkles" />
 					<span>New today</span>
-					<span class="toggle-count tabular-nums">{langNewCount}</span>
+					<span class="toggle-count tabular-nums">{langNewCount.toLocaleString()}</span>
 				</button>
 
-				<div class="select-wrapper">
+				<div class="select-wrapper sort-wrapper">
 					<select class="custom-select" aria-label="Sort catalog listings" bind:value={sortBy}>
 						<option value="new_first">Sort: New First</option>
 						<option value="price_asc">Price: Low to High</option>
@@ -605,7 +605,11 @@
 				</div>
 
 				{#if activeFilters}
-					<button type="button" class="btn btn-secondary btn-sm" on:click={clearFilters}>
+					<button
+						type="button"
+						class="btn btn-secondary btn-sm toolbar-reset-btn"
+						on:click={clearFilters}
+					>
 						<Icon name="filter-x" />
 						<span>Reset</span>
 					</button>
@@ -1426,17 +1430,210 @@
 		border: 0;
 	}
 
-	@media (max-width: 640px) {
+	@media (max-width: 768px) {
 		.catalog-page {
 			padding: 1rem 0.75rem 2rem;
 		}
 
+		.catalog-header {
+			gap: 0.85rem;
+			margin-bottom: 0.9rem;
+		}
+
+		.catalog-header h1 {
+			font-size: 1.35rem;
+		}
+
 		.header-stats {
 			width: 100%;
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 0.5rem;
 		}
 
 		.stat-box {
-			flex: 1 1 88px;
+			min-width: 0;
+			padding: 0.5rem 0.72rem;
+		}
+
+		.stat-sources {
+			grid-column: 1 / -1;
+		}
+
+		.stat-sources .stat-value.small {
+			line-height: 1.4;
+		}
+
+		.stat-updated {
+			grid-column: 1 / -1;
+			flex-direction: row;
+			justify-content: space-between;
+			align-items: center;
+			gap: 0.5rem;
+		}
+
+		.stat-updated .stat-value.small {
+			margin-top: 0;
+		}
+
+		.lang-pills {
+			flex-wrap: nowrap;
+			overflow-x: auto;
+			-webkit-overflow-scrolling: touch;
+			scrollbar-width: none;
+			gap: 0.4rem;
+			margin: 0 -0.75rem 0.9rem;
+			padding: 0 0.75rem 0.2rem;
+		}
+
+		.lang-pills::-webkit-scrollbar {
+			display: none;
+		}
+
+		.lang-pill {
+			flex-shrink: 0;
+			white-space: nowrap;
+		}
+
+		.catalog-toolbar {
+			padding: 0.7rem;
+			gap: 0.55rem;
+		}
+
+		.search-wrap {
+			flex: 1 1 100%;
+		}
+
+		.toolbar-controls {
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 0.45rem;
+			width: 100%;
+		}
+
+		.toolbar-controls .select-wrapper {
+			width: 100%;
+			min-width: 0;
+		}
+
+		.toolbar-controls .custom-select {
+			width: 100%;
+			font-size: 0.84rem;
+			padding-left: 0.7rem;
+			padding-right: 1.9rem;
+		}
+
+		.toolbar-controls .select-wrapper :global(.select-chevron) {
+			right: 0.55rem;
+		}
+
+		.filter-toggle {
+			width: 100%;
+			justify-content: center;
+			padding: 0 0.55rem;
+			font-size: 0.82rem;
+			white-space: nowrap;
+		}
+
+		.sort-wrapper,
+		.toolbar-reset-btn {
+			grid-column: 1 / -1;
+			width: 100%;
+			justify-content: center;
+		}
+
+		.catalog-table-wrap {
+			background: transparent;
+			border: none;
+			border-radius: 0;
+			overflow-x: visible;
+		}
+
+		.catalog-table {
+			display: block;
+			min-width: 0;
+			width: 100%;
+		}
+
+		.catalog-table thead {
+			display: none;
+		}
+
+		.catalog-table tbody {
+			display: flex;
+			flex-direction: column;
+			gap: 0.7rem;
+			width: 100%;
+		}
+
+		.catalog-table tbody tr {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) auto;
+			gap: 0.5rem 0.65rem;
+			padding: 0.75rem;
+			background: var(--color-bg-elevated);
+			border: 1px solid var(--color-border);
+			border-radius: var(--radius-md);
+			box-shadow: var(--shadow-sm);
+		}
+
+		.catalog-table tbody tr:hover {
+			background: var(--color-bg-elevated);
+		}
+
+		.catalog-table tbody tr:last-child td {
+			border-bottom: none;
+		}
+
+		.catalog-table td {
+			padding: 0;
+			border-bottom: none;
+			min-width: 0;
+		}
+
+		.catalog-table td.col-card {
+			grid-column: 1 / -1;
+			padding-bottom: 0.55rem;
+			border-bottom: 1px solid var(--color-border-light);
+		}
+
+		.catalog-table td.col-set {
+			grid-column: 1;
+			align-self: center;
+		}
+
+		.catalog-table td.col-low {
+			grid-column: 2;
+			align-self: center;
+			justify-self: end;
+		}
+
+		.catalog-table td.col-offer {
+			grid-column: 1 / -1;
+			background: var(--color-bg-secondary);
+			border: 1px solid var(--color-border);
+			border-radius: var(--radius-sm);
+			padding: 0.5rem 0.65rem;
+		}
+
+		.offer-vendor {
+			min-width: 0;
+			flex: 1;
+		}
+
+		.offer-price-row {
+			gap: 0.4rem;
+		}
+
+		.catalog-table td.col-action {
+			grid-column: 1 / -1;
+			text-align: left;
+		}
+
+		.seek-btn,
+		.seeking-badge {
+			width: 100%;
+			justify-content: center;
 		}
 	}
 </style>

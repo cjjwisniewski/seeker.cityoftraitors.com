@@ -281,7 +281,12 @@
 	</main>
 	<DemoAlertPreviewModal />
 	{#if showChrome}
-		<nav class="mobile-bottom-nav" aria-label="Mobile navigation">
+		<Footer />
+	{/if}
+</div>
+
+{#if showChrome}
+	<nav class="mobile-bottom-nav" aria-label="Mobile navigation">
 			{#if $auth.isAuthenticated && $auth.user}
 				<a
 					href="/"
@@ -372,9 +377,7 @@
 				</a>
 			{/if}
 		</nav>
-		<Footer />
 	{/if}
-</div>
 
 <style>
 	/* Define nav height as variable (adjust value as needed) */

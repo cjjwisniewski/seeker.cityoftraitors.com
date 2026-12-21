@@ -7,7 +7,6 @@ body {
 		background-color var(--transition-normal),
 		color var(--transition-normal);
 	position: relative;
-	overflow-y: auto;
 	overflow-x: clip;
 	-webkit-font-smoothing: antialiased;
 	-moz-osx-font-smoothing: grayscale;

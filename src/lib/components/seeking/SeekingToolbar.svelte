@@ -532,7 +532,7 @@
 			flex-wrap: wrap;
 			justify-content: space-between;
 			align-items: center;
-			gap: 0.5rem;
+			gap: 0.4rem;
 			width: 100%;
 		}
 
@@ -543,13 +543,34 @@
 		}
 
 		.card-counter {
-			font-size: 0.78rem;
-			padding: 0 0.65rem;
-			height: 34px;
+			font-size: 0.74rem;
+			padding: 0 0.5rem;
+			height: 32px;
+			gap: 0.3rem;
+			white-space: nowrap;
+			flex-shrink: 0;
 		}
 
 		.view-buttons {
 			margin-left: auto;
+			gap: 0.25rem;
+			flex-wrap: nowrap;
+			flex-shrink: 0;
+		}
+
+		.toolbar-import-btn {
+			height: 32px;
+			padding: 0 0.55rem;
+			font-size: 0.76rem;
+			gap: 0.3rem;
+			white-space: nowrap;
+		}
+
+		.toolbar-icon-btn {
+			width: 32px;
+			height: 32px;
+			font-size: 0.82rem;
+			flex-shrink: 0;
 		}
 	}
 </style>
