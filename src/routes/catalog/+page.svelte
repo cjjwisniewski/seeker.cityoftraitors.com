@@ -7,7 +7,7 @@
 	import Icon from '$lib/components/Icon.svelte';
 	import CardLightboxModal from '$lib/components/seeking/CardLightboxModal.svelte';
 	import { auth } from '$lib/stores/auth';
-	import { formatHkdPrice } from '$lib/stores/exchangeRate';
+	import { formatEurPrice, formatHkdPrice, formatJpyPrice } from '$lib/stores/exchangeRate';
 	import { fetchJsonWithAuth, fetchWithAuth } from '$lib/utils/api';
 	import {
 		CATALOG_LANGUAGE_ORDER,
@@ -26,6 +26,7 @@
 		type CatalogLanguageSummary,
 		type CatalogManifest,
 		type CatalogMarketplaceFilter,
+		type CatalogOffer,
 		type CatalogSortKey
 	} from '$lib/utils/catalogFilters';
 	import { getLanguageName } from '$lib/utils/languageUtils';
@@ -78,9 +79,29 @@
 	);
 	$: totalNewLabel = manifest ? manifest.total_new_items.toLocaleString() : '0';
 	$: updatedLabel = formatTimestamp(langGeneratedAt || manifest?.generated_at);
-	$: sourcesLabel = manifest?.sources?.length
-		? manifest.sources.map((s) => formatVendorDisplayName(s)).join(' · ')
-		: 'Card Kingdom · HiMarket';
+	$: availableSources = manifest?.sources?.length
+		? manifest.sources
+		: ['cardkingdom', 'himarket'];
+	$: sourcesLabel = availableSources.map((s) => formatVendorDisplayName(s)).join(' · ');
+
+	function sortedOffers(item: CatalogItem): Array<[string, CatalogOffer]> {
+		const entries: Array<[string, CatalogOffer]> = [];
+		for (const [mp, offer] of Object.entries(item.offers || {})) {
+			if (offer) entries.push([mp, offer]);
+		}
+		entries.sort((a, b) => a[1].price_cents - b[1].price_cents || a[0].localeCompare(b[0]));
+		return entries;
+	}
+
+	function formatOfferSub(offer: CatalogOffer): string {
+		const parts: string[] = [];
+		if (offer.price_hkd) parts.push(formatHkdPrice(offer.price_hkd));
+		else if (offer.price_jpy) parts.push(formatJpyPrice(offer.price_jpy));
+		else if (offer.price_eur) parts.push(formatEurPrice(offer.price_eur));
+		if (offer.qty && offer.qty > 0) parts.push(`Qty ${offer.qty}`);
+		if (offer.preorder) parts.push('Preorder');
+		return parts.join(' · ');
+	}
 	$: selectedSnapshotSize = formatBytes(summaryByCode.get(selectedLang)?.bytes_gz);
 	$: filteredItems = filterAndSortCatalogItems(rawItems, {
 		search: searchQuery,
@@ -530,8 +551,9 @@
 						bind:value={marketplaceFilter}
 					>
 						<option value="all">All Stores</option>
-						<option value="cardkingdom">Card Kingdom</option>
-						<option value="himarket">HiMarket</option>
+						{#each availableSources as src (src)}
+							<option value={src}>{formatVendorDisplayName(src)}</option>
+						{/each}
 					</select>
 					<Icon name="chevron-down" class="select-chevron" />
 				</div>
@@ -626,8 +648,8 @@
 					{#if activeFilters}
 						Try loosening your search or filter settings.
 					{:else}
-						No active in-stock {getLanguageName(selectedLang)} listings were found in today&rsquo;s Card
-						Kingdom or HiMarket syncs.
+						No active in-stock {getLanguageName(selectedLang)} listings were found in today&rsquo;s catalog
+						snapshot.
 					{/if}
 				</p>
 				{#if activeFilters}
@@ -643,8 +665,7 @@
 						<tr>
 							<th class="col-card">Card</th>
 							<th class="col-set">Set / Print</th>
-							<th class="col-offer">Card Kingdom</th>
-							<th class="col-offer">HiMarket</th>
+							<th class="col-offer">Store Offers</th>
 							<th class="col-low">Lowest</th>
 							<th class="col-action"><span class="sr-only">Action</span></th>
 						</tr>
@@ -654,8 +675,7 @@
 							{@const key = getCatalogItemKey(item)}
 							{@const isSeeking = seekingKeys.has(key)}
 							{@const isAdding = addingKey === key}
-							{@const ckUrl = safeHttpsUrl(item.offers?.cardkingdom?.url)}
-							{@const hmUrl = safeHttpsUrl(item.offers?.himarket?.url)}
+							{@const offerEntries = sortedOffers(item)}
 							{@const setLabel = `${item.set_code.toUpperCase()} #${item.collector_number}`}
 							{@const lowLabel = formatCatalogUsd(item.lowest_price_cents)}
 							{@const bestCondCls = conditionClass(item.best_condition)}
@@ -719,55 +739,33 @@
 									</div>
 								</td>
 								<td class="col-offer">
-									{#if item.offers?.cardkingdom}
-										{@const ck = item.offers.cardkingdom}
-										{@const ckCondCls = conditionClass(ck.condition)}
-										{@const ckPrice = formatCatalogUsd(ck.price_cents)}
-										<div class="offer-cell">
-											<div class="offer-price-row">
-												{#if ckUrl}
-													<a
-														href={ckUrl}
-														target="_blank"
-														rel="noopener noreferrer"
-														class="offer-link tabular-nums">{ckPrice}</a
-													>
-												{:else}
-													<span class="tabular-nums">{ckPrice}</span>
-												{/if}
-												<span class="condition-bubble {ckCondCls}">{ck.condition}</span>
-											</div>
-											{#if ck.qty > 0}
-												<span class="offer-sub tabular-nums">Qty {ck.qty}</span>
-											{/if}
-										</div>
-									{:else}
-										<span class="muted-dash">—</span>
-									{/if}
-								</td>
-								<td class="col-offer">
-									{#if item.offers?.himarket}
-										{@const hm = item.offers.himarket}
-										{@const hmCondCls = conditionClass(hm.condition)}
-										{@const hmPrice = formatCatalogUsd(hm.price_cents)}
-										<div class="offer-cell">
-											<div class="offer-price-row">
-												{#if hmUrl}
-													<a
-														href={hmUrl}
-														target="_blank"
-														rel="noopener noreferrer"
-														class="offer-link tabular-nums">{hmPrice}</a
-													>
-												{:else}
-													<span class="tabular-nums">{hmPrice}</span>
-												{/if}
-												<span class="condition-bubble {hmCondCls}">{hm.condition}</span>
-											</div>
-											<span class="offer-sub tabular-nums">
-												{#if hm.price_hkd}{formatHkdPrice(hm.price_hkd)}{/if}
-												{#if hm.preorder}· Preorder{/if}
-											</span>
+									{#if offerEntries.length > 0}
+										<div class="offer-stack">
+											{#each offerEntries as [mp, offer] (mp)}
+												{@const offerUrl = safeHttpsUrl(offer.url)}
+												{@const offerCondCls = conditionClass(offer.condition)}
+												{@const offerPrice = formatCatalogUsd(offer.price_cents)}
+												{@const offerSub = formatOfferSub(offer)}
+												<div class="offer-cell">
+													<div class="offer-price-row">
+														<span class="offer-vendor">{formatVendorDisplayName(mp)}</span>
+														{#if offerUrl}
+															<a
+																href={offerUrl}
+																target="_blank"
+																rel="noopener noreferrer"
+																class="offer-link tabular-nums">{offerPrice}</a
+															>
+														{:else}
+															<span class="tabular-nums">{offerPrice}</span>
+														{/if}
+														<span class="condition-bubble {offerCondCls}">{offer.condition}</span>
+													</div>
+													{#if offerSub}
+														<span class="offer-sub tabular-nums">{offerSub}</span>
+													{/if}
+												</div>
+											{/each}
 										</div>
 									{:else}
 										<span class="muted-dash">—</span>
@@ -1306,6 +1304,19 @@
 	.set-edition {
 		font-size: 0.76rem;
 		color: var(--color-text-muted);
+	}
+
+	.offer-stack {
+		display: flex;
+		flex-direction: column;
+		gap: 0.4rem;
+	}
+
+	.offer-vendor {
+		font-size: 0.72rem;
+		font-weight: 600;
+		color: var(--color-text-secondary);
+		min-width: 5.5rem;
 	}
 
 	.offer-cell {

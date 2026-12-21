@@ -1,17 +1,17 @@
-export interface CatalogOfferCardKingdom {
+export interface CatalogOffer {
 	price_cents: number;
 	condition: string;
-	qty: number;
 	url: string;
+	qty?: number;
+	price_hkd?: number | null;
+	price_eur?: number | null;
+	price_jpy?: number | null;
+	preorder?: boolean;
+	shipping_cents?: number;
 }
 
-export interface CatalogOfferHiMarket {
-	price_cents: number;
-	condition: string;
-	price_hkd: number | null;
-	url: string;
-	preorder: boolean;
-}
+export type CatalogOfferCardKingdom = CatalogOffer;
+export type CatalogOfferHiMarket = CatalogOffer;
 
 export interface CatalogItem {
 	set_code: string;
@@ -26,10 +26,7 @@ export interface CatalogItem {
 	lowest_price_cents: number;
 	best_condition: string;
 	is_new: boolean;
-	offers: {
-		cardkingdom?: CatalogOfferCardKingdom;
-		himarket?: CatalogOfferHiMarket;
-	};
+	offers: Record<string, CatalogOffer | undefined>;
 }
 
 export interface CatalogLanguageSummary {
@@ -62,7 +59,7 @@ export interface CatalogLanguageResponse {
 }
 
 export type CatalogSortKey = 'new_first' | 'price_asc' | 'price_desc' | 'name_asc' | 'set_asc';
-export type CatalogMarketplaceFilter = 'all' | 'cardkingdom' | 'himarket';
+export type CatalogMarketplaceFilter = string;
 export type CatalogFinishFilter = 'all' | 'nonfoil' | 'foil' | 'etched';
 export type CatalogConditionFilter = 'ANY' | 'NM' | 'SP' | 'MP' | 'HP';
 
@@ -135,19 +132,14 @@ export function filterAndSortCatalogItems(
 		if (newOnly && !item.is_new) return false;
 		if (finish !== 'all' && item.finish !== finish) return false;
 
-		if (marketplace === 'cardkingdom') {
-			const offer = item.offers?.cardkingdom;
-			if (!offer || !meetsMinCondition(offer.condition, minCondition)) return false;
-		} else if (marketplace === 'himarket') {
-			const offer = item.offers?.himarket;
+		if (marketplace !== 'all') {
+			const offer = item.offers?.[marketplace];
 			if (!offer || !meetsMinCondition(offer.condition, minCondition)) return false;
 		} else if (minCondition !== 'ANY') {
-			const ckOk =
-				item.offers?.cardkingdom &&
-				meetsMinCondition(item.offers.cardkingdom.condition, minCondition);
-			const hmOk =
-				item.offers?.himarket && meetsMinCondition(item.offers.himarket.condition, minCondition);
-			if (!ckOk && !hmOk) return false;
+			const anyOk = Object.values(item.offers || {}).some(
+				(offer) => Boolean(offer) && meetsMinCondition(offer?.condition, minCondition)
+			);
+			if (!anyOk) return false;
 		}
 
 		if (query) {
