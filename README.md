@@ -152,7 +152,8 @@ flowchart LR
 - **Seeking Workspace (`/seeking`):** Search, sort, filter pills (`In Stock`, `Under Cap`, `At Low`), `InlineQuickAdd` popover, Moxfield/plaintext decklist import, shift-click & mobile long-press multi-select with bulk price-cap/condition/delete actions, inline cap/condition editing, on-demand stock checks, and CSV export.
 - **Historical Price Intelligence:** Per-tier historical floors (`NM/LP` vs. `Played`), last-seen in-stock timestamps for scarce printings, and a compact price history modal with sparkline trend and per-marketplace breakdown.
 - **Interactive Demo (`/demo`):** Zero-auth sandbox backed by `localStorage` and live Scryfall pricing, including simulated Discord alert and daily digest previews.
-- **Account & Preferences (`/account`):** Tabbed settings (`Preferences`, `Marketplaces`, `Account`), tier limits (`Basic`, `Premium`, `Legacy`), account-wide minimum condition, granular toggles across 9 marketplaces (default: CardTrader, TCGplayer, Mana Pool; opt-in for Premium/Legacy: Card Kingdom, eBay, HiMarket, Hareruya, Ruten, Cardmarket [Beta]), and self-service account deletion.
+- **Public Daily Listing Catalog (`/catalog`):** Zero-auth daily non-English singles browser across Card Kingdom and HiMarket with language pills, search/store/finish/condition/`New today` filters, incremental rendering, watchlist `"Seeking"` badges, and one-click `+ Seek`.
+- **Account & Preferences (`/account`):** Tabbed settings (`Preferences`, `Marketplaces`, `MCP Integration`, `Account`), tier limits (`Basic`, `Premium`, `Legacy`), account-wide minimum condition, granular toggles across 9 marketplaces (default: CardTrader, TCGplayer, Mana Pool; opt-in for Premium/Legacy: Card Kingdom, eBay, HiMarket, Hareruya, Ruten, Cardmarket [Beta]), `skr_live_` MCP API token management & client setup guide, and self-service account deletion.
 - **Admin Console (`/admin`):**
   - **Overview:** User/card/queue KPIs and marketplace adoption with estimated sweep time (Cardmarket rate derived dynamically from live worker telemetry when available).
   - **System Health:** Core endpoint probes, active/poison queue depths with inspect/replay/purge actions, and Cardmarket worker telemetry (VPN egress, heartbeat age, avg/last scan duration, cumulative compute time, throughput/hr, estimated queue drain time, and success rate).
@@ -177,7 +178,7 @@ src/
 ├── app.d.ts                        # SvelteKit & environment types
 ├── lib/
 │   ├── components/
-│   │   ├── account/                # DeleteAccountModal, marketplace/preference panels
+│   │   ├── account/                # DeleteAccountModal, McpTokenManager, McpSetupGuide, marketplace/preference panels
 │   │   ├── admin/                  # AdminOverviewTab, AdminHealthTab, AdminUsersTab, AdminBannerTab, AdminModals
 │   │   ├── demo/                   # DemoAlertPreviewModal, DemoBanner
 │   │   ├── seeking/                # SeekingToolbar, SeekingCardRow, SeekingRowActions, SeekingVendorCells,
@@ -187,8 +188,8 @@ src/
 │   ├── demo/                       # demoPricing.ts, demoSeed.ts, demoStore.ts, demoTypes.ts
 │   ├── stores/                     # auth.ts, exchangeRate.ts, theme.js
 │   ├── styles/                     # theme.css, global.css, components.css, admin.css
-│   └── utils/                      # api.ts, adminUtils.js, cardSymbols.ts, languageUtils.js, seekingUtils.js
-└── routes/                         # +layout, +page, about, account, admin, callback, demo, login, seeking
+│   └── utils/                      # api.ts, adminUtils.js, cardSymbols.ts, catalogApi.ts, catalogFilters.ts, languageUtils.js, seekingUtils.js
+└── routes/                         # +layout, +page, about, account, admin, callback, catalog, demo, login, seeking
 ```
 
 ---

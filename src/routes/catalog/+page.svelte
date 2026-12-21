@@ -402,7 +402,7 @@
 <svelte:window on:keydown={handleWindowKeydown} />
 
 <svelte:head>
-	<title>Language Catalog — Seeker</title>
+	<title>Listing Catalog — Seeker</title>
 	<meta
 		name="description"
 		content="Browse daily in-stock non-English Magic: The Gathering singles across Card Kingdom and HiMarket, and add cards directly to your Seeker watchlist."
@@ -414,17 +414,11 @@
 		<div class="header-main">
 			<div class="header-title-row">
 				<span class="header-icon" aria-hidden="true">
-					<Icon name="globe" />
+					<Icon name="tag" />
 				</span>
-				<h1>Language Catalog</h1>
+				<h1>Listing Catalog</h1>
 				<span class="meta-pill header-badge">BETA</span>
 			</div>
-			<p class="header-subtitle">
-				Daily in-stock non-English singles aggregated from Card Kingdom and HiMarket.
-				{#if !$auth.isAuthenticated}
-					Browse freely or sign in to add cards straight to your Seeking list.
-				{/if}
-			</p>
 		</div>
 		<div class="header-stats">
 			{#if manifest}
@@ -914,14 +908,6 @@
 		color: var(--color-primary);
 		background: var(--color-primary-alpha);
 		border-color: var(--color-primary-border);
-	}
-
-	.header-subtitle {
-		margin: 0.45rem 0 0;
-		font-size: 0.9rem;
-		color: var(--color-text-secondary);
-		line-height: 1.45;
-		max-width: 68ch;
 	}
 
 	.header-stats {

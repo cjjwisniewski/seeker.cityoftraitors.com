@@ -148,10 +148,10 @@
 						class="nav-link catalog-link"
 						class:active={$page.url.pathname === '/catalog'}
 						aria-current={$page.url.pathname === '/catalog' ? 'page' : undefined}
-						title="Language Catalog"
-						aria-label="Language Catalog"
+						title="Listing Catalog"
+						aria-label="Listing Catalog"
 					>
-						<Icon name="globe" />
+						<Icon name="tag" />
 						<span class="nav-label">Catalog</span>
 					</a>
 					<a
@@ -307,7 +307,7 @@
 					class:active={$page.url.pathname === '/catalog'}
 					aria-current={$page.url.pathname === '/catalog' ? 'page' : undefined}
 				>
-					<Icon name="globe" />
+					<Icon name="tag" />
 					<span>Catalog</span>
 				</a>
 				<a
@@ -335,7 +335,7 @@
 					class:active={$page.url.pathname === '/catalog'}
 					aria-current={$page.url.pathname === '/catalog' ? 'page' : undefined}
 				>
-					<Icon name="globe" />
+					<Icon name="tag" />
 					<span>Catalog</span>
 				</a>
 				<a href="/demo" data-sveltekit-preload-data="off" class="mob-tab mob-demo-tab">
