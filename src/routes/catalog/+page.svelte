@@ -321,6 +321,10 @@
 			if (!imageUri.startsWith('https://cards.scryfall.io/')) {
 				throw new Error('Could not find a valid Scryfall card image for this printing.');
 			}
+			let tcgplayerId = sf.tcgplayer_id ?? null;
+			if (item.finish === 'etched' && sf.tcgplayer_etched_id) {
+				tcgplayerId = sf.tcgplayer_etched_id;
+			}
 			const payload = {
 				id: String(sf.id || item.scryfall_id || '').toLowerCase(),
 				name: String(sf.name || item.name),
@@ -330,10 +334,7 @@
 				language: item.language.toLowerCase(),
 				finish: item.finish.toLowerCase(),
 				oracle_id: String(sf.oracle_id || item.oracle_id || '').toLowerCase(),
-				tcgplayer_id:
-					item.finish === 'etched'
-						? (sf.tcgplayer_etched_id ?? sf.tcgplayer_id ?? null)
-						: (sf.tcgplayer_id ?? null),
+				tcgplayer_id: tcgplayerId,
 				cardmarket_id: sf.cardmarket_id ?? null,
 				image_uri: imageUri,
 				min_condition: $auth.user?.settings?.minCondition || 'ANY',
