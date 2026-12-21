@@ -1,6 +1,7 @@
 <script>
 	import Icon from '$lib/components/Icon.svelte';
 	import TierBadge from '$lib/components/ui/TierBadge.svelte';
+	import AccountMcpTokensCard from '$lib/components/account/AccountMcpTokensCard.svelte';
 
 	export let user;
 	export let token = null;
@@ -62,6 +63,8 @@
 		</div>
 	</div>
 </section>
+
+<AccountMcpTokensCard {isDemo} {token} />
 
 <!-- Section 4: Danger Zone / Demo Mode Reset -->
 <section class="profile-section danger-zone">
