@@ -35,7 +35,14 @@ jobs:
         run: npm run check
 
       - name: Run Linter (prettier & eslint)
-        run: npm run lint
+        run: |
+          if ! npm run lint; then
+            npx prettier --list-different "src/**/*.{js,ts,svelte}" "scripts/**/*.mjs" "static/theme-init.js" | while IFS= read -r f; do
+              echo "=== Prettier diff: $f ==="
+              npx prettier "$f" | diff -u "$f" - || true
+            done
+            exit 1
+          fi
 
       - name: Run isolated CI test suite
         run: npm run test
