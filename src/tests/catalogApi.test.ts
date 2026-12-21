@@ -1,0 +1,177 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import {
+	clearCatalogCache,
+	getCatalogBaseUrl,
+	getCatalogLanguage,
+	getCatalogManifest,
+	isValidCatalogLanguage
+} from '$lib/utils/catalogApi';
+import {
+	filterAndSortCatalogItems,
+	formatCatalogUsd,
+	getCatalogItemKey,
+	type CatalogItem
+} from '$lib/utils/catalogFilters';
+
+const sampleItems: CatalogItem[] = [
+	{
+		set_code: 'mh3',
+		collector_number: '199',
+		language: 'ja',
+		finish: 'nonfoil',
+		name: 'Psychic Frog',
+		edition: 'Modern Horizons 3',
+		scryfall_id: null,
+		oracle_id: null,
+		image_uri: null,
+		lowest_price_cents: 1220,
+		best_condition: 'NM',
+		is_new: false,
+		offers: {
+			cardkingdom: { price_cents: 1500, condition: 'MP', qty: 2, url: 'https://ck.example/1' },
+			himarket: {
+				price_cents: 1220,
+				condition: 'NM',
+				price_hkd: 95,
+				url: 'https://hm.example/1',
+				preorder: false
+			}
+		}
+	},
+	{
+		set_code: 'mh3',
+		collector_number: '199',
+		language: 'ja',
+		finish: 'foil',
+		name: 'Psychic Frog',
+		edition: 'Modern Horizons 3',
+		scryfall_id: null,
+		oracle_id: null,
+		image_uri: null,
+		lowest_price_cents: 3800,
+		best_condition: 'SP',
+		is_new: true,
+		offers: {
+			cardkingdom: { price_cents: 3800, condition: 'SP', qty: 1, url: 'https://ck.example/2' }
+		}
+	},
+	{
+		set_code: 'ltr',
+		collector_number: '246',
+		language: 'ja',
+		finish: 'nonfoil',
+		name: 'The One Ring',
+		edition: 'Lord of the Rings',
+		scryfall_id: null,
+		oracle_id: null,
+		image_uri: null,
+		lowest_price_cents: 8900,
+		best_condition: 'NM',
+		is_new: false,
+		offers: {
+			himarket: {
+				price_cents: 8900,
+				condition: 'NM',
+				price_hkd: 695,
+				url: 'https://hm.example/3',
+				preorder: false
+			}
+		}
+	}
+];
+
+test('catalog helpers validate languages and format keys/prices', () => {
+	assert.equal(getCatalogBaseUrl(), 'https://seeker.azure-api.net/catalog');
+	assert.equal(isValidCatalogLanguage('ja'), true);
+	assert.equal(isValidCatalogLanguage('zht'), true);
+	assert.equal(isValidCatalogLanguage('en'), false);
+	assert.equal(isValidCatalogLanguage('../bad'), false);
+	assert.equal(getCatalogItemKey(sampleItems[0]), 'mh3-199-ja-nonfoil');
+	assert.equal(formatCatalogUsd(1220), '$12.20');
+	assert.equal(formatCatalogUsd(null), '—');
+});
+
+test('filterAndSortCatalogItems enforces marketplace, finish, condition, newOnly, and sort', () => {
+	const newFirst = filterAndSortCatalogItems(sampleItems, { sort: 'new_first' });
+	assert.equal(newFirst[0].finish, 'foil');
+	assert.equal(newFirst[0].is_new, true);
+
+	const ckNm = filterAndSortCatalogItems(sampleItems, {
+		marketplace: 'cardkingdom',
+		minCondition: 'NM'
+	});
+	assert.equal(ckNm.length, 0);
+
+	const ckSp = filterAndSortCatalogItems(sampleItems, {
+		marketplace: 'cardkingdom',
+		minCondition: 'SP'
+	});
+	assert.equal(ckSp.length, 1);
+	assert.equal(ckSp[0].finish, 'foil');
+
+	const hmSearch = filterAndSortCatalogItems(sampleItems, {
+		marketplace: 'himarket',
+		search: 'ring'
+	});
+	assert.equal(hmSearch.length, 1);
+	assert.equal(hmSearch[0].name, 'The One Ring');
+
+	const priceDesc = filterAndSortCatalogItems(sampleItems, { sort: 'price_desc' });
+	assert.equal(priceDesc[0].lowest_price_cents, 8900);
+});
+
+test('getCatalogManifest and getCatalogLanguage cache responses', async () => {
+	clearCatalogCache();
+	const origFetch = globalThis.fetch;
+	let calls = 0;
+
+	globalThis.fetch = (async (url: RequestInfo | URL) => {
+		calls += 1;
+		const s = String(url);
+		if (s.includes('?lang=ja')) {
+			return new Response(
+				JSON.stringify({
+					version: 1,
+					language: 'ja',
+					generated_at: '2026-12-21T06:45:00Z',
+					total_items: 3,
+					new_items: 1,
+					by_marketplace: { cardkingdom: 2, himarket: 2 },
+					items: sampleItems
+				}),
+				{ status: 200, headers: { 'Content-Type': 'application/json' } }
+			);
+		}
+		return new Response(
+			JSON.stringify({
+				version: 1,
+				generated_at: '2026-12-21T06:45:00Z',
+				sources: ['cardkingdom', 'himarket'],
+				total_items: 3,
+				total_new_items: 1,
+				languages: []
+			}),
+			{ status: 200, headers: { 'Content-Type': 'application/json' } }
+		);
+	}) as typeof fetch;
+
+	try {
+		const m1 = await getCatalogManifest();
+		const m2 = await getCatalogManifest();
+		assert.equal(m1.total_items, 3);
+		assert.equal(m2.total_items, 3);
+		assert.equal(calls, 1);
+
+		const l1 = await getCatalogLanguage('ja');
+		const l2 = await getCatalogLanguage('ja');
+		assert.equal(l1.items.length, 3);
+		assert.equal(l2.items.length, 3);
+		assert.equal(calls, 2);
+
+		await assert.rejects(() => getCatalogLanguage('en'), /Unsupported catalog language/);
+	} finally {
+		globalThis.fetch = origFetch;
+		clearCatalogCache();
+	}
+});

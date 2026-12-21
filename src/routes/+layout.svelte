@@ -144,6 +144,17 @@
 						<span class="nav-label">Seeking</span>
 					</a>
 					<a
+						href="/catalog"
+						class="nav-link catalog-link"
+						class:active={$page.url.pathname === '/catalog'}
+						aria-current={$page.url.pathname === '/catalog' ? 'page' : undefined}
+						title="Language Catalog"
+						aria-label="Language Catalog"
+					>
+						<Icon name="globe" />
+						<span class="nav-label">Catalog</span>
+					</a>
+					<a
 						href="/about"
 						class="nav-link about-link"
 						class:active={$page.url.pathname === '/about'}
@@ -291,6 +302,15 @@
 					<span>Seeking</span>
 				</a>
 				<a
+					href="/catalog"
+					class="mob-tab"
+					class:active={$page.url.pathname === '/catalog'}
+					aria-current={$page.url.pathname === '/catalog' ? 'page' : undefined}
+				>
+					<Icon name="globe" />
+					<span>Catalog</span>
+				</a>
+				<a
 					href="/account"
 					class="mob-tab"
 					class:active={$page.url.pathname === '/account'}
@@ -308,6 +328,15 @@
 				>
 					<Icon name="search" />
 					<span>Search</span>
+				</a>
+				<a
+					href="/catalog"
+					class="mob-tab"
+					class:active={$page.url.pathname === '/catalog'}
+					aria-current={$page.url.pathname === '/catalog' ? 'page' : undefined}
+				>
+					<Icon name="globe" />
+					<span>Catalog</span>
 				</a>
 				<a href="/demo" data-sveltekit-preload-data="off" class="mob-tab mob-demo-tab">
 					<Icon name="flask" />
