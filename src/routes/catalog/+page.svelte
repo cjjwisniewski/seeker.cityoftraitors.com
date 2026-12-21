@@ -477,28 +477,6 @@
 		</div>
 	{/if}
 
-	<section class="lang-pills" aria-label="Catalog language filter">
-		{#each CATALOG_LANGUAGE_ORDER as code (code)}
-			{@const summary = summaryByCode.get(code)}
-			{@const count = summary?.total_items ?? 0}
-			{@const isActive = selectedLang === code}
-			<button
-				type="button"
-				class="lang-pill"
-				class:active={isActive}
-				class:empty={Boolean(manifest) && count === 0}
-				aria-pressed={isActive}
-				on:click={() => loadLanguage(code)}
-			>
-				<span class="lang-name">{getLanguageName(code)}</span>
-				<span class="lang-code">{code.toUpperCase()}</span>
-				{#if manifest}
-					<span class="lang-count tabular-nums">{count.toLocaleString()}</span>
-				{/if}
-			</button>
-		{/each}
-	</section>
-
 	{#if manifestLoading}
 		<div class="state-card">
 			<div class="loading-spinner small"></div>
@@ -542,6 +520,23 @@
 			</div>
 
 			<div class="toolbar-controls">
+				<div class="select-wrapper">
+					<select
+						class="custom-select"
+						aria-label="Filter by language"
+						value={selectedLang}
+						on:change={(e) => loadLanguage(e.currentTarget.value)}
+					>
+						{#each CATALOG_LANGUAGE_ORDER as code (code)}
+							{@const count = summaryByCode.get(code)?.total_items ?? 0}
+							<option value={code}>
+								{getLanguageName(code)} ({count.toLocaleString()})
+							</option>
+						{/each}
+					</select>
+					<Icon name="chevron-down" class="select-chevron" />
+				</div>
+
 				<div class="select-wrapper">
 					<select
 						class="custom-select"
@@ -954,69 +949,6 @@
 
 	.feedback-banner {
 		margin-bottom: 1rem;
-	}
-
-	.lang-pills {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.45rem;
-		margin-bottom: 1.15rem;
-	}
-
-	.lang-pill {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.4rem;
-		padding: 0.42rem 0.72rem;
-		border-radius: var(--radius-sm);
-		border: 1px solid var(--color-border);
-		background: var(--color-bg-elevated);
-		color: var(--color-text-secondary);
-		font-size: 0.82rem;
-		font-weight: 500;
-		cursor: pointer;
-		transition:
-			background-color var(--transition-fast),
-			border-color var(--transition-fast),
-			color var(--transition-fast);
-	}
-
-	.lang-pill:hover {
-		background: var(--color-bg-hover);
-		color: var(--color-text-primary);
-		border-color: var(--color-border-hover);
-	}
-
-	.lang-pill.active {
-		background: var(--color-primary-alpha);
-		border-color: var(--color-primary-border);
-		color: var(--color-primary);
-		font-weight: 600;
-	}
-
-	.lang-pill.empty:not(.active) {
-		opacity: 0.55;
-	}
-
-	.lang-code {
-		font-family: var(--font-mono);
-		font-size: 0.68rem;
-		font-weight: 600;
-		color: var(--color-text-muted);
-	}
-
-	.lang-pill.active .lang-code {
-		color: var(--color-primary);
-	}
-
-	.lang-count {
-		font-family: var(--font-mono);
-		font-size: 0.7rem;
-		font-weight: 600;
-		padding: 0.08rem 0.35rem;
-		border-radius: var(--radius-xs);
-		background: var(--color-bg-secondary);
-		border: 1px solid var(--color-border);
 	}
 
 	.catalog-toolbar {
@@ -1476,25 +1408,6 @@
 			margin-top: 0;
 		}
 
-		.lang-pills {
-			flex-wrap: nowrap;
-			overflow-x: auto;
-			-webkit-overflow-scrolling: touch;
-			scrollbar-width: none;
-			gap: 0.4rem;
-			margin: 0 -0.75rem 0.9rem;
-			padding: 0 0.75rem 0.2rem;
-		}
-
-		.lang-pills::-webkit-scrollbar {
-			display: none;
-		}
-
-		.lang-pill {
-			flex-shrink: 0;
-			white-space: nowrap;
-		}
-
 		.catalog-toolbar {
 			padding: 0.7rem;
 			gap: 0.55rem;
@@ -1535,7 +1448,6 @@
 			white-space: nowrap;
 		}
 
-		.sort-wrapper,
 		.toolbar-reset-btn {
 			grid-column: 1 / -1;
 			width: 100%;
