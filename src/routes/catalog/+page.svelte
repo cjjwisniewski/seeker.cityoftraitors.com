@@ -75,6 +75,9 @@
 	$: summaryByCode = new Map<string, CatalogLanguageSummary>(
 		(manifest?.languages || []).map((entry) => [entry.code, entry])
 	);
+	$: totalNewLabel = manifest ? manifest.total_new_items.toLocaleString() : '0';
+	$: updatedLabel = formatTimestamp(langGeneratedAt || manifest?.generated_at);
+	$: selectedSnapshotSize = formatBytes(summaryByCode.get(selectedLang)?.bytes_gz);
 	$: filteredItems = filterAndSortCatalogItems(rawItems, {
 		search: searchQuery,
 		marketplace: marketplaceFilter,
@@ -299,9 +302,7 @@
 			res = await fetch(`https://api.scryfall.com/cards/${qSet}/${qCn}`);
 		}
 		if (!res.ok) {
-			throw new Error(
-				`Could not resolve ${item.name} (${item.set_code.toUpperCase()} #${item.collector_number}) from Scryfall.`
-			);
+			throw new Error(`Could not resolve ${item.name} from Scryfall.`);
 		}
 		return await res.json();
 	}
@@ -433,15 +434,11 @@
 				</div>
 				<div class="stat-box">
 					<span class="stat-label">New Today</span>
-					<span class="stat-value tabular-nums accent">
-						{manifest.total_new_items.toLocaleString()}
-					</span>
+					<span class="stat-value tabular-nums accent">{totalNewLabel}</span>
 				</div>
 				<div class="stat-box">
 					<span class="stat-label">Updated</span>
-					<span class="stat-value small">
-						{formatTimestamp(langGeneratedAt || manifest.generated_at)}
-					</span>
+					<span class="stat-value small">{updatedLabel}</span>
 				</div>
 			{/if}
 			<button
@@ -614,10 +611,8 @@
 					(filtered from {rawItems.length.toLocaleString()})
 				{/if}
 			</span>
-			{#if summaryByCode.get(selectedLang)?.bytes_gz}
-				<span class="snapshot-size tabular-nums">
-					Snapshot: {formatBytes(summaryByCode.get(selectedLang)?.bytes_gz)} gz
-				</span>
+			{#if selectedSnapshotSize}
+				<span class="snapshot-size tabular-nums">Snapshot: {selectedSnapshotSize} gz</span>
 			{/if}
 		</div>
 
@@ -644,9 +639,11 @@
 					{/if}
 				</p>
 				{#if activeFilters}
-					<button type="button" class="btn btn-secondary btn-sm" on:click={clearFilters}>
-						Clear filters
-					</button>
+					<button
+						type="button"
+						class="btn btn-secondary btn-sm"
+						on:click={clearFilters}>Clear filters</button
+					>
 				{/if}
 			</div>
 		{:else}
@@ -669,6 +666,9 @@
 							{@const isAdding = addingKey === key}
 							{@const ckUrl = safeHttpsUrl(item.offers?.cardkingdom?.url)}
 							{@const hmUrl = safeHttpsUrl(item.offers?.himarket?.url)}
+							{@const setLabel = `${item.set_code.toUpperCase()} #${item.collector_number}`}
+							{@const lowLabel = formatCatalogUsd(item.lowest_price_cents)}
+							{@const bestCondCls = conditionClass(item.best_condition)}
 							<tr>
 								<td class="col-card">
 									<div class="card-cell">
@@ -723,9 +723,7 @@
 											on:error={handleSetIconError}
 										/>
 										<div class="set-text">
-											<span class="set-code">
-												{item.set_code.toUpperCase()} #{item.collector_number}
-											</span>
+											<span class="set-code">{setLabel}</span>
 											<span class="set-edition">{item.edition}</span>
 										</div>
 									</div>
@@ -733,6 +731,8 @@
 								<td class="col-offer">
 									{#if item.offers?.cardkingdom}
 										{@const ck = item.offers.cardkingdom}
+										{@const ckCondCls = conditionClass(ck.condition)}
+										{@const ckPrice = formatCatalogUsd(ck.price_cents)}
 										<div class="offer-cell">
 											<div class="offer-price-row">
 												{#if ckUrl}
@@ -740,16 +740,12 @@
 														href={ckUrl}
 														target="_blank"
 														rel="noopener noreferrer"
-														class="offer-link tabular-nums"
+														class="offer-link tabular-nums">{ckPrice}</a
 													>
-														{formatCatalogUsd(ck.price_cents)}
-													</a>
 												{:else}
-													<span class="tabular-nums">{formatCatalogUsd(ck.price_cents)}</span>
+													<span class="tabular-nums">{ckPrice}</span>
 												{/if}
-												<span class="condition-bubble {conditionClass(ck.condition)}">
-													{ck.condition}
-												</span>
+												<span class="condition-bubble {ckCondCls}">{ck.condition}</span>
 											</div>
 											{#if ck.qty > 0}
 												<span class="offer-sub tabular-nums">Qty {ck.qty}</span>
@@ -762,6 +758,8 @@
 								<td class="col-offer">
 									{#if item.offers?.himarket}
 										{@const hm = item.offers.himarket}
+										{@const hmCondCls = conditionClass(hm.condition)}
+										{@const hmPrice = formatCatalogUsd(hm.price_cents)}
 										<div class="offer-cell">
 											<div class="offer-price-row">
 												{#if hmUrl}
@@ -769,24 +767,16 @@
 														href={hmUrl}
 														target="_blank"
 														rel="noopener noreferrer"
-														class="offer-link tabular-nums"
+														class="offer-link tabular-nums">{hmPrice}</a
 													>
-														{formatCatalogUsd(hm.price_cents)}
-													</a>
 												{:else}
-													<span class="tabular-nums">{formatCatalogUsd(hm.price_cents)}</span>
+													<span class="tabular-nums">{hmPrice}</span>
 												{/if}
-												<span class="condition-bubble {conditionClass(hm.condition)}">
-													{hm.condition}
-												</span>
+												<span class="condition-bubble {hmCondCls}">{hm.condition}</span>
 											</div>
 											<span class="offer-sub tabular-nums">
-												{#if hm.price_hkd}
-													{formatHkdPrice(hm.price_hkd)}
-												{/if}
-												{#if hm.preorder}
-													· Preorder
-												{/if}
+												{#if hm.price_hkd}{formatHkdPrice(hm.price_hkd)}{/if}
+												{#if hm.preorder}· Preorder{/if}
 											</span>
 										</div>
 									{:else}
@@ -795,12 +785,8 @@
 								</td>
 								<td class="col-low">
 									<div class="offer-price-row">
-										<strong class="tabular-nums">
-											{formatCatalogUsd(item.lowest_price_cents)}
-										</strong>
-										<span class="condition-bubble {conditionClass(item.best_condition)}">
-											{item.best_condition}
-										</span>
+										<strong class="tabular-nums">{lowLabel}</strong>
+										<span class="condition-bubble {bestCondCls}">{item.best_condition}</span>
 									</div>
 								</td>
 								<td class="col-action">
@@ -833,10 +819,13 @@
 			</div>
 
 			{#if hasMore}
+				{@const rem = (filteredItems.length - visibleItems.length).toLocaleString()}
 				<div class="load-more-wrap" bind:this={sentinelEl}>
-					<button type="button" class="btn btn-secondary btn-sm" on:click={loadMore}>
-						Load more ({(filteredItems.length - visibleItems.length).toLocaleString()} remaining)
-					</button>
+					<button
+						type="button"
+						class="btn btn-secondary btn-sm"
+						on:click={loadMore}>Load more ({rem} remaining)</button
+					>
 				</div>
 			{/if}
 		{/if}
@@ -876,9 +865,11 @@
 					<Icon name="flask" />
 					<span>Try Demo Mode</span>
 				</a>
-				<button type="button" class="btn btn-secondary" on:click={() => (showLoginPrompt = false)}>
-					Cancel
-				</button>
+				<button
+					type="button"
+					class="btn btn-secondary"
+					on:click={() => (showLoginPrompt = false)}>Cancel</button
+				>
 			</div>
 		</div>
 	</div>
