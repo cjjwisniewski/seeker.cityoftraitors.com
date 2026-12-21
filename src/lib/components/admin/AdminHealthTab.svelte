@@ -403,9 +403,7 @@
 						role="status"
 						style="margin-top: 0.65rem;"
 					>
-						<Icon
-							name={catalogRebuildFeedback.type === 'success' ? 'check' : 'alert-triangle'}
-						/>
+						<Icon name={catalogRebuildFeedback.type === 'success' ? 'check' : 'alert-triangle'} />
 						<span>{catalogRebuildFeedback.text}</span>
 					</div>
 				{/if}

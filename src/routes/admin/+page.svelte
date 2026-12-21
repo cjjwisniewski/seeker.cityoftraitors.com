@@ -525,8 +525,7 @@
 			if (response && response.ok) {
 				const data = await response.json();
 				const rem = Number(data.scryfall_remaining || 0);
-				const remNote =
-					rem > 0 ? ` (${rem} Scryfall IDs remaining — click again to finish)` : '';
+				const remNote = rem > 0 ? ` (${rem} Scryfall IDs remaining — click again to finish)` : '';
 				catalogRebuildFeedback = {
 					type: 'success',
 					text:
