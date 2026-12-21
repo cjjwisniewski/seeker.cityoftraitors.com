@@ -25,6 +25,7 @@
 
 	function handleKeydown(event: KeyboardEvent) {
 		if (open && closeOnEscape && event.key === 'Escape') {
+			event.stopImmediatePropagation();
 			requestClose();
 		}
 	}

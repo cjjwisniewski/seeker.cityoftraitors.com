@@ -17,7 +17,11 @@
 	export let onClose = () => {};
 	export let onEditCard = () => {};
 
-	$: vendorKeys = getCatalogMarketplaceKeys(Boolean($auth.user?.isAdmin));
+	$: canAccessCardmarket =
+		Boolean($auth.user?.isAdmin) ||
+		$auth.user?.membershipTier === 'Premium' ||
+		$auth.user?.membershipTier === 'Legacy';
+	$: vendorKeys = getCatalogMarketplaceKeys(canAccessCardmarket);
 
 	function formatFinish(finish) {
 		const f = String(finish || '').toLowerCase();

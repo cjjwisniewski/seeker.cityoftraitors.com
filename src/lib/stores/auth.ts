@@ -153,7 +153,16 @@ const createAuthStore = () => {
 			if (expectedUserId && parsed && parsed.id !== expectedUserId) {
 				return null;
 			}
-			return parsed ? { ...parsed, isAdmin: false } : null;
+			// Never trust cached admin status or cached ADMIN_ROLE_ID before /userinfo verifies it
+			return parsed
+				? {
+						...parsed,
+						isAdmin: false,
+						roles: Array.isArray(parsed.roles)
+							? parsed.roles.filter((r) => r !== ADMIN_ROLE_ID)
+							: undefined
+					}
+				: null;
 		} catch {
 			return null;
 		}
@@ -267,6 +276,10 @@ const createAuthStore = () => {
 	async function refreshUserInfo(token: string) {
 		try {
 			const user = await fetchUserInfo(token);
+			const current = get(auth);
+			if (current.token !== token || current.isDemo) {
+				return;
+			}
 			if (user) {
 				setAuthData(token, user);
 			} else {

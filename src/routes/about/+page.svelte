@@ -68,7 +68,7 @@
 		{ name: 'eBay', region: 'US', notes: 'Premium · 24h cadence' },
 		{ name: 'HiMarket', region: 'HK', notes: 'Premium · Asia-Pacific inventory' },
 		{ name: 'Hareruya', region: 'JP', notes: 'Premium · Japanese & English singles' },
-		{ name: 'Ruten', region: 'TW', notes: 'Premium · Traditional Chinese & JP' },
+		{ name: 'Ruten', region: 'TW', notes: 'Premium · Traditional Chinese & English' },
 		{
 			name: 'Cardmarket',
 			region: 'EU',

@@ -854,6 +854,7 @@
 	}
 
 	onDestroy(() => {
+		seekingFetchSeq += 1;
 		if (typeof window !== 'undefined') {
 			window.removeEventListener('pagehide', handlePageHide);
 		}
@@ -932,7 +933,9 @@
 			const firstPage = pendingKey
 				? (data.cards || []).filter((c) => getCardKey(c) !== pendingKey)
 				: data.cards || [];
-			cards = firstPage;
+			if (!silent) {
+				cards = firstPage;
+			}
 			if (data.lastChecked) {
 				lastChecked = {
 					cardtrader: data.lastChecked.cardtrader || null,
@@ -954,13 +957,18 @@
 
 			let nextCursor = data.hasMore && data.nextCursor ? data.nextCursor : null;
 			if (nextCursor) {
-				loadingMoreBatches = true;
+				loadingMoreBatches = !silent;
 				const seenKeys = new Set(firstPage.map((c) => getCardKey(c)));
-				let accumulated = [...firstPage];
+				let silentBuffer = silent ? [...firstPage] : null;
+				let batchFailed = false;
 
 				while (nextCursor && seq === seekingFetchSeq) {
 					const batchRes = await fetchWithAuth(buildSeekingListUrl(200, nextCursor));
-					if (seq !== seekingFetchSeq || !batchRes || !batchRes.ok) break;
+					if (seq !== seekingFetchSeq) break;
+					if (!batchRes || !batchRes.ok) {
+						batchFailed = true;
+						break;
+					}
 					const batchData = await batchRes.json();
 					if (seq !== seekingFetchSeq) break;
 
@@ -973,15 +981,33 @@
 					});
 
 					if (incoming.length > 0) {
-						accumulated = [...accumulated, ...incoming];
-						cards = accumulated;
+						if (silent && silentBuffer) {
+							silentBuffer = [...silentBuffer, ...incoming];
+						} else {
+							// Merge into live `cards` by key so in-flight edits/deletes/adds are not clobbered
+							const liveKeys = new Set(cards.map((c) => getCardKey(c)));
+							const newOnly = incoming.filter((c) => !liveKeys.has(getCardKey(c)));
+							if (newOnly.length > 0) {
+								cards = [...cards, ...newOnly];
+							}
+						}
 					}
 
 					nextCursor = batchData.hasMore && batchData.nextCursor ? batchData.nextCursor : null;
 				}
 				if (seq === seekingFetchSeq) {
+					if (silent && silentBuffer && !batchFailed) {
+						const currentPendingKey = pendingDelete ? getCardKey(pendingDelete.card) : null;
+						cards = currentPendingKey
+							? silentBuffer.filter((c) => getCardKey(c) !== currentPendingKey)
+							: silentBuffer;
+					} else if (batchFailed && !silent) {
+						error = 'Some cards could not be loaded. Refresh to try again.';
+					}
 					loadingMoreBatches = false;
 				}
+			} else if (silent) {
+				cards = firstPage;
 			}
 		} catch (e) {
 			if (seq !== seekingFetchSeq) return;
