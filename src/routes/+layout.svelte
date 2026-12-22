@@ -31,10 +31,10 @@
 	$: showChrome = $page.url.pathname !== '/login';
 	const NOINDEX_PREFIXES = ['/login', '/account', '/admin', '/callback', '/seeking', '/catalog'];
 	$: canAccessCatalog =
-		!$auth.isDemo &&
-		$auth.isAuthenticated &&
-		(['premium', 'legacy'].includes(String($auth.user?.membershipTier || '').toLowerCase()) ||
-			Boolean($auth.user?.isAdmin));
+		$auth.isDemo ||
+		($auth.isAuthenticated &&
+			(['premium', 'legacy'].includes(String($auth.user?.membershipTier || '').toLowerCase()) ||
+				Boolean($auth.user?.isAdmin)));
 	$: isNoindexRoute = NOINDEX_PREFIXES.some(
 		(prefix) => $page.url.pathname === prefix || $page.url.pathname.startsWith(`${prefix}/`)
 	);

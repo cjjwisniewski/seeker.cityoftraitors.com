@@ -7,6 +7,7 @@
 	import Icon from '$lib/components/Icon.svelte';
 	import CardLightboxModal from '$lib/components/seeking/CardLightboxModal.svelte';
 	import { auth } from '$lib/stores/auth';
+	import { DEMO_CATALOG_MANIFEST, getDemoCatalogLanguage } from '$lib/demo/demoCatalog';
 	import { formatEurPrice, formatHkdPrice, formatJpyPrice } from '$lib/stores/exchangeRate';
 	import { fetchJsonWithAuth, fetchWithAuth } from '$lib/utils/api';
 	import {
@@ -80,14 +81,15 @@
 	let showLoginPrompt = false;
 
 	$: canAccessCatalog =
-		!$auth.isDemo &&
-		$auth.isAuthenticated &&
-		(['premium', 'legacy'].includes(String($auth.user?.membershipTier || '').toLowerCase()) ||
-			Boolean($auth.user?.isAdmin));
+		$auth.isDemo ||
+		($auth.isAuthenticated &&
+			(['premium', 'legacy'].includes(String($auth.user?.membershipTier || '').toLowerCase()) ||
+				Boolean($auth.user?.isAdmin)));
 
 	$: if (browser && !$auth.isLoading) {
-		if (canAccessCatalog && $auth.token && $auth.token !== loadedCatalogForToken) {
-			loadedCatalogForToken = $auth.token;
+		const sessionKey = $auth.isDemo ? '__demo__' : $auth.token || '';
+		if (canAccessCatalog && sessionKey && sessionKey !== loadedCatalogForToken) {
+			loadedCatalogForToken = sessionKey;
 			void loadManifestAndInitialLanguage();
 		} else if (!canAccessCatalog && loadedCatalogForToken !== null) {
 			loadedCatalogForToken = null;
@@ -300,7 +302,9 @@
 		}
 
 		try {
-			const data = await getCatalogLanguage(lang, forceRefresh, $auth.token);
+			const data = $auth.isDemo
+				? getDemoCatalogLanguage(lang)
+				: await getCatalogLanguage(lang, forceRefresh, $auth.token);
 			if (seq !== loadSeq) return;
 			failedImageKeys = new Set();
 			rawItems = Array.isArray(data?.items) ? data.items : [];
@@ -326,7 +330,9 @@
 		manifestError = null;
 		catalogNotReady = false;
 		try {
-			const m = await getCatalogManifest(forceRefresh, $auth.token);
+			const m = $auth.isDemo
+				? DEMO_CATALOG_MANIFEST
+				: await getCatalogManifest(forceRefresh, $auth.token);
 			manifest = m;
 			const paramLang = browser ? $page.url.searchParams.get('lang') : null;
 			let target =
@@ -450,8 +456,9 @@
 
 	onMount(() => {
 		setupObserver();
-		if (canAccessCatalog && $auth.token && $auth.token !== loadedCatalogForToken) {
-			loadedCatalogForToken = $auth.token;
+		const sessionKey = $auth.isDemo ? '__demo__' : $auth.token || '';
+		if (canAccessCatalog && sessionKey && sessionKey !== loadedCatalogForToken) {
+			loadedCatalogForToken = sessionKey;
 			void loadManifestAndInitialLanguage();
 		} else if (!canAccessCatalog) {
 			manifestLoading = false;
@@ -519,7 +526,7 @@
 		</div>
 	{/if}
 
-	{#if !$auth.isAuthenticated || $auth.isDemo}
+	{#if !$auth.isAuthenticated}
 		<div class="state-card">
 			<Icon name="gem" />
 			<h2>Premium &amp; Legacy feature</h2>
