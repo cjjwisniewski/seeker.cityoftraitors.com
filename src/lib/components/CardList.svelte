@@ -827,7 +827,7 @@
 											{/if}
 
 											{#if face.flavor_text}
-												<p class="face-flavor-text">"{face.flavor_text}"</p>
+												<p class="face-flavor-text">{face.flavor_text}</p>
 											{/if}
 
 											{#if face.power !== undefined && face.power !== null && face.power !== ''}
@@ -853,7 +853,7 @@
 									{/if}
 
 									{#if card.flavor_text}
-										<p class="flavor-text-display">"{card.flavor_text}"</p>
+										<p class="flavor-text-display">{card.flavor_text}</p>
 									{/if}
 
 									{#if card.power !== undefined && card.power !== null && card.power !== ''}
@@ -895,21 +895,24 @@
 <style>
 	.card-list {
 		width: 100%;
-		max-width: 1000px;
+		max-width: 1080px;
 		margin: 1.5rem auto 3rem auto;
-		padding: 0 0.5rem;
+		padding: 0 0.75rem;
+		box-sizing: border-box;
 	}
 
 	.cards-list {
 		display: flex;
 		flex-direction: column;
-		gap: 1.5rem;
+		gap: 1.15rem;
 	}
 
 	.card-item {
-		display: flex;
-		gap: 1.5rem;
-		padding: 1.35rem;
+		display: grid;
+		grid-template-columns: 196px minmax(0, 1fr) 264px;
+		gap: 1.35rem;
+		align-items: start;
+		padding: 1.15rem;
 		background: var(--color-bg-elevated);
 		border-radius: var(--radius-md);
 		box-shadow: var(--shadow-sm);
@@ -925,16 +928,13 @@
 		border-color: var(--color-border-hover);
 	}
 
-	/* Left side: Image and tracking action rail */
+	/* Promote image & controls to direct grid columns on desktop */
 	.card-image-section {
-		flex-shrink: 0;
-		width: 250px;
-		display: flex;
-		flex-direction: column;
-		gap: 0.75rem;
+		display: contents;
 	}
 
 	.card-image-container {
+		grid-column: 1;
 		position: relative;
 		width: 100%;
 		border-radius: 4.75%;
@@ -976,10 +976,15 @@
 	}
 
 	.card-print-controls {
+		grid-column: 3;
 		display: flex;
 		flex-direction: column;
-		gap: 0.5rem;
+		gap: 0.55rem;
 		width: 100%;
+		padding-left: 1.2rem;
+		border-left: 1px solid var(--color-border);
+		box-sizing: border-box;
+		align-self: stretch;
 	}
 
 	.select-wrapper {
@@ -1022,12 +1027,13 @@
 		box-shadow: 0 0 0 2px var(--color-primary-alpha);
 	}
 
-	/* Right side: Card details */
+	/* Center: Card details */
 	.card-details {
-		flex: 1;
+		grid-column: 2;
 		display: flex;
 		flex-direction: column;
 		min-width: 0;
+		align-self: stretch;
 	}
 
 	.card-header-bar {
@@ -1514,22 +1520,34 @@
 		color: var(--color-text-muted);
 	}
 
-	@media (max-width: 768px) {
+	@media (max-width: 860px) {
 		.card-item {
+			display: flex;
 			flex-direction: column;
-			gap: 1.25rem;
-			padding: 1.25rem;
+			gap: 1.1rem;
+			padding: 1.15rem;
 		}
 
 		.card-image-section {
-			width: 100%;
-			max-width: 300px;
-			margin: 0 auto;
+			display: contents;
 		}
 
 		.card-image-container {
-			max-width: 240px;
+			order: 1;
+			max-width: 230px;
 			margin: 0 auto;
+		}
+
+		.card-details {
+			order: 2;
+		}
+
+		.card-print-controls {
+			order: 3;
+			padding-left: 0;
+			padding-top: 0.9rem;
+			border-left: none;
+			border-top: 1px solid var(--color-border);
 		}
 
 		.card-header-bar {
