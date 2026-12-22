@@ -86,6 +86,32 @@ const COND_ORDER: Record<string, number> = {
 	DMG: 4
 };
 
+const SCRYFALL_UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export function getCatalogThumbUri(item: {
+	image_uri?: string | null;
+	scryfall_id?: string | null;
+}): string | null {
+	const raw = String(item.image_uri || '').trim();
+	if (raw.startsWith('https://cards.scryfall.io/')) return raw;
+	const sid = String(item.scryfall_id || '')
+		.trim()
+		.toLowerCase();
+	if (SCRYFALL_UUID_RE.test(sid)) {
+		return `https://cards.scryfall.io/small/front/${sid[0]}/${sid[1]}/${sid}.jpg`;
+	}
+	return null;
+}
+
+export function getCatalogLightboxUri(item: {
+	image_uri?: string | null;
+	scryfall_id?: string | null;
+}): string | null {
+	const thumb = getCatalogThumbUri(item);
+	if (!thumb) return null;
+	return thumb.replace('https://cards.scryfall.io/small/', 'https://cards.scryfall.io/normal/');
+}
+
 export function getCatalogItemKey(item: {
 	set_code: string;
 	collector_number: string;

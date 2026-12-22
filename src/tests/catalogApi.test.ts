@@ -11,6 +11,8 @@ import {
 	filterAndSortCatalogItems,
 	formatCatalogUsd,
 	getCatalogItemKey,
+	getCatalogLightboxUri,
+	getCatalogThumbUri,
 	type CatalogItem
 } from '$lib/utils/catalogFilters';
 
@@ -91,6 +93,15 @@ describe('catalogApi and catalogFilters', () => {
 		assert.equal(getCatalogItemKey(sampleItems[0]), 'mh3-199-ja-nonfoil');
 		assert.equal(formatCatalogUsd(1220), '$12.20');
 		assert.equal(formatCatalogUsd(null), '—');
+		const sampleSid = '846f5cda-3d93-4dfd-b1c3-1dff7b814d98';
+		const expectedSmall = `https://cards.scryfall.io/small/front/8/4/${sampleSid}.jpg`;
+		const expectedNormal = `https://cards.scryfall.io/normal/front/8/4/${sampleSid}.jpg`;
+		assert.equal(getCatalogThumbUri({ image_uri: null, scryfall_id: sampleSid }), expectedSmall);
+		assert.equal(
+			getCatalogLightboxUri({ image_uri: expectedSmall, scryfall_id: null }),
+			expectedNormal
+		);
+		assert.equal(getCatalogThumbUri({ image_uri: null, scryfall_id: 'not-a-uuid' }), null);
 	});
 
 	it('enforces marketplace, finish, condition, newOnly, and sort', () => {

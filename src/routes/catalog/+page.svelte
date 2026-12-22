@@ -20,6 +20,8 @@
 		filterAndSortCatalogItems,
 		formatCatalogUsd,
 		getCatalogItemKey,
+		getCatalogLightboxUri,
+		getCatalogThumbUri,
 		type CatalogConditionFilter,
 		type CatalogFinishFilter,
 		type CatalogItem,
@@ -75,7 +77,15 @@
 	let feedbackTimer: ReturnType<typeof setTimeout> | null = null;
 	let showLoginPrompt = false;
 	let enlargedCardImage: string | null = null;
+	let failedImageKeys = new Set<string>();
 	let loadSeq = 0;
+
+	function markImageFailed(key: string) {
+		if (failedImageKeys.has(key)) return;
+		const next = new Set(failedImageKeys);
+		next.add(key);
+		failedImageKeys = next;
+	}
 
 	$: summaryByCode = new Map<string, CatalogLanguageSummary>(
 		(manifest?.languages || []).map((entry) => [entry.code, entry])
@@ -272,6 +282,7 @@
 		try {
 			const data = await getCatalogLanguage(lang, forceRefresh);
 			if (seq !== loadSeq) return;
+			failedImageKeys = new Set();
 			rawItems = Array.isArray(data?.items) ? data.items : [];
 			langGeneratedAt = data?.generated_at || manifest?.generated_at || null;
 			langNewCount = Number(data?.new_items || 0);
@@ -682,22 +693,25 @@
 							{@const setLabel = `${item.set_code.toUpperCase()} #${item.collector_number}`}
 							{@const lowLabel = formatCatalogUsd(item.lowest_price_cents)}
 							{@const bestCondCls = conditionClass(item.best_condition)}
+							{@const thumbUri = failedImageKeys.has(key) ? null : getCatalogThumbUri(item)}
+							{@const lightboxUri = getCatalogLightboxUri(item)}
 							<tr>
 								<td class="col-card">
 									<div class="card-cell">
-										{#if item.image_uri}
+										{#if thumbUri}
 											<button
 												type="button"
 												class="thumb-btn"
 												aria-label={`Preview ${item.name}`}
-												on:click={() => (enlargedCardImage = item.image_uri)}
+												on:click={() => (enlargedCardImage = lightboxUri || thumbUri)}
 											>
 												<img
-													src={item.image_uri}
+													src={thumbUri}
 													alt={item.name}
 													class="card-thumb"
 													loading="lazy"
 													decoding="async"
+													on:error={() => markImageFailed(key)}
 												/>
 											</button>
 										{:else}
