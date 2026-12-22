@@ -197,7 +197,7 @@ jobs:
               fi
             done
 
-            # 4. HTML entry shell last: revalidate at browser, short edge TTL
+            # 4. HTML entry shell last: always revalidate at browser and edge so deploys never serve stale chunk manifests
             az storage blob upload-batch \
               --destination '$web' \
               --account-name "$ACCOUNT_NAME" \
@@ -205,13 +205,19 @@ jobs:
               --pattern "*.html" \
               --auth-mode login \
               --overwrite \
-              --content-cache-control "public, max-age=0, s-maxage=300, must-revalidate"
+              --content-cache-control "public, max-age=0, must-revalidate"
 
-            # 5. Prune stale blobs only after new immutable assets and index.html are live
+            # 5. Prune stale blobs older than 24h so active tabs and edge caches never 404 on previous immutable chunks
             # Preserve backend-generated runtime artifacts (demo-snapshot.json) not present in ./build
             LOCAL_FILES=$(cd ./build && find . -type f | sed 's|^\./||' | sort)
-            REMOTE_BLOBS=$(az storage blob list --container-name '$web' --account-name "$ACCOUNT_NAME" --auth-mode login --query "[].name" -o tsv | sort)
-            STALE_BLOBS=$(comm -23 <(printf "%s\n" "$REMOTE_BLOBS") <(printf "%s\n" "$LOCAL_FILES") | grep -vxF 'demo-snapshot.json' || true)
+            CUTOFF_ISO=$(date -u -d '24 hours ago' +%Y-%m-%dT%H:%M:%SZ)
+            REMOTE_STALE_CANDIDATES=$(az storage blob list \
+              --container-name '$web' \
+              --account-name "$ACCOUNT_NAME" \
+              --auth-mode login \
+              --query "[?properties.lastModified < '$CUTOFF_ISO'].name" \
+              -o tsv | sort)
+            STALE_BLOBS=$(comm -23 <(printf "%s\n" "$REMOTE_STALE_CANDIDATES") <(printf "%s\n" "$LOCAL_FILES") | grep -vxF 'demo-snapshot.json' || true)
             if [ -n "$STALE_BLOBS" ]; then
               while IFS= read -r blob; do
                 [ -z "$blob" ] && continue
