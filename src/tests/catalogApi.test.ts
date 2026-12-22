@@ -181,10 +181,19 @@ describe('catalogApi and catalogFilters', () => {
 			}
 		};
 
-		assert.equal(pickOfferForMinCondition(multiCondItem.offers.cardkingdom, 'ANY')?.price_cents, 1200);
-		assert.equal(pickOfferForMinCondition(multiCondItem.offers.cardkingdom, 'SP')?.price_cents, 1650);
+		assert.equal(
+			pickOfferForMinCondition(multiCondItem.offers.cardkingdom, 'ANY')?.price_cents,
+			1200
+		);
+		assert.equal(
+			pickOfferForMinCondition(multiCondItem.offers.cardkingdom, 'SP')?.price_cents,
+			1650
+		);
 		assert.equal(pickOfferForMinCondition(multiCondItem.offers.cardkingdom, 'SP')?.condition, 'SP');
-		assert.equal(pickOfferForMinCondition(multiCondItem.offers.cardkingdom, 'NM')?.price_cents, 2500);
+		assert.equal(
+			pickOfferForMinCondition(multiCondItem.offers.cardkingdom, 'NM')?.price_cents,
+			2500
+		);
 
 		const spRes = filterAndSortCatalogItems([multiCondItem], {
 			marketplace: 'cardkingdom',
