@@ -215,26 +215,52 @@
 
 	@media (max-width: 600px) {
 		footer {
-			padding: 0.65rem 1rem;
+			padding: 0.55rem 0.75rem;
 		}
 
 		.footer-inner {
 			justify-content: center;
 			text-align: center;
-			gap: 0.3rem 0.6rem;
+			gap: 0.25rem 0.5rem;
 		}
 
-		.footer-left,
-		.footer-suite {
+		.footer-left {
 			justify-content: center;
-			font-size: 0.72rem;
+			gap: 0.2rem 0.5rem;
+			font-size: 0.7rem;
+		}
+
+		.footer-suite {
+			width: 100%;
+			justify-content: center;
+			flex-wrap: nowrap;
+			gap: 0.3rem;
+			font-size: 0.68rem;
+			white-space: nowrap;
+		}
+
+		.suite-item {
+			gap: 0.25rem;
+		}
+
+		.suite-item svg {
+			width: 11px;
+			height: 11px;
+		}
+
+		.footer-left > .footer-sep:first-of-type {
+			display: none;
+		}
+
+		.version {
+			font-size: 0.68rem;
 		}
 
 		.footer-legal {
 			text-align: center;
-			font-size: 0.65rem;
-			line-height: 1.35;
-			margin-top: 0.35rem;
+			font-size: 0.6rem;
+			line-height: 1.3;
+			margin-top: 0.3rem;
 		}
 	}
 </style>
