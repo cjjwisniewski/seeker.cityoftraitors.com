@@ -47,10 +47,10 @@ export class CatalogApiError extends Error {
 	}
 }
 
-async function fetchCatalogJson<T>(url: string): Promise<T> {
-	const res = await fetch(url, {
-		headers: { Accept: 'application/json' }
-	});
+async function fetchCatalogJson<T>(url: string, token?: string | null): Promise<T> {
+	const headers: Record<string, string> = { Accept: 'application/json' };
+	if (token) headers.Authorization = `Bearer ${token}`;
+	const res = await fetch(url, { headers });
 	if (!res.ok) {
 		let code = 'CATALOG_ERROR';
 		let message = `Failed to load catalog (HTTP ${res.status}).`;
@@ -66,12 +66,15 @@ async function fetchCatalogJson<T>(url: string): Promise<T> {
 	return (await res.json()) as T;
 }
 
-export async function getCatalogManifest(forceRefresh = false): Promise<CatalogManifest> {
+export async function getCatalogManifest(
+	forceRefresh = false,
+	token?: string | null
+): Promise<CatalogManifest> {
 	if (!forceRefresh && manifestCache) return manifestCache;
 	if (!forceRefresh && manifestInflight) return manifestInflight;
 
 	const url = getCatalogBaseUrl();
-	const req = fetchCatalogJson<CatalogManifest>(url)
+	const req = fetchCatalogJson<CatalogManifest>(url, token)
 		.then((data) => {
 			manifestCache = data;
 			return data;
@@ -86,7 +89,8 @@ export async function getCatalogManifest(forceRefresh = false): Promise<CatalogM
 
 export async function getCatalogLanguage(
 	lang: string,
-	forceRefresh = false
+	forceRefresh = false,
+	token?: string | null
 ): Promise<CatalogLanguageResponse> {
 	const norm = String(lang || '')
 		.trim()
@@ -102,7 +106,7 @@ export async function getCatalogLanguage(
 	}
 
 	const url = `${getCatalogBaseUrl()}?lang=${encodeURIComponent(norm)}`;
-	const req = fetchCatalogJson<CatalogLanguageResponse>(url)
+	const req = fetchCatalogJson<CatalogLanguageResponse>(url, token)
 		.then((data) => {
 			langCache.set(norm, data);
 			return data;

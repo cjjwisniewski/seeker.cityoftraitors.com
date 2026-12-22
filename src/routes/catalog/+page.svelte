@@ -12,6 +12,7 @@
 	import {
 		CATALOG_LANGUAGE_ORDER,
 		CatalogApiError,
+		clearCatalogCache,
 		getCatalogLanguage,
 		getCatalogManifest,
 		isValidCatalogLanguage
@@ -75,7 +76,26 @@
 	let addingKey: string | null = null;
 	let feedback: { kind: 'success' | 'error'; message: string } | null = null;
 	let feedbackTimer: ReturnType<typeof setTimeout> | null = null;
+	let loadedCatalogForToken: string | null = null;
 	let showLoginPrompt = false;
+
+	$: canAccessCatalog =
+		!$auth.isDemo &&
+		$auth.isAuthenticated &&
+		(['premium', 'legacy'].includes(String($auth.user?.membershipTier || '').toLowerCase()) ||
+			Boolean($auth.user?.isAdmin));
+
+	$: if (browser && !$auth.isLoading) {
+		if (canAccessCatalog && $auth.token && $auth.token !== loadedCatalogForToken) {
+			loadedCatalogForToken = $auth.token;
+			void loadManifestAndInitialLanguage();
+		} else if (!canAccessCatalog && loadedCatalogForToken !== null) {
+			loadedCatalogForToken = null;
+			manifest = null;
+			rawItems = [];
+			clearCatalogCache();
+		}
+	}
 	let enlargedCardImage: string | null = null;
 	let failedImageKeys = new Set<string>();
 	let loadSeq = 0;
@@ -280,7 +300,7 @@
 		}
 
 		try {
-			const data = await getCatalogLanguage(lang, forceRefresh);
+			const data = await getCatalogLanguage(lang, forceRefresh, $auth.token);
 			if (seq !== loadSeq) return;
 			failedImageKeys = new Set();
 			rawItems = Array.isArray(data?.items) ? data.items : [];
@@ -306,7 +326,7 @@
 		manifestError = null;
 		catalogNotReady = false;
 		try {
-			const m = await getCatalogManifest(forceRefresh);
+			const m = await getCatalogManifest(forceRefresh, $auth.token);
 			manifest = m;
 			const paramLang = browser ? $page.url.searchParams.get('lang') : null;
 			let target =
@@ -430,7 +450,12 @@
 
 	onMount(() => {
 		setupObserver();
-		void loadManifestAndInitialLanguage();
+		if (canAccessCatalog && $auth.token && $auth.token !== loadedCatalogForToken) {
+			loadedCatalogForToken = $auth.token;
+			void loadManifestAndInitialLanguage();
+		} else if (!canAccessCatalog) {
+			manifestLoading = false;
+		}
 	});
 
 	onDestroy(() => {
@@ -494,7 +519,36 @@
 		</div>
 	{/if}
 
-	{#if manifestLoading}
+	{#if !$auth.isAuthenticated || $auth.isDemo}
+		<div class="state-card">
+			<Icon name="gem" />
+			<h2>Premium &amp; Legacy feature</h2>
+			<p>
+				The daily non-English Listing Catalog is available to Premium and Legacy members. Sign in
+				with Discord to check your access.
+			</p>
+			<div class="prompt-actions">
+				<button type="button" class="btn btn-primary" on:click={goToLogin}>
+					<Icon name="log-in" />
+					<span>Login with Discord</span>
+				</button>
+				<a href="/about" class="btn btn-secondary">View Membership Tiers</a>
+			</div>
+		</div>
+	{:else if !canAccessCatalog}
+		<div class="state-card">
+			<Icon name="gem" />
+			<h2>Premium &amp; Legacy required</h2>
+			<p>
+				The daily non-English Listing Catalog is included with Premium and Legacy memberships. See
+				membership details on the About page or return to your Seeking list.
+			</p>
+			<div class="prompt-actions">
+				<a href="/about" class="btn btn-primary">View Membership Tiers</a>
+				<a href="/seeking" class="btn btn-secondary">Back to Seeking</a>
+			</div>
+		</div>
+	{:else if manifestLoading}
 		<div class="state-card">
 			<div class="loading-spinner small"></div>
 			<p>Loading daily catalog index...</p>

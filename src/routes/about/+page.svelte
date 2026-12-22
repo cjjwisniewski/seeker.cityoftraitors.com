@@ -30,6 +30,7 @@
 				Marketplaces: 'CardTrader, TCGplayer, Mana Pool',
 				'Scan Frequency': 'Once per day',
 				'On-Demand Checks': '—',
+				'Listing Catalog': '—',
 				'Max Price Caps': 'Included',
 				'Price Drop Alerts': 'Included'
 			}
@@ -45,6 +46,7 @@
 				Marketplaces: 'All supported domestic & international marketplaces',
 				'Scan Frequency': 'Every 3 hours (24h for eBay & Cardmarket)',
 				'On-Demand Checks': 'Included',
+				'Listing Catalog': 'Included',
 				'Max Price Caps': 'Included',
 				'Price Drop Alerts': 'Included'
 			}

@@ -29,7 +29,12 @@
 
 	let showDropdown = false;
 	$: showChrome = $page.url.pathname !== '/login';
-	const NOINDEX_PREFIXES = ['/login', '/account', '/admin', '/callback', '/seeking'];
+	const NOINDEX_PREFIXES = ['/login', '/account', '/admin', '/callback', '/seeking', '/catalog'];
+	$: canAccessCatalog =
+		!$auth.isDemo &&
+		$auth.isAuthenticated &&
+		(['premium', 'legacy'].includes(String($auth.user?.membershipTier || '').toLowerCase()) ||
+			Boolean($auth.user?.isAdmin));
 	$: isNoindexRoute = NOINDEX_PREFIXES.some(
 		(prefix) => $page.url.pathname === prefix || $page.url.pathname.startsWith(`${prefix}/`)
 	);
@@ -143,17 +148,19 @@
 						<Icon name="layers" />
 						<span class="nav-label">Seeking</span>
 					</a>
-					<a
-						href="/catalog"
-						class="nav-link catalog-link"
-						class:active={$page.url.pathname === '/catalog'}
-						aria-current={$page.url.pathname === '/catalog' ? 'page' : undefined}
-						title="Listing Catalog"
-						aria-label="Listing Catalog"
-					>
-						<Icon name="tag" />
-						<span class="nav-label">Catalog</span>
-					</a>
+					{#if canAccessCatalog}
+						<a
+							href="/catalog"
+							class="nav-link catalog-link"
+							class:active={$page.url.pathname === '/catalog'}
+							aria-current={$page.url.pathname === '/catalog' ? 'page' : undefined}
+							title="Listing Catalog"
+							aria-label="Listing Catalog"
+						>
+							<Icon name="tag" />
+							<span class="nav-label">Catalog</span>
+						</a>
+					{/if}
 					<a
 						href="/about"
 						class="nav-link about-link"
@@ -306,15 +313,17 @@
 				<Icon name="layers" />
 				<span>Seeking</span>
 			</a>
-			<a
-				href="/catalog"
-				class="mob-tab"
-				class:active={$page.url.pathname === '/catalog'}
-				aria-current={$page.url.pathname === '/catalog' ? 'page' : undefined}
-			>
-				<Icon name="tag" />
-				<span>Catalog</span>
-			</a>
+			{#if canAccessCatalog}
+				<a
+					href="/catalog"
+					class="mob-tab"
+					class:active={$page.url.pathname === '/catalog'}
+					aria-current={$page.url.pathname === '/catalog' ? 'page' : undefined}
+				>
+					<Icon name="tag" />
+					<span>Catalog</span>
+				</a>
+			{/if}
 			<a
 				href="/account"
 				class="mob-tab"
@@ -333,15 +342,6 @@
 			>
 				<Icon name="search" />
 				<span>Search</span>
-			</a>
-			<a
-				href="/catalog"
-				class="mob-tab"
-				class:active={$page.url.pathname === '/catalog'}
-				aria-current={$page.url.pathname === '/catalog' ? 'page' : undefined}
-			>
-				<Icon name="tag" />
-				<span>Catalog</span>
 			</a>
 			<a href="/demo" data-sveltekit-preload-data="off" class="mob-tab mob-demo-tab">
 				<Icon name="flask" />

@@ -138,8 +138,10 @@ describe('catalogApi and catalogFilters', () => {
 		const origFetch = globalThis.fetch;
 		let calls = 0;
 
-		globalThis.fetch = (async (url: RequestInfo | URL) => {
+		globalThis.fetch = (async (url: RequestInfo | URL, init?: RequestInit) => {
 			calls += 1;
+			const hdrs = (init?.headers || {}) as Record<string, string>;
+			assert.equal(hdrs.Authorization, 'Bearer test-jwt');
 			const s = String(url);
 			if (s.includes('?lang=ja')) {
 				return new Response(
@@ -169,14 +171,14 @@ describe('catalogApi and catalogFilters', () => {
 		}) as typeof fetch;
 
 		try {
-			const m1 = await getCatalogManifest();
-			const m2 = await getCatalogManifest();
+			const m1 = await getCatalogManifest(false, 'test-jwt');
+			const m2 = await getCatalogManifest(false, 'test-jwt');
 			assert.equal(m1.total_items, 3);
 			assert.equal(m2.total_items, 3);
 			assert.equal(calls, 1);
 
-			const l1 = await getCatalogLanguage('ja');
-			const l2 = await getCatalogLanguage('ja');
+			const l1 = await getCatalogLanguage('ja', false, 'test-jwt');
+			const l2 = await getCatalogLanguage('ja', false, 'test-jwt');
 			assert.equal(l1.items.length, 3);
 			assert.equal(l2.items.length, 3);
 			assert.equal(calls, 2);
