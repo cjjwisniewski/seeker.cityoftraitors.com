@@ -895,9 +895,8 @@
 <style>
 	.card-list {
 		width: 100%;
-		max-width: 1080px;
-		margin: 1.5rem auto 3rem auto;
-		padding: 0 0.75rem;
+		margin: 1.25rem auto 3rem auto;
+		padding: 0;
 		box-sizing: border-box;
 	}
 
@@ -983,8 +982,7 @@
 		flex-direction: column;
 		gap: 0.55rem;
 		width: 100%;
-		padding-left: 1.2rem;
-		border-left: 1px solid var(--color-border);
+		padding-left: 0.25rem;
 		box-sizing: border-box;
 		align-self: stretch;
 	}
@@ -1044,8 +1042,7 @@
 		justify-content: space-between;
 		align-items: flex-start;
 		gap: 1rem;
-		padding-bottom: 0.85rem;
-		border-bottom: 1px solid var(--color-border);
+		padding-bottom: 0.75rem;
 		flex-wrap: wrap;
 	}
 
@@ -1548,9 +1545,7 @@
 		.card-print-controls {
 			order: 3;
 			padding-left: 0;
-			padding-top: 0.9rem;
-			border-left: none;
-			border-top: 1px solid var(--color-border);
+			padding-top: 0.5rem;
 		}
 
 		.card-header-bar {

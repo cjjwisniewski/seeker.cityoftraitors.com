@@ -449,7 +449,6 @@
 	.search-form {
 		margin-bottom: 0.75rem;
 		width: 100%;
-		max-width: 680px;
 	}
 
 	.search-container {

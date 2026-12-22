@@ -70,7 +70,7 @@
 	.home-container {
 		text-align: left;
 		padding: 2rem 1.25rem 3rem;
-		max-width: 920px;
+		max-width: 1080px;
 		margin: 0 auto;
 	}
 
