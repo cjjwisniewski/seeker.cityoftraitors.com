@@ -947,7 +947,7 @@
 	.stat-box {
 		display: flex;
 		flex-direction: column;
-		justify-content: center;
+		justify-content: flex-start;
 		padding: 0.45rem 0.78rem;
 		background: var(--color-bg-elevated);
 		border: 1px solid var(--color-border);
