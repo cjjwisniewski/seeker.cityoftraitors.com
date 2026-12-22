@@ -626,6 +626,106 @@
 									</select>
 								</div>
 							{/if}
+
+							<div class="finish-buttons" role="group" aria-label="Select card finish">
+								<button
+									type="button"
+									class="finish-toggle-btn"
+									class:selected={selectedFinishes[card.id] === 'nonfoil'}
+									disabled={currentPrint?.finishes && !currentPrint.finishes.includes('nonfoil')}
+									on:click={() => handleFinishChange(card.id, 'nonfoil')}
+								>
+									Nonfoil
+								</button>
+								<button
+									type="button"
+									class="finish-toggle-btn foil-option"
+									class:selected={selectedFinishes[card.id] === 'foil'}
+									disabled={currentPrint?.finishes && !currentPrint.finishes.includes('foil')}
+									on:click={() => handleFinishChange(card.id, 'foil')}
+								>
+									<span>Foil</span>
+								</button>
+								{#if currentPrint?.finishes?.includes('etched')}
+									<button
+										type="button"
+										class="finish-toggle-btn foil-option"
+										class:selected={selectedFinishes[card.id] === 'etched'}
+										on:click={() => handleFinishChange(card.id, 'etched')}
+									>
+										<span>Etched</span>
+									</button>
+								{/if}
+							</div>
+
+							{#if $auth.isAuthenticated}
+								<div class="initial-prefs-grid">
+									<div class="pref-field">
+										<label class="pref-label" for="cap-{card.id}">Max Cap</label>
+										<div class="cap-input-group">
+											<span class="cap-prefix">$</span>
+											<input
+												id="cap-{card.id}"
+												type="number"
+												step="0.01"
+												min="0"
+												class="initial-cap-input"
+												placeholder="None"
+												aria-label="Optional max price cap in USD"
+												title="Optional max price cap ($)"
+												bind:value={initialCaps[card.id]}
+											/>
+										</div>
+									</div>
+									<div class="pref-field">
+										<label class="pref-label" for="cond-{card.id}">Min Cond</label>
+										<select
+											id="cond-{card.id}"
+											class="initial-cond-select"
+											aria-label="Optional minimum condition"
+											title="Optional minimum condition override"
+											bind:value={initialConditions[card.id]}
+										>
+											<option value="">Default</option>
+											{#each CONDITION_OPTIONS as opt (opt.value)}
+												<option value={opt.value}>{opt.shortLabel}</option>
+											{/each}
+										</select>
+									</div>
+								</div>
+							{/if}
+
+							<button
+								class="add-to-seeking-btn
+										{buttonStates[card.id]?.error ? 'error' : ''}
+										{buttonStates[card.id]?.success ? 'success' : ''}
+										{buttonStates[card.id]?.exists ? 'exists' : ''}"
+								on:click={() => handleAddToSeeking(card)}
+								disabled={!card.set || !card.collector_number || !$auth.isAuthenticated}
+								title={!$auth.isAuthenticated
+									? 'Login required'
+									: !card.set || !card.collector_number
+										? 'Select a print first'
+										: 'Add to Seeking List'}
+							>
+								{#if buttonStates[card.id]?.error}
+									<Icon name="alert-triangle" />
+									<span
+										>Error {buttonStates[card.id]?.message
+											? `(${buttonStates[card.id].message})`
+											: ''}</span
+									>
+								{:else if buttonStates[card.id]?.success}
+									<Icon name="check-circle" />
+									<span>Added to Seeking</span>
+								{:else if buttonStates[card.id]?.exists}
+									<Icon name="check" />
+									<span>Already in Seeking</span>
+								{:else}
+									<Icon name="plus" />
+									<span>Add to Seeking</span>
+								{/if}
+							</button>
 						</div>
 					</div>
 
@@ -777,109 +877,6 @@
 								</div>
 							{/if}
 						</div>
-
-						<div class="card-footer-actions">
-							<div class="finish-segmented-picker">
-								<span class="finish-title">Finish:</span>
-								<div class="finish-buttons">
-									<button
-										type="button"
-										class="finish-toggle-btn"
-										class:selected={selectedFinishes[card.id] === 'nonfoil'}
-										disabled={currentPrint?.finishes && !currentPrint.finishes.includes('nonfoil')}
-										on:click={() => handleFinishChange(card.id, 'nonfoil')}
-									>
-										Nonfoil
-									</button>
-									<button
-										type="button"
-										class="finish-toggle-btn foil-option"
-										class:selected={selectedFinishes[card.id] === 'foil'}
-										disabled={currentPrint?.finishes && !currentPrint.finishes.includes('foil')}
-										on:click={() => handleFinishChange(card.id, 'foil')}
-									>
-										<span>Foil</span>
-									</button>
-									{#if currentPrint?.finishes?.includes('etched')}
-										<button
-											type="button"
-											class="finish-toggle-btn foil-option"
-											class:selected={selectedFinishes[card.id] === 'etched'}
-											on:click={() => handleFinishChange(card.id, 'etched')}
-										>
-											<span>Etched</span>
-										</button>
-									{/if}
-								</div>
-							</div>
-
-							{#if $auth.isAuthenticated}
-								<div class="initial-prefs-inline">
-									<div class="pref-field">
-										<span class="finish-title">Cap:</span>
-										<div class="cap-input-group">
-											<span class="cap-prefix">$</span>
-											<input
-												type="number"
-												step="0.01"
-												min="0"
-												class="initial-cap-input"
-												placeholder="None"
-												aria-label="Optional max price cap in USD"
-												title="Optional max price cap ($)"
-												bind:value={initialCaps[card.id]}
-											/>
-										</div>
-									</div>
-									<div class="pref-field">
-										<span class="finish-title">Cond:</span>
-										<select
-											class="initial-cond-select"
-											aria-label="Optional minimum condition"
-											title="Optional minimum condition override"
-											bind:value={initialConditions[card.id]}
-										>
-											<option value="">Default</option>
-											{#each CONDITION_OPTIONS as opt (opt.value)}
-												<option value={opt.value}>{opt.shortLabel}</option>
-											{/each}
-										</select>
-									</div>
-								</div>
-							{/if}
-
-							<button
-								class="add-to-seeking-btn
-										{buttonStates[card.id]?.error ? 'error' : ''}
-										{buttonStates[card.id]?.success ? 'success' : ''}
-										{buttonStates[card.id]?.exists ? 'exists' : ''}"
-								on:click={() => handleAddToSeeking(card)}
-								disabled={!card.set || !card.collector_number || !$auth.isAuthenticated}
-								title={!$auth.isAuthenticated
-									? 'Login required'
-									: !card.set || !card.collector_number
-										? 'Select a print first'
-										: 'Add to Seeking List'}
-							>
-								{#if buttonStates[card.id]?.error}
-									<Icon name="alert-triangle" />
-									<span
-										>Error {buttonStates[card.id]?.message
-											? `(${buttonStates[card.id].message})`
-											: ''}</span
-									>
-								{:else if buttonStates[card.id]?.success}
-									<Icon name="check-circle" />
-									<span>Added to Seeking</span>
-								{:else if buttonStates[card.id]?.exists}
-									<Icon name="check" />
-									<span>Already in Seeking</span>
-								{:else}
-									<Icon name="plus" />
-									<span>Add to Seeking</span>
-								{/if}
-							</button>
-						</div>
 					</div>
 				</div>
 			{/each}
@@ -928,10 +925,10 @@
 		border-color: var(--color-border-hover);
 	}
 
-	/* Left side: Image and selectors */
+	/* Left side: Image and tracking action rail */
 	.card-image-section {
 		flex-shrink: 0;
-		width: 240px;
+		width: 250px;
 		display: flex;
 		flex-direction: column;
 		gap: 0.75rem;
@@ -1309,31 +1306,11 @@
 		color: var(--color-text-secondary);
 	}
 
-	/* Footer actions */
-	.card-footer-actions {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 1rem;
-		padding-top: 0.85rem;
-		border-top: 1px solid var(--color-border);
-		flex-wrap: wrap;
-	}
-
-	.finish-segmented-picker {
-		display: flex;
-		align-items: center;
-		gap: 0.65rem;
-	}
-
-	.finish-title {
-		font-size: 0.85rem;
-		font-weight: 600;
-		color: var(--color-text-secondary);
-	}
-
+	/* Left rail tracking controls */
 	.finish-buttons {
-		display: inline-flex;
+		display: flex;
+		width: 100%;
+		box-sizing: border-box;
 		background: var(--color-bg-secondary);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-sm);
@@ -1342,14 +1319,17 @@
 	}
 
 	.finish-toggle-btn {
+		flex: 1;
 		display: inline-flex;
 		align-items: center;
+		justify-content: center;
 		gap: 0.35rem;
-		padding: 0.35rem 0.75rem;
+		height: 30px;
+		padding: 0 0.5rem;
 		border: none;
 		background: transparent;
 		color: var(--color-text-secondary);
-		font-size: 0.825rem;
+		font-size: 0.8rem;
 		font-weight: 600;
 		border-radius: var(--radius-xs);
 		cursor: pointer;
@@ -1377,26 +1357,38 @@
 		text-decoration: line-through;
 	}
 
-	.initial-prefs-inline {
-		display: flex;
-		align-items: center;
-		gap: 0.75rem;
-		flex-wrap: wrap;
+	.initial-prefs-grid {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0.5rem;
+		width: 100%;
 	}
 
 	.pref-field {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.4rem;
+		display: flex;
+		flex-direction: column;
+		gap: 0.25rem;
+		min-width: 0;
+	}
+
+	.pref-label {
+		font-family: var(--font-mono);
+		font-size: 0.65rem;
+		font-weight: 600;
+		text-transform: uppercase;
+		letter-spacing: 0.04em;
+		color: var(--color-text-muted);
 	}
 
 	.cap-input-group {
-		display: inline-flex;
+		display: flex;
 		align-items: center;
 		height: 36px;
+		width: 100%;
+		box-sizing: border-box;
 		border-radius: var(--radius-sm);
 		border: 1px solid var(--color-border);
-		background: var(--color-bg-primary);
+		background: var(--color-bg-secondary);
 		padding: 0 0.5rem;
 		gap: 0.25rem;
 		transition: border-color var(--transition-fast);
@@ -1404,6 +1396,7 @@
 
 	.cap-input-group:focus-within {
 		border-color: var(--color-primary);
+		box-shadow: 0 0 0 2px var(--color-primary-alpha);
 	}
 
 	.cap-prefix {
@@ -1414,7 +1407,8 @@
 	}
 
 	.initial-cap-input {
-		width: 68px;
+		width: 100%;
+		min-width: 0;
 		border: none;
 		background: transparent;
 		color: var(--color-text-primary);
@@ -1425,11 +1419,13 @@
 
 	.initial-cond-select {
 		height: 36px;
-		min-width: 96px;
-		padding: 0 0.65rem;
+		width: 100%;
+		min-width: 0;
+		box-sizing: border-box;
+		padding: 0 0.5rem;
 		border-radius: var(--radius-sm);
 		border: 1px solid var(--color-border);
-		background: var(--color-bg-primary);
+		background: var(--color-bg-secondary);
 		color: var(--color-text-primary);
 		font-size: 0.84rem;
 		cursor: pointer;
@@ -1440,8 +1436,10 @@
 		align-items: center;
 		justify-content: center;
 		gap: 0.5rem;
-		height: 36px;
-		padding: 0 1.2rem;
+		width: 100%;
+		height: 38px;
+		padding: 0 1rem;
+		margin-top: 0.1rem;
 		background: var(--color-primary-alpha);
 		color: var(--color-primary);
 		border: 1px solid var(--color-primary-border);
@@ -1525,7 +1523,12 @@
 
 		.card-image-section {
 			width: 100%;
-			max-width: 260px;
+			max-width: 300px;
+			margin: 0 auto;
+		}
+
+		.card-image-container {
+			max-width: 240px;
 			margin: 0 auto;
 		}
 
@@ -1535,45 +1538,9 @@
 			gap: 0.5rem;
 		}
 
-		.card-footer-actions {
-			flex-direction: column;
-			align-items: stretch;
-		}
-
-		.finish-segmented-picker {
-			justify-content: space-between;
-			flex-wrap: wrap;
-			gap: 0.35rem;
-			width: 100%;
-		}
-
-		.initial-prefs-inline {
-			display: grid;
-			grid-template-columns: 1fr 1fr;
-			gap: 0.65rem;
-			width: 100%;
-		}
-
-		.pref-field {
-			width: 100%;
-			min-width: 0;
-		}
-
 		.cap-input-group,
 		.initial-cond-select {
-			flex: 1;
-			min-width: 0;
-			width: 100%;
 			height: 40px;
-		}
-
-		.initial-cap-input {
-			width: 100%;
-			min-width: 0;
-		}
-
-		.add-to-seeking-btn {
-			width: 100%;
 		}
 	}
 </style>
