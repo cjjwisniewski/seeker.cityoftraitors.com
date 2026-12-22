@@ -16,6 +16,7 @@ import {
 	getEffectiveLowestOffer,
 	getFilteredOfferEntries,
 	normalizeCatalogConditionFilter,
+	pickOfferForMinCondition,
 	type CatalogItem
 } from '$lib/utils/catalogFilters';
 
@@ -161,6 +162,39 @@ describe('catalogApi and catalogFilters', () => {
 		assert.equal(ckSort.length, 2);
 		assert.equal(ckSort[0].finish, 'nonfoil');
 		assert.equal(ckSort[1].finish, 'foil');
+	});
+
+	it('resolves per-condition tiers within a single marketplace', () => {
+		const multiCondItem: CatalogItem = {
+			...sampleItems[0],
+			offers: {
+				cardkingdom: {
+					price_cents: 1200,
+					condition: 'MP',
+					url: 'https://ck.example/multi',
+					by_condition: {
+						MP: { price_cents: 1200, qty: 2 },
+						SP: { price_cents: 1650, qty: 3 },
+						NM: { price_cents: 2500, qty: 1 }
+					}
+				}
+			}
+		};
+
+		assert.equal(pickOfferForMinCondition(multiCondItem.offers.cardkingdom, 'ANY')?.price_cents, 1200);
+		assert.equal(pickOfferForMinCondition(multiCondItem.offers.cardkingdom, 'SP')?.price_cents, 1650);
+		assert.equal(pickOfferForMinCondition(multiCondItem.offers.cardkingdom, 'SP')?.condition, 'SP');
+		assert.equal(pickOfferForMinCondition(multiCondItem.offers.cardkingdom, 'NM')?.price_cents, 2500);
+
+		const spRes = filterAndSortCatalogItems([multiCondItem], {
+			marketplace: 'cardkingdom',
+			minCondition: 'SP'
+		});
+		assert.equal(spRes.length, 1);
+		assert.deepEqual(
+			getEffectiveLowestOffer(multiCondItem, { marketplace: 'cardkingdom', minCondition: 'SP' }),
+			{ price_cents: 1650, condition: 'SP' }
+		);
 	});
 
 	it('caches manifest and language responses', async () => {

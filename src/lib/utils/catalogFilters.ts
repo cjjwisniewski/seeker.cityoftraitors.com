@@ -1,3 +1,13 @@
+export interface CatalogConditionTier {
+	price_cents: number;
+	qty?: number;
+	price_hkd?: number | null;
+	price_eur?: number | null;
+	price_jpy?: number | null;
+	shipping_cents?: number;
+	url?: string;
+}
+
 export interface CatalogOffer {
 	price_cents: number;
 	condition: string;
@@ -8,6 +18,7 @@ export interface CatalogOffer {
 	price_jpy?: number | null;
 	preorder?: boolean;
 	shipping_cents?: number;
+	by_condition?: Record<string, CatalogConditionTier | undefined>;
 }
 
 export type CatalogOfferCardKingdom = CatalogOffer;
@@ -154,6 +165,48 @@ function meetsMinCondition(
 	return actualRank <= maxRank;
 }
 
+export function pickOfferForMinCondition(
+	offer: CatalogOffer | undefined,
+	minCond: CatalogConditionFilter
+): CatalogOffer | null {
+	if (!offer) return null;
+	const maxRank = minCond === 'ANY' ? 4 : (COND_ORDER[minCond] ?? 4);
+	const byCond = offer.by_condition;
+	if (byCond && typeof byCond === 'object' && Object.keys(byCond).length > 0) {
+		let bestCond: string | null = null;
+		let bestTier: CatalogConditionTier | null = null;
+		let bestRank = 99;
+		for (const [condKey, tier] of Object.entries(byCond)) {
+			if (!tier || !Number.isFinite(tier.price_cents) || tier.price_cents <= 0) continue;
+			const cUp = condKey.toUpperCase();
+			const cRank = COND_ORDER[cUp] ?? 4;
+			if (cRank > maxRank) continue;
+			if (
+				bestTier === null ||
+				tier.price_cents < bestTier.price_cents ||
+				(tier.price_cents === bestTier.price_cents && cRank < bestRank)
+			) {
+				bestTier = tier;
+				bestCond = cUp;
+				bestRank = cRank;
+			}
+		}
+		if (!bestTier || !bestCond) return null;
+		return {
+			...offer,
+			price_cents: bestTier.price_cents,
+			condition: bestCond,
+			...(bestTier.qty !== undefined ? { qty: bestTier.qty } : {}),
+			...(bestTier.price_hkd !== undefined ? { price_hkd: bestTier.price_hkd } : {}),
+			...(bestTier.price_jpy !== undefined ? { price_jpy: bestTier.price_jpy } : {}),
+			...(bestTier.price_eur !== undefined ? { price_eur: bestTier.price_eur } : {}),
+			...(bestTier.shipping_cents !== undefined ? { shipping_cents: bestTier.shipping_cents } : {}),
+			...(bestTier.url ? { url: bestTier.url } : {})
+		};
+	}
+	return meetsMinCondition(offer.condition, minCond) ? offer : null;
+}
+
 export function getFilteredOfferEntries(
 	item: CatalogItem,
 	opts: Pick<CatalogFilterOptions, 'marketplace' | 'minCondition'> = {}
@@ -164,8 +217,9 @@ export function getFilteredOfferEntries(
 	for (const [mp, offer] of Object.entries(item.offers || {})) {
 		if (!offer) continue;
 		if (marketplace !== 'all' && mp !== marketplace) continue;
-		if (!meetsMinCondition(offer.condition, minCondition)) continue;
-		entries.push([mp, offer]);
+		const resolved = pickOfferForMinCondition(offer, minCondition);
+		if (!resolved) continue;
+		entries.push([mp, resolved]);
 	}
 	entries.sort((a, b) => a[1].price_cents - b[1].price_cents || a[0].localeCompare(b[0]));
 	return entries;
@@ -200,11 +254,11 @@ export function filterAndSortCatalogItems(
 		if (finish !== 'all' && item.finish !== finish) return false;
 
 		if (marketplace !== 'all') {
-			const offer = item.offers?.[marketplace];
-			if (!offer || !meetsMinCondition(offer.condition, minCondition)) return false;
+			const resolved = pickOfferForMinCondition(item.offers?.[marketplace], minCondition);
+			if (!resolved) return false;
 		} else if (minCondition !== 'ANY') {
 			const anyOk = Object.values(item.offers || {}).some(
-				(offer) => Boolean(offer) && meetsMinCondition(offer?.condition, minCondition)
+				(offer) => pickOfferForMinCondition(offer, minCondition) !== null
 			);
 			if (!anyOk) return false;
 		}
