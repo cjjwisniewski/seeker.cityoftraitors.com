@@ -935,6 +935,7 @@
 
 	.card-image-container {
 		grid-column: 1;
+		grid-row: 1;
 		position: relative;
 		width: 100%;
 		border-radius: 4.75%;
@@ -977,6 +978,7 @@
 
 	.card-print-controls {
 		grid-column: 3;
+		grid-row: 1;
 		display: flex;
 		flex-direction: column;
 		gap: 0.55rem;
@@ -1030,6 +1032,7 @@
 	/* Center: Card details */
 	.card-details {
 		grid-column: 2;
+		grid-row: 1;
 		display: flex;
 		flex-direction: column;
 		min-width: 0;
