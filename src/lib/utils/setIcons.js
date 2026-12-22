@@ -1,6 +1,9 @@
 // Generated from https://api.scryfall.com/sets (sets whose icon_svg_uri differs from set code).
 export const SET_ICON_OVERRIDES = {
+	'3ed3': '3ed',
+	'3edbb': '3ed',
 	'4bb': '4ed',
+	'4ebb': '4ed',
 	aa1: 'mtga',
 	aa2: 'mtga',
 	aa3: 'mtga',
@@ -733,6 +736,7 @@ const SCRYFALL_SET_SVG_RE = /^https:\/\/svgs\.scryfall\.io\/sets\/([a-z0-9_-]+)\
 
 let runtimeCache = null;
 const inflightLookups = new Map();
+const failedSetLookups = new Set();
 
 function loadRuntimeCache() {
 	if (runtimeCache !== null) return runtimeCache;
@@ -772,6 +776,7 @@ function saveRuntimeCacheEntry(setCode, iconCode) {
 async function resolveSetIconFromScryfall(setCode) {
 	const cache = loadRuntimeCache();
 	if (cache[setCode]) return cache[setCode];
+	if (failedSetLookups.has(setCode)) return null;
 
 	if (inflightLookups.has(setCode)) {
 		return inflightLookups.get(setCode);
@@ -782,13 +787,19 @@ async function resolveSetIconFromScryfall(setCode) {
 			const res = await fetch(`https://api.scryfall.com/sets/${encodeURIComponent(setCode)}`, {
 				headers: { Accept: 'application/json' }
 			});
-			if (!res.ok) return null;
+			if (!res.ok) {
+				if (res.status === 404) failedSetLookups.add(setCode);
+				return null;
+			}
 			const data = await res.json();
 			const match =
 				typeof data?.icon_svg_uri === 'string'
 					? data.icon_svg_uri.match(SCRYFALL_SET_SVG_RE)
 					: null;
-			if (!match) return null;
+			if (!match) {
+				failedSetLookups.add(setCode);
+				return null;
+			}
 			const resolved = match[1].toLowerCase();
 			saveRuntimeCacheEntry(setCode, resolved);
 			return resolved;

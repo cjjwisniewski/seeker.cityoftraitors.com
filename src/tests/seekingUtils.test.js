@@ -223,7 +223,10 @@ describe('seekingUtils core pricing, badges, decklist parser, and CSV export', (
 		assert.equal(getSetIconCode('cst'), 'csp');
 		assert.equal(getSetIconCode('CST'), 'csp');
 		assert.equal(getSetIconCode('4bb'), '4ed');
+		assert.equal(getSetIconCode('4ebb'), '4ed');
 		assert.equal(getSetIconCode('fbb'), '3ed');
+		assert.equal(getSetIconCode('3ed3'), '3ed');
+		assert.equal(getSetIconCode('3edbb'), '3ed');
 		assert.equal(getSetIconCode('tsb'), 'tsp');
 		assert.equal(getSetIconCode('sld'), 'star');
 		assert.equal(getSetIconCode('mh3'), 'mh3');

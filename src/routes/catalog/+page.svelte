@@ -746,7 +746,7 @@
 											alt=""
 											class="set-icon"
 											loading="lazy"
-											data-set-code={item.set_code}
+											decoding="async"
 											on:error={handleSetIconError}
 										/>
 										<div class="set-text">
