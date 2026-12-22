@@ -802,24 +802,17 @@
 											aria-label={`Seeking ${item.name}`}
 										>
 											<Icon name="check" />
-											<span class="seek-label">Seeking</span>
 										</span>
 									{:else}
 										<button
 											type="button"
-											class="btn btn-primary btn-sm seek-btn"
+											class="seek-btn"
 											title={`Add ${item.name} to Seeking`}
 											aria-label={isAdding ? `Adding ${item.name}` : `Seek ${item.name}`}
 											disabled={isAdding || (addingKey !== null && !isAdding)}
 											on:click={() => handleSeek(item)}
 										>
-											{#if isAdding}
-												<Icon name="loader" />
-												<span class="seek-label">Adding</span>
-											{:else}
-												<Icon name="plus" />
-												<span class="seek-label">Seek</span>
-											{/if}
+											<Icon name={isAdding ? 'loader' : 'plus'} />
 										</button>
 									{/if}
 								</td>
@@ -1359,18 +1352,48 @@
 	}
 
 	.col-action {
-		text-align: right;
+		width: 48px;
+		min-width: 48px;
+		text-align: center;
 		white-space: nowrap;
 	}
 
+	.seek-btn,
 	.seeking-badge {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.3rem;
-		padding: 0.34rem 0.65rem;
+		justify-content: center;
+		width: 32px;
+		height: 32px;
+		padding: 0;
 		border-radius: var(--radius-sm);
-		font-size: 0.78rem;
-		font-weight: 600;
+		font-size: 0.85rem;
+		box-sizing: border-box;
+	}
+
+	.seek-btn {
+		background: var(--color-bg-secondary);
+		color: var(--color-text-secondary);
+		border: 1px solid var(--color-border);
+		cursor: pointer;
+		transition:
+			background-color var(--transition-fast),
+			border-color var(--transition-fast),
+			color var(--transition-fast);
+	}
+
+	.seek-btn:hover:not(:disabled) {
+		background: var(--color-primary-alpha);
+		border-color: var(--color-primary-border);
+		color: var(--color-primary);
+	}
+
+	.seek-btn:disabled {
+		opacity: 0.5;
+		cursor: not-allowed;
+	}
+
+	.seeking-badge {
 		background: var(--color-success-bg);
 		color: var(--color-success);
 		border: 1px solid var(--color-success-border);
@@ -1643,31 +1666,9 @@
 			position: absolute;
 			top: 0.75rem;
 			right: 0.75rem;
+			width: auto;
+			min-width: 0;
 			text-align: right;
-		}
-
-		.seek-label {
-			display: none;
-		}
-
-		.seek-btn,
-		.seeking-badge {
-			width: 32px;
-			height: 32px;
-			padding: 0;
-			justify-content: center;
-		}
-
-		.seek-btn {
-			background: var(--color-primary-alpha);
-			color: var(--color-primary);
-			border-color: var(--color-primary-border);
-		}
-
-		.seek-btn:hover:not(:disabled) {
-			background: var(--color-primary);
-			color: var(--color-text-on-primary);
-			border-color: var(--color-primary);
 		}
 
 		.scroll-top-btn {
