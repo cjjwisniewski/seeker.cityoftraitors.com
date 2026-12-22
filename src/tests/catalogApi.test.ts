@@ -13,6 +13,9 @@ import {
 	getCatalogItemKey,
 	getCatalogLightboxUri,
 	getCatalogThumbUri,
+	getEffectiveLowestOffer,
+	getFilteredOfferEntries,
+	normalizeCatalogConditionFilter,
 	type CatalogItem
 } from '$lib/utils/catalogFilters';
 
@@ -131,6 +134,33 @@ describe('catalogApi and catalogFilters', () => {
 
 		const priceDesc = filterAndSortCatalogItems(sampleItems, { sort: 'price_desc' });
 		assert.equal(priceDesc[0].lowest_price_cents, 8900);
+
+		assert.equal(normalizeCatalogConditionFilter('lp'), 'SP');
+		assert.equal(normalizeCatalogConditionFilter('NM'), 'NM');
+		assert.equal(normalizeCatalogConditionFilter('po'), 'ANY');
+		assert.equal(normalizeCatalogConditionFilter(null), 'ANY');
+
+		// Effective lowest price & offers honor active minCondition & marketplace
+		const nmOffers = getFilteredOfferEntries(sampleItems[0], { minCondition: 'NM' });
+		assert.equal(nmOffers.length, 1);
+		assert.equal(nmOffers[0][0], 'himarket');
+		assert.deepEqual(getEffectiveLowestOffer(sampleItems[0], { minCondition: 'NM' }), {
+			price_cents: 1220,
+			condition: 'NM'
+		});
+		assert.deepEqual(
+			getEffectiveLowestOffer(sampleItems[0], { marketplace: 'cardkingdom', minCondition: 'MP' }),
+			{ price_cents: 1500, condition: 'MP' }
+		);
+
+		const ckSort = filterAndSortCatalogItems(sampleItems, {
+			marketplace: 'cardkingdom',
+			minCondition: 'MP',
+			sort: 'price_asc'
+		});
+		assert.equal(ckSort.length, 2);
+		assert.equal(ckSort[0].finish, 'nonfoil');
+		assert.equal(ckSort[1].finish, 'foil');
 	});
 
 	it('caches manifest and language responses', async () => {

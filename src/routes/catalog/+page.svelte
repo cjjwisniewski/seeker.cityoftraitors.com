@@ -24,6 +24,9 @@
 		getCatalogItemKey,
 		getCatalogLightboxUri,
 		getCatalogThumbUri,
+		getEffectiveLowestOffer,
+		getFilteredOfferEntries,
+		normalizeCatalogConditionFilter,
 		type CatalogConditionFilter,
 		type CatalogFinishFilter,
 		type CatalogItem,
@@ -78,6 +81,7 @@
 	let feedback: { kind: 'success' | 'error'; message: string } | null = null;
 	let feedbackTimer: ReturnType<typeof setTimeout> | null = null;
 	let loadedCatalogForToken: string | null = null;
+	let initializedConditionForSession: string | null = null;
 	let showLoginPrompt = false;
 
 	$: canAccessCatalog =
@@ -85,6 +89,17 @@
 		($auth.isAuthenticated &&
 			(['premium', 'legacy'].includes(String($auth.user?.membershipTier || '').toLowerCase()) ||
 				Boolean($auth.user?.isAdmin)));
+
+	$: if (browser && !$auth.isLoading) {
+		const sessionKey = $auth.isDemo ? '__demo__' : $auth.token || '';
+		if (sessionKey && sessionKey !== initializedConditionForSession) {
+			initializedConditionForSession = sessionKey;
+			conditionFilter = normalizeCatalogConditionFilter($auth.user?.settings?.minCondition);
+		} else if (!sessionKey && initializedConditionForSession !== null) {
+			initializedConditionForSession = null;
+			conditionFilter = 'ANY';
+		}
+	}
 
 	$: if (browser && !$auth.isLoading) {
 		const sessionKey = $auth.isDemo ? '__demo__' : $auth.token || '';
@@ -117,13 +132,11 @@
 	$: availableSources = manifest?.sources?.length ? manifest.sources : ['cardkingdom', 'himarket'];
 	$: sourcesLabel = availableSources.map((s) => formatVendorDisplayName(s)).join(' · ');
 
-	function sortedOffers(item: CatalogItem): Array<[string, CatalogOffer]> {
-		const entries: Array<[string, CatalogOffer]> = [];
-		for (const [mp, offer] of Object.entries(item.offers || {})) {
-			if (offer) entries.push([mp, offer]);
-		}
-		entries.sort((a, b) => a[1].price_cents - b[1].price_cents || a[0].localeCompare(b[0]));
-		return entries;
+	function filteredOffers(item: CatalogItem): Array<[string, CatalogOffer]> {
+		return getFilteredOfferEntries(item, {
+			marketplace: marketplaceFilter,
+			minCondition: conditionFilter
+		});
 	}
 
 	function formatOfferSub(offer: CatalogOffer): string {
@@ -753,10 +766,14 @@
 							{@const key = getCatalogItemKey(item)}
 							{@const isSeeking = seekingKeys.has(key)}
 							{@const isAdding = addingKey === key}
-							{@const offerEntries = sortedOffers(item)}
+							{@const offerEntries = filteredOffers(item)}
+							{@const effLow = getEffectiveLowestOffer(item, {
+								marketplace: marketplaceFilter,
+								minCondition: conditionFilter
+							})}
 							{@const setLabel = `${item.set_code.toUpperCase()} #${item.collector_number}`}
-							{@const lowLabel = formatCatalogUsd(item.lowest_price_cents)}
-							{@const bestCondCls = conditionClass(item.best_condition)}
+							{@const lowLabel = formatCatalogUsd(effLow.price_cents)}
+							{@const bestCondCls = conditionClass(effLow.condition)}
 							{@const thumbUri = failedImageKeys.has(key) ? null : getCatalogThumbUri(item)}
 							{@const lightboxUri = getCatalogLightboxUri(item)}
 							<tr>
@@ -855,7 +872,7 @@
 								<td class="col-low">
 									<div class="offer-price-row">
 										<strong class="tabular-nums">{lowLabel}</strong>
-										<span class="condition-bubble {bestCondCls}">{item.best_condition}</span>
+										<span class="condition-bubble {bestCondCls}">{effLow.condition}</span>
 									</div>
 								</td>
 								<td class="col-action">
@@ -993,9 +1010,9 @@
 	}
 
 	.header-badge {
-		color: var(--color-primary);
-		background: var(--color-primary-alpha);
-		border-color: var(--color-primary-border);
+		color: var(--color-etherium);
+		background: var(--color-etherium-bg);
+		border-color: var(--color-etherium-border);
 	}
 
 	.header-stats {

@@ -82,6 +82,7 @@
 	const slashCommands = [
 		{ cmd: '/seeker add', desc: 'Add a card printing, finish, and language to your list' },
 		{ cmd: '/seeker price', desc: 'Check live lowest prices across enabled marketplaces' },
+		{ cmd: '/seeker catalog', desc: 'Browse daily non-English catalog listings (Premium)' },
 		{ cmd: '/seeker history', desc: 'View historical price snapshots for a card' },
 		{ cmd: '/seeker digest', desc: 'Send your current in-stock digest to Discord' },
 		{ cmd: '/seeker delete', desc: 'Remove a card from your seeking list' },

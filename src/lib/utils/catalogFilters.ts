@@ -131,6 +131,19 @@ export function formatCatalogUsd(cents: number | null | undefined): string {
 	return `$${(cents / 100).toFixed(2)}`;
 }
 
+export function normalizeCatalogConditionFilter(
+	raw: string | null | undefined
+): CatalogConditionFilter {
+	const cleaned = String(raw || '')
+		.trim()
+		.toUpperCase();
+	if (cleaned === 'LP') return 'SP';
+	if (cleaned === 'NM' || cleaned === 'SP' || cleaned === 'MP' || cleaned === 'HP') {
+		return cleaned;
+	}
+	return 'ANY';
+}
+
 function meetsMinCondition(
 	offerCond: string | undefined,
 	minCond: CatalogConditionFilter
@@ -139,6 +152,34 @@ function meetsMinCondition(
 	const maxRank = COND_ORDER[minCond] ?? 4;
 	const actualRank = COND_ORDER[String(offerCond || '').toUpperCase()] ?? 4;
 	return actualRank <= maxRank;
+}
+
+export function getFilteredOfferEntries(
+	item: CatalogItem,
+	opts: Pick<CatalogFilterOptions, 'marketplace' | 'minCondition'> = {}
+): Array<[string, CatalogOffer]> {
+	const marketplace = opts.marketplace || 'all';
+	const minCondition = opts.minCondition || 'ANY';
+	const entries: Array<[string, CatalogOffer]> = [];
+	for (const [mp, offer] of Object.entries(item.offers || {})) {
+		if (!offer) continue;
+		if (marketplace !== 'all' && mp !== marketplace) continue;
+		if (!meetsMinCondition(offer.condition, minCondition)) continue;
+		entries.push([mp, offer]);
+	}
+	entries.sort((a, b) => a[1].price_cents - b[1].price_cents || a[0].localeCompare(b[0]));
+	return entries;
+}
+
+export function getEffectiveLowestOffer(
+	item: CatalogItem,
+	opts: Pick<CatalogFilterOptions, 'marketplace' | 'minCondition'> = {}
+): { price_cents: number; condition: string } {
+	const entries = getFilteredOfferEntries(item, opts);
+	if (entries.length > 0) {
+		return { price_cents: entries[0][1].price_cents, condition: entries[0][1].condition };
+	}
+	return { price_cents: item.lowest_price_cents, condition: item.best_condition };
 }
 
 export function filterAndSortCatalogItems(
@@ -177,15 +218,20 @@ export function filterAndSortCatalogItems(
 		return true;
 	});
 
+	const effPrice = (item: CatalogItem) =>
+		getEffectiveLowestOffer(item, { marketplace, minCondition }).price_cents;
+
 	filtered.sort((a, b) => {
+		const priceA = effPrice(a);
+		const priceB = effPrice(b);
 		if (sort === 'price_asc') {
-			return a.lowest_price_cents - b.lowest_price_cents || a.name.localeCompare(b.name);
+			return priceA - priceB || a.name.localeCompare(b.name);
 		}
 		if (sort === 'price_desc') {
-			return b.lowest_price_cents - a.lowest_price_cents || a.name.localeCompare(b.name);
+			return priceB - priceA || a.name.localeCompare(b.name);
 		}
 		if (sort === 'name_asc') {
-			return a.name.localeCompare(b.name) || a.lowest_price_cents - b.lowest_price_cents;
+			return a.name.localeCompare(b.name) || priceA - priceB;
 		}
 		if (sort === 'set_asc') {
 			return (
@@ -195,7 +241,7 @@ export function filterAndSortCatalogItems(
 		}
 		// new_first
 		if (a.is_new !== b.is_new) return a.is_new ? -1 : 1;
-		return a.lowest_price_cents - b.lowest_price_cents || a.name.localeCompare(b.name);
+		return priceA - priceB || a.name.localeCompare(b.name);
 	});
 
 	return filtered;
