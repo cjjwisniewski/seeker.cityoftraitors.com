@@ -338,6 +338,9 @@
 		if (!res.ok) {
 			res = await fetch(`https://api.scryfall.com/cards/${qSet}/${qCn}`);
 		}
+		if (!res.ok && item.scryfall_id) {
+			res = await fetch(`https://api.scryfall.com/cards/${encodeURIComponent(item.scryfall_id)}`);
+		}
 		if (!res.ok) {
 			throw new Error(`Could not resolve ${item.name} from Scryfall.`);
 		}
@@ -366,9 +369,9 @@
 			const payload = {
 				id: String(sf.id || item.scryfall_id || '').toLowerCase(),
 				name: String(sf.name || item.name),
-				set_code: item.set_code.toLowerCase(),
+				set_code: String(sf.set || item.set_code).toLowerCase(),
 				set_name: String(sf.set_name || item.edition || item.set_code.toUpperCase()),
-				collector_number: item.collector_number,
+				collector_number: String(sf.collector_number || item.collector_number),
 				language: item.language.toLowerCase(),
 				finish: item.finish.toLowerCase(),
 				oracle_id: String(sf.oracle_id || item.oracle_id || '').toLowerCase(),
