@@ -51,6 +51,7 @@
 				type="button"
 				class="filter-pill"
 				class:active={filterInStockOnly}
+				aria-pressed={filterInStockOnly}
 				on:click={() => (filterInStockOnly = !filterInStockOnly)}
 			>
 				<Icon name="check-circle" /> In Stock
@@ -59,6 +60,7 @@
 				type="button"
 				class="filter-pill"
 				class:active={filterFoilOnly}
+				aria-pressed={filterFoilOnly}
 				on:click={() => (filterFoilOnly = !filterFoilOnly)}
 				title="Show only foil and etched printings"
 			>

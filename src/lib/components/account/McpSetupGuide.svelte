@@ -9,6 +9,23 @@
 
 	let activeClient = 'gemini';
 
+	const CLIENTS = [
+		{ id: 'gemini', label: 'Gemini CLI / Antigravity' },
+		{ id: 'claude', label: 'Claude Desktop' },
+		{ id: 'cursor', label: 'Cursor / OpenCode' }
+	];
+
+	function handleTabKeydown(event, idx) {
+		let nextIdx = idx;
+		if (event.key === 'ArrowRight') nextIdx = (idx + 1) % CLIENTS.length;
+		else if (event.key === 'ArrowLeft') nextIdx = (idx - 1 + CLIENTS.length) % CLIENTS.length;
+		else if (event.key === 'Home') nextIdx = 0;
+		else if (event.key === 'End') nextIdx = CLIENTS.length - 1;
+		else return;
+		event.preventDefault();
+		activeClient = CLIENTS[nextIdx].id;
+	}
+
 	$: configHeaderLabel = getMcpConfigHeader(activeClient);
 	$: activeConfigSnippet = buildMcpConfigSnippet(
 		activeClient,
@@ -19,46 +36,38 @@
 
 <div class="snippet-box">
 	<div class="client-tabs" role="tablist" aria-label="MCP client presets">
-		<button
-			type="button"
-			role="tab"
-			aria-selected={activeClient === 'gemini'}
-			class="client-tab"
-			class:active={activeClient === 'gemini'}
-			on:click={() => (activeClient = 'gemini')}
-		>
-			Gemini CLI / Antigravity
-		</button>
-		<button
-			type="button"
-			role="tab"
-			aria-selected={activeClient === 'claude'}
-			class="client-tab"
-			class:active={activeClient === 'claude'}
-			on:click={() => (activeClient = 'claude')}
-		>
-			Claude Desktop
-		</button>
-		<button
-			type="button"
-			role="tab"
-			aria-selected={activeClient === 'cursor'}
-			class="client-tab"
-			class:active={activeClient === 'cursor'}
-			on:click={() => (activeClient = 'cursor')}
-		>
-			Cursor / OpenCode
-		</button>
+		{#each CLIENTS as client, idx (client.id)}
+			<button
+				type="button"
+				id="mcp-client-tab-{client.id}"
+				role="tab"
+				aria-selected={activeClient === client.id}
+				aria-controls="mcp-client-panel"
+				tabindex={activeClient === client.id ? 0 : -1}
+				class="client-tab"
+				class:active={activeClient === client.id}
+				on:click={() => (activeClient = client.id)}
+				on:keydown={(e) => handleTabKeydown(e, idx)}
+			>
+				{client.label}
+			</button>
+		{/each}
 	</div>
 
-	<div class="snippet-head">
-		<div class="snippet-lbl mono">{configHeaderLabel}</div>
-		<button type="button" class="btn-sec sm" on:click={() => onCopyConfig(activeConfigSnippet)}>
-			<Icon name={copiedConfig ? 'check' : 'copy'} />
-			<span>{copiedConfig ? 'Copied' : 'Copy JSON'}</span>
-		</button>
+	<div
+		id="mcp-client-panel"
+		role="tabpanel"
+		aria-labelledby="mcp-client-tab-{activeClient}"
+	>
+		<div class="snippet-head">
+			<div class="snippet-lbl mono">{configHeaderLabel}</div>
+			<button type="button" class="btn-sec sm" on:click={() => onCopyConfig(activeConfigSnippet)}>
+				<Icon name={copiedConfig ? 'check' : 'copy'} />
+				<span>{copiedConfig ? 'Copied' : 'Copy JSON'}</span>
+			</button>
+		</div>
+		<pre class="mono">{activeConfigSnippet}</pre>
 	</div>
-	<pre class="mono">{activeConfigSnippet}</pre>
 	<p class="auth-note">
 		Auth header: <code class="mono">Authorization: Bearer &lt;token&gt;</code>. Requires an MCP
 		client that supports Bearer headers (OAuth-only web connectors are not supported).

@@ -152,7 +152,7 @@ flowchart LR
 - **Seeking Workspace (`/seeking`):** Search, sort, filter pills (`In Stock`, `Under Cap`, `At Low`), `InlineQuickAdd` popover, Moxfield/plaintext decklist import, shift-click & mobile long-press multi-select with bulk price-cap/condition/delete actions, inline cap/condition editing, on-demand stock checks, and CSV export.
 - **Historical Price Intelligence:** Per-tier historical floors (`NM/LP` vs. `Played`), last-seen in-stock timestamps for scarce printings, and a compact price history modal with sparkline trend and per-marketplace breakdown.
 - **Interactive Demo (`/demo`):** Zero-auth sandbox backed by `localStorage` and live Scryfall pricing, including simulated Discord alert and daily digest previews.
-- **Public Daily Listing Catalog (`/catalog`):** Zero-auth daily non-English singles browser across Card Kingdom and HiMarket with language pills, search/store/finish/condition/`New today` filters, incremental rendering, watchlist `"Seeking"` badges, and one-click `+ Seek`.
+- **Daily Listing Catalog (`/catalog`):** Authenticated Premium/Legacy/Admin daily non-English singles browser across Card Kingdom, HiMarket, Mana Pool, TCGplayer, CardTrader, and Hareruya (with logged-out Premium teaser) featuring language pills, debounced search, store/finish/condition/`New today` filters, watchlist `"Seeking"` badges, and one-click `+ Seek`.
 - **Account & Preferences (`/account`):** Tabbed settings (`Preferences`, `Marketplaces`, `MCP Integration`, `Account`), tier limits (`Basic`, `Premium`, `Legacy`), account-wide minimum condition, granular toggles across 9 marketplaces (default: CardTrader, TCGplayer, Mana Pool; opt-in for Premium/Legacy: Card Kingdom, eBay, HiMarket, Hareruya, Ruten, Cardmarket [Beta]), `skr_live_` MCP API token management & client setup guide, and self-service account deletion.
 - **Admin Console (`/admin`):**
   - **Overview:** User/card/queue KPIs and marketplace adoption with estimated sweep time (Cardmarket rate derived dynamically from live worker telemetry when available).
@@ -187,7 +187,7 @@ src/
 │   │   └── *.svelte                # Banner, CardList, CardSearchForm, CardText, Footer, Icon, Logo, ThemeToggle, DiscordInviteModal
 │   ├── demo/                       # demoPricing.ts, demoSeed.ts, demoStore.ts, demoTypes.ts
 │   ├── stores/                     # auth.ts, exchangeRate.ts, theme.js
-│   ├── styles/                     # theme.css, global.css, components.css, admin.css
+│   ├── styles/                     # theme.css, global.css, account.css, admin.css
 │   └── utils/                      # api.ts, adminUtils.js, cardSymbols.ts, catalogApi.ts, catalogFilters.ts, languageUtils.js, seekingUtils.js
 └── routes/                         # +layout, +page, about, account, admin, callback, catalog, demo, login, seeking
 ```
@@ -206,7 +206,7 @@ npm run lint     # Prettier + ESLint
 npm run build    # Static SPA build into ./build
 ```
 
-> **Note:** Unit tests in `src/tests/` (`seekingUtils.test.js`, `auth_and_api.test.ts`, `demoStore.test.ts`) execute exclusively inside GitHub Actions CI (`GITHUB_ACTIONS=true`).
+> **Note:** Unit tests in `src/tests/` (`seekingUtils.test.js`, `auth_and_api.test.ts`, `demoStore.test.ts`, `catalogApi.test.ts`) execute exclusively inside GitHub Actions CI (`GITHUB_ACTIONS=true`).
 
 ### Environment Variables
 

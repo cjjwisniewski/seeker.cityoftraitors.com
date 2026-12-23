@@ -216,7 +216,7 @@
 		</div>
 	{:else}
 		<div class="user-accordion-list">
-			{#each filteredUserTables as table}
+			{#each filteredUserTables as table (table.userId)}
 				{@const storeSummary = getEnabledStoresSummary(table)}
 				<div class="user-card {expandedTable === table.userId ? 'is-expanded' : ''}">
 					<div class="user-card-header">
