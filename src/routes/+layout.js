@@ -12,8 +12,8 @@ export const load = async ({ url }) => {
 		const hashParams = new URLSearchParams(window.location.hash.substring(1));
 		const tokenInHash = hashParams.get('token');
 
-		if (tokenInHash) {
-			// If token found in hash, stop load function here.
+		if (tokenInHash && url.pathname === '/callback') {
+			// If token found in hash on /callback, stop load function here.
 			// The callback page's onMount will handle the token.
 			return {};
 		}
@@ -30,7 +30,11 @@ export const load = async ({ url }) => {
 		currentPath === '/auth/logout';
 
 	const isPublicPath =
-		isAuthPath || currentPath === '/' || currentPath === '/about' || currentPath === '/demo';
+		isAuthPath ||
+		currentPath === '/' ||
+		currentPath === '/about' ||
+		currentPath === '/demo' ||
+		currentPath === '/catalog';
 
 	if (browser) {
 		const wantsDemoParam = url.searchParams.get('demo') === '1';

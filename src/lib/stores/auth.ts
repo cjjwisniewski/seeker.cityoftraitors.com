@@ -131,12 +131,15 @@ const createAuthStore = () => {
 				return null;
 			}
 
+			const safeRoles = Array.isArray(payload.roles)
+				? payload.roles.filter((r: string) => r !== ADMIN_ROLE_ID)
+				: [];
 			return {
 				id: payload.id,
 				username: payload.username,
 				avatar: payload.avatar,
-				roles: payload.roles,
-				isAdmin: Array.isArray(payload.roles) && payload.roles.includes('1352632325640294411')
+				roles: safeRoles,
+				isAdmin: false
 			};
 		} catch (e) {
 			console.error('Invalid token format:', e);
@@ -273,11 +276,18 @@ const createAuthStore = () => {
 	}
 
 	// Function to handle background refresh of user info
-	async function refreshUserInfo(token: string) {
+	async function refreshUserInfo(token: string, allowTokenAdopt = false) {
 		try {
 			const user = await fetchUserInfo(token);
 			const current = get(auth);
-			if (current.token !== token || current.isDemo) {
+			if (current.isDemo) {
+				return;
+			}
+			if (allowTokenAdopt) {
+				if (safeStorageGet('authToken') !== token) {
+					return;
+				}
+			} else if (current.token !== token) {
 				return;
 			}
 			if (user) {
@@ -322,7 +332,7 @@ const createAuthStore = () => {
 						}
 					} else if (event.key === 'authToken' && event.newValue) {
 						const incomingToken = event.newValue;
-						void refreshUserInfo(incomingToken);
+						void refreshUserInfo(incomingToken, true);
 					}
 				});
 			}

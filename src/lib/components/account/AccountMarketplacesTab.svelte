@@ -2,9 +2,10 @@
 	import { ACCOUNT_MARKETPLACE_ORDER, MARKETPLACE_BY_KEY } from '$lib/utils/marketplaces';
 	import Icon from '$lib/components/Icon.svelte';
 
+	export let settingsError = null;
 	export let isUpdatingSetting = false;
 	export let isPremiumOrLegacy = false;
-	export const isAdmin = false;
+	export let isDemo = false;
 	export let marketplaceCardtraderEnabled = true;
 	export let marketplaceTcgplayerEnabled = true;
 	export let marketplaceManapoolEnabled = true;
@@ -64,10 +65,17 @@
 		</div>
 		<h2>Marketplace Integrations</h2>
 	</div>
+	{#if settingsError}
+		<div class="settings-error-banner" role="alert">
+			<Icon name="alert-triangle" />
+			<span>{settingsError}</span>
+		</div>
+	{/if}
 	<div class="settings-content marketplace-grid">
 		{#each ORDERED_MARKETPLACES as m (m.key)}
 			{@const isChecked = enabledMap[m.key]}
 			{@const desc = DESCRIPTIONS[m.key]}
+			{@const isDemoExcluded = isDemo && m.key === 'cardmarket'}
 			<div class="setting-item">
 				<div class="setting-item-left">
 					<div class="vendor-avatar {m.badgeClass}-badge">
@@ -85,7 +93,11 @@
 							{#if m.langScopeBadge}
 								<span class="lang-scope-badge">{m.langScopeBadge}</span>
 							{/if}
-							{#if m.premiumOnly && !isPremiumOrLegacy}
+							{#if isDemoExcluded}
+								<span class="tier-pill-locked">
+									<Icon name="lock" /> Live Only
+								</span>
+							{:else if m.premiumOnly && !isPremiumOrLegacy}
 								<span class="tier-pill-locked">
 									<Icon name="lock" /> Premium
 								</span>
@@ -102,7 +114,7 @@
 						aria-label="Enable {m.label} stock checks"
 						checked={isChecked}
 						on:change={() => updateSetting(m.settingKey, !isChecked)}
-						disabled={isUpdatingSetting || (m.premiumOnly && !isPremiumOrLegacy)}
+						disabled={isUpdatingSetting || isDemoExcluded || (m.premiumOnly && !isPremiumOrLegacy)}
 					/>
 					<span class="slider round"></span>
 				</label>

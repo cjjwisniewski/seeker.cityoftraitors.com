@@ -249,54 +249,56 @@ export function filterAndSortCatalogItems(
 	const newOnly = Boolean(opts.newOnly);
 	const sort = opts.sort || 'new_first';
 
-	const filtered = items.filter((item) => {
-		if (newOnly && !item.is_new) return false;
-		if (finish !== 'all' && item.finish !== finish) return false;
+	// Schwartzian transform: compute effective offer price once per item in O(N)
+	// instead of inside the O(N log N) comparator.
+	const decorated: Array<{ item: CatalogItem; price: number }> = [];
+	for (let i = 0; i < items.length; i++) {
+		const item = items[i];
+		if (newOnly && !item.is_new) continue;
+		if (finish !== 'all' && item.finish !== finish) continue;
 
 		if (marketplace !== 'all') {
 			const resolved = pickOfferForMinCondition(item.offers?.[marketplace], minCondition);
-			if (!resolved) return false;
+			if (!resolved) continue;
 		} else if (minCondition !== 'ANY') {
 			const anyOk = Object.values(item.offers || {}).some(
 				(offer) => pickOfferForMinCondition(offer, minCondition) !== null
 			);
-			if (!anyOk) return false;
+			if (!anyOk) continue;
 		}
 
 		if (query) {
 			const haystack =
 				`${item.name} ${item.set_code} ${item.edition} ${item.collector_number}`.toLowerCase();
-			if (!haystack.includes(query)) return false;
+			if (!haystack.includes(query)) continue;
 		}
 
-		return true;
-	});
+		decorated.push({
+			item,
+			price: getEffectiveLowestOffer(item, { marketplace, minCondition }).price_cents
+		});
+	}
 
-	const effPrice = (item: CatalogItem) =>
-		getEffectiveLowestOffer(item, { marketplace, minCondition }).price_cents;
-
-	filtered.sort((a, b) => {
-		const priceA = effPrice(a);
-		const priceB = effPrice(b);
+	decorated.sort((a, b) => {
 		if (sort === 'price_asc') {
-			return priceA - priceB || a.name.localeCompare(b.name);
+			return a.price - b.price || a.item.name.localeCompare(b.item.name);
 		}
 		if (sort === 'price_desc') {
-			return priceB - priceA || a.name.localeCompare(b.name);
+			return b.price - a.price || a.item.name.localeCompare(b.item.name);
 		}
 		if (sort === 'name_asc') {
-			return a.name.localeCompare(b.name) || priceA - priceB;
+			return a.item.name.localeCompare(b.item.name) || a.price - b.price;
 		}
 		if (sort === 'set_asc') {
 			return (
-				a.set_code.localeCompare(b.set_code) ||
-				a.collector_number.localeCompare(b.collector_number, undefined, { numeric: true })
+				a.item.set_code.localeCompare(b.item.set_code) ||
+				a.item.collector_number.localeCompare(b.item.collector_number, undefined, { numeric: true })
 			);
 		}
 		// new_first
-		if (a.is_new !== b.is_new) return a.is_new ? -1 : 1;
-		return priceA - priceB || a.name.localeCompare(b.name);
+		if (a.item.is_new !== b.item.is_new) return a.item.is_new ? -1 : 1;
+		return a.price - b.price || a.item.name.localeCompare(b.item.name);
 	});
 
-	return filtered;
+	return decorated.map((entry) => entry.item);
 }

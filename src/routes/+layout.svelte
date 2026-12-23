@@ -233,15 +233,18 @@
 										</a>
 									{/if}
 									{#if $auth.isDemo}
-										<a
-											href="/login"
+										<button
+											type="button"
 											class="dropdown-item"
 											role="menuitem"
-											on:click={() => (showDropdown = false)}
+											on:click={() => {
+												showDropdown = false;
+												auth.login();
+											}}
 										>
 											<Icon name="log-in" />
 											Login with Discord
-										</a>
+										</button>
 									{/if}
 									<button on:click={logout} class="dropdown-item" role="menuitem">
 										<Icon name="log-out" />

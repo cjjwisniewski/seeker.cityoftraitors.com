@@ -25,6 +25,7 @@
 
 	function handleKeydown(event: KeyboardEvent) {
 		if (event.key === 'Escape' && $demoAlertModalOpen) {
+			event.stopImmediatePropagation();
 			closeDemoAlertPreviews();
 		}
 	}

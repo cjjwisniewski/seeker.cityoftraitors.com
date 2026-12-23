@@ -1397,7 +1397,7 @@
 	async function handleQuickUpdateCard({ card, patch }) {
 		if (!card || !patch) return;
 		const cardKey = getCardKey(card);
-		const prevCards = cards;
+		const prevCard = cards.find((c) => getCardKey(c) === cardKey);
 		cards = cards.map((c) => (getCardKey(c) === cardKey ? { ...c, ...patch } : c));
 
 		try {
@@ -1410,7 +1410,9 @@
 				}
 			});
 			if (!result || !result.ok) {
-				cards = prevCards;
+				if (prevCard) {
+					cards = cards.map((c) => (getCardKey(c) === cardKey ? prevCard : c));
+				}
 				showStockCheckFeedback('error', `Failed to update "${card.name}".`);
 				return;
 			}
@@ -1420,7 +1422,9 @@
 				$auth.isDemo && 'max_price_cap' in patch && patch.max_price_cap !== null
 			);
 		} catch (err) {
-			cards = prevCards;
+			if (prevCard) {
+				cards = cards.map((c) => (getCardKey(c) === cardKey ? prevCard : c));
+			}
 			showStockCheckFeedback('error', `Failed to update "${card.name}".`);
 		}
 	}

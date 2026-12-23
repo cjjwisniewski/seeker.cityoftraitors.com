@@ -56,6 +56,13 @@
 				case 'invalid_callback':
 					errorMessage = 'The login callback parameters were invalid. Please try logging in again.';
 					break;
+				case 'service_unavailable':
+					errorMessage =
+						'Authentication service is temporarily unavailable. Please try again shortly.';
+					break;
+				case 'banned':
+					errorMessage = 'Your account has been suspended.';
+					break;
 				default:
 					errorMessage = 'An unknown authentication error occurred. Please try logging in again.';
 			}

@@ -62,6 +62,19 @@
 	let langNewCount = 0;
 
 	let searchQuery = '';
+	let debouncedSearchQuery = '';
+	let searchDebounceTimer: ReturnType<typeof setTimeout> | null = null;
+	$: {
+		const nextQuery = searchQuery;
+		if (searchDebounceTimer) clearTimeout(searchDebounceTimer);
+		if (!nextQuery) {
+			debouncedSearchQuery = '';
+		} else {
+			searchDebounceTimer = setTimeout(() => {
+				debouncedSearchQuery = nextQuery;
+			}, 200);
+		}
+	}
 	let marketplaceFilter: CatalogMarketplaceFilter = 'all';
 	let finishFilter: CatalogFinishFilter = 'all';
 	let conditionFilter: CatalogConditionFilter = 'ANY';
@@ -92,7 +105,8 @@
 
 	$: if (browser && !$auth.isLoading) {
 		const sessionKey = $auth.isDemo ? '__demo__' : $auth.token || '';
-		if (sessionKey && sessionKey !== initializedConditionForSession) {
+		const settingsReady = $auth.isDemo || $auth.user?.settings !== undefined;
+		if (sessionKey && settingsReady && sessionKey !== initializedConditionForSession) {
 			initializedConditionForSession = sessionKey;
 			conditionFilter = normalizeCatalogConditionFilter($auth.user?.settings?.minCondition);
 		} else if (!sessionKey && initializedConditionForSession !== null) {
@@ -150,7 +164,7 @@
 	}
 	$: selectedSnapshotSize = formatBytes(summaryByCode.get(selectedLang)?.bytes_gz);
 	$: filteredItems = filterAndSortCatalogItems(rawItems, {
-		search: searchQuery,
+		search: debouncedSearchQuery,
 		marketplace: marketplaceFilter,
 		finish: finishFilter,
 		minCondition: conditionFilter,
@@ -481,6 +495,7 @@
 	onDestroy(() => {
 		observer?.disconnect();
 		if (feedbackTimer) clearTimeout(feedbackTimer);
+		if (searchDebounceTimer) clearTimeout(searchDebounceTimer);
 	});
 </script>
 
@@ -490,7 +505,7 @@
 	<title>Listing Catalog — Seeker</title>
 	<meta
 		name="description"
-		content="Browse daily in-stock non-English Magic: The Gathering singles across Card Kingdom and HiMarket, and add cards directly to your Seeker watchlist."
+		content="Browse daily in-stock non-English Magic: The Gathering singles across supported marketplaces, and add cards directly to your Seeker watchlist."
 	/>
 </svelte:head>
 
@@ -579,7 +594,7 @@
 			<h2>Catalog snapshot pending</h2>
 			<p>
 				The first daily non-English snapshot hasn&rsquo;t been generated yet. Snapshots run
-				automatically at 06:45 UTC right after Card Kingdom and HiMarket bulk syncs finish.
+				automatically at 06:45 UTC after daily marketplace catalog syncs finish.
 			</p>
 		</div>
 	{:else if manifestError}
@@ -707,6 +722,11 @@
 		</section>
 
 		<div class="results-meta">
+			{#if availableSources.includes('hareruya') && (marketplaceFilter === 'all' || marketplaceFilter === 'hareruya')}
+				<span class="hareruya-caveat" role="note">
+					Note: Hareruya catalog prices reflect base listing availability rather than per-condition stock breakdowns.
+				</span>
+			{/if}
 			<span class="tabular-nums">
 				Showing <strong>{visibleItems.length.toLocaleString()}</strong> of
 				<strong>{filteredItems.length.toLocaleString()}</strong>

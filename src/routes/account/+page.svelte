@@ -436,9 +436,10 @@
 
 			{#if activeTab === 'marketplaces'}
 				<AccountMarketplacesTab
+					{settingsError}
 					{isUpdatingSetting}
 					{isPremiumOrLegacy}
-					{isAdmin}
+					{isDemo}
 					marketplaceCardtraderEnabled={settings.marketplaceCardtraderEnabled}
 					marketplaceTcgplayerEnabled={settings.marketplaceTcgplayerEnabled}
 					marketplaceManapoolEnabled={settings.marketplaceManapoolEnabled}

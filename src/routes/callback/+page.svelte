@@ -36,17 +36,38 @@
 
 		if (errorCode) {
 			console.error('Callback received error code:', errorCode);
-			// Handle specific errors if needed
-			if (errorCode === 'access_denied') {
+			const ALLOWED_ERROR_CODES = new Set([
+				'server_required',
+				'role_required',
+				'callback_failed',
+				'discord_api_error',
+				'config_error',
+				'no_code',
+				'invalid_state',
+				'access_denied',
+				'invalid_token',
+				'no_token',
+				'invalid_callback',
+				'service_unavailable',
+				'banned'
+			]);
+			const safeCode = ALLOWED_ERROR_CODES.has(errorCode) ? errorCode : 'callback_failed';
+			if (safeCode === 'access_denied') {
 				message = 'Login cancelled or failed. Redirecting...';
 				error = 'Access was denied. You might be missing required roles.';
+			} else if (safeCode === 'service_unavailable') {
+				message = 'Service temporarily unavailable. Redirecting...';
+				error = 'Unable to verify account status right now. Please try again shortly.';
+			} else if (safeCode === 'banned') {
+				message = 'Account suspended. Redirecting...';
+				error = 'Your account has been suspended.';
 			} else {
 				message = 'Login failed. Redirecting...';
-				error = `An error occurred during login (${errorCode}).`;
+				error = 'An error occurred during login. Please try again.';
 			}
 			// Redirect to login page after a delay, showing the error
 			redirectTimer = setTimeout(() => {
-				goto('/login?error=' + encodeURIComponent(errorCode), { replaceState: true });
+				goto('/login?error=' + encodeURIComponent(safeCode), { replaceState: true });
 			}, 3000); // Show error for 3 seconds
 			return;
 		}

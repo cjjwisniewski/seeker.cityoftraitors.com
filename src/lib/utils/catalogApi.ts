@@ -18,11 +18,23 @@ export const CATALOG_LANGUAGE_ORDER = [
 export type CatalogLanguageCode = (typeof CATALOG_LANGUAGE_ORDER)[number];
 
 const DEFAULT_CATALOG_URL = 'https://seeker.azure-api.net/catalog';
+const MAX_LANG_CACHE_ENTRIES = 3;
+const CACHE_TTL_MS = 15 * 60 * 1000;
 
-let manifestCache: CatalogManifest | null = null;
+let manifestCache: { data: CatalogManifest; fetchedAt: number } | null = null;
 let manifestInflight: Promise<CatalogManifest> | null = null;
-const langCache = new Map<string, CatalogLanguageResponse>();
+const langCache = new Map<string, { data: CatalogLanguageResponse; fetchedAt: number }>();
 const langInflight = new Map<string, Promise<CatalogLanguageResponse>>();
+
+function setLangCacheEntry(key: string, data: CatalogLanguageResponse) {
+	if (langCache.has(key)) {
+		langCache.delete(key);
+	} else if (langCache.size >= MAX_LANG_CACHE_ENTRIES) {
+		const oldestKey = langCache.keys().next().value;
+		if (oldestKey !== undefined) langCache.delete(oldestKey);
+	}
+	langCache.set(key, { data, fetchedAt: Date.now() });
+}
 
 export function getCatalogBaseUrl(): string {
 	const configured = publicEnv.PUBLIC_CATALOG_FUNCTION_URL?.trim();
@@ -70,13 +82,15 @@ export async function getCatalogManifest(
 	forceRefresh = false,
 	token?: string | null
 ): Promise<CatalogManifest> {
-	if (!forceRefresh && manifestCache) return manifestCache;
+	if (!forceRefresh && manifestCache && Date.now() - manifestCache.fetchedAt < CACHE_TTL_MS) {
+		return manifestCache.data;
+	}
 	if (!forceRefresh && manifestInflight) return manifestInflight;
 
 	const url = getCatalogBaseUrl();
 	const req = fetchCatalogJson<CatalogManifest>(url, token)
 		.then((data) => {
-			manifestCache = data;
+			manifestCache = { data, fetchedAt: Date.now() };
 			return data;
 		})
 		.finally(() => {
@@ -98,8 +112,12 @@ export async function getCatalogLanguage(
 	if (!isValidCatalogLanguage(norm)) {
 		throw new CatalogApiError(`Unsupported catalog language '${norm}'.`, 400, 'INVALID_LANGUAGE');
 	}
-	if (!forceRefresh && langCache.has(norm)) {
-		return langCache.get(norm) as CatalogLanguageResponse;
+	const cached = langCache.get(norm);
+	if (!forceRefresh && cached && Date.now() - cached.fetchedAt < CACHE_TTL_MS) {
+		// Refresh LRU recency
+		langCache.delete(norm);
+		langCache.set(norm, cached);
+		return cached.data;
 	}
 	if (!forceRefresh && langInflight.has(norm)) {
 		return langInflight.get(norm) as Promise<CatalogLanguageResponse>;
@@ -108,7 +126,7 @@ export async function getCatalogLanguage(
 	const url = `${getCatalogBaseUrl()}?lang=${encodeURIComponent(norm)}`;
 	const req = fetchCatalogJson<CatalogLanguageResponse>(url, token)
 		.then((data) => {
-			langCache.set(norm, data);
+			setLangCacheEntry(norm, data);
 			return data;
 		})
 		.finally(() => {
