@@ -153,7 +153,10 @@
 			const card = normalizeCard(rawCard);
 
 			let cardWithPrints = card;
-			if (card.prints_search_uri) {
+			if (
+				card.prints_search_uri &&
+				String(card.prints_search_uri).startsWith('https://api.scryfall.com/')
+			) {
 				try {
 					const printsResponse = await fetch(card.prints_search_uri);
 					const printsData = await printsResponse.json();

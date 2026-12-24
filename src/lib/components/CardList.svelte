@@ -58,7 +58,13 @@
 	}
 
 	async function handleSetDropdownOpen(card) {
-		if (!card || card.prints_loaded || !card.prints_search_uri) return;
+		if (
+			!card ||
+			card.prints_loaded ||
+			!card.prints_search_uri ||
+			!String(card.prints_search_uri).startsWith('https://api.scryfall.com/')
+		)
+			return;
 
 		try {
 			const printsResponse = await fetch(card.prints_search_uri);

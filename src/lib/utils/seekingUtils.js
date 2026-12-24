@@ -61,7 +61,8 @@ export function parseDollarsToCents(input) {
 	if (trimmed === '') return null;
 	const floatVal = parseFloat(trimmed);
 	if (!Number.isFinite(floatVal) || floatVal < 0) return NaN;
-	return Math.round(floatVal * 100);
+	const cents = Math.round(floatVal * 100);
+	return cents > 0 ? cents : null;
 }
 
 export function formatMinConditionLabel(cond) {

@@ -254,7 +254,12 @@
 							}
 						}
 					}
-					nextUrl = data?.has_more && data?.next_page ? data.next_page : null;
+					nextUrl =
+						data?.has_more &&
+						typeof data?.next_page === 'string' &&
+						data.next_page.startsWith('https://api.scryfall.com/')
+							? data.next_page
+							: null;
 					if (nextUrl) {
 						await new Promise((r) => setTimeout(r, 80));
 					}
