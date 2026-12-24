@@ -162,6 +162,16 @@ describe('catalogApi and catalogFilters', () => {
 		assert.equal(ckSort.length, 2);
 		assert.equal(ckSort[0].finish, 'nonfoil');
 		assert.equal(ckSort[1].finish, 'foil');
+
+		const nameDesc = filterAndSortCatalogItems(sampleItems, { sort: 'name_desc' });
+		assert.equal(nameDesc[0].name, 'The One Ring');
+
+		const setDesc = filterAndSortCatalogItems(sampleItems, { sort: 'set_desc' });
+		assert.equal(setDesc[0].set_code, 'mh3');
+
+		const offersDesc = filterAndSortCatalogItems(sampleItems, { sort: 'offers_desc' });
+		assert.equal(offersDesc[0].finish, 'nonfoil');
+		assert.equal(offersDesc[0].name, 'Psychic Frog');
 	});
 
 	it('resolves per-condition tiers within a single marketplace', () => {

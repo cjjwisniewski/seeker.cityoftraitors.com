@@ -69,7 +69,16 @@ export interface CatalogLanguageResponse {
 	items: CatalogItem[];
 }
 
-export type CatalogSortKey = 'new_first' | 'price_asc' | 'price_desc' | 'name_asc' | 'set_asc';
+export type CatalogSortKey =
+	| 'new_first'
+	| 'price_asc'
+	| 'price_desc'
+	| 'name_asc'
+	| 'name_desc'
+	| 'set_asc'
+	| 'set_desc'
+	| 'offers_desc'
+	| 'offers_asc';
 export type CatalogMarketplaceFilter = string;
 export type CatalogFinishFilter = 'all' | 'nonfoil' | 'foil' | 'etched';
 export type CatalogConditionFilter = 'ANY' | 'NM' | 'SP' | 'MP' | 'HP';
@@ -275,7 +284,8 @@ export function filterAndSortCatalogItems(
 
 		decorated.push({
 			item,
-			price: getEffectiveLowestOffer(item, { marketplace, minCondition }).price_cents
+			price: getEffectiveLowestOffer(item, { marketplace, minCondition }).price_cents,
+			offerCount: getFilteredOfferEntries(item, { marketplace, minCondition }).length
 		});
 	}
 
@@ -289,10 +299,29 @@ export function filterAndSortCatalogItems(
 		if (sort === 'name_asc') {
 			return a.item.name.localeCompare(b.item.name) || a.price - b.price;
 		}
+		if (sort === 'name_desc') {
+			return b.item.name.localeCompare(a.item.name) || a.price - b.price;
+		}
 		if (sort === 'set_asc') {
 			return (
 				a.item.set_code.localeCompare(b.item.set_code) ||
 				a.item.collector_number.localeCompare(b.item.collector_number, undefined, { numeric: true })
+			);
+		}
+		if (sort === 'set_desc') {
+			return (
+				b.item.set_code.localeCompare(a.item.set_code) ||
+				b.item.collector_number.localeCompare(a.item.collector_number, undefined, { numeric: true })
+			);
+		}
+		if (sort === 'offers_desc') {
+			return (
+				b.offerCount - a.offerCount || a.price - b.price || a.item.name.localeCompare(b.item.name)
+			);
+		}
+		if (sort === 'offers_asc') {
+			return (
+				a.offerCount - b.offerCount || a.price - b.price || a.item.name.localeCompare(b.item.name)
 			);
 		}
 		// new_first

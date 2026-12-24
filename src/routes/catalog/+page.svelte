@@ -256,6 +256,38 @@
 		newOnly = false;
 	}
 
+	function toggleColumnSort(column: 'name' | 'set' | 'offers' | 'price') {
+		if (column === 'name') {
+			sortBy = sortBy === 'name_asc' ? 'name_desc' : 'name_asc';
+		} else if (column === 'set') {
+			sortBy = sortBy === 'set_asc' ? 'set_desc' : 'set_asc';
+		} else if (column === 'offers') {
+			sortBy = sortBy === 'offers_desc' ? 'offers_asc' : 'offers_desc';
+		} else {
+			sortBy = sortBy === 'price_asc' ? 'price_desc' : 'price_asc';
+		}
+	}
+
+	function columnAriaSort(
+		column: 'name' | 'set' | 'offers' | 'price',
+		active: CatalogSortKey
+	): 'ascending' | 'descending' | 'none' {
+		if (column === 'name') {
+			if (active === 'name_asc') return 'ascending';
+			if (active === 'name_desc') return 'descending';
+		} else if (column === 'set') {
+			if (active === 'set_asc') return 'ascending';
+			if (active === 'set_desc') return 'descending';
+		} else if (column === 'offers') {
+			if (active === 'offers_asc') return 'ascending';
+			if (active === 'offers_desc') return 'descending';
+		} else {
+			if (active === 'price_asc') return 'ascending';
+			if (active === 'price_desc') return 'descending';
+		}
+		return 'none';
+	}
+
 	function loadMore() {
 		visibleCount = Math.min(filteredItems.length, visibleCount + PAGE_STEP);
 	}
@@ -703,7 +735,11 @@
 						<option value="price_asc">Price: Low to High</option>
 						<option value="price_desc">Price: High to Low</option>
 						<option value="name_asc">Name: A to Z</option>
-						<option value="set_asc">Set &amp; Number</option>
+						<option value="name_desc">Name: Z to A</option>
+						<option value="set_asc">Set &amp; Number (Asc)</option>
+						<option value="set_desc">Set &amp; Number (Desc)</option>
+						<option value="offers_desc">Most Store Offers</option>
+						<option value="offers_asc">Fewest Store Offers</option>
 					</select>
 					<Icon name="chevron-down" class="select-chevron" />
 				</div>
@@ -775,10 +811,50 @@
 				<table class="catalog-table">
 					<thead>
 						<tr>
-							<th class="col-card">Card</th>
-							<th class="col-set">Set / Print</th>
-							<th class="col-offer">Store Offers</th>
-							<th class="col-low">Lowest</th>
+							<th class="col-card" aria-sort={columnAriaSort('name', sortBy)}>
+								<button
+									type="button"
+									class="sort-th-btn"
+									class:active={sortBy === 'name_asc' || sortBy === 'name_desc'}
+									on:click={() => toggleColumnSort('name')}
+								>
+									<span>Card</span>
+									<Icon name={sortBy === 'name_desc' ? 'chevron-down' : 'chevron-up'} />
+								</button>
+							</th>
+							<th class="col-set" aria-sort={columnAriaSort('set', sortBy)}>
+								<button
+									type="button"
+									class="sort-th-btn"
+									class:active={sortBy === 'set_asc' || sortBy === 'set_desc'}
+									on:click={() => toggleColumnSort('set')}
+								>
+									<span>Set / Print</span>
+									<Icon name={sortBy === 'set_desc' ? 'chevron-down' : 'chevron-up'} />
+								</button>
+							</th>
+							<th class="col-offer" aria-sort={columnAriaSort('offers', sortBy)}>
+								<button
+									type="button"
+									class="sort-th-btn"
+									class:active={sortBy === 'offers_asc' || sortBy === 'offers_desc'}
+									on:click={() => toggleColumnSort('offers')}
+								>
+									<span>Store Offers</span>
+									<Icon name={sortBy === 'offers_asc' ? 'chevron-up' : 'chevron-down'} />
+								</button>
+							</th>
+							<th class="col-low" aria-sort={columnAriaSort('price', sortBy)}>
+								<button
+									type="button"
+									class="sort-th-btn"
+									class:active={sortBy === 'price_asc' || sortBy === 'price_desc'}
+									on:click={() => toggleColumnSort('price')}
+								>
+									<span>Lowest</span>
+									<Icon name={sortBy === 'price_desc' ? 'chevron-down' : 'chevron-up'} />
+								</button>
+							</th>
 							<th class="col-action"><span class="sr-only">Action</span></th>
 						</tr>
 					</thead>
@@ -1293,6 +1369,41 @@
 		background: var(--color-bg-secondary);
 		border-bottom: 1px solid var(--color-border);
 		white-space: nowrap;
+	}
+
+	.sort-th-btn {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.28rem;
+		padding: 0;
+		margin: 0;
+		border: none;
+		background: none;
+		font: inherit;
+		letter-spacing: inherit;
+		text-transform: inherit;
+		color: inherit;
+		cursor: pointer;
+		transition: color var(--transition-fast);
+	}
+
+	.sort-th-btn:hover,
+	.sort-th-btn.active {
+		color: var(--color-text-primary);
+	}
+
+	.sort-th-btn :global(.cot-icon) {
+		width: 13px;
+		height: 13px;
+		opacity: 0.25;
+	}
+
+	.sort-th-btn:hover :global(.cot-icon) {
+		opacity: 0.65;
+	}
+
+	.sort-th-btn.active :global(.cot-icon) {
+		opacity: 1;
 	}
 
 	.catalog-table td {
