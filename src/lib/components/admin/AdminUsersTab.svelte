@@ -60,12 +60,14 @@
 					type="text"
 					bind:value={userSearchQuery}
 					placeholder="Filter by username, user ID, tier, or notes..."
+					aria-label="Filter users"
 					class="user-search-input"
 				/>
 				{#if userSearchQuery}
 					<button
 						class="clear-search-btn"
 						on:click={() => (userSearchQuery = '')}
+						aria-label="Clear search"
 						title="Clear search"
 					>
 						<Icon name="x" />

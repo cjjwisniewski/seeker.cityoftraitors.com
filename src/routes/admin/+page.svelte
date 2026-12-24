@@ -850,22 +850,23 @@
 
 			<div class="toolbar-right">
 				{#if systemStatus}
+					{@const topState = String(systemStatus.state || '').toLowerCase()}
 					<div
-						class="status-indicator-pill {systemStatus.state?.toLowerCase() === 'degraded'
+						class="status-indicator-pill {topState === 'degraded' || topState === 'error'
 							? 'degraded'
 							: ''}"
 						title="System Status: {systemStatus.state || 'Active'}"
 					>
 						<span
-							class="status-dot {systemStatus.state?.toLowerCase() === 'degraded'
-								? 'degraded'
-								: ''}"
+							class="status-dot {topState === 'degraded' || topState === 'error' ? 'degraded' : ''}"
 						></span>
-						<span
-							>{systemStatus.state?.toLowerCase() === 'degraded'
-								? 'System Degraded'
-								: 'System Healthy'}</span
-						>
+						<span>
+							{topState === 'error'
+								? 'System Error'
+								: topState === 'degraded'
+									? 'System Degraded'
+									: 'System Healthy'}
+						</span>
 					</div>
 				{/if}
 				<div class="card-counter" title="Total registered users">
@@ -874,6 +875,7 @@
 				</div>
 				<button
 					class="toolbar-icon-btn"
+					aria-label="Refresh all admin data"
 					on:click={() => {
 						loadUserTables();
 						loadSystemStatus();
@@ -975,8 +977,16 @@
 					{totalQueuedMessages}
 					{totalPoisonMessages}
 					{systemStatus}
+					{userTables}
+					{tierCounts}
 					{marketplaceAdoption}
 					{formatDuration}
+					onNavigateTab={(tab, filter) => {
+						activeTab = tab;
+						if (tab === 'users' && filter) {
+							tierFilter = filter;
+						}
+					}}
 				/>
 			{/if}
 

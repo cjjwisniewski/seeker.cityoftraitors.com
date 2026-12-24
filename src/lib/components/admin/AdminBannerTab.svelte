@@ -78,6 +78,22 @@
 				</div>
 			</div>
 
+			{#if bannerMessage.trim()}
+				<div class="banner-preview {bannerType}" role="region" aria-label="Banner preview">
+					<Icon
+						name={bannerType === 'error'
+							? 'alert-triangle'
+							: bannerType === 'warning'
+								? 'alert-circle'
+								: 'info'}
+					/>
+					<span>{bannerMessage}</span>
+					{#if !bannerEnabled}
+						<span class="preview-hidden-tag">Hidden</span>
+					{/if}
+				</div>
+			{/if}
+
 			<div class="banner-actions">
 				<button class="save-btn" on:click={saveBanner} disabled={bannerSaving}>
 					<Icon name={bannerSaving ? 'loader' : 'save'} spin={bannerSaving} />
@@ -247,6 +263,40 @@
 		background: var(--color-success-bg);
 		color: var(--color-success);
 		border: 1px solid var(--color-success-border);
+	}
+
+	.banner-preview {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		padding: 0.7rem 1rem;
+		border-radius: var(--radius-md);
+		font-size: 0.88rem;
+		font-weight: 500;
+		border: 1px solid var(--color-border);
+	}
+	.banner-preview.info {
+		background: var(--color-primary-alpha);
+		border-color: var(--color-primary-border);
+		color: var(--color-primary);
+	}
+	.banner-preview.warning {
+		background: var(--color-warning-bg);
+		border-color: var(--color-warning-border);
+		color: var(--color-warning);
+	}
+	.banner-preview.error {
+		background: var(--color-error-bg);
+		border-color: var(--color-error-border);
+		color: var(--color-error);
+	}
+	.preview-hidden-tag {
+		margin-left: auto;
+		font-family: var(--font-mono);
+		font-size: 0.68rem;
+		font-weight: 700;
+		text-transform: uppercase;
+		opacity: 0.75;
 	}
 
 	.banner-feedback.error {
