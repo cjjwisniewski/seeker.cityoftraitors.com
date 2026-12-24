@@ -31,9 +31,14 @@
 			<Icon name="more-vertical" />
 		</button>
 		{#if isMenuOpen}
-			<!-- svelte-ignore a11y-click-events-have-key-events -->
-			<!-- svelte-ignore a11y-no-static-element-interactions -->
-			<div class="kebab-dropdown" class:drop-up={isDropUp} role="menu" on:click|stopPropagation>
+			<div
+				class="kebab-dropdown"
+				class:drop-up={isDropUp}
+				role="menu"
+				tabindex="-1"
+				on:click|stopPropagation
+				on:keydown|stopPropagation
+			>
 				<button
 					type="button"
 					class="dropdown-item"
