@@ -260,7 +260,7 @@ export function filterAndSortCatalogItems(
 
 	// Schwartzian transform: compute effective offer price once per item in O(N)
 	// instead of inside the O(N log N) comparator.
-	const decorated: Array<{ item: CatalogItem; price: number }> = [];
+	const decorated: Array<{ item: CatalogItem; price: number; offerCount: number }> = [];
 	for (let i = 0; i < items.length; i++) {
 		const item = items[i];
 		if (newOnly && !item.is_new) continue;
