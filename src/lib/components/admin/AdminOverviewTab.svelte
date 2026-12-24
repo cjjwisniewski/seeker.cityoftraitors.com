@@ -60,7 +60,10 @@
 	$: failedProbes = (systemStatus?.functions || []).filter((f) => f.status !== 'running');
 
 	$: needsAttention =
-		totalPoisonMessages > 0 || degradedWorkers.length > 0 || failedProbes.length > 0 || catalogStale;
+		totalPoisonMessages > 0 ||
+		degradedWorkers.length > 0 ||
+		failedProbes.length > 0 ||
+		catalogStale;
 
 	$: stateLower = String(systemStatus?.state || 'unknown').toLowerCase();
 
@@ -111,11 +114,7 @@
 						{/if}
 					</span>
 				</div>
-				<button
-					type="button"
-					class="jump-btn"
-					on:click={() => onNavigateTab('health')}
-				>
+				<button type="button" class="jump-btn" on:click={() => onNavigateTab('health')}>
 					<span>Open System Health</span>
 					<Icon name="arrow-right" />
 				</button>
