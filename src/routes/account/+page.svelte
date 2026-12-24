@@ -59,9 +59,6 @@
 	$: userIdChunks = $auth.user?.id?.match(/.{1,4}/g) || [];
 
 	// Default settings derived from user payload (guarded against clobbering in-flight saves)
-	$: isAdmin =
-		!isDemo &&
-		(Boolean($auth.user?.isAdmin) || ($auth.user?.roles?.includes('1352632325640294411') ?? false));
 	$: isPremiumOrLegacy =
 		$auth.user?.membershipTier === 'Premium' || $auth.user?.membershipTier === 'Legacy';
 
