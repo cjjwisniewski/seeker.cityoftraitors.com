@@ -724,7 +724,8 @@
 		<div class="results-meta">
 			{#if availableSources.includes('hareruya') && (marketplaceFilter === 'all' || marketplaceFilter === 'hareruya')}
 				<span class="hareruya-caveat" role="note">
-					Note: Hareruya catalog prices reflect base listing availability rather than per-condition stock breakdowns.
+					Note: Hareruya catalog prices reflect base listing availability rather than per-condition
+					stock breakdowns.
 				</span>
 			{/if}
 			<span class="tabular-nums">

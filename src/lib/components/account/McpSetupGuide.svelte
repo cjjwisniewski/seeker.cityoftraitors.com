@@ -54,11 +54,7 @@
 		{/each}
 	</div>
 
-	<div
-		id="mcp-client-panel"
-		role="tabpanel"
-		aria-labelledby="mcp-client-tab-{activeClient}"
-	>
+	<div id="mcp-client-panel" role="tabpanel" aria-labelledby="mcp-client-tab-{activeClient}">
 		<div class="snippet-head">
 			<div class="snippet-lbl mono">{configHeaderLabel}</div>
 			<button type="button" class="btn-sec sm" on:click={() => onCopyConfig(activeConfigSnippet)}>
