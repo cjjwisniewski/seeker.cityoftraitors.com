@@ -24,6 +24,7 @@
 		else return;
 		event.preventDefault();
 		activeClient = CLIENTS[nextIdx].id;
+		document.getElementById(`mcp-client-tab-${activeClient}`)?.focus();
 	}
 
 	$: configHeaderLabel = getMcpConfigHeader(activeClient);

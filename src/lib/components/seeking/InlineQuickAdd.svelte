@@ -281,7 +281,11 @@
 				set_name: selectedPrint.set_name,
 				collector_number: selectedPrint.collector_number,
 				language: selectedLanguage,
-				oracle_id: selectedPrint.oracle_id,
+				oracle_id:
+					selectedPrint.oracle_id ||
+					langVariant.oracle_id ||
+					selectedPrint.card_faces?.[0]?.oracle_id ||
+					langVariant.card_faces?.[0]?.oracle_id,
 				image_uri: getScryfallImage(langVariant) || getScryfallImage(selectedPrint),
 				timestamp: new Date().toISOString(),
 				finish: selectedFinish,

@@ -336,7 +336,11 @@
 				set_name: currentPrint.set || card.set_name,
 				collector_number: card.collector_number,
 				language: card.selected_language || 'en',
-				oracle_id: card.oracle_id,
+				oracle_id:
+					card.oracle_id ||
+					currentPrint.oracle_id ||
+					card.card_faces?.[0]?.oracle_id ||
+					currentPrint.card_faces?.[0]?.oracle_id,
 				image_uri: getCardImageUri(card) || currentPrint.image_uri,
 				timestamp: new Date().toISOString(),
 				finish: selectedFinish,

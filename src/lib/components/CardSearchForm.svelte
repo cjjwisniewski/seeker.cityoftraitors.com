@@ -159,8 +159,11 @@
 			) {
 				try {
 					const printsResponse = await fetch(card.prints_search_uri);
+					if (!printsResponse.ok) {
+						throw new Error(`HTTP ${printsResponse.status}`);
+					}
 					const printsData = await printsResponse.json();
-					const prints = printsData.data.map((print: any) => normalizePrint(print, card));
+					const prints = (printsData.data || []).map((print: any) => normalizePrint(print, card));
 
 					// Collect unique languages from all prints
 					const availableLanguages = [...new Set(prints.map((p: any) => p.lang).filter(Boolean))];
@@ -187,6 +190,7 @@
 					cardWithPrints = {
 						...card,
 						all_prints: prints,
+						prints_loaded: true,
 						available_languages: initialLanguages,
 						languages_loaded: true,
 						selected_language: selectedLanguage

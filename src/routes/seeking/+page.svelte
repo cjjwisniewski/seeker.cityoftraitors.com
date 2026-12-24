@@ -1026,7 +1026,6 @@
 	}
 
 	async function commitCardDelete(card, restoreIndex = -1, { keepalive = false } = {}) {
-		error = null;
 		try {
 			const requestBody = {
 				partitionKey: card.set_code,
@@ -1042,7 +1041,7 @@
 			});
 
 			if (!response) {
-				error = 'Authentication failed while attempting to delete card.';
+				showStockCheckFeedback('error', 'Authentication failed while attempting to delete card.');
 				restoreDeletedCard(card, restoreIndex);
 				return;
 			}
@@ -1052,7 +1051,7 @@
 				throw new Error(`Failed to delete card (Status: ${response.status}): ${text}`);
 			}
 		} catch (e) {
-			error = `Delete failed: ${e.message}`;
+			showStockCheckFeedback('error', `Delete failed: ${e.message}`);
 			restoreDeletedCard(card, restoreIndex);
 			console.error('Error deleting card:', e);
 		}
