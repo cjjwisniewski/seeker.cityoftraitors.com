@@ -195,16 +195,20 @@
 				{/if}
 			</button>
 			{#if !isCondensed}
-				<!-- svelte-ignore a11y-click-events-have-key-events -->
-				<!-- svelte-ignore a11y-no-noninteractive-element-interactions -->
-				<img
-					src={getWebpImageUri(card.image_uri)}
-					alt={card.name}
-					class="card-thumbnail"
-					loading="lazy"
-					decoding="async"
+				<button
+					type="button"
+					class="card-thumbnail-btn"
+					aria-label="Preview {card.name}"
 					on:click|stopPropagation={() => dispatch('enlargeImage', getWebpImageUri(card.image_uri))}
-				/>
+				>
+					<img
+						src={getWebpImageUri(card.image_uri)}
+						alt={card.name}
+						class="card-thumbnail"
+						loading="lazy"
+						decoding="async"
+					/>
+				</button>
 			{/if}
 			<div class="card-name-group">
 				<span class="card-title-text">{card.name}</span>
@@ -581,6 +585,22 @@
 		opacity: 1;
 		background: var(--color-primary);
 		border-color: var(--color-primary);
+	}
+
+	.card-thumbnail-btn {
+		padding: 0;
+		margin: 0;
+		border: none;
+		background: none;
+		cursor: pointer;
+		line-height: 0;
+		border-radius: var(--radius-xs);
+		flex-shrink: 0;
+	}
+
+	.card-thumbnail-btn:focus-visible {
+		outline: 2px solid var(--color-primary);
+		outline-offset: 2px;
 	}
 
 	.card-thumbnail {

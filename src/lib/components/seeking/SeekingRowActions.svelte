@@ -21,6 +21,8 @@
 			type="button"
 			class="kebab-button"
 			aria-label="Actions menu"
+			aria-haspopup="menu"
+			aria-expanded={isMenuOpen}
 			on:click={(e) => {
 				e.stopPropagation();
 				dispatch('toggleMenu', e);
@@ -31,10 +33,11 @@
 		{#if isMenuOpen}
 			<!-- svelte-ignore a11y-click-events-have-key-events -->
 			<!-- svelte-ignore a11y-no-static-element-interactions -->
-			<div class="kebab-dropdown" class:drop-up={isDropUp} on:click|stopPropagation>
+			<div class="kebab-dropdown" class:drop-up={isDropUp} role="menu" on:click|stopPropagation>
 				<button
 					type="button"
 					class="dropdown-item"
+					role="menuitem"
 					on:click={() => {
 						dispatch('toggleSelect');
 						dispatch('closeMenu');
@@ -47,6 +50,7 @@
 					<button
 						type="button"
 						class="dropdown-item"
+						role="menuitem"
 						disabled={isCheckingCard || cooldownSec > 0}
 						title={cooldownSec > 0
 							? `Checked recently (${formatExactTimestamp(card?.last_manual_check)}). Available again in ${formatCooldownRemaining(cooldownSec)}.`
@@ -68,6 +72,7 @@
 				<button
 					type="button"
 					class="dropdown-item"
+					role="menuitem"
 					on:click={() => {
 						dispatch('copyLine');
 						dispatch('closeMenu');
@@ -78,6 +83,7 @@
 				<button
 					type="button"
 					class="dropdown-item"
+					role="menuitem"
 					on:click={() => {
 						dispatch('openHistory');
 						dispatch('closeMenu');
@@ -88,6 +94,7 @@
 				<button
 					type="button"
 					class="dropdown-item"
+					role="menuitem"
 					on:click={() => {
 						dispatch('openSettings');
 						dispatch('closeMenu');
@@ -98,6 +105,7 @@
 				<button
 					type="button"
 					class="dropdown-item text-error"
+					role="menuitem"
 					on:click={() => {
 						dispatch('deleteCard');
 						dispatch('closeMenu');
