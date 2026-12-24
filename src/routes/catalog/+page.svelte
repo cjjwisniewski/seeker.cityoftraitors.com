@@ -453,9 +453,7 @@
 				throw new Error('Could not find a valid Scryfall card image for this printing.');
 			}
 			const tcgplayerId =
-				item.finish === 'etched'
-					? (sf.tcgplayer_etched_id ?? null)
-					: (sf.tcgplayer_id ?? null);
+				item.finish === 'etched' ? (sf.tcgplayer_etched_id ?? null) : (sf.tcgplayer_id ?? null);
 			const payload = {
 				id: String(sf.id || item.scryfall_id || '').toLowerCase(),
 				name: String(sf.name || item.name),
