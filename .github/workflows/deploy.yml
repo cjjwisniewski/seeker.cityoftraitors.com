@@ -159,7 +159,7 @@ jobs:
           azcliversion: '2.67.0'
           inlineScript: |
             set -euo pipefail
-            echo "Deploying ./build to $web container (immutable assets first, then shell, then stale-blob pruning)"
+            echo "Deploying ./build to \$web container (immutable assets first, then shell, then stale-blob pruning)"
 
             # 1. Immutable content-hashed SvelteKit assets first (1 year cache) so active shells never 404
             az storage blob upload-batch \
