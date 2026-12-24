@@ -374,8 +374,10 @@
 			rawItems = [];
 			langNewCount = 0;
 			if (err instanceof CatalogApiError && err.status === 404) {
-				catalogNotReady = true;
-				langError = null;
+				langError = 'No catalog snapshot found for this language yet.';
+			} else if (err instanceof CatalogApiError && err.status === 401 && !$auth.isDemo) {
+				auth.clearAuthData();
+				langError = 'Your session has expired. Please sign in again.';
 			} else {
 				langError = err instanceof Error ? err.message : 'Failed to load catalog listings.';
 			}
@@ -406,6 +408,9 @@
 		} catch (err) {
 			if (err instanceof CatalogApiError && err.status === 404) {
 				catalogNotReady = true;
+			} else if (err instanceof CatalogApiError && err.status === 401 && !$auth.isDemo) {
+				auth.clearAuthData();
+				manifestError = 'Your session has expired. Please sign in again.';
 			} else {
 				manifestError = err instanceof Error ? err.message : 'Failed to load catalog manifest.';
 			}
@@ -447,10 +452,10 @@
 			if (!imageUri.startsWith('https://cards.scryfall.io/')) {
 				throw new Error('Could not find a valid Scryfall card image for this printing.');
 			}
-			let tcgplayerId = sf.tcgplayer_id ?? null;
-			if (item.finish === 'etched' && sf.tcgplayer_etched_id) {
-				tcgplayerId = sf.tcgplayer_etched_id;
-			}
+			const tcgplayerId =
+				item.finish === 'etched'
+					? (sf.tcgplayer_etched_id ?? null)
+					: (sf.tcgplayer_id ?? null);
 			const payload = {
 				id: String(sf.id || item.scryfall_id || '').toLowerCase(),
 				name: String(sf.name || item.name),
@@ -459,11 +464,13 @@
 				collector_number: String(sf.collector_number || item.collector_number),
 				language: item.language.toLowerCase(),
 				finish: item.finish.toLowerCase(),
-				oracle_id: String(sf.oracle_id || item.oracle_id || '').toLowerCase(),
+				oracle_id: String(
+					sf.oracle_id || sf.card_faces?.[0]?.oracle_id || item.oracle_id || ''
+				).toLowerCase(),
 				tcgplayer_id: tcgplayerId,
 				cardmarket_id: sf.cardmarket_id ?? null,
 				image_uri: imageUri,
-				min_condition: $auth.user?.settings?.minCondition || 'ANY',
+				min_condition: null,
 				max_price_cap: null,
 				timestamp: new Date().toISOString()
 			};

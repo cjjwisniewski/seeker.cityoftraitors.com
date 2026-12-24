@@ -201,8 +201,16 @@ export function pickOfferForMinCondition(
 			}
 		}
 		if (!bestTier || !bestCond) return null;
+		const {
+			qty: _dropQty,
+			price_hkd: _dropHkd,
+			price_jpy: _dropJpy,
+			price_eur: _dropEur,
+			shipping_cents: _dropShip,
+			...baseOffer
+		} = offer;
 		return {
-			...offer,
+			...baseOffer,
 			price_cents: bestTier.price_cents,
 			condition: bestCond,
 			...(bestTier.qty !== undefined ? { qty: bestTier.qty } : {}),

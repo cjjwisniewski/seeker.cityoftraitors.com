@@ -62,7 +62,8 @@
 		editPreviewImageUri = targetCard.image_uri || '';
 		editAvailableLanguages = [currentLang];
 		editLanguageImageMap = { [currentLang]: targetCard.image_uri || '' };
-		editAvailableFinishes = ['nonfoil', 'foil'];
+		editLanguageMetaMap = {};
+		editAvailableFinishes = Array.from(new Set(['nonfoil', 'foil', currentFinish]));
 		settingsModalError = null;
 		maxPriceInput =
 			targetCard.max_price_cap !== null && targetCard.max_price_cap !== undefined

@@ -60,10 +60,12 @@ const ADMIN_ROLE_ID = '1352632325640294411';
 
 function normalizeUser(user: User | null, isDemo = false): User | null {
 	if (!user) return null;
+	const isBanned = String(user.membershipTier || '').toLowerCase() === 'banned';
 	return {
 		...user,
 		isAdmin:
 			!isDemo &&
+			!isBanned &&
 			(Boolean(user.isAdmin) || (Array.isArray(user.roles) && user.roles.includes(ADMIN_ROLE_ID)))
 	};
 }

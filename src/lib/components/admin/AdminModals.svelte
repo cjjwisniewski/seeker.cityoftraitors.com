@@ -244,12 +244,19 @@
 								><Icon name="mail" /> Msg #{idx + 1} ({msg.id || 'N/A'})</span
 							>
 							<span class="poison-msg-time"
-								>{msg.inserted_on ? new Date(msg.inserted_on).toLocaleString() : ''} (Deq: {msg.dequeue_count ??
-									'N/A'})</span
+								>{msg.insertion_time || msg.inserted_on
+									? new Date(msg.insertion_time || msg.inserted_on).toLocaleString()
+									: ''} (Deq: {msg.dequeue_count ?? 'N/A'})</span
 							>
 						</div>
 						<div class="poison-msg-content">
-							<pre><code>{msg.content || '(empty)'}</code></pre>
+							<pre><code
+									>{msg.content == null
+										? '(empty)'
+										: typeof msg.content === 'string'
+											? msg.content
+											: JSON.stringify(msg.content, null, 2)}</code
+								></pre>
 						</div>
 					</div>
 				{/each}

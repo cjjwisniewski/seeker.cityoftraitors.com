@@ -636,6 +636,11 @@
 						? {
 								scryfall_id: null,
 								tcgplayer_id: null,
+								base_tcgplayer_id: null,
+								etched_tcgplayer_id: null,
+								demo_tcgplayer_id: null,
+								demo_base_tcgplayer_id: null,
+								demo_etched_tcgplayer_id: null,
 								cardmarket_id: null
 							}
 						: {}),
