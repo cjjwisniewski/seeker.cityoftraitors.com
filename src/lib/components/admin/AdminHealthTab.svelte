@@ -172,10 +172,7 @@
 				<span class="kpi-sub">Checked {formatAgeCompact(systemStatus.last_checked)}</span>
 			</div>
 
-			<div
-				class="kpi-card"
-				class:kpi-alert={totalPoisonQueued > 0}
-			>
+			<div class="kpi-card" class:kpi-alert={totalPoisonQueued > 0}>
 				<span class="kpi-label">Queue Backlog</span>
 				<span class="kpi-value">{totalActiveQueued.toLocaleString()} <small>queued</small></span>
 				<span class="kpi-sub" class:sub-error={totalPoisonQueued > 0}>
@@ -191,7 +188,9 @@
 						{cardmarketFleet.healthy_workers}/{cardmarketFleet.worker_count} online
 					</span>
 					<span class="kpi-sub">
-						{Number(cardmarketFleet.total_scans_per_hour || 0).toFixed(1)}/hr{#if cardmarketFleet.estimated_drain_hours != null}
+						{Number(cardmarketFleet.total_scans_per_hour || 0).toFixed(
+							1
+						)}/hr{#if cardmarketFleet.estimated_drain_hours != null}
 							· ~{Number(cardmarketFleet.estimated_drain_hours).toFixed(1)}h drain{/if}
 					</span>
 				{:else}
@@ -202,7 +201,9 @@
 			<div class="kpi-card" class:kpi-warn={catalogStale}>
 				<span class="kpi-label">Listing Catalog</span>
 				{#if catalogInfo?.available}
-					<span class="kpi-value">{formatCompactCount(catalogInfo.total_items)} <small>items</small></span>
+					<span class="kpi-value"
+						>{formatCompactCount(catalogInfo.total_items)} <small>items</small></span
+					>
 					<span class="kpi-sub">
 						{formatAgeCompact(catalogInfo.generated_at)}{#if catalogInfo.history}
 							· {catalogInfo.history.completed_count}/{catalogInfo.history.total_langs} history{/if}
@@ -257,7 +258,8 @@
 										</span>
 									</td>
 									<td class="mono muted">
-										{#if worker.egress_country}{worker.egress_country} · {/if}{worker.egress_ip || '—'}
+										{#if worker.egress_country}{worker.egress_country} ·
+										{/if}{worker.egress_ip || '—'}
 									</td>
 									<td class="mono muted">
 										{#if worker.minutes_since_heartbeat != null}
@@ -269,17 +271,29 @@
 										{/if}
 									</td>
 									<td class="num mono">
-										{worker.scans_per_hour > 0 ? `${Number(worker.scans_per_hour).toFixed(1)}/hr` : '—'}
+										{worker.scans_per_hour > 0
+											? `${Number(worker.scans_per_hour).toFixed(1)}/hr`
+											: '—'}
 									</td>
-									<td class="num mono" class:text-error={worker.success_rate_pct != null && worker.total_attempts > 0 && worker.success_rate_pct < 70}>
+									<td
+										class="num mono"
+										class:text-error={worker.success_rate_pct != null &&
+											worker.total_attempts > 0 &&
+											worker.success_rate_pct < 70}
+									>
 										{#if worker.total_attempts > 0 && worker.success_rate_pct != null}
 											{Number(worker.success_rate_pct).toFixed(0)}%
 										{:else}
 											—
 										{/if}
 									</td>
-									<td class="num mono" title="Compute: {formatDurationCompact(worker.total_scan_time_s)}">
-										{worker.total_processed ?? 0}{#if worker.total_attempts > 0}<span class="muted">/{worker.total_attempts}</span>{/if}
+									<td
+										class="num mono"
+										title="Compute: {formatDurationCompact(worker.total_scan_time_s)}"
+									>
+										{worker.total_processed ?? 0}{#if worker.total_attempts > 0}<span class="muted"
+												>/{worker.total_attempts}</span
+											>{/if}
 									</td>
 									<td class="truncate muted">{worker.last_card_name || worker.details || '—'}</td>
 								</tr>
@@ -319,7 +333,9 @@
 			{#if catalogInfo?.available}
 				<div class="catalog-grid">
 					<div class="catalog-card">
-						<div class="card-subtitle">Source Breakdown ({formatCompactCount(catalogInfo.total_items)} unique)</div>
+						<div class="card-subtitle">
+							Source Breakdown ({formatCompactCount(catalogInfo.total_items)} unique)
+						</div>
 						<div class="pill-wrap">
 							{#each sourceEntries as [src, count]}
 								<span class="metric-pill">{src}: <strong>{formatCompactCount(count)}</strong></span>
@@ -331,7 +347,9 @@
 						<div class="pill-wrap">
 							{#if catalogInfo.history}
 								<span class="metric-pill">
-									history: <strong>{catalogInfo.history.completed_count}/{catalogInfo.history.total_langs} langs</strong>
+									history: <strong
+										>{catalogInfo.history.completed_count}/{catalogInfo.history.total_langs} langs</strong
+									>
 								</span>
 							{/if}
 							{#each harvesterEntries as [src, st]}
@@ -373,9 +391,13 @@
 								<tr class:row-alert={q.poison_messages > 0}>
 									<td class="strong">{q.label || q.name}</td>
 									<td class="num mono">{q.active_messages}</td>
-									<td class="num mono" class:text-error={q.poison_messages > 0}>{q.poison_messages}</td>
+									<td class="num mono" class:text-error={q.poison_messages > 0}
+										>{q.poison_messages}</td
+									>
 									<td>
-										<span class="status-badge compact {q.poison_messages > 0 ? 'degraded' : 'running'}">
+										<span
+											class="status-badge compact {q.poison_messages > 0 ? 'degraded' : 'running'}"
+										>
 											<span class="dot"></span>
 											{q.poison_messages > 0 ? 'poison' : 'ok'}
 										</span>
@@ -428,7 +450,11 @@
 				<div class="pill-wrap">
 					{#each systemStatus.functions as func (func.name)}
 						{#if func.name !== 'callback'}
-							<span class="probe-pill" class:probe-error={func.status !== 'running'} title={func.error || `${func.status_code || ''} ${func.response_time || ''}`}>
+							<span
+								class="probe-pill"
+								class:probe-error={func.status !== 'running'}
+								title={func.error || `${func.status_code || ''} ${func.response_time || ''}`}
+							>
 								<span class="probe-dot {func.status}"></span>
 								<span class="mono">{func.name}</span>
 								{#if func.response_time}
