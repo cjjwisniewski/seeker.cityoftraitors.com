@@ -7,8 +7,8 @@ on:
   pull_request:
     branches:
       - main
-  workflow_dispatch: 
-  
+  workflow_dispatch:
+
 permissions:
   contents: read
 
@@ -47,17 +47,12 @@ jobs:
       - name: Run isolated CI test suite
         run: npm run test
 
-  build-and-deploy:
+  build:
+    name: Build Static Bundle (Credential-Free)
     needs: test
-    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
-    environment: production
-    permissions:
-      id-token: write
-      contents: read
-    concurrency:
-      group: deploy-production
-      cancel-in-progress: false
+    outputs:
+      new_version: ${{ steps.compute_version.outputs.new_version }}
 
     steps:
       - name: Checkout code
@@ -67,17 +62,17 @@ jobs:
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '22'
+          cache: 'npm'
 
       - name: Install dependencies
         run: |
           npm ci || (sleep 5 && npm ci) || (sleep 10 && npm ci)
 
-      - name: Increment PUBLIC_VERSION
-        id: increment_version
+      - name: Compute Next PUBLIC_VERSION (Read-Only)
+        id: compute_version
         env:
-          GH_TOKEN: ${{ secrets.REPO_PAT }}
           OLD_VERSION: ${{ vars.PUBLIC_VERSION }}
-          GITHUB_REPO: ${{ github.repository }}
+          EVENT_NAME: ${{ github.event_name }}
         run: |
           NEW_VERSION=$(node -e '
             const fs = require("fs");
@@ -102,26 +97,12 @@ jobs:
               console.log(oldV || pkgV || "1.0.0");
             }
           ')
-          echo "Setting version from '$OLD_VERSION' to '$NEW_VERSION'"
-
-          if [ -n "$GH_TOKEN" ] && [ -n "$NEW_VERSION" ] && [ "$NEW_VERSION" != "$OLD_VERSION" ]; then
-            gh api \
-              --method PATCH \
-              -H "Accept: application/vnd.github+json" \
-              -H "X-GitHub-Api-Version: 2022-11-28" \
-              "/repos/${GITHUB_REPO}/actions/variables/PUBLIC_VERSION" \
-              -f name='PUBLIC_VERSION' \
-              -f value="$NEW_VERSION" || echo "Failed to update variable. Is REPO_PAT correct?"
-          elif [ -z "$GH_TOKEN" ]; then
-            echo "Warning: REPO_PAT secret is not set. Cannot update repository variable."
-          fi
-
-          echo "NEW_VERSION=$NEW_VERSION" >> "$GITHUB_ENV"
+          echo "Computed build version: $NEW_VERSION (previous: ${OLD_VERSION:-unset}, event: $EVENT_NAME)"
+          echo "new_version=$NEW_VERSION" >> "$GITHUB_OUTPUT"
 
       - name: Build
         env:
-          # --- Variables ---
-          PUBLIC_VERSION: ${{ env.NEW_VERSION }}
+          PUBLIC_VERSION: ${{ steps.compute_version.outputs.new_version }}
           PUBLIC_USER_TABLE_FUNCTION_URL: ${{ vars.PUBLIC_USER_TABLE_FUNCTION_URL }}
           PUBLIC_ADD_TO_SEEKING_FUNCTION_URL: ${{ vars.PUBLIC_ADD_TO_SEEKING_FUNCTION_URL }}
           PUBLIC_GET_SEEKING_LIST_FUNCTION_URL: ${{ vars.PUBLIC_GET_SEEKING_LIST_FUNCTION_URL }}
@@ -132,7 +113,6 @@ jobs:
           PUBLIC_AUTH_ENDPOINT: ${{ vars.PUBLIC_AUTH_ENDPOINT }}
           PUBLIC_LOGIN_ENDPOINT: ${{ vars.PUBLIC_LOGIN_ENDPOINT }}
           PUBLIC_LOGOUT_ENDPOINT: ${{ vars.PUBLIC_LOGOUT_ENDPOINT }}
-          # --- Add missing VITE variables needed by auth.ts ---
           VITE_LOGIN_URL: ${{ vars.VITE_LOGIN_URL }}
           VITE_USER_INFO_URL: ${{ vars.VITE_USER_INFO_URL }}
           PUBLIC_UPDATE_USER_SETTING_FUNCTION_URL: ${{ vars.PUBLIC_UPDATE_USER_SETTING_FUNCTION_URL }}
@@ -143,6 +123,34 @@ jobs:
           PUBLIC_TRIGGER_STOCK_CHECK_FUNCTION_URL: ${{ vars.PUBLIC_TRIGGER_STOCK_CHECK_FUNCTION_URL || 'https://seeker.azure-api.net/seeker/triggerStockCheck' }}
           PUBLIC_REQUEUE_USER_STOCK_CHECKS_FUNCTION_URL: ${{ vars.PUBLIC_REQUEUE_USER_STOCK_CHECKS_FUNCTION_URL || 'https://seeker.azure-api.net/seeker/requeueUserStockChecks' }}
         run: npm run build
+
+      - name: Upload Build Artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: seeker-web-build
+          path: ./build
+          include-hidden-files: true
+          retention-days: 1
+
+  deploy:
+    name: Deploy Build Artifact to Azure Storage
+    needs: [test, build]
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      id-token: write
+      contents: read
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+
+    steps:
+      - name: Download Build Artifact
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: seeker-web-build
+          path: ./build
 
       - name: Azure Login
         uses: azure/login@8216e11d8cd9b42fe925c852af8e76311ff067ac # v2
@@ -229,6 +237,25 @@ jobs:
             done <<< "$STALE_BLOBS"
           fi
 
+      - name: Persist PUBLIC_VERSION After Successful Deploy
+        env:
+          GH_TOKEN: ${{ secrets.REPO_PAT }}
+          OLD_VERSION: ${{ vars.PUBLIC_VERSION }}
+          NEW_VERSION: ${{ needs.build.outputs.new_version }}
+          GITHUB_REPO: ${{ github.repository }}
+        run: |
+          if [ -n "$GH_TOKEN" ] && [ -n "$NEW_VERSION" ] && [ "$NEW_VERSION" != "$OLD_VERSION" ]; then
+            echo "Persisting PUBLIC_VERSION: '$OLD_VERSION' -> '$NEW_VERSION'"
+            gh api \
+              --method PATCH \
+              -H "Accept: application/vnd.github+json" \
+              -H "X-GitHub-Api-Version: 2022-11-28" \
+              "/repos/${GITHUB_REPO}/actions/variables/PUBLIC_VERSION" \
+              -f name='PUBLIC_VERSION' \
+              -f value="$NEW_VERSION" || echo "Warning: Failed to update PUBLIC_VERSION variable."
+          elif [ -z "$GH_TOKEN" ]; then
+            echo "Warning: REPO_PAT secret is not set. Cannot update repository variable."
+          fi
 
       - name: Azure Logout
         if: always()
