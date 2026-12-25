@@ -69,6 +69,7 @@
 
 	// Modals state
 	let showSettingsModal = false;
+	let isEditModalBusy = false;
 	let selectedCardForSettings = null;
 	let showHistoricalModal = false;
 	let selectedCardForHistory = null;
@@ -334,7 +335,7 @@
 		isProcessingBulkAction = true;
 		error = null;
 
-		const cardsToDelete = filteredCards.filter((c) => selectedKeys.has(getCardKey(c)));
+		const cardsToDelete = cards.filter((c) => selectedKeys.has(getCardKey(c)));
 		bulkActionProgress = { current: 0, total: cardsToDelete.length };
 		let deletedCount = 0;
 		let failedCount = 0;
@@ -391,7 +392,7 @@
 		isProcessingBulkAction = true;
 		error = null;
 
-		const cardsToUpdate = filteredCards.filter((c) => selectedKeys.has(getCardKey(c)));
+		const cardsToUpdate = cards.filter((c) => selectedKeys.has(getCardKey(c)));
 		bulkActionProgress = { current: 0, total: cardsToUpdate.length };
 		let updatedCount = 0;
 		let failedCount = 0;
@@ -459,7 +460,7 @@
 		isProcessingBulkAction = true;
 		error = null;
 
-		const cardsToUpdate = filteredCards.filter((c) => selectedKeys.has(getCardKey(c)));
+		const cardsToUpdate = cards.filter((c) => selectedKeys.has(getCardKey(c)));
 		bulkActionProgress = { current: 0, total: cardsToUpdate.length };
 		let updatedCount = 0;
 		let failedCount = 0;
@@ -518,7 +519,7 @@
 
 	async function handleBulkStockCheck() {
 		if (selectedKeys.size === 0 || isProcessingBulkAction || !canManualCheckStock) return;
-		const eligible = filteredCards.filter((c) => {
+		const eligible = cards.filter((c) => {
 			if (!selectedKeys.has(getCardKey(c))) return false;
 			return getCardCooldownRemainingSec(c, isAdmin, Date.now()) <= 0;
 		});
@@ -557,7 +558,7 @@
 				activeMenuId = null;
 			} else if (enlargedCardImage) {
 				enlargedCardImage = null;
-			} else if (showSettingsModal) {
+			} else if (showSettingsModal && !isEditModalBusy) {
 				showSettingsModal = false;
 			} else if (showHistoricalModal) {
 				showHistoricalModal = false;
@@ -1512,7 +1513,10 @@
 	{isAdmin}
 	{checkingStockCardKeys}
 	{nowTick}
-	onClose={() => (showSettingsModal = false)}
+	bind:isBusy={isEditModalBusy}
+	onClose={() => {
+		if (!isEditModalBusy) showSettingsModal = false;
+	}}
 	onCardUpdated={(updatedCards, rekeyed) => {
 		cards = updatedCards;
 		if (rekeyed && selectedKeys.size > 0) {

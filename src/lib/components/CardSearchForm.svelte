@@ -420,6 +420,7 @@
 				on:input={handleInput}
 				on:keydown={handleKeyDown}
 				placeholder="Search MTG cards..."
+				aria-label="Search Magic cards"
 				role="combobox"
 				aria-autocomplete="list"
 				aria-expanded={showDropdown && suggestions.length > 0}

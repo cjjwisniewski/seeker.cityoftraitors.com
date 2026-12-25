@@ -37,10 +37,17 @@
 				type="text"
 				bind:value={searchQuery}
 				placeholder="Filter cards..."
+				aria-label="Filter seeking list"
 				class="search-input"
 			/>
 			{#if searchQuery}
-				<button class="clear-btn" on:click={() => (searchQuery = '')} title="Clear filter">
+				<button
+					type="button"
+					class="clear-btn"
+					on:click={() => (searchQuery = '')}
+					title="Clear filter"
+					aria-label="Clear filter"
+				>
 					<Icon name="x" />
 				</button>
 			{/if}

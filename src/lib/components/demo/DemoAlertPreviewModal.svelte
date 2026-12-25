@@ -268,7 +268,7 @@
 						type="button"
 						role="tab"
 						aria-selected={activeTab === 'alerts'}
-						aria-controls="demo-preview-panel-{activeTab}"
+						aria-controls="demo-preview-panel-alerts"
 						tabindex={activeTab === 'alerts' ? 0 : -1}
 						class:active={activeTab === 'alerts'}
 						on:click={() => (activeTab = 'alerts')}
@@ -281,7 +281,7 @@
 						type="button"
 						role="tab"
 						aria-selected={activeTab === 'digest'}
-						aria-controls="demo-preview-panel-{activeTab}"
+						aria-controls="demo-preview-panel-digest"
 						tabindex={activeTab === 'digest' ? 0 : -1}
 						class:active={activeTab === 'digest'}
 						on:click={() => (activeTab = 'digest')}

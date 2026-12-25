@@ -27,10 +27,12 @@
 	export let onClose = () => {};
 	export let onCardUpdated = () => {};
 	export let onManualStockCheck = () => {};
+	export let isBusy = false;
 
 	let maxPriceInput = '';
 	let minConditionInput = '';
 	let isSavingSettings = false;
+	$: isBusy = isSavingSettings;
 	let editLanguageInput = 'en';
 	let editFinishInput = 'nonfoil';
 	let editPreviewImageUri = '';
