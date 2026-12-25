@@ -264,7 +264,11 @@
 		isAdding = true;
 
 		try {
-			const langVariant = printLanguageVariants[selectedLanguage] || selectedPrint;
+			const targetLang = (selectedLanguage || 'en').toLowerCase();
+			const baseLang = (selectedPrint.lang || 'en').toLowerCase();
+			const exactLangVariant = printLanguageVariants[selectedLanguage] || null;
+			const idSource = exactLangVariant || (targetLang === baseLang ? selectedPrint : null);
+			const langVariant = exactLangVariant || selectedPrint;
 			const variantPrices = langVariant?.prices;
 			const hasVariantPrice = Boolean(
 				variantPrices &&
@@ -274,8 +278,12 @@
 						variantPrices.eur ||
 						variantPrices.eur_foil)
 			);
+			const resolvedEtchedId =
+				selectedFinish === 'etched' ? idSource?.tcgplayer_etched_id || null : null;
+			const resolvedTcgId =
+				selectedFinish === 'etched' ? resolvedEtchedId : idSource?.tcgplayer_id || null;
 			const payload = {
-				id: langVariant.id || selectedPrint.id,
+				id: idSource?.id || crypto.randomUUID(),
 				name: selectedPrint.name,
 				set_code: selectedPrint.set,
 				set_name: selectedPrint.set_name,
@@ -291,11 +299,9 @@
 				finish: selectedFinish,
 				max_price_cap: parsedMaxPriceCap,
 				min_condition: chosenMinCond,
-				tcgplayer_id:
-					selectedFinish === 'etched'
-						? langVariant.tcgplayer_etched_id || selectedPrint.tcgplayer_etched_id || null
-						: langVariant.tcgplayer_id || selectedPrint.tcgplayer_id || null,
-				cardmarket_id: langVariant.cardmarket_id || selectedPrint.cardmarket_id || null,
+				tcgplayer_id: resolvedTcgId,
+				...(resolvedEtchedId ? { tcgplayer_etched_id: resolvedEtchedId } : {}),
+				cardmarket_id: idSource?.cardmarket_id || null,
 				...($auth.isDemo
 					? { demo_scryfall_prices: hasVariantPrice ? variantPrices : selectedPrint.prices || null }
 					: {})

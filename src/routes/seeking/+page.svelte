@@ -1541,7 +1541,7 @@
 	<div class="seeking-list">
 		{#if loadingMoreBatches}
 			<div class="batch-loading-bar" role="status" aria-live="polite">
-				<span class="loading-spinner sm"></span>
+				<span class="loading-spinner small"></span>
 				<span>Loading remaining cards ({cards.length} loaded)...</span>
 			</div>
 		{/if}
