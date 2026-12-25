@@ -32,6 +32,27 @@ jobs:
           npm ci || (sleep 5 && npm ci) || (sleep 10 && npm ci)
 
       - name: Run SvelteKit typecheck (svelte-check)
+        env:
+          PUBLIC_VERSION: '0.0.0-ci'
+          PUBLIC_USER_TABLE_FUNCTION_URL: 'https://seeker.azure-api.net/seeker/userTable'
+          PUBLIC_ADD_TO_SEEKING_FUNCTION_URL: 'https://seeker.azure-api.net/seeker/addToSeeking'
+          PUBLIC_GET_SEEKING_LIST_FUNCTION_URL: 'https://seeker.azure-api.net/seeker/getSeekingList'
+          PUBLIC_DELETE_FROM_SEEKING_FUNCTION_URL: 'https://seeker.azure-api.net/seeker/deleteFromSeeking'
+          PUBLIC_DELETE_USER_ACCOUNT_FUNCTION_URL: 'https://seeker.azure-api.net/seeker/deleteUserAccount'
+          PUBLIC_GET_USER_TABLES_FUNCTION_URL: 'https://seeker.azure-api.net/seeker/getUserTables'
+          PUBLIC_GET_SYSTEM_STATUS_FUNCTION_URL: 'https://seeker.azure-api.net/seeker/getSystemStatus'
+          PUBLIC_AUTH_ENDPOINT: 'https://seeker.azure-api.net/auth'
+          PUBLIC_LOGIN_ENDPOINT: 'https://seeker.azure-api.net/auth/login'
+          PUBLIC_LOGOUT_ENDPOINT: 'https://seeker.azure-api.net/auth/logout'
+          VITE_LOGIN_URL: 'https://seeker.azure-api.net/auth/login'
+          VITE_USER_INFO_URL: 'https://seeker.azure-api.net/auth/userinfo'
+          PUBLIC_UPDATE_USER_SETTING_FUNCTION_URL: 'https://seeker.azure-api.net/seeker/updateUserSetting'
+          PUBLIC_UPDATE_SEEKING_CARD_FUNCTION_URL: 'https://seeker.azure-api.net/seeker/updateSeekingCard'
+          PUBLIC_GET_BANNER_FUNCTION_URL: 'https://seeker.azure-api.net/auth/getBanner'
+          PUBLIC_UPDATE_BANNER_FUNCTION_URL: 'https://seeker.azure-api.net/seeker/updateBanner'
+          PUBLIC_FETCH_MOXFIELD_DECK_FUNCTION_URL: 'https://seeker.azure-api.net/seeker/fetchMoxfieldDeck'
+          PUBLIC_TRIGGER_STOCK_CHECK_FUNCTION_URL: 'https://seeker.azure-api.net/seeker/triggerStockCheck'
+          PUBLIC_REQUEUE_USER_STOCK_CHECKS_FUNCTION_URL: 'https://seeker.azure-api.net/seeker/requeueUserStockChecks'
         run: npm run check
 
       - name: Run Linter (prettier & eslint)

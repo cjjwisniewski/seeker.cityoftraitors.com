@@ -78,6 +78,7 @@ export default [
 			'@typescript-eslint': tsPlugin
 		},
 		rules: {
+			...tsPlugin.configs.recommended.rules,
 			'no-unused-vars': 'off',
 			'@typescript-eslint/no-unused-vars': [
 				'error',
@@ -97,13 +98,14 @@ export default [
 			'@typescript-eslint': tsPlugin
 		},
 		rules: {
+			...tsPlugin.configs.recommended.rules,
 			'no-unused-vars': 'off',
 			'@typescript-eslint/no-unused-vars': [
 				'error',
 				{ argsIgnorePattern: '^_', varsIgnorePattern: '^_', caughtErrors: 'none' }
 			],
 			'svelte/no-at-html-tags': 'error',
-			'svelte/valid-compile': 'off'
+			'svelte/valid-compile': 'error'
 		}
 	},
 	prettier,
