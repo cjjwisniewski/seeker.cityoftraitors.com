@@ -132,7 +132,7 @@ async function main() {
 				define: {
 					'import.meta.env.VITE_LOGIN_URL': '"https://seeker.azure-api.net/auth/login"',
 					'import.meta.env.VITE_LOGOUT_URL': '"https://seeker.azure-api.net/auth/logout"',
-					'import.meta.env.VITE_USER_INFO_URL': '"https://seeker.azure-api.net/seeker/userinfo"',
+					'import.meta.env.VITE_USER_INFO_URL': '"https://seeker.azure-api.net/auth/userinfo"',
 					'import.meta.env': '{}'
 				},
 				plugins: [svelteKitMocksPlugin],
