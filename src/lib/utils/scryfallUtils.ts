@@ -280,10 +280,7 @@ export function extractCardFacesMetadata(
 }
 
 /** Normalizes a Scryfall printing object with multi-face, stats, and marketplace IDs. */
-export function normalizePrint(
-	print: ScryfallCard,
-	fallbackCard?: ScryfallCard
-): NormalizedPrint {
+export function normalizePrint(print: ScryfallCard, fallbackCard?: ScryfallCard): NormalizedPrint {
 	const meta = extractCardFacesMetadata(print, false);
 	return {
 		id: print.id || fallbackCard?.id,
@@ -331,9 +328,7 @@ export function extractLocalizedCardData(data: ScryfallCard) {
 	const meta = extractCardFacesMetadata(data, true);
 	const printed_name =
 		data.printed_name ||
-		(meta.card_faces
-			? meta.card_faces.map((f) => f.printed_name || f.name).join(' // ')
-			: '') ||
+		(meta.card_faces ? meta.card_faces.map((f) => f.printed_name || f.name).join(' // ') : '') ||
 		data.name;
 
 	return {
