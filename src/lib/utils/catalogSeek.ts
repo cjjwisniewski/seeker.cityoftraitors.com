@@ -1,4 +1,4 @@
-import type { CatalogItem } from '$lib/utils/catalogApi';
+import type { CatalogItem } from '$lib/utils/catalogFilters';
 import { getCardImageUri, type ScryfallCard } from '$lib/utils/scryfallUtils';
 
 export interface CatalogSeekPayload {

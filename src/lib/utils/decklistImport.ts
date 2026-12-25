@@ -44,10 +44,16 @@ export interface DecklistPreviewCard {
 	selected: boolean;
 }
 
+type ScryfallIdentifier =
+	| { id: string }
+	| { set: string; collector_number: string }
+	| { name: string; set: string }
+	| { name: string };
+
 interface LookupMeta {
 	idx: number;
 	item: RawDecklistImportItem;
-	identifier: Record<string, string>;
+	identifier: ScryfallIdentifier;
 	mode: 'id' | 'set_cn' | 'name_set' | 'name';
 }
 
