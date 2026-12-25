@@ -1,5 +1,5 @@
 <script>
-	import { MARKETPLACES } from '$lib/utils/marketplaces';
+	import { DEFAULT_ENABLED_MARKETPLACES, MARKETPLACES } from '$lib/utils/marketplaces';
 	import { formatExactTimestamp, formatRelativeTime } from '$lib/utils/seekingUtils.js';
 	import Icon from '$lib/components/Icon.svelte';
 
@@ -10,29 +10,9 @@
 	export let isHeaderPinned = false;
 	export let lastChecked = {};
 	export let nowTick = Date.now();
-	export let showCardTrader = true;
-	export let showTCGPlayer = true;
-	export let showManapool = true;
-	export let showCardkingdom = true;
-	export let showCardmarket = true;
-	export let showEbay = true;
-	export let showHimarket = true;
-	export let showHareruya = true;
-	export let showRuten = true;
+	export let enabledMarketplaces = DEFAULT_ENABLED_MARKETPLACES;
 
-	$: visibleMap = {
-		cardtrader: showCardTrader,
-		tcgplayer: showTCGPlayer,
-		manapool: showManapool,
-		cardkingdom: showCardkingdom,
-		cardmarket: showCardmarket,
-		ebay: showEbay,
-		himarket: showHimarket,
-		hareruya: showHareruya,
-		ruten: showRuten
-	};
-
-	$: visibleVendorHeaders = MARKETPLACES.filter((m) => visibleMap[m.key]).map((m) => ({
+	$: visibleVendorHeaders = MARKETPLACES.filter((m) => enabledMarketplaces[m.key]).map((m) => ({
 		key: m.key,
 		sortField: m.priceField,
 		label: m.label,

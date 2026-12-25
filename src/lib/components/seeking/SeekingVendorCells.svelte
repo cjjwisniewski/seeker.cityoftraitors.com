@@ -12,20 +12,19 @@
 		getStockStatus,
 		getNormalizedConditionClass
 	} from '$lib/utils/seekingUtils.js';
+	import {
+		DEFAULT_ENABLED_MARKETPLACES,
+		MARKETPLACES,
+		formatMarketplaceNativePrice,
+		getMarketplaceUrl,
+		isLanguageSupportedByMarketplace
+	} from '$lib/utils/marketplaces';
 	import Icon from '$lib/components/Icon.svelte';
 
 	export let card;
 	export let setCodeToNameMap = {};
 	export let lowestOffer = null;
-	export let showCardTrader = true;
-	export let showTCGPlayer = true;
-	export let showEbay = true;
-	export let showManapool = true;
-	export let showCardkingdom = true;
-	export let showHimarket = true;
-	export let showHareruya = true;
-	export let showRuten = true;
-	export let showCardmarket = true;
+	export let enabledMarketplaces = DEFAULT_ENABLED_MARKETPLACES;
 
 	function isBestVendor(vendor) {
 		return Boolean(
@@ -72,19 +71,7 @@
 		return cells;
 	}
 
-	$: visibleMap = {
-		cardtrader: showCardTrader,
-		tcgplayer: showTCGPlayer,
-		manapool: showManapool,
-		cardkingdom: showCardkingdom,
-		cardmarket: showCardmarket,
-		ebay: showEbay,
-		himarket: showHimarket,
-		hareruya: showHareruya,
-		ruten: showRuten
-	};
-
-	$: vendorCells = buildVendorCells(card, visibleMap, lowestOffer, setCodeToNameMap);
+	$: vendorCells = buildVendorCells(card, enabledMarketplaces, lowestOffer, setCodeToNameMap);
 </script>
 
 {#each vendorCells as v (v.key)}

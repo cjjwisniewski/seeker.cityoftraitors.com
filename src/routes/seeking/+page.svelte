@@ -23,7 +23,10 @@
 		buildSeekingCsvString,
 		parseDollarsToCents
 	} from '$lib/utils/seekingUtils';
+	import { getEnabledMarketplaces } from '$lib/utils/marketplaces';
+	import ScrollToTop from '$lib/components/ui/ScrollToTop.svelte';
 	import SuspendedBanner from '$lib/components/ui/SuspendedBanner.svelte';
+	import Toast from '$lib/components/ui/Toast.svelte';
 	import HistoricalPriceModal from '$lib/components/seeking/HistoricalPriceModal.svelte';
 	import EditCardModal from '$lib/components/seeking/EditCardModal.svelte';
 	import DecklistImportModal from '$lib/components/seeking/DecklistImportModal.svelte';
@@ -131,25 +134,16 @@
 	$: isPremiumOrLegacy = isPremium || isLegacy;
 	$: isAdmin = Boolean($auth.user?.isAdmin);
 	$: canManualCheckStock = isPremiumOrLegacy || isAdmin;
-	$: showCardTrader = $auth.user?.settings?.marketplaceCardtraderEnabled ?? true;
-	$: showTCGPlayer = $auth.user?.settings?.marketplaceTcgplayerEnabled ?? true;
-	$: showEbay = isPremiumOrLegacy ? ($auth.user?.settings?.marketplaceEbayEnabled ?? false) : false;
-	$: showManapool = $auth.user?.settings?.marketplaceManapoolEnabled ?? true;
-	$: showCardkingdom = isPremiumOrLegacy
-		? ($auth.user?.settings?.marketplaceCardkingdomEnabled ?? false)
-		: false;
-	$: showHimarket = isPremiumOrLegacy
-		? ($auth.user?.settings?.marketplaceHimarketEnabled ?? false)
-		: false;
-	$: showHareruya = isPremiumOrLegacy
-		? ($auth.user?.settings?.marketplaceHareruyaEnabled ?? false)
-		: false;
-	$: showRuten = isPremiumOrLegacy
-		? ($auth.user?.settings?.marketplaceRutenEnabled ?? false)
-		: false;
-	$: showCardmarket = isPremiumOrLegacy
-		? ($auth.user?.settings?.marketplaceCardmarketEnabled ?? false)
-		: false;
+	$: enabledMarketplaces = getEnabledMarketplaces($auth.user?.settings, isPremiumOrLegacy);
+	$: showCardTrader = enabledMarketplaces.cardtrader;
+	$: showTCGPlayer = enabledMarketplaces.tcgplayer;
+	$: showEbay = enabledMarketplaces.ebay;
+	$: showManapool = enabledMarketplaces.manapool;
+	$: showCardkingdom = enabledMarketplaces.cardkingdom;
+	$: showHimarket = enabledMarketplaces.himarket;
+	$: showHareruya = enabledMarketplaces.hareruya;
+	$: showRuten = enabledMarketplaces.ruten;
+	$: showCardmarket = enabledMarketplaces.cardmarket;
 	$: enabledVendorCount = isCondensed
 		? 1
 		: [
@@ -1473,46 +1467,35 @@
 />
 
 {#if stockCheckToast}
-	<div class="stock-check-toast {stockCheckToast.type}" role="status">
-		<Icon
-			name={stockCheckToast.type === 'success'
-				? 'check-circle'
-				: stockCheckToast.type === 'warning'
-					? 'clock'
-					: 'alert-circle'}
-			class="toast-status-icon"
-		/>
-		<span>{stockCheckToast.message}</span>
-		{#if stockCheckToast.showUndoDeleteAction && pendingDelete}
-			<button type="button" class="toast-preview-btn" on:click={undoPendingDelete}>
-				<Icon name="rotate-ccw" />
-				Undo
-			</button>
-		{/if}
-		{#if $auth.isDemo && stockCheckToast.showDemoPreviewAction}
-			<button
-				type="button"
-				class="toast-preview-btn"
-				on:click={() => {
-					void import('$lib/demo/demoStore').then(({ openDemoAlertPreviews }) => {
-						openDemoAlertPreviews(null);
-					});
-					stockCheckToast = null;
-				}}
-			>
-				<Icon name="discord" />
-				Preview Alert
-			</button>
-		{/if}
-		<button
-			type="button"
-			class="toast-dismiss-btn"
-			aria-label="Dismiss notification"
-			on:click={() => (stockCheckToast = null)}
-		>
-			<Icon name="x" />
-		</button>
-	</div>
+	<Toast
+		type={stockCheckToast.type}
+		message={stockCheckToast.message}
+		onDismiss={() => (stockCheckToast = null)}
+	>
+		<svelte:fragment slot="actions">
+			{#if stockCheckToast.showUndoDeleteAction && pendingDelete}
+				<button type="button" class="toast-preview-btn" on:click={undoPendingDelete}>
+					<Icon name="rotate-ccw" />
+					Undo
+				</button>
+			{/if}
+			{#if $auth.isDemo && stockCheckToast.showDemoPreviewAction}
+				<button
+					type="button"
+					class="toast-preview-btn"
+					on:click={() => {
+						void import('$lib/demo/demoStore').then(({ openDemoAlertPreviews }) => {
+							openDemoAlertPreviews(null);
+						});
+						stockCheckToast = null;
+					}}
+				>
+					<Icon name="discord" />
+					Preview Alert
+				</button>
+			{/if}
+		</svelte:fragment>
+	</Toast>
 {/if}
 
 <CardLightboxModal bind:enlargedCardImage />
@@ -1561,15 +1544,7 @@
 					{isHeaderPinned}
 					{lastChecked}
 					{nowTick}
-					{showCardTrader}
-					{showTCGPlayer}
-					{showManapool}
-					{showCardkingdom}
-					{showCardmarket}
-					{showEbay}
-					{showHimarket}
-					{showHareruya}
-					{showRuten}
+					{enabledMarketplaces}
 				/>
 				<tbody>
 					{#each displayedCards as card, index (getCardKey(card))}
@@ -1600,15 +1575,7 @@
 							isOtherOffersOpen={activeOtherOffersKey === cardKey}
 							isDropUp={index >= displayedCards.length - 2}
 							{histBadge}
-							{showCardTrader}
-							{showTCGPlayer}
-							{showEbay}
-							{showManapool}
-							{showCardkingdom}
-							{showHimarket}
-							{showHareruya}
-							{showRuten}
-							{showCardmarket}
+							{enabledMarketplaces}
 							{setCodeToNameMap}
 							{canManualCheckStock}
 							{isAdmin}
@@ -1651,18 +1618,7 @@
 	</div>
 {/if}
 
-{#if showBackToTop}
-	<button
-		type="button"
-		class="scroll-top-btn"
-		class:has-bulk-bar={selectedKeys.size > 0}
-		on:click={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-		title="Scroll to top"
-		aria-label="Scroll to top"
-	>
-		<Icon name="arrow-up" />
-	</button>
-{/if}
+<ScrollToTop show={showBackToTop} offsetBottom={selectedKeys.size > 0} />
 
 <HistoricalPriceModal
 	show={showHistoricalModal}
@@ -1768,11 +1724,6 @@
 		.seeking-list {
 			margin: 0.75rem auto 2rem auto;
 			padding: 0 0.75rem;
-		}
-
-		.stock-check-toast {
-			width: calc(100% - 1.5rem);
-			max-width: none;
 		}
 	}
 
@@ -1929,67 +1880,6 @@
 		}
 	}
 
-	.stock-check-toast {
-		display: flex;
-		align-items: center;
-		gap: 0.6rem;
-		width: calc(100% - 2rem);
-		max-width: calc(1540px - 2rem);
-		box-sizing: border-box;
-		margin: 0 auto 0.85rem auto;
-		padding: 0.65rem 1rem;
-		border-radius: var(--radius-md);
-		font-size: 0.86rem;
-		font-weight: 500;
-		background: var(--color-bg-elevated);
-		border: 1px solid var(--color-border);
-		box-shadow: var(--shadow-md);
-	}
-
-	.stock-check-toast.success {
-		border-color: var(--color-success-border);
-		background: var(--color-success-bg);
-		color: var(--color-text-primary);
-	}
-
-	.stock-check-toast.success :global(.toast-status-icon) {
-		color: var(--color-success);
-	}
-
-	.stock-check-toast.warning {
-		border-color: var(--color-warning-border);
-		background: var(--color-warning-bg);
-		color: var(--color-text-primary);
-	}
-
-	.stock-check-toast.warning :global(.toast-status-icon) {
-		color: var(--color-warning);
-	}
-
-	.stock-check-toast.error {
-		border-color: var(--color-error-border);
-		background: var(--color-error-bg);
-		color: var(--color-text-primary);
-	}
-
-	.stock-check-toast.error :global(.toast-status-icon) {
-		color: var(--color-error);
-	}
-
-	.toast-dismiss-btn {
-		margin-left: auto;
-		background: transparent;
-		border: none;
-		color: var(--color-text-secondary);
-		cursor: pointer;
-		padding: 0.2rem 0.35rem;
-		border-radius: var(--radius-xs);
-	}
-
-	.toast-dismiss-btn:hover {
-		color: var(--color-text-primary);
-	}
-
 	.list-load-trigger {
 		display: flex;
 		align-items: center;
@@ -2024,48 +1914,6 @@
 		background: var(--color-primary);
 		border-color: var(--color-primary);
 		color: var(--color-text-on-primary);
-	}
-
-	.scroll-top-btn {
-		position: fixed;
-		bottom: 1.5rem;
-		right: 1.5rem;
-		width: 42px;
-		height: 42px;
-		border-radius: var(--radius-md);
-		background: var(--color-bg-elevated);
-		border: 1px solid var(--color-border);
-		color: var(--color-text-primary);
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		font-size: 1rem;
-		box-shadow: var(--shadow-md);
-		cursor: pointer;
-		z-index: 850;
-		transition: all var(--transition-fast);
-		opacity: 0.9;
-	}
-
-	.scroll-top-btn:hover {
-		opacity: 1;
-		border-color: var(--color-primary);
-		color: var(--color-primary);
-		box-shadow: var(--shadow-lg);
-	}
-
-	.scroll-top-btn.has-bulk-bar {
-		bottom: 5.5rem;
-	}
-
-	@media (max-width: 768px) {
-		.scroll-top-btn {
-			bottom: calc(72px + env(safe-area-inset-bottom));
-			right: 1rem;
-		}
-		.scroll-top-btn.has-bulk-bar {
-			display: none;
-		}
 	}
 
 	.toast-preview-btn {

@@ -9,6 +9,7 @@
 		formatRelativeTime
 	} from '$lib/utils/seekingUtils';
 	import Icon from '$lib/components/Icon.svelte';
+	import EmptyState from '$lib/components/ui/EmptyState.svelte';
 	import Modal from '$lib/components/ui/Modal.svelte';
 
 	export let show = false;
@@ -129,12 +130,10 @@
 			</div>
 
 			{#if !hp || (!hp.nm_low_cents && !hp.played_low_cents && !hp.last_seen_cents)}
-				<div class="empty-state">
-					<p class="empty-title">No price history yet</p>
-					<p class="empty-sub">
-						Floors are recorded automatically the next time this printing appears in stock.
-					</p>
-				</div>
+				<EmptyState
+					title="No price history yet"
+					subtitle="Floors are recorded automatically the next time this printing appears in stock."
+				/>
 			{:else}
 				<div class="tiers-grid">
 					<div class="tier-cell">
@@ -593,26 +592,6 @@
 	.vendor-last {
 		font-size: 0.72rem;
 		color: var(--color-text-muted);
-	}
-
-	.empty-state {
-		padding: 1.25rem 0.5rem;
-		text-align: center;
-		border-top: 1px solid var(--color-border);
-	}
-
-	.empty-title {
-		margin: 0 0 0.25rem 0;
-		font-size: 0.9rem;
-		font-weight: 600;
-		color: var(--color-text-primary);
-	}
-
-	.empty-sub {
-		margin: 0;
-		font-size: 0.8rem;
-		color: var(--color-text-muted);
-		line-height: 1.4;
 	}
 
 	.footnote {

@@ -306,3 +306,46 @@ export function getCatalogMarketplaceKeys(includeCardmarket: boolean): Marketpla
 		(m) => m.catalogStore && (includeCardmarket || m.key !== 'cardmarket')
 	).map((m) => m.key);
 }
+
+export type EnabledMarketplacesMap = Record<MarketplaceKey, boolean>;
+
+export const DEFAULT_ENABLED_MARKETPLACES: EnabledMarketplacesMap = {
+	cardtrader: true,
+	tcgplayer: true,
+	manapool: true,
+	cardkingdom: true,
+	cardmarket: true,
+	ebay: true,
+	himarket: true,
+	hareruya: true,
+	ruten: true
+};
+
+export function getEnabledMarketplaces(
+	settings: Record<string, unknown> | null | undefined,
+	isPremiumOrLegacy: boolean
+): EnabledMarketplacesMap {
+	return {
+		cardtrader: (settings?.marketplaceCardtraderEnabled as boolean | undefined) ?? true,
+		tcgplayer: (settings?.marketplaceTcgplayerEnabled as boolean | undefined) ?? true,
+		manapool: (settings?.marketplaceManapoolEnabled as boolean | undefined) ?? true,
+		cardkingdom: isPremiumOrLegacy
+			? ((settings?.marketplaceCardkingdomEnabled as boolean | undefined) ?? false)
+			: false,
+		ebay: isPremiumOrLegacy
+			? ((settings?.marketplaceEbayEnabled as boolean | undefined) ?? false)
+			: false,
+		himarket: isPremiumOrLegacy
+			? ((settings?.marketplaceHimarketEnabled as boolean | undefined) ?? false)
+			: false,
+		hareruya: isPremiumOrLegacy
+			? ((settings?.marketplaceHareruyaEnabled as boolean | undefined) ?? false)
+			: false,
+		ruten: isPremiumOrLegacy
+			? ((settings?.marketplaceRutenEnabled as boolean | undefined) ?? false)
+			: false,
+		cardmarket: isPremiumOrLegacy
+			? ((settings?.marketplaceCardmarketEnabled as boolean | undefined) ?? false)
+			: false
+	};
+}

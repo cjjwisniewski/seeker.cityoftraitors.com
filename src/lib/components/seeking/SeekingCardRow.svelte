@@ -12,6 +12,7 @@
 		hasEnabledStock,
 		parseDollarsToCents
 	} from '$lib/utils/seekingUtils.js';
+	import { DEFAULT_ENABLED_MARKETPLACES } from '$lib/utils/marketplaces';
 	import SeekingVendorCells from './SeekingVendorCells.svelte';
 	import SeekingCondensedOfferCell from './SeekingCondensedOfferCell.svelte';
 	import SeekingRowActions from './SeekingRowActions.svelte';
@@ -27,15 +28,7 @@
 	export let isMenuOpen = false;
 	export let isDropUp = false;
 	export let histBadge = null;
-	export let showCardTrader = true;
-	export let showTCGPlayer = true;
-	export let showEbay = true;
-	export let showManapool = true;
-	export let showCardkingdom = true;
-	export let showHimarket = true;
-	export let showHareruya = true;
-	export let showRuten = true;
-	export let showCardmarket = true;
+	export let enabledMarketplaces = DEFAULT_ENABLED_MARKETPLACES;
 	export let setCodeToNameMap = {};
 	export let canManualCheckStock = false;
 	export const isAdmin = false;
@@ -48,45 +41,45 @@
 	$: lowestOffer = !isCondensed
 		? getLowestOffer(
 				card,
-				showCardTrader,
-				showTCGPlayer,
-				showEbay,
-				showManapool,
-				showHimarket,
-				showHareruya,
-				showRuten,
-				showCardmarket,
-				showCardkingdom
+				enabledMarketplaces.cardtrader,
+				enabledMarketplaces.tcgplayer,
+				enabledMarketplaces.ebay,
+				enabledMarketplaces.manapool,
+				enabledMarketplaces.himarket,
+				enabledMarketplaces.hareruya,
+				enabledMarketplaces.ruten,
+				enabledMarketplaces.cardmarket,
+				enabledMarketplaces.cardkingdom
 			)
 		: null;
 
 	$: bestOffer = isCondensed
 		? getBestOfferDetails(
 				card,
-				showCardTrader,
-				showTCGPlayer,
-				showEbay,
-				showManapool,
-				showHimarket,
-				showHareruya,
-				showRuten,
-				showCardmarket,
+				enabledMarketplaces.cardtrader,
+				enabledMarketplaces.tcgplayer,
+				enabledMarketplaces.ebay,
+				enabledMarketplaces.manapool,
+				enabledMarketplaces.himarket,
+				enabledMarketplaces.hareruya,
+				enabledMarketplaces.ruten,
+				enabledMarketplaces.cardmarket,
 				setCodeToNameMap,
-				showCardkingdom
+				enabledMarketplaces.cardkingdom
 			)
 		: null;
 
 	$: hasStock = hasEnabledStock(
 		card,
-		showCardTrader,
-		showTCGPlayer,
-		showEbay,
-		showManapool,
-		showHimarket,
-		showHareruya,
-		showRuten,
-		showCardmarket,
-		showCardkingdom
+		enabledMarketplaces.cardtrader,
+		enabledMarketplaces.tcgplayer,
+		enabledMarketplaces.ebay,
+		enabledMarketplaces.manapool,
+		enabledMarketplaces.himarket,
+		enabledMarketplaces.hareruya,
+		enabledMarketplaces.ruten,
+		enabledMarketplaces.cardmarket,
+		enabledMarketplaces.cardkingdom
 	);
 	$: activeLowestCents = isCondensed
 		? (bestOffer?.cents ?? null)
@@ -366,20 +359,7 @@
 			on:toggleOtherOffers
 		/>
 	{:else}
-		<SeekingVendorCells
-			{card}
-			{setCodeToNameMap}
-			{lowestOffer}
-			{showCardTrader}
-			{showTCGPlayer}
-			{showEbay}
-			{showManapool}
-			{showCardkingdom}
-			{showHimarket}
-			{showHareruya}
-			{showRuten}
-			{showCardmarket}
-		/>
+		<SeekingVendorCells {card} {setCodeToNameMap} {lowestOffer} {enabledMarketplaces} />
 	{/if}
 
 	<SeekingRowActions
