@@ -593,10 +593,10 @@
 	{#if !$auth.isAuthenticated}
 		<div class="state-card">
 			<Icon name="gem" />
-			<h2>Premium &amp; Legacy feature</h2>
+			<h2>Premium feature</h2>
 			<p>
-				The daily non-English Listing Catalog is available to Premium and Legacy members. Sign in
-				with Discord to check your access.
+				The daily non-English Listing Catalog is available to Premium members. Sign in with Discord
+				to check your access.
 			</p>
 			<div class="prompt-actions">
 				<button type="button" class="btn btn-primary" on:click={goToLogin}>
@@ -609,10 +609,10 @@
 	{:else if !canAccessCatalog}
 		<div class="state-card">
 			<Icon name="gem" />
-			<h2>Premium &amp; Legacy required</h2>
+			<h2>Premium required</h2>
 			<p>
-				The daily non-English Listing Catalog is included with Premium and Legacy memberships. See
-				membership details on the About page or return to your Seeking list.
+				The daily non-English Listing Catalog is included with Premium memberships. See membership
+				details on the About page or return to your Seeking list.
 			</p>
 			<div class="prompt-actions">
 				<a href="/about" class="btn btn-primary">View Membership Tiers</a>

@@ -3,7 +3,7 @@ export const MCP_TOOLS = [
 		name: 'list_seeking_cards',
 		params: 'query?, language?, in_stock_only?, limit?',
 		description:
-			'List cards on your Seeker watchlist with current marketplace stock, lowest prices, and filters. Premium/Legacy marketplace data is included only for Premium and Legacy accounts.'
+			'List cards on your Seeker watchlist with current marketplace stock, lowest prices, and filters. Premium marketplace data is included only for eligible accounts.'
 	},
 	{
 		name: 'add_seeking_card',
@@ -27,13 +27,13 @@ export const MCP_TOOLS = [
 		name: 'get_price_history',
 		params: 'partition_key, row_key',
 		description:
-			'Retrieve recorded historical price floors for a card on your Seeker watchlist. Premium/Legacy marketplace vendors are returned only for Premium and Legacy accounts.'
+			'Retrieve recorded historical price floors for a card on your Seeker watchlist. Premium marketplace vendors are returned only for eligible accounts.'
 	},
 	{
 		name: 'trigger_stock_check',
 		params: 'partition_key, row_key',
 		description:
-			'Enqueue an on-demand stock check for a sought card across your enabled marketplaces (Premium/Legacy only, 15-minute cooldown per card).'
+			'Enqueue an on-demand stock check for a sought card across your enabled marketplaces (Premium only, 15-minute cooldown per card).'
 	}
 ];
 

@@ -7,7 +7,7 @@
 - [Home / Card Search](https://seeker.cityoftraitors.com/): Search cards and printings across US, European, and Asian storefronts.
 - [Interactive Demo](https://seeker.cityoftraitors.com/demo): Explore a seeded watchlist, price floors, and alert previews without signing in.
 - [About](https://seeker.cityoftraitors.com/about): Tool overview, supported storefronts, membership tiers, and Discord community info.
-- [Listing Catalog](https://seeker.cityoftraitors.com/catalog): Daily non-English singles catalog (Premium/Legacy access; teaser visible while logged out).
+- [Listing Catalog](https://seeker.cityoftraitors.com/catalog): Daily non-English singles catalog (Premium access; teaser visible while logged out).
 - [Sitemap](https://seeker.cityoftraitors.com/sitemap.xml): XML sitemap of public routes.
 
 ## Monitored Storefronts
