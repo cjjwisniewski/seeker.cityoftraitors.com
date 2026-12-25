@@ -140,8 +140,8 @@
 
 		<h2>Membership Tiers</h2>
 		<p>
-			There is no paid billing right now. <strong>Premium</strong> accounts have full access while
-			Seeker stays free.
+			There is no paid billing right now. <strong>Premium</strong> accounts have full access while Seeker
+			stays free.
 		</p>
 
 		<div class="tier-comparison desktop-only">
