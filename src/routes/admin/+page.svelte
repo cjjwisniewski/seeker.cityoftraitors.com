@@ -15,10 +15,7 @@
 		formatLocalDate,
 		isMarketplaceEnabled
 	} from '$lib/utils/adminUtils';
-	import {
-		computeAdminTierCounts,
-		filterAndSortAdminUsers
-	} from '$lib/utils/adminListController';
+	import { computeAdminTierCounts, filterAndSortAdminUsers } from '$lib/utils/adminListController';
 	import {
 		PUBLIC_GET_USER_TABLES_FUNCTION_URL,
 		PUBLIC_GET_SEEKING_LIST_FUNCTION_URL,

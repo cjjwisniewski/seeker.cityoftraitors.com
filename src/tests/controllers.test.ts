@@ -90,7 +90,12 @@ describe('controllers', () => {
 			['Mox Diamond']
 		);
 
-		const sortedDesc = sortSeekingCards(inStock, 'best_price', 'desc', DEFAULT_ENABLED_MARKETPLACES);
+		const sortedDesc = sortSeekingCards(
+			inStock,
+			'best_price',
+			'desc',
+			DEFAULT_ENABLED_MARKETPLACES
+		);
 		assert.deepEqual(
 			sortedDesc.map((c) => c.name),
 			['Mox Diamond', 'City of Traitors']
