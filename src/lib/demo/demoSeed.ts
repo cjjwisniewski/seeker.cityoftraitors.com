@@ -11,7 +11,6 @@ import type {
 	DemoAlertPreview,
 	DemoCardRecord,
 	DemoHistoricalPricing,
-	DemoUserSettings,
 	FinishType,
 	SampleDeckPreset
 } from './demoTypes';

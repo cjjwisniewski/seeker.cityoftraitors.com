@@ -35,7 +35,7 @@
 		setCode: string,
 		collectorNumber: string,
 		lang: string,
-		signal?: AbortSignal
+		signal?: globalThis.AbortSignal
 	) => {
 		try {
 			const url = `${SCRYFALL_API}/cards/${encodeURIComponent(setCode)}/${encodeURIComponent(collectorNumber)}/${encodeURIComponent(lang)}`;
