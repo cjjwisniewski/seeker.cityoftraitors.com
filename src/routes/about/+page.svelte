@@ -112,8 +112,8 @@
 		<p class="about-lead">
 			Seeker helps Magic: The Gathering collectors track down exact card printings across domestic
 			and international storefronts. Whether you're hunting an old-frame foil, a specific foreign
-			printing, or a missing Reserve List staple, Seeker checks storefronts every 3 to 24 hours
-			and notifies you via Discord when matching stock appears.
+			printing, or a missing Reserve List staple, Seeker checks storefronts every 3 to 24 hours and
+			notifies you via Discord when matching stock appears.
 		</p>
 
 		<div class="contact-card">
@@ -140,7 +140,8 @@
 
 		<h2>Membership Tiers</h2>
 		<p>
-			Seeker is currently in early community access with no paid billing yet: <strong>Legacy</strong>
+			Seeker is currently in early community access with no paid billing yet: <strong>Legacy</strong
+			>
 			accounts represent grandfathered lifetime beta testers, and early <strong>Premium</strong>
 			members receive full multi-storefront access while the project remains free.
 		</p>
@@ -196,8 +197,8 @@
 
 		<h2>Supported Storefronts</h2>
 		<p>
-			Seeker monitors 9 domestic and international storefronts with exact set, finish, and
-			language matching (Cardmarket EU is in beta and excluded from the demo):
+			Seeker monitors 9 domestic and international storefronts with exact set, finish, and language
+			matching (Cardmarket EU is in beta and excluded from the demo):
 		</p>
 		<div class="storefronts-table-wrap">
 			<table class="storefronts-table">

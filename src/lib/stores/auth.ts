@@ -1,11 +1,7 @@
 import { writable, get } from 'svelte/store';
 import { browser } from '$app/environment';
 import * as publicEnv from '$env/static/public';
-import {
-	createDemoUser,
-	DEFAULT_DEMO_SETTINGS,
-	DEMO_STORAGE_KEYS
-} from '$lib/demo/demoConstants';
+import { createDemoUser, DEFAULT_DEMO_SETTINGS, DEMO_STORAGE_KEYS } from '$lib/demo/demoConstants';
 import type { DemoUserSettings } from '$lib/demo/demoTypes';
 
 // Define the shape of the user object
