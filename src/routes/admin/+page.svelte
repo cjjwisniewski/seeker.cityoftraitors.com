@@ -16,6 +16,10 @@
 		isMarketplaceEnabled
 	} from '$lib/utils/adminUtils';
 	import {
+		computeAdminTierCounts,
+		filterAndSortAdminUsers
+	} from '$lib/utils/adminListController';
+	import {
 		PUBLIC_GET_USER_TABLES_FUNCTION_URL,
 		PUBLIC_GET_SEEKING_LIST_FUNCTION_URL,
 		PUBLIC_DELETE_USER_ACCOUNT_FUNCTION_URL,
@@ -67,14 +71,7 @@
 	}
 
 	// Tier counts for filter pills
-	$: tierCounts = {
-		all: userTables.length,
-		basic: userTables.filter((t) => (t.membershipTier || 'Basic').toLowerCase() === 'basic').length,
-		premium: userTables.filter((t) => (t.membershipTier || '').toLowerCase() === 'premium').length,
-		legacy: userTables.filter((t) => (t.membershipTier || '').toLowerCase() === 'legacy').length,
-		banned: userTables.filter((t) => (t.membershipTier || '').toLowerCase() === 'banned').length,
-		paused: userTables.filter((t) => Boolean(t.scanningPaused)).length
-	};
+	$: tierCounts = computeAdminTierCounts(userTables);
 
 	function toggleSort(field) {
 		if (sortBy === field) {
@@ -102,52 +99,13 @@
 	}
 
 	// Filtered & sorted users for admin management
-	$: filteredUserTables = userTables
-		.filter((table) => {
-			if (tierFilter !== 'all') {
-				if (tierFilter === 'paused') {
-					if (!table.scanningPaused) return false;
-				} else {
-					const tier = (table.membershipTier || 'basic').toLowerCase();
-					if (tierFilter === 'none') {
-						if (tier !== 'none' && tier !== '') return false;
-					} else if (tier !== tierFilter) {
-						return false;
-					}
-				}
-			}
-			if (!userSearchQuery.trim()) return true;
-			const q = userSearchQuery.toLowerCase();
-			return (
-				(table.username && table.username.toLowerCase().includes(q)) ||
-				(table.globalName && table.globalName.toLowerCase().includes(q)) ||
-				(table.userId && table.userId.toLowerCase().includes(q)) ||
-				(table.membershipTier && table.membershipTier.toLowerCase().includes(q)) ||
-				(table.adminNotes && table.adminNotes.toLowerCase().includes(q))
-			);
-		})
-		.sort((a, b) => {
-			let cmp = 0;
-			if (sortBy === 'username') {
-				const nameA = a.globalName || a.username || '';
-				const nameB = b.globalName || b.username || '';
-				cmp = nameA.localeCompare(nameB);
-			} else if (sortBy === 'userId') {
-				cmp = (a.userId || '').localeCompare(b.userId || '');
-			} else if (sortBy === 'itemCount') {
-				cmp = (a.itemCount || 0) - (b.itemCount || 0);
-			} else if (sortBy === 'tier') {
-				const rank = { legacy: 3, premium: 2, basic: 1, none: 0, banned: -1 };
-				const rankA = rank[(a.membershipTier || '').toLowerCase()] ?? 0;
-				const rankB = rank[(b.membershipTier || '').toLowerCase()] ?? 0;
-				cmp = rankA - rankB;
-			} else if (sortBy === 'lastAccessed') {
-				const timeA = a.lastAccessed ? new Date(a.lastAccessed).getTime() : 0;
-				const timeB = b.lastAccessed ? new Date(b.lastAccessed).getTime() : 0;
-				cmp = timeA - timeB;
-			}
-			return sortDirection === 'asc' ? cmp : -cmp;
-		});
+	$: filteredUserTables = filterAndSortAdminUsers(
+		userTables,
+		tierFilter,
+		userSearchQuery,
+		sortBy,
+		sortDirection
+	);
 
 	// --- API Call Functions ---
 

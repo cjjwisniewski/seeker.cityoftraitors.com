@@ -15,14 +15,17 @@
 		getCardKey,
 		getCardCooldownRemainingSec,
 		formatCooldownRemaining,
-		getStockStatus,
-		getLowestOffer,
-		hasEnabledStock,
 		getCardHistoricalBadgeInfo,
 		formatCardAsDecklistLine,
 		buildSeekingCsvString,
 		parseDollarsToCents
 	} from '$lib/utils/seekingUtils';
+	import {
+		computeSeekingInStockSummary,
+		computeSelectedCostSummary,
+		filterSeekingCards,
+		sortSeekingCards
+	} from '$lib/utils/seekingListController';
 	import { getEnabledMarketplaces } from '$lib/utils/marketplaces';
 	import ScrollToTop from '$lib/components/ui/ScrollToTop.svelte';
 	import SuspendedBanner from '$lib/components/ui/SuspendedBanner.svelte';
@@ -1118,94 +1121,13 @@
 
 	$: availableSetCodes = [...new Set(cards.map((c) => c.set_code.toUpperCase()))].sort();
 
-	$: filteredCards = cards.filter((card) => {
-		if (searchQuery) {
-			const query = searchQuery.toLowerCase();
-			const matchesQuery =
-				card.name.toLowerCase().includes(query) ||
-				card.set_code.toLowerCase().includes(query) ||
-				card.language.toLowerCase().includes(query) ||
-				card.finish.toLowerCase().includes(query);
-			if (!matchesQuery) return false;
-		}
+	$: filteredCards = filterSeekingCards(
+		cards,
+		{ searchQuery, filterSetCode, filterInStockOnly, filterFoilOnly },
+		enabledMarketplaces
+	);
 
-		if (filterSetCode && card.set_code.toUpperCase() !== filterSetCode.toUpperCase()) {
-			return false;
-		}
-
-		if (filterInStockOnly) {
-			const hasStock = hasEnabledStock(
-				card,
-				showCardTrader,
-				showTCGPlayer,
-				showEbay,
-				showManapool,
-				showHimarket,
-				showHareruya,
-				showRuten,
-				showCardmarket,
-				showCardkingdom
-			);
-			if (!hasStock) return false;
-		}
-
-		if (filterFoilOnly) {
-			const fin = String(card.finish || '').toLowerCase();
-			if (fin !== 'foil' && fin !== 'etched') return false;
-		}
-
-		return true;
-	});
-
-	$: sortedCards = [...filteredCards].sort((a, b) => {
-		let aValue = a[sortKey];
-		let bValue = b[sortKey];
-
-		if (sortKey === 'best_price') {
-			const getBest = (card) =>
-				getLowestOffer(
-					card,
-					showCardTrader,
-					showTCGPlayer,
-					showEbay,
-					showManapool,
-					showHimarket,
-					showHareruya,
-					showRuten,
-					showCardmarket,
-					showCardkingdom
-				)?.minPriceCents ?? null;
-			aValue = getBest(a) ?? (sortDirection === 'asc' ? Infinity : -Infinity);
-			bValue = getBest(b) ?? (sortDirection === 'asc' ? Infinity : -Infinity);
-		} else if (sortKey.includes('_price')) {
-			const stockKey = sortKey.replace('_low_price', '_stock');
-			const normalizePrice = (card, val) => {
-				if (val === null || val === undefined || val <= 0) return null;
-				if (stockKey !== sortKey && getStockStatus(card[stockKey]) !== 'available') {
-					return null;
-				}
-				return val;
-			};
-			aValue = normalizePrice(a, aValue) ?? (sortDirection === 'asc' ? Infinity : -Infinity);
-			bValue = normalizePrice(b, bValue) ?? (sortDirection === 'asc' ? Infinity : -Infinity);
-		} else if (sortKey.includes('_stock')) {
-			const stockOrder = { available: 1, unknown: 0, unavailable: -1 };
-			aValue = stockOrder[getStockStatus(aValue)] ?? 0;
-			bValue = stockOrder[getStockStatus(bValue)] ?? 0;
-		} else if (typeof aValue === 'string' && typeof bValue === 'string') {
-			aValue = aValue.toLowerCase();
-			bValue = bValue.toLowerCase();
-		}
-
-		let comparison = 0;
-		if (aValue > bValue) {
-			comparison = 1;
-		} else if (aValue < bValue) {
-			comparison = -1;
-		}
-
-		return sortDirection === 'asc' ? comparison : comparison * -1;
-	});
+	$: sortedCards = sortSeekingCards(filteredCards, sortKey, sortDirection, enabledMarketplaces);
 
 	let displayLimit = 100;
 	let scrollY = 0;
@@ -1273,56 +1195,9 @@
 		};
 	}
 
-	$: inStockSummary = filteredCards.reduce(
-		(acc, card) => {
-			const offer = getLowestOffer(
-				card,
-				showCardTrader,
-				showTCGPlayer,
-				showEbay,
-				showManapool,
-				showHimarket,
-				showHareruya,
-				showRuten,
-				showCardmarket,
-				showCardkingdom
-			);
-			if (offer.minPriceCents !== null) {
-				acc.inStockCount += 1;
-				acc.totalLowestCents += offer.minPriceCents;
-				if (card.max_price_cap > 0 && offer.minPriceCents <= card.max_price_cap) {
-					acc.underCapCount += 1;
-				}
-			}
-			return acc;
-		},
-		{ inStockCount: 0, totalLowestCents: 0, underCapCount: 0 }
-	);
+	$: inStockSummary = computeSeekingInStockSummary(filteredCards, enabledMarketplaces);
 
-	$: selectedCostSummary = cards
-		.filter((c) => selectedKeys.has(getCardKey(c)))
-		.reduce(
-			(acc, card) => {
-				const offer = getLowestOffer(
-					card,
-					showCardTrader,
-					showTCGPlayer,
-					showEbay,
-					showManapool,
-					showHimarket,
-					showHareruya,
-					showRuten,
-					showCardmarket,
-					showCardkingdom
-				);
-				if (offer.minPriceCents !== null) {
-					acc.inStockCount += 1;
-					acc.totalLowestCents += offer.minPriceCents;
-				}
-				return acc;
-			},
-			{ inStockCount: 0, totalLowestCents: 0 }
-		);
+	$: selectedCostSummary = computeSelectedCostSummary(cards, selectedKeys, enabledMarketplaces);
 
 	function downloadCSV(customCards = null) {
 		const targetCards =

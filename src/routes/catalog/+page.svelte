@@ -38,7 +38,7 @@
 	} from '$lib/utils/catalogFilters';
 	import { getLanguageName } from '$lib/utils/languageUtils';
 	import { formatVendorDisplayName } from '$lib/utils/marketplaces';
-	import { getCardImageUri } from '$lib/utils/scryfallUtils';
+	import { buildCatalogSeekPayload, resolveCatalogScryfallCard } from '$lib/utils/catalogSeek';
 	import { getSetIconUrl, handleSetIconError } from '$lib/utils/setIcons';
 
 	const PAGE_STEP = 100;
@@ -419,24 +419,6 @@
 		}
 	}
 
-	async function resolveScryfallCard(item: CatalogItem) {
-		const qSet = encodeURIComponent(item.set_code.toLowerCase());
-		const qCn = encodeURIComponent(item.collector_number);
-		const qLang = encodeURIComponent(item.language.toLowerCase());
-
-		let res = await fetch(`https://api.scryfall.com/cards/${qSet}/${qCn}/${qLang}`);
-		if (!res.ok) {
-			res = await fetch(`https://api.scryfall.com/cards/${qSet}/${qCn}`);
-		}
-		if (!res.ok && item.scryfall_id) {
-			res = await fetch(`https://api.scryfall.com/cards/${encodeURIComponent(item.scryfall_id)}`);
-		}
-		if (!res.ok) {
-			throw new Error(`Could not resolve ${item.name} from Scryfall.`);
-		}
-		return await res.json();
-	}
-
 	async function handleSeek(item: CatalogItem) {
 		if (!$auth.isAuthenticated) {
 			showLoginPrompt = true;
@@ -447,31 +429,8 @@
 
 		addingKey = key;
 		try {
-			const sf = await resolveScryfallCard(item);
-			const imageUri = getCardImageUri(sf) || item.image_uri || '';
-			if (!imageUri.startsWith('https://cards.scryfall.io/')) {
-				throw new Error('Could not find a valid Scryfall card image for this printing.');
-			}
-			const tcgplayerId =
-				item.finish === 'etched' ? (sf.tcgplayer_etched_id ?? null) : (sf.tcgplayer_id ?? null);
-			const payload = {
-				id: String(sf.id || item.scryfall_id || '').toLowerCase(),
-				name: String(sf.name || item.name),
-				set_code: String(sf.set || item.set_code).toLowerCase(),
-				set_name: String(sf.set_name || item.edition || item.set_code.toUpperCase()),
-				collector_number: String(sf.collector_number || item.collector_number),
-				language: item.language.toLowerCase(),
-				finish: item.finish.toLowerCase(),
-				oracle_id: String(
-					sf.oracle_id || sf.card_faces?.[0]?.oracle_id || item.oracle_id || ''
-				).toLowerCase(),
-				tcgplayer_id: tcgplayerId,
-				cardmarket_id: sf.cardmarket_id ?? null,
-				image_uri: imageUri,
-				min_condition: null,
-				max_price_cap: null,
-				timestamp: new Date().toISOString()
-			};
+			const sf = await resolveCatalogScryfallCard(item);
+			const payload = buildCatalogSeekPayload(item, sf);
 
 			const result = await fetchJsonWithAuth<{ message?: string; error?: string }>(
 				addToSeekingUrl,
