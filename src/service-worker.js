@@ -10,12 +10,17 @@ const EXCLUDED_PRECACHE_FILES = new Set([
 	'/og-card.png',
 	'/robots.txt',
 	'/sitemap.xml',
+	'/llms.txt',
 	'/.well-known/security.txt'
 ]);
+const EXCLUDED_BUILD_PATTERNS = [/\.ttf$/i, /\.woff$/i, /demo/i, /admin/i, /catalog/i];
 const PRECACHE_ASSETS = [
 	'/index.html',
-	...build.filter((asset) => !asset.endsWith('.ttf')),
-	...files.filter((file) => !EXCLUDED_PRECACHE_FILES.has(file) && !file.endsWith('.ttf'))
+	...build.filter((asset) => !EXCLUDED_BUILD_PATTERNS.some((re) => re.test(asset))),
+	...files.filter(
+		(file) =>
+			!EXCLUDED_PRECACHE_FILES.has(file) && !file.endsWith('.ttf') && !file.endsWith('.woff')
+	)
 ];
 const PRECACHE_SET = new Set(PRECACHE_ASSETS);
 

@@ -4,11 +4,7 @@
 	import { auth } from '$lib/stores/auth';
 	import { fetchJsonWithAuth, fetchWithAuth } from '$lib/utils/api';
 	import { copyToClipboard } from '$lib/utils/clipboard';
-	import {
-		openDemoAlertPreviews,
-		demoResetNonce,
-		hydrateDemoFromLiveSnapshot
-	} from '$lib/demo/demoStore';
+	import { demoResetNonce } from '$lib/demo/demoConstants';
 	import {
 		PUBLIC_GET_SEEKING_LIST_FUNCTION_URL,
 		PUBLIC_DELETE_FROM_SEEKING_FUNCTION_URL,
@@ -815,8 +811,10 @@
 					if (!hasFetchedInitialList) {
 						hasFetchedInitialList = true;
 						if (state.isDemo) {
-							hydrateDemoFromLiveSnapshot().then((updated) => {
-								if (updated) fetchSeekingList(true);
+							void import('$lib/demo/demoStore').then(({ hydrateDemoFromLiveSnapshot }) => {
+								hydrateDemoFromLiveSnapshot().then((updated) => {
+									if (updated) fetchSeekingList(true);
+								});
 							});
 						}
 						fetchSeekingList();
@@ -841,6 +839,7 @@
 		const pollDelays = [6000, 15000, 30000];
 		pollDelays.forEach((delay) => {
 			const timerId = setTimeout(async () => {
+				if (typeof document !== 'undefined' && document.hidden) return;
 				await fetchSeekingList(true);
 			}, delay);
 			autoPollTimers.push(timerId);
@@ -1495,7 +1494,9 @@
 				type="button"
 				class="toast-preview-btn"
 				on:click={() => {
-					openDemoAlertPreviews(null);
+					void import('$lib/demo/demoStore').then(({ openDemoAlertPreviews }) => {
+						openDemoAlertPreviews(null);
+					});
 					stockCheckToast = null;
 				}}
 			>

@@ -80,7 +80,24 @@
 			<Logo size="4rem" />
 		</div>
 		<h1>Sign in to Seeker</h1>
-		<p class="subtitle">Track down your missing pieces.</p>
+		<p class="subtitle">
+			Monitor 9 US, EU, JP, HK &amp; TW storefronts—including Cardmarket EU—with Discord DM alerts.
+		</p>
+
+		<div class="prereq-note">
+			<p class="prereq-heading">
+				<Icon name="shield" />
+				<span>Discord Server &amp; Role Required</span>
+			</p>
+			<p class="prereq-body">
+				Sign-in requires membership in the
+				<a href={DISCORD_INVITE_URL} target="_blank" rel="noopener noreferrer"
+					>City of Traitors Discord</a
+				>
+				with the <strong>Seeker</strong> role. The invite link is temporary—select a role after joining
+				so your membership sticks permanently.
+			</p>
+		</div>
 
 		{#if errorMessage}
 			<div class="error" role="alert">
@@ -159,8 +176,50 @@
 
 	.subtitle {
 		color: var(--color-text-secondary);
-		font-size: 0.92rem;
-		margin: 0.4rem 0 1.5rem;
+		font-size: 0.9rem;
+		line-height: 1.45;
+		margin: 0.4rem 0 1.15rem;
+	}
+
+	.prereq-note {
+		text-align: left;
+		background: var(--color-bg-secondary);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-sm);
+		padding: 0.75rem 0.85rem;
+		margin: 0 0 1.15rem;
+	}
+
+	.prereq-heading {
+		display: flex;
+		align-items: center;
+		gap: 0.4rem;
+		margin: 0 0 0.3rem;
+		font-family: var(--font-mono);
+		font-size: 0.7rem;
+		font-weight: 600;
+		text-transform: uppercase;
+		letter-spacing: 0.05em;
+		color: var(--color-primary);
+	}
+
+	.prereq-body {
+		margin: 0;
+		font-size: 0.8rem;
+		line-height: 1.5;
+		color: var(--color-text-secondary);
+	}
+
+	.prereq-body strong {
+		color: var(--color-text-primary);
+		font-weight: 600;
+	}
+
+	.prereq-body a {
+		color: var(--color-primary);
+		font-weight: 600;
+		text-decoration: underline;
+		text-underline-offset: 2px;
 	}
 
 	.login-button {

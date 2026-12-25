@@ -1,6 +1,7 @@
 import { browser } from '$app/environment';
 import * as staticPublicEnvModule from '$env/static/public';
 import { writable } from 'svelte/store';
+import { demoResetNonce } from './demoConstants';
 import { TCGPLAYER_LANG_MAP } from '$lib/utils/languageUtils';
 import {
 	MARKETPLACES,
@@ -28,7 +29,7 @@ import type {
 	ScryfallPrices
 } from './demoTypes';
 
-const MANUAL_COOLDOWN_MS = 120_000;
+const MANUAL_COOLDOWN_MS = 15 * 60 * 1000;
 const NEW_CARD_SIM_DELAY_MS = 2_200;
 const MAX_STORED_ALERTS = 25;
 
@@ -75,7 +76,7 @@ const ALLOWED_DEMO_SETTING_KEYS = new Set<keyof DemoUserSettings>([
 export const demoAlertsStore = writable<DemoAlertPreview[]>([]);
 export const demoAlertModalOpen = writable<boolean>(false);
 export const demoSelectedAlertId = writable<string | null>(null);
-export const demoResetNonce = writable<number>(0);
+export { demoResetNonce };
 
 const pendingTimers = new Map<string, ReturnType<typeof setTimeout>>();
 
@@ -1186,9 +1187,10 @@ export async function handleDemoApiRequest(
 		if (currentCards.length >= DEMO_MAX_CARDS) {
 			return jsonResponse(
 				{
+					error: 'LIMIT_REACHED',
 					message: `Demo Mode limit reached (${DEMO_MAX_CARDS} cards max). Reset or delete cards to add more.`
 				},
-				400
+				403
 			);
 		}
 

@@ -1,14 +1,7 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
 	import { auth } from '$lib/stores/auth';
 	import Icon from '$lib/components/Icon.svelte';
 	import type { IconName } from '$lib/components/Icon.svelte';
-
-	let mounted = false;
-
-	onMount(() => {
-		mounted = true;
-	});
 
 	interface Tier {
 		id: string;
@@ -66,7 +59,11 @@
 		{ name: 'CardTrader', region: 'Global', notes: 'All languages · USD/EUR' },
 		{ name: 'TCGplayer', region: 'US', notes: 'All languages · USD' },
 		{ name: 'Mana Pool', region: 'US', notes: 'All languages · USD' },
-		{ name: 'Card Kingdom', region: 'US', notes: 'Premium · English singles' },
+		{
+			name: 'Card Kingdom',
+			region: 'US',
+			notes: 'Premium · English singles, Phyrexian & cataloged foreign promos'
+		},
 		{ name: 'eBay', region: 'US', notes: 'Premium · 24h cadence' },
 		{ name: 'HiMarket', region: 'HK', notes: 'Premium · Asia-Pacific inventory' },
 		{ name: 'Hareruya', region: 'JP', notes: 'Premium · Japanese & English singles' },
@@ -74,7 +71,7 @@
 		{
 			name: 'Cardmarket',
 			region: 'EU',
-			notes: 'Premium · 24h cadence',
+			notes: 'Premium · Live European marketplace monitoring · 24h cadence',
 			beta: true
 		}
 	];
@@ -90,137 +87,159 @@
 	];
 </script>
 
-{#if mounted}
-	<div class="about-container">
-		<div class="about-content">
-			<h1>About Seeker</h1>
-			<p class="about-lead">
-				Seeker helps Magic: The Gathering collectors track down exact card printings across domestic
-				and international storefronts. Whether you're hunting an old-frame foil, a specific foreign
-				printing, or a missing Reserve List staple, Seeker checks storefronts every 3 to 24 hours
-				and notifies you via Discord when matching stock appears.
-			</p>
+<svelte:head>
+	<title>About Seeker | 9-Storefront MTG Stock &amp; Price Monitor</title>
+	<meta
+		name="description"
+		content="Learn how Seeker monitors 9 US, EU, JP, HK & TW Magic: The Gathering storefronts—including Cardmarket EU, Hareruya, HiMarket, and Ruten—with Discord DM alerts and slash commands."
+	/>
+	<meta property="og:title" content="About Seeker | 9-Storefront MTG Stock & Price Monitor" />
+	<meta
+		property="og:description"
+		content="Explore Seeker's 9 supported MTG storefronts (including Cardmarket EU), membership tiers, and /seeker Discord bot commands."
+	/>
+	<meta property="og:url" content="https://seeker.cityoftraitors.com/about" />
+	<meta name="twitter:title" content="About Seeker | 9-Storefront MTG Stock & Price Monitor" />
+	<meta
+		name="twitter:description"
+		content="Explore Seeker's 9 supported MTG storefronts (including Cardmarket EU), membership tiers, and /seeker Discord bot commands."
+	/>
+</svelte:head>
 
-			<div class="contact-card">
-				<div class="contact-icon">
-					<Icon name="discord" />
-				</div>
-				<div class="contact-details">
-					<strong>Questions, feedback, or invite requests?</strong>
-					<span>
-						Reach out to <a
-							href="https://discord.com/users/213058259076913152"
-							target="_blank"
-							rel="noopener noreferrer">@undomian</a
-						> on the City of Traitors Discord.
-					</span>
-				</div>
-				{#if !$auth.isAuthenticated}
-					<a href="/demo" data-sveltekit-preload-data="off" class="about-demo-cta">
-						<Icon name="flask" />
-						<span>Open Demo</span>
-					</a>
-				{/if}
+<div class="about-container">
+	<div class="about-content">
+		<h1>About Seeker</h1>
+		<p class="about-lead">
+			Seeker helps Magic: The Gathering collectors track down exact card printings across domestic
+			and international storefronts. Whether you're hunting an old-frame foil, a specific foreign
+			printing, or a missing Reserve List staple, Seeker checks storefronts every 3 to 24 hours
+			and notifies you via Discord when matching stock appears.
+		</p>
+
+		<div class="contact-card">
+			<div class="contact-icon">
+				<Icon name="discord" />
 			</div>
+			<div class="contact-details">
+				<strong>Questions, feedback, or invite requests?</strong>
+				<span>
+					Reach out to <a
+						href="https://discord.com/users/213058259076913152"
+						target="_blank"
+						rel="noopener noreferrer">@undomian</a
+					> on the City of Traitors Discord.
+				</span>
+			</div>
+			{#if !$auth.isAuthenticated}
+				<a href="/demo" data-sveltekit-preload-data="off" class="about-demo-cta">
+					<Icon name="flask" />
+					<span>Open Demo</span>
+				</a>
+			{/if}
+		</div>
 
-			<h2>Membership Tiers</h2>
+		<h2>Membership Tiers</h2>
+		<p>
+			Seeker is currently in early community access with no paid billing yet: <strong>Legacy</strong>
+			accounts represent grandfathered lifetime beta testers, and early <strong>Premium</strong>
+			members receive full multi-storefront access while the project remains free.
+		</p>
 
-			<div class="tier-comparison desktop-only">
-				<table>
-					<thead>
+		<div class="tier-comparison desktop-only">
+			<table>
+				<thead>
+					<tr>
+						<th>Feature</th>
+						{#each tiers as tier}
+							<th class={tier.premium ? 'premium-col' : ''}>
+								<span class="tier-badge {tier.badgeClass}">
+									<Icon name={tier.icon} />
+									{tier.name}
+								</span>
+							</th>
+						{/each}
+					</tr>
+				</thead>
+				<tbody>
+					{#each featureList as feature}
 						<tr>
-							<th>Feature</th>
+							<td>{feature}</td>
 							{#each tiers as tier}
-								<th class={tier.premium ? 'premium-col' : ''}>
-									<span class="tier-badge {tier.badgeClass}">
-										<Icon name={tier.icon} />
-										{tier.name}
-									</span>
-								</th>
+								<td class={tier.premium ? 'premium-col' : ''}>{tier.features[feature]}</td>
 							{/each}
 						</tr>
-					</thead>
-					<tbody>
+					{/each}
+				</tbody>
+			</table>
+		</div>
+
+		<div class="tier-cards-container mobile-only">
+			{#each tiers as tier}
+				<div class="tier-card {tier.id} {tier.premium ? 'premium-col' : ''}">
+					<div class="tier-card-header">
+						<span class="tier-badge {tier.badgeClass}">
+							<Icon name={tier.icon} />
+							{tier.name}
+						</span>
+					</div>
+					<ul class="tier-card-features">
 						{#each featureList as feature}
-							<tr>
-								<td>{feature}</td>
-								{#each tiers as tier}
-									<td class={tier.premium ? 'premium-col' : ''}>{tier.features[feature]}</td>
-								{/each}
-							</tr>
+							<li>
+								<span class="feature-label">{feature}</span>
+								<span class="feature-value">{tier.features[feature]}</span>
+							</li>
 						{/each}
-					</tbody>
-				</table>
-			</div>
+					</ul>
+				</div>
+			{/each}
+		</div>
 
-			<div class="tier-cards-container mobile-only">
-				{#each tiers as tier}
-					<div class="tier-card {tier.id} {tier.premium ? 'premium-col' : ''}">
-						<div class="tier-card-header">
-							<span class="tier-badge {tier.badgeClass}">
-								<Icon name={tier.icon} />
-								{tier.name}
-							</span>
-						</div>
-						<ul class="tier-card-features">
-							{#each featureList as feature}
-								<li>
-									<span class="feature-label">{feature}</span>
-									<span class="feature-value">{tier.features[feature]}</span>
-								</li>
-							{/each}
-						</ul>
-					</div>
-				{/each}
-			</div>
-
-			<h2>Supported Storefronts</h2>
-			<p>
-				Seeker monitors 9 domestic and international storefronts with exact set, finish, and
-				language matching (Cardmarket EU is in beta and excluded from the demo):
-			</p>
-			<div class="storefronts-table-wrap">
-				<table class="storefronts-table">
-					<thead>
-						<tr>
-							<th>Storefront</th>
-							<th>Region</th>
-							<th>Notes</th>
+		<h2>Supported Storefronts</h2>
+		<p>
+			Seeker monitors 9 domestic and international storefronts with exact set, finish, and
+			language matching (Cardmarket EU is in beta and excluded from the demo):
+		</p>
+		<div class="storefronts-table-wrap">
+			<table class="storefronts-table">
+				<thead>
+					<tr>
+						<th>Storefront</th>
+						<th>Region</th>
+						<th>Notes</th>
+					</tr>
+				</thead>
+				<tbody>
+					{#each supportedMarketplaces as mk (mk.name)}
+						<tr class:beta-row={mk.beta}>
+							<td class="store-name-cell">
+								<span class="store-name">{mk.name}</span>
+								{#if mk.beta}
+									<span class="store-beta-tag" title="Currently in beta">Beta</span>
+								{/if}
+							</td>
+							<td class="region-cell">{mk.region}</td>
+							<td class="notes-cell">{mk.notes}</td>
 						</tr>
-					</thead>
-					<tbody>
-						{#each supportedMarketplaces as mk (mk.name)}
-							<tr class:beta-row={mk.beta}>
-								<td class="store-name-cell">
-									<span class="store-name">{mk.name}</span>
-									{#if mk.beta}
-										<span class="store-beta-tag" title="Currently in beta">Beta</span>
-									{/if}
-								</td>
-								<td class="region-cell">{mk.region}</td>
-								<td class="notes-cell">{mk.notes}</td>
-							</tr>
-						{/each}
-					</tbody>
-				</table>
-			</div>
+					{/each}
+				</tbody>
+			</table>
+		</div>
 
-			<h2>Discord Bot Commands</h2>
-			<p>
-				Manage your seeking list and check live prices directly from Discord using
-				<code class="inline-code">/seeker</code> slash commands:
-			</p>
-			<div class="commands-grid">
-				{#each slashCommands as item}
-					<div class="command-card">
-						<code class="command-name">{item.cmd}</code>
-						<span class="command-desc">{item.desc}</span>
-					</div>
-				{/each}
-			</div>
+		<h2>Discord Bot Commands</h2>
+		<p>
+			Manage your seeking list and check live prices directly from Discord using
+			<code class="inline-code">/seeker</code> slash commands:
+		</p>
+		<div class="commands-grid">
+			{#each slashCommands as item}
+				<div class="command-card">
+					<code class="command-name">{item.cmd}</code>
+					<span class="command-desc">{item.desc}</span>
+				</div>
+			{/each}
 		</div>
 	</div>
-{/if}
+</div>
 
 <style>
 	.about-container {

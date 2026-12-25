@@ -58,9 +58,9 @@ export function getLanguageName(code) {
 
 // Fetches all available languages for a specific printing via a single Scryfall search.
 // Uses include_multilingual=true to get all language versions without individual pings.
-export async function getAvailableLanguages(setCode, collectorNumber) {
+export async function getAvailableLanguages(setCode, collectorNumber, signal) {
 	try {
-		const result = await fetchPrintVariants(setCode, collectorNumber);
+		const result = await fetchPrintVariants(setCode, collectorNumber, signal);
 		return result && result.languages.length > 0 ? result.languages : ['en'];
 	} catch {
 		return ['en'];

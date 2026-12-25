@@ -253,6 +253,9 @@ export function getEffectiveLowestOffer(
 	return { price_cents: item.lowest_price_cents, condition: item.best_condition };
 }
 
+const TEXT_COLLATOR = new Intl.Collator(undefined, { sensitivity: 'base' });
+const NUMERIC_COLLATOR = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
+
 export function filterAndSortCatalogItems(
 	items: CatalogItem[],
 	opts: CatalogFilterOptions = {}
@@ -266,23 +269,14 @@ export function filterAndSortCatalogItems(
 	const newOnly = Boolean(opts.newOnly);
 	const sort = opts.sort || 'new_first';
 
-	// Schwartzian transform: compute effective offer price once per item in O(N)
-	// instead of inside the O(N log N) comparator.
+	// Single-pass Schwartzian transform: compute filtered offers once per item in O(N)
+	// instead of redundantly recomputing across filter, price, offerCount, and comparator.
 	const decorated: Array<{ item: CatalogItem; price: number; offerCount: number }> = [];
+	const filterOpts = { marketplace, minCondition };
 	for (let i = 0; i < items.length; i++) {
 		const item = items[i];
 		if (newOnly && !item.is_new) continue;
 		if (finish !== 'all' && item.finish !== finish) continue;
-
-		if (marketplace !== 'all') {
-			const resolved = pickOfferForMinCondition(item.offers?.[marketplace], minCondition);
-			if (!resolved) continue;
-		} else if (minCondition !== 'ANY') {
-			const anyOk = Object.values(item.offers || {}).some(
-				(offer) => pickOfferForMinCondition(offer, minCondition) !== null
-			);
-			if (!anyOk) continue;
-		}
 
 		if (query) {
 			const haystack =
@@ -290,51 +284,61 @@ export function filterAndSortCatalogItems(
 			if (!haystack.includes(query)) continue;
 		}
 
+		const entries = getFilteredOfferEntries(item, filterOpts);
+		if (entries.length === 0 && (marketplace !== 'all' || minCondition !== 'ANY')) {
+			continue;
+		}
+
+		const price = entries.length > 0 ? entries[0][1].price_cents : item.lowest_price_cents;
 		decorated.push({
 			item,
-			price: getEffectiveLowestOffer(item, { marketplace, minCondition }).price_cents,
-			offerCount: getFilteredOfferEntries(item, { marketplace, minCondition }).length
+			price,
+			offerCount: entries.length
 		});
 	}
 
 	decorated.sort((a, b) => {
 		if (sort === 'price_asc') {
-			return a.price - b.price || a.item.name.localeCompare(b.item.name);
+			return a.price - b.price || TEXT_COLLATOR.compare(a.item.name, b.item.name);
 		}
 		if (sort === 'price_desc') {
-			return b.price - a.price || a.item.name.localeCompare(b.item.name);
+			return b.price - a.price || TEXT_COLLATOR.compare(a.item.name, b.item.name);
 		}
 		if (sort === 'name_asc') {
-			return a.item.name.localeCompare(b.item.name) || a.price - b.price;
+			return TEXT_COLLATOR.compare(a.item.name, b.item.name) || a.price - b.price;
 		}
 		if (sort === 'name_desc') {
-			return b.item.name.localeCompare(a.item.name) || a.price - b.price;
+			return TEXT_COLLATOR.compare(b.item.name, a.item.name) || a.price - b.price;
 		}
 		if (sort === 'set_asc') {
 			return (
-				a.item.set_code.localeCompare(b.item.set_code) ||
-				a.item.collector_number.localeCompare(b.item.collector_number, undefined, { numeric: true })
+				TEXT_COLLATOR.compare(a.item.set_code, b.item.set_code) ||
+				NUMERIC_COLLATOR.compare(a.item.collector_number, b.item.collector_number)
 			);
 		}
 		if (sort === 'set_desc') {
 			return (
-				b.item.set_code.localeCompare(a.item.set_code) ||
-				b.item.collector_number.localeCompare(a.item.collector_number, undefined, { numeric: true })
+				TEXT_COLLATOR.compare(b.item.set_code, a.item.set_code) ||
+				NUMERIC_COLLATOR.compare(b.item.collector_number, a.item.collector_number)
 			);
 		}
 		if (sort === 'offers_desc') {
 			return (
-				b.offerCount - a.offerCount || a.price - b.price || a.item.name.localeCompare(b.item.name)
+				b.offerCount - a.offerCount ||
+				a.price - b.price ||
+				TEXT_COLLATOR.compare(a.item.name, b.item.name)
 			);
 		}
 		if (sort === 'offers_asc') {
 			return (
-				a.offerCount - b.offerCount || a.price - b.price || a.item.name.localeCompare(b.item.name)
+				a.offerCount - b.offerCount ||
+				a.price - b.price ||
+				TEXT_COLLATOR.compare(a.item.name, b.item.name)
 			);
 		}
 		// new_first
 		if (a.item.is_new !== b.item.is_new) return a.item.is_new ? -1 : 1;
-		return a.price - b.price || a.item.name.localeCompare(b.item.name);
+		return a.price - b.price || TEXT_COLLATOR.compare(a.item.name, b.item.name);
 	});
 
 	return decorated.map((entry) => entry.item);

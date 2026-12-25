@@ -1,5 +1,6 @@
 <script>
 	import { createEventDispatcher } from 'svelte';
+	import { goto } from '$app/navigation';
 	import { getLanguageName, getAvailableLanguages } from '$lib/utils/languageUtils';
 	import { PUBLIC_ADD_TO_SEEKING_FUNCTION_URL } from '$env/static/public';
 	import { auth } from '$lib/stores/auth';
@@ -710,15 +711,24 @@
 										{buttonStates[card.id]?.error ? 'error' : ''}
 										{buttonStates[card.id]?.success ? 'success' : ''}
 										{buttonStates[card.id]?.exists ? 'exists' : ''}"
-								on:click={() => handleAddToSeeking(card)}
-								disabled={!card.set || !card.collector_number || !$auth.isAuthenticated}
+								on:click={() => {
+									if (!$auth.isAuthenticated) {
+										goto('/login');
+										return;
+									}
+									handleAddToSeeking(card);
+								}}
+								disabled={!card.set || !card.collector_number}
 								title={!$auth.isAuthenticated
-									? 'Login required'
+									? 'Sign in with Discord or open Demo Mode to track this card'
 									: !card.set || !card.collector_number
 										? 'Select a print first'
 										: 'Add to Seeking List'}
 							>
-								{#if buttonStates[card.id]?.error}
+								{#if !$auth.isAuthenticated}
+									<Icon name="log-in" />
+									<span>Sign in to Seek</span>
+								{:else if buttonStates[card.id]?.error}
 									<Icon name="alert-triangle" />
 									<span
 										>Error {buttonStates[card.id]?.message

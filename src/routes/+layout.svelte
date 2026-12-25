@@ -8,18 +8,23 @@
 	import Logo from '$lib/components/Logo.svelte'; // Import Logo component
 	import Icon from '$lib/components/Icon.svelte';
 	import Banner from '$lib/components/Banner.svelte'; // Import Banner component
-	import DemoBanner from '$lib/components/demo/DemoBanner.svelte';
-	import DemoAlertPreviewModal from '$lib/components/demo/DemoAlertPreviewModal.svelte';
 	import { PUBLIC_GET_BANNER_FUNCTION_URL } from '$env/static/public';
 
-	// Self-hosted fonts (GDPR-compliant, no external font/icon CDNs)
-	import '@fontsource/ibm-plex-sans/400.css';
-	import '@fontsource/ibm-plex-sans/500.css';
-	import '@fontsource/ibm-plex-sans/600.css';
-	import '@fontsource/ibm-plex-sans/700.css';
-	import '@fontsource/ibm-plex-mono/400.css';
-	import '@fontsource/ibm-plex-mono/500.css';
-	import '@fontsource/ibm-plex-mono/600.css';
+	// Self-hosted fonts — latin + latin-ext subsets only (GDPR-compliant, minimal precache)
+	import '@fontsource/ibm-plex-sans/latin-400.css';
+	import '@fontsource/ibm-plex-sans/latin-500.css';
+	import '@fontsource/ibm-plex-sans/latin-600.css';
+	import '@fontsource/ibm-plex-sans/latin-700.css';
+	import '@fontsource/ibm-plex-sans/latin-ext-400.css';
+	import '@fontsource/ibm-plex-sans/latin-ext-500.css';
+	import '@fontsource/ibm-plex-sans/latin-ext-600.css';
+	import '@fontsource/ibm-plex-sans/latin-ext-700.css';
+	import '@fontsource/ibm-plex-mono/latin-400.css';
+	import '@fontsource/ibm-plex-mono/latin-500.css';
+	import '@fontsource/ibm-plex-mono/latin-600.css';
+	import '@fontsource/ibm-plex-mono/latin-ext-400.css';
+	import '@fontsource/ibm-plex-mono/latin-ext-500.css';
+	import '@fontsource/ibm-plex-mono/latin-ext-600.css';
 
 	// Import global styles
 	import '$lib/styles/theme.css';
@@ -29,6 +34,10 @@
 
 	let showDropdown = false;
 	$: showChrome = $page.url.pathname !== '/login';
+	$: isPublicSlotRoute =
+		$page.url.pathname === '/' ||
+		$page.url.pathname === '/about' ||
+		$page.url.pathname === '/login';
 	const NOINDEX_PREFIXES = ['/login', '/account', '/admin', '/callback', '/seeking', '/catalog'];
 	$: canAccessCatalog =
 		$auth.isDemo ||
@@ -50,6 +59,27 @@
 	let bannerData = { message: '', type: 'info', enabled: false };
 	let layoutMounted = false;
 	let lastBannerDemoState = null;
+	let DemoBannerComponent = null;
+	let DemoAlertPreviewModalComponent = null;
+	let demoComponentsLoading = false;
+
+	$: if (browser && $auth.isDemo && !DemoBannerComponent && !demoComponentsLoading) {
+		demoComponentsLoading = true;
+		Promise.all([
+			import('$lib/components/demo/DemoBanner.svelte'),
+			import('$lib/components/demo/DemoAlertPreviewModal.svelte')
+		])
+			.then(([bannerMod, modalMod]) => {
+				DemoBannerComponent = bannerMod.default;
+				DemoAlertPreviewModalComponent = modalMod.default;
+			})
+			.catch((err) => {
+				console.error('Failed to lazy-load Demo Mode UI:', err);
+			})
+			.finally(() => {
+				demoComponentsLoading = false;
+			});
+	}
 
 	const fetchBanner = async () => {
 		if ($auth.isDemo || (browser && window.location.pathname.startsWith('/demo'))) {
@@ -78,14 +108,6 @@
 		layoutMounted = true;
 		lastBannerDemoState = Boolean($auth.isDemo || window.location.pathname.startsWith('/demo'));
 		fetchBanner();
-		if (browser) {
-			// Remove the static loading spinner
-			const loader = document.getElementById('app-loading');
-			if (loader) {
-				loader.style.opacity = '0';
-				setTimeout(() => loader.remove(), 300);
-			}
-		}
 	});
 </script>
 
@@ -278,18 +300,22 @@
 				</div>
 			</div>
 		</nav>
-		<DemoBanner />
+		{#if $auth.isDemo && DemoBannerComponent}
+			<svelte:component this={DemoBannerComponent} />
+		{/if}
 	{/if}
 
 	<main id="main-content" tabindex="-1" class={!showChrome ? 'no-padding-top' : ''}>
-		{#if !$auth.isLoading}
+		{#if !$auth.isLoading || isPublicSlotRoute}
 			<slot />
 		{:else}
 			<!-- Optional: Show a loading indicator while auth is resolving -->
 			<div class="loading-indicator">Loading...</div>
 		{/if}
 	</main>
-	<DemoAlertPreviewModal />
+	{#if $auth.isDemo && DemoAlertPreviewModalComponent}
+		<svelte:component this={DemoAlertPreviewModalComponent} />
+	{/if}
 	{#if showChrome}
 		<Footer />
 	{/if}

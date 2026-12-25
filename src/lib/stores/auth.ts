@@ -1,8 +1,11 @@
 import { writable, get } from 'svelte/store';
 import { browser } from '$app/environment';
 import * as publicEnv from '$env/static/public';
-import { createDemoUser, DEMO_STORAGE_KEYS } from '$lib/demo/demoSeed';
-import { initializeDemoStorage, saveDemoSettings } from '$lib/demo/demoStore';
+import {
+	createDemoUser,
+	DEFAULT_DEMO_SETTINGS,
+	DEMO_STORAGE_KEYS
+} from '$lib/demo/demoConstants';
 import type { DemoUserSettings } from '$lib/demo/demoTypes';
 
 // Define the shape of the user object
@@ -110,6 +113,7 @@ const createAuthStore = () => {
 	});
 
 	let isInitializing = false; // Prevent concurrent initializations
+	let initPromise: Promise<void> | null = null;
 	let storageListenerRegistered = false;
 
 	// Function to parse user info from JWT payload
@@ -253,15 +257,25 @@ const createAuthStore = () => {
 			safeStorageRemove('authToken');
 			safeStorageRemove('cachedUserInfo');
 		}
-		const settings = initializeDemoStorage();
 		safeStorageSet(DEMO_STORAGE_KEYS.ACTIVE, '1');
 		set({
 			isAuthenticated: true,
 			token: null,
-			user: createDemoUser(settings),
+			user: createDemoUser({ ...DEFAULT_DEMO_SETTINGS }),
 			isLoading: false,
 			intendedPath: null,
 			isDemo: true
+		});
+		void import('$lib/demo/demoStore').then(({ initializeDemoStorage }) => {
+			const settings = initializeDemoStorage();
+			update((state) =>
+				state.isDemo
+					? {
+							...state,
+							user: createDemoUser(settings)
+						}
+					: state
+			);
 		});
 	}
 
@@ -304,18 +318,19 @@ const createAuthStore = () => {
 	}
 
 	async function initialize() {
-		if (browser) {
-			const currentState = get(auth);
-			// Skip if already initializing
-			if (isInitializing || (currentState.isAuthenticated && currentState.user)) {
-				// Ensure loading is false if we skip while it was true
-				if (currentState.isLoading) {
-					update((state) => ({ ...state, isLoading: false }));
-				}
-				return;
+		if (!browser) return;
+		if (initPromise) return initPromise;
+		const currentState = get(auth);
+		// Skip if already initializing or initialized
+		if (isInitializing || (currentState.isAuthenticated && currentState.user)) {
+			if (currentState.isLoading) {
+				update((state) => ({ ...state, isLoading: false }));
 			}
+			return;
+		}
 
-			isInitializing = true;
+		isInitializing = true;
+		initPromise = (async () => {
 			update((state) => ({ ...state, isLoading: true }));
 
 			if (!storageListenerRegistered) {
@@ -389,12 +404,29 @@ const createAuthStore = () => {
 			}
 
 			isInitializing = false;
+		})();
+		try {
+			await initPromise;
+		} finally {
+			initPromise = null;
+		}
+	}
+
+	async function waitForInit() {
+		if (!browser) return;
+		if (initPromise) {
+			await initPromise;
+			return;
+		}
+		if (get(auth).isLoading) {
+			await initialize();
 		}
 	}
 
 	return {
 		subscribe,
 		initialize,
+		waitForInit,
 		clearAuthData,
 		setAuthData,
 		enterDemoMode,
@@ -462,7 +494,14 @@ const createAuthStore = () => {
 					...newSettings
 				};
 				if (state.isDemo) {
-					const sanitized = saveDemoSettings(merged as DemoUserSettings);
+					const sanitized: DemoUserSettings = {
+						...DEFAULT_DEMO_SETTINGS,
+						...(merged as Partial<DemoUserSettings>),
+						marketplaceCardmarketEnabled: false
+					};
+					void import('$lib/demo/demoStore').then(({ saveDemoSettings }) => {
+						saveDemoSettings(sanitized);
+					});
 					return {
 						...state,
 						user: {

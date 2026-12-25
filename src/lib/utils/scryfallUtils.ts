@@ -22,15 +22,17 @@ export interface PrintVariantsResult {
 	finishes: string[];
 }
 
+const MAX_PRINT_VARIANTS_CACHE = 200;
 const printVariantsCache = new Map<string, PrintVariantsResult>();
 
 /**
  * Fetches all multilingual print variants for a specific (setCode, collectorNumber)
- * from Scryfall with an in-memory cache.
+ * from Scryfall with a bounded in-memory LRU cache.
  */
 export async function fetchPrintVariants(
 	setCode: string,
-	collectorNumber: string
+	collectorNumber: string,
+	signal?: RequestInit['signal']
 ): Promise<PrintVariantsResult | null> {
 	const normSet = String(setCode || '')
 		.trim()
@@ -40,10 +42,14 @@ export async function fetchPrintVariants(
 
 	const cacheKey = `${normSet}:${normCn}`;
 	const cached = printVariantsCache.get(cacheKey);
-	if (cached) return cached;
+	if (cached) {
+		printVariantsCache.delete(cacheKey);
+		printVariantsCache.set(cacheKey, cached);
+		return cached;
+	}
 
 	const url = `https://api.scryfall.com/cards/search?q=cn%3A${encodeURIComponent(normCn)}+set%3A${encodeURIComponent(normSet)}&include_multilingual=true&unique=prints`;
-	const res = await fetch(url);
+	const res = await fetch(url, signal ? { signal } : undefined);
 	if (!res.ok) return null;
 	const data = await res.json();
 	const prints: any[] = data?.data || [];
@@ -72,6 +78,10 @@ export async function fetchPrintVariants(
 		variantsByLang,
 		finishes: Array.from(finishesSet)
 	};
+	if (printVariantsCache.size >= MAX_PRINT_VARIANTS_CACHE) {
+		const oldestKey = printVariantsCache.keys().next().value;
+		if (oldestKey !== undefined) printVariantsCache.delete(oldestKey);
+	}
 	printVariantsCache.set(cacheKey, result);
 	return result;
 }

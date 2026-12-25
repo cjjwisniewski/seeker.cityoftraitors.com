@@ -8,7 +8,6 @@
 		PUBLIC_DELETE_USER_ACCOUNT_FUNCTION_URL,
 		PUBLIC_UPDATE_USER_SETTING_FUNCTION_URL
 	} from '$env/static/public';
-	import { resetDemoWorkspace } from '$lib/demo/demoStore';
 	import DeleteAccountModal from '$lib/components/account/DeleteAccountModal.svelte';
 	import AccountPreferencesTab from '$lib/components/account/AccountPreferencesTab.svelte';
 	import AccountMarketplacesTab from '$lib/components/account/AccountMarketplacesTab.svelte';
@@ -246,7 +245,8 @@
 		}
 	}
 
-	function handleResetDemo() {
+	async function handleResetDemo() {
+		const { resetDemoWorkspace } = await import('$lib/demo/demoStore');
 		const fresh = resetDemoWorkspace();
 		auth.updateSettings(fresh);
 		demoResetDone = true;

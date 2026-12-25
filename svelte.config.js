@@ -8,7 +8,7 @@ const config = {
 			// default options are generally suitable for static hosting
 			pages: 'build',
 			assets: 'build',
-			fallback: 'index.html', // or 404.html, or null if your host handles it
+			fallback: '404.html',
 			precompress: false,
 			strict: true
 		}),

@@ -31,10 +31,15 @@
 	const NAMED_URL = `${SCRYFALL_API}/cards/named`;
 
 	// Fetches the localized image/text for a card if the selected language differs from its native lang.
-	const fetchLocalizedData = async (setCode: string, collectorNumber: string, lang: string) => {
+	const fetchLocalizedData = async (
+		setCode: string,
+		collectorNumber: string,
+		lang: string,
+		signal?: AbortSignal
+	) => {
 		try {
 			const url = `${SCRYFALL_API}/cards/${encodeURIComponent(setCode)}/${encodeURIComponent(collectorNumber)}/${encodeURIComponent(lang)}`;
-			const res = await fetch(url);
+			const res = await fetch(url, signal ? { signal } : undefined);
 			if (!res.ok) return null;
 			return extractLocalizedCardData(await res.json());
 		} catch {
@@ -290,19 +295,27 @@
 			}
 
 			// Initialize search results with their default print and available languages.
-			// Eagerly resolve languages for initial results (up to 12 cards) for instant
-			// preferred-language rendering, with subsequent results resolved on demand.
+			// Eagerly resolve languages for initial results (up to 12 cards) with bounded
+			// concurrency (<= 3) to respect Scryfall rate limits and abort cleanly on new queries.
 			const preferredLanguage = $auth.user?.settings?.preferredLanguage || 'en';
-			const cardsWithPrints = await Promise.all(
-				data.data.map(async (rawCard: any, index: number) => {
-					const card = normalizeCard(rawCard);
+			const rawCards: any[] = data.data;
+			const cardsWithPrints: any[] = new Array(rawCards.length);
+			const MAX_ENRICH_CONCURRENCY = 3;
+			let nextIdx = 0;
+
+			const enrichWorker = async () => {
+				while (nextIdx < rawCards.length) {
+					const index = nextIdx++;
+					if (signal.aborted || seq !== searchSeq) return;
+					const card = normalizeCard(rawCards[index]);
 
 					let initialLanguages: string[] = [card.lang || 'en'];
 					let languagesLoaded = false;
 					if (index < 12) {
-						initialLanguages = await getAvailableLanguages(card.set, card.collector_number);
+						initialLanguages = await getAvailableLanguages(card.set, card.collector_number, signal);
 						languagesLoaded = true;
 					}
+					if (signal.aborted || seq !== searchSeq) return;
 
 					const selectedLanguage = resolvePreferredLanguage(initialLanguages, preferredLanguage);
 
@@ -329,13 +342,20 @@
 						const localized = await fetchLocalizedData(
 							card.set,
 							card.collector_number,
-							selectedLanguage
+							selectedLanguage,
+							signal
 						);
 						if (localized) Object.assign(cardWithPrints, localized);
 					}
 
-					return cardWithPrints;
-				})
+					cardsWithPrints[index] = cardWithPrints;
+				}
+			};
+
+			await Promise.all(
+				Array.from({ length: Math.min(MAX_ENRICH_CONCURRENCY, rawCards.length) }, () =>
+					enrichWorker()
+				)
 			);
 
 			if (seq !== searchSeq) return;

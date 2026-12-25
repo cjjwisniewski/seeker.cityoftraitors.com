@@ -1,7 +1,6 @@
 <script>
 	import { auth } from '$lib/stores/auth';
 	import { fetchWithAuth } from '$lib/utils/api';
-	import { SAMPLE_DEMO_DECKS } from '$lib/demo/demoSeed';
 	import {
 		PUBLIC_ADD_TO_SEEKING_FUNCTION_URL,
 		PUBLIC_FETCH_MOXFIELD_DECK_FUNCTION_URL
@@ -28,6 +27,13 @@
 	export let preferredLanguage = 'en';
 	export let isBusy = false;
 	export let onClose = () => {};
+
+	let sampleDemoDecks = [];
+	$: if (show && $auth.isDemo && sampleDemoDecks.length === 0) {
+		void import('$lib/demo/demoSeed').then(({ SAMPLE_DEMO_DECKS }) => {
+			sampleDemoDecks = SAMPLE_DEMO_DECKS;
+		});
+	}
 	export let onCardsAdded = () => {};
 
 	let importStep = 'input'; // 'input' | 'preview'
@@ -835,7 +841,7 @@
 						</div>
 
 						<div class="demo-sample-deck-list">
-							{#each SAMPLE_DEMO_DECKS as preset (preset.id)}
+							{#each sampleDemoDecks as preset (preset.id)}
 								<button
 									type="button"
 									class="demo-sample-deck-btn"

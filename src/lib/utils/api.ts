@@ -1,5 +1,4 @@
 import { auth } from '$lib/stores/auth';
-import { handleDemoApiRequest } from '$lib/demo/demoStore';
 import { get } from 'svelte/store';
 import { browser } from '$app/environment';
 
@@ -25,17 +24,14 @@ export async function fetchWithAuth(
 
 	let authState = get(auth);
 
-	// If the store indicates loading, wait briefly for initialization
-	// This is a simple mechanism; more robust solutions might use a promise in the store
-	let retries = 0;
-	while (authState.isLoading && retries < 5) {
-		await new Promise((resolve) => setTimeout(resolve, 100));
+	if (authState.isLoading) {
+		await auth.waitForInit();
 		authState = get(auth);
-		retries++;
 	}
 
 	// Hard security boundary: Demo sessions have token: null and must never hit Azure/APIM
 	if (authState.isDemo) {
+		const { handleDemoApiRequest } = await import('$lib/demo/demoStore');
 		return handleDemoApiRequest(url, options);
 	}
 

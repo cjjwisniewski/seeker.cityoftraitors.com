@@ -7,7 +7,6 @@
 	import Icon from '$lib/components/Icon.svelte';
 	import CardLightboxModal from '$lib/components/seeking/CardLightboxModal.svelte';
 	import { auth } from '$lib/stores/auth';
-	import { DEMO_CATALOG_MANIFEST, getDemoCatalogLanguage } from '$lib/demo/demoCatalog';
 	import { formatEurPrice, formatHkdPrice, formatJpyPrice } from '$lib/stores/exchangeRate';
 	import { fetchJsonWithAuth, fetchWithAuth } from '$lib/utils/api';
 	import {
@@ -362,7 +361,7 @@
 
 		try {
 			const data = $auth.isDemo
-				? getDemoCatalogLanguage(lang)
+				? (await import('$lib/demo/demoCatalog')).getDemoCatalogLanguage(lang)
 				: await getCatalogLanguage(lang, forceRefresh, $auth.token);
 			if (seq !== loadSeq) return;
 			failedImageKeys = new Set();
@@ -392,7 +391,7 @@
 		catalogNotReady = false;
 		try {
 			const m = $auth.isDemo
-				? DEMO_CATALOG_MANIFEST
+				? (await import('$lib/demo/demoCatalog')).DEMO_CATALOG_MANIFEST
 				: await getCatalogManifest(forceRefresh, $auth.token);
 			manifest = m;
 			const paramLang = browser ? $page.url.searchParams.get('lang') : null;
