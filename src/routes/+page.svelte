@@ -14,21 +14,21 @@
 </script>
 
 <svelte:head>
-	<title>Seeker | MTG Stock &amp; Price Monitor Across 9 Global Storefronts</title>
+	<title>Seeker | MTG Stock &amp; Price Monitor</title>
 	<meta
 		name="description"
-		content="Track exact Magic: The Gathering printings, finishes, and languages across 9 US, EU, JP, HK & TW storefronts—including Cardmarket EU, Hareruya, HiMarket, and Ruten—with Discord DM alerts."
+		content="Track exact Magic: The Gathering printings, finishes, and languages across 9 US, EU, JP, HK, and TW storefronts, including Cardmarket, with Discord DM alerts."
 	/>
 	<meta property="og:title" content="Seeker | MTG Stock & Price Monitor" />
 	<meta
 		property="og:description"
-		content="Track exact Magic: The Gathering printings, finishes, and languages across 9 US, EU, JP, HK & TW storefronts—including Cardmarket EU—with Discord DM alerts."
+		content="Track exact Magic: The Gathering printings, finishes, and languages across 9 storefronts, including Cardmarket, with Discord DM alerts."
 	/>
 	<meta property="og:url" content="https://seeker.cityoftraitors.com/" />
 	<meta name="twitter:title" content="Seeker | MTG Stock & Price Monitor" />
 	<meta
 		name="twitter:description"
-		content="Track exact Magic: The Gathering printings, finishes, and languages across 9 US, EU, JP, HK & TW storefronts—including Cardmarket EU—with Discord DM alerts."
+		content="Track exact Magic: The Gathering printings, finishes, and languages across 9 storefronts, including Cardmarket, with Discord DM alerts."
 	/>
 </svelte:head>
 
@@ -37,39 +37,14 @@
 		{#if !hasSearched}
 			<h1 class="hero-title">Track down your missing pieces.</h1>
 			<p class="hero-prompt">
-				Search any Magic card by printing, finish, and language to monitor 9 US, EU, JP, HK &amp; TW
-				storefronts—including Cardmarket EU, Hareruya, HiMarket, and Ruten—with instant Discord DM
-				alerts.
+				Search by printing, finish, and language to monitor 9 storefronts (including Cardmarket,
+				Hareruya, HiMarket, and Ruten) with Discord DM alerts.
 			</p>
 		{/if}
 		<CardSearchForm on:search={handleSearch} />
 	</div>
 
 	{#if !hasSearched}
-		<div class="highlights-grid" aria-label="Key capabilities">
-			<div class="highlight-item">
-				<span class="highlight-label">9 Global Storefronts</span>
-				<p class="highlight-text">
-					CardTrader, TCGplayer, Mana Pool, Card Kingdom, eBay, HiMarket, Hareruya, Ruten, and live
-					<strong>Cardmarket EU</strong> monitoring.
-				</p>
-			</div>
-			<div class="highlight-item">
-				<span class="highlight-label">Exact Printing Specificity</span>
-				<p class="highlight-text">
-					Strict set, collector number, finish (nonfoil, foil, etched), language, and minimum
-					condition matching with zero cross-printing noise.
-				</p>
-			</div>
-			<div class="highlight-item">
-				<span class="highlight-label">Discord Alerts &amp; Floors</span>
-				<p class="highlight-text">
-					Automated restock and price-drop DMs with max price caps, historical NM/Played price
-					floors, and <code class="inline-code">/seeker</code> slash commands.
-				</p>
-			</div>
-		</div>
-
 		{#if !$auth.isAuthenticated}
 			<div class="utility-strip">
 				<p class="utility-copy">
@@ -142,52 +117,6 @@
 		font-size: 0.94rem;
 		max-width: 680px;
 		line-height: 1.5;
-	}
-
-	.highlights-grid {
-		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: 1rem 1.5rem;
-		margin-top: 1.25rem;
-		padding-top: 1.1rem;
-		border-top: 1px solid var(--color-border);
-	}
-
-	.highlight-item {
-		display: flex;
-		flex-direction: column;
-		gap: 0.3rem;
-	}
-
-	.highlight-label {
-		font-family: var(--font-mono);
-		font-size: 0.72rem;
-		font-weight: 600;
-		text-transform: uppercase;
-		letter-spacing: 0.05em;
-		color: var(--color-primary);
-	}
-
-	.highlight-text {
-		margin: 0;
-		font-size: 0.82rem;
-		line-height: 1.5;
-		color: var(--color-text-secondary);
-	}
-
-	.highlight-text strong {
-		color: var(--color-text-primary);
-		font-weight: 600;
-	}
-
-	.inline-code {
-		font-family: var(--font-mono);
-		font-size: 0.86em;
-		padding: 0.05rem 0.3rem;
-		border-radius: var(--radius-xs);
-		background: var(--color-bg-secondary);
-		border: 1px solid var(--color-border);
-		color: var(--color-primary);
 	}
 
 	.utility-strip {
@@ -269,11 +198,6 @@
 	@media (max-width: 768px) {
 		.home-container {
 			padding: 1.4rem 1rem 2.25rem;
-		}
-
-		.highlights-grid {
-			grid-template-columns: 1fr;
-			gap: 0.85rem;
 		}
 	}
 

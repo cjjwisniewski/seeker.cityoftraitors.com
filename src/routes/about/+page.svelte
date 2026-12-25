@@ -88,21 +88,21 @@
 </script>
 
 <svelte:head>
-	<title>About Seeker | 9-Storefront MTG Stock &amp; Price Monitor</title>
+	<title>About Seeker</title>
 	<meta
 		name="description"
-		content="Learn how Seeker monitors 9 US, EU, JP, HK & TW Magic: The Gathering storefronts—including Cardmarket EU, Hareruya, HiMarket, and Ruten—with Discord DM alerts and slash commands."
+		content="How Seeker monitors 9 US, EU, JP, HK, and TW Magic: The Gathering storefronts (including Cardmarket) with Discord DM alerts and slash commands."
 	/>
-	<meta property="og:title" content="About Seeker | 9-Storefront MTG Stock & Price Monitor" />
+	<meta property="og:title" content="About Seeker" />
 	<meta
 		property="og:description"
-		content="Explore Seeker's 9 supported MTG storefronts (including Cardmarket EU), membership tiers, and /seeker Discord bot commands."
+		content="Supported MTG storefronts (including Cardmarket), membership tiers, and /seeker Discord commands."
 	/>
 	<meta property="og:url" content="https://seeker.cityoftraitors.com/about" />
-	<meta name="twitter:title" content="About Seeker | 9-Storefront MTG Stock & Price Monitor" />
+	<meta name="twitter:title" content="About Seeker" />
 	<meta
 		name="twitter:description"
-		content="Explore Seeker's 9 supported MTG storefronts (including Cardmarket EU), membership tiers, and /seeker Discord bot commands."
+		content="Supported MTG storefronts (including Cardmarket), membership tiers, and /seeker Discord commands."
 	/>
 </svelte:head>
 
@@ -140,10 +140,8 @@
 
 		<h2>Membership Tiers</h2>
 		<p>
-			Seeker is currently in early community access with no paid billing yet: <strong>Legacy</strong
-			>
-			accounts represent grandfathered lifetime beta testers, and early <strong>Premium</strong>
-			members receive full multi-storefront access while the project remains free.
+			There is no paid billing right now. <strong>Legacy</strong> accounts are grandfathered beta
+			testers; <strong>Premium</strong> accounts have full access while Seeker stays free.
 		</p>
 
 		<div class="tier-comparison desktop-only">

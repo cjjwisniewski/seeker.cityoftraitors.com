@@ -720,7 +720,7 @@
 								}}
 								disabled={!card.set || !card.collector_number}
 								title={!$auth.isAuthenticated
-									? 'Sign in with Discord or open Demo Mode to track this card'
+									? 'Sign in to track this card'
 									: !card.set || !card.collector_number
 										? 'Select a print first'
 										: 'Add to Seeking List'}
