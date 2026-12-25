@@ -499,7 +499,7 @@ export function getQualifiedDemoOffers(
 ): QualifiedDemoOffer[] {
 	const effectiveMinCond = (card.min_condition || settings.minCondition || 'ANY').toUpperCase();
 	const minRank = (CONDITION_RANK as Record<string, number>)[effectiveMinCond] ?? 0;
-	const rec = card as unknown as Record<string, any>;
+	const rec = card as unknown as Record<string, unknown>;
 	const settingsRec = settings as unknown as Record<string, boolean>;
 
 	const offers: QualifiedDemoOffer[] = [];

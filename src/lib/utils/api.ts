@@ -75,7 +75,7 @@ export interface JsonFetchOptions extends Omit<RequestInit, 'body'> {
 	body?: unknown;
 }
 
-export interface JsonFetchResult<T = any> {
+export interface JsonFetchResult<T = unknown> {
 	ok: boolean;
 	status: number;
 	data: T | null;
@@ -87,7 +87,7 @@ export interface JsonFetchResult<T = any> {
  * when a body is provided, JSON-serializes object bodies, and parses the JSON response.
  * Returns undefined if fetchWithAuth redirected to login.
  */
-export async function fetchJsonWithAuth<T = any>(
+export async function fetchJsonWithAuth<T = unknown>(
 	url: string,
 	options: JsonFetchOptions = {}
 ): Promise<JsonFetchResult<T> | undefined> {

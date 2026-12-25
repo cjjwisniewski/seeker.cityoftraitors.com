@@ -293,7 +293,7 @@ export function isLanguageSupportedByMarketplace(
 
 export function formatMarketplaceNativePrice(
 	marketplace: MarketplaceMeta,
-	card: Record<string, any>
+	card: Record<string, unknown>
 ): string {
 	if (!marketplace.nativePriceField || !marketplace.formatNativePrice) return '';
 	const raw = card?.[marketplace.nativePriceField];

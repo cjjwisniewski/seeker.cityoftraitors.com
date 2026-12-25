@@ -1,5 +1,88 @@
+export interface ScryfallImageUris {
+	grid?: string;
+	normal?: string;
+	large?: string;
+	jpeg?: string;
+	small?: string;
+	[key: string]: string | undefined;
+}
+
+export interface ScryfallCardFace {
+	name?: string;
+	printed_name?: string;
+	mana_cost?: string;
+	type_line?: string;
+	printed_type_line?: string;
+	oracle_text?: string;
+	printed_text?: string;
+	flavor_text?: string;
+	power?: string | null;
+	toughness?: string | null;
+	loyalty?: string | null;
+	oracle_id?: string;
+	image_uris?: ScryfallImageUris;
+}
+
+export interface ScryfallCard {
+	id?: string;
+	oracle_id?: string;
+	name?: string;
+	printed_name?: string;
+	set?: string;
+	set_code?: string;
+	set_name?: string;
+	collector_number?: string;
+	lang?: string;
+	mana_cost?: string;
+	type_line?: string;
+	printed_type_line?: string;
+	oracle_text?: string;
+	printed_text?: string;
+	flavor_text?: string;
+	power?: string | null;
+	toughness?: string | null;
+	loyalty?: string | null;
+	rarity?: string;
+	artist?: string;
+	prices?: Record<string, string | null> | null;
+	finishes?: string[];
+	tcgplayer_id?: number | null;
+	tcgplayer_etched_id?: number | null;
+	cardmarket_id?: number | null;
+	prints_search_uri?: string;
+	image_uris?: ScryfallImageUris;
+	card_faces?: ScryfallCardFace[];
+	[key: string]: unknown;
+}
+
+export interface NormalizedPrint {
+	id?: string;
+	set?: string;
+	set_code?: string;
+	lang: string;
+	collector_number?: string;
+	image_uri?: string;
+	flavor_text: string;
+	oracle_text: string;
+	type_line: string;
+	mana_cost: string;
+	power: string | null;
+	toughness: string | null;
+	loyalty: string | null;
+	rarity: string;
+	artist: string;
+	prices: Record<string, string | null> | null;
+	finishes: string[];
+	tcgplayer_id: number | null;
+	tcgplayer_etched_id: number | null;
+	cardmarket_id: number | null;
+	card_faces: ScryfallCardFace[] | null;
+	languages: string[] | undefined;
+	languages_loaded: boolean;
+}
+
 export interface ExtractedCardMetadata {
-	card_faces: any[] | null;
+	card_faces: ScryfallCardFace[] | null;
 	mana_cost: string;
 	type_line: string;
 	oracle_text: string;
@@ -10,15 +93,15 @@ export interface ExtractedCardMetadata {
 }
 
 /** Prefer Scryfall's WebP 'grid' format, with fallback to 'normal'/'large'/'jpeg' and double-faced card_faces. */
-export function getCardImageUri(cardData: any): string | undefined {
+export function getCardImageUri(cardData: ScryfallCard | null | undefined): string | undefined {
 	const uris = cardData?.image_uris || cardData?.card_faces?.[0]?.image_uris;
 	return uris?.grid || uris?.normal || uris?.large || uris?.jpeg;
 }
 
 export interface PrintVariantsResult {
-	prints: any[];
+	prints: ScryfallCard[];
 	languages: string[];
-	variantsByLang: Record<string, any>;
+	variantsByLang: Record<string, ScryfallCard>;
 	finishes: string[];
 }
 
@@ -52,11 +135,11 @@ export async function fetchPrintVariants(
 	const res = await fetch(url, signal ? { signal } : undefined);
 	if (!res.ok) return null;
 	const data = await res.json();
-	const prints: any[] = data?.data || [];
+	const prints: ScryfallCard[] = data?.data || [];
 	if (prints.length === 0) return null;
 
 	const languages: string[] = [];
-	const variantsByLang: Record<string, any> = {};
+	const variantsByLang: Record<string, ScryfallCard> = {};
 	const finishesSet = new Set<string>();
 
 	for (const p of prints) {
@@ -120,7 +203,7 @@ export function resolvePreferredLanguage(
 
 /** Extracts normalized mana, type, oracle/flavor text, and P/T/loyalty across single- and multi-face cards. */
 export function extractCardFacesMetadata(
-	source: any,
+	source: ScryfallCard | null | undefined,
 	preferPrinted = false
 ): ExtractedCardMetadata {
 	const cardFaces = source?.card_faces && source.card_faces.length > 0 ? source.card_faces : null;
@@ -129,7 +212,7 @@ export function extractCardFacesMetadata(
 		source?.mana_cost ||
 		(cardFaces
 			? cardFaces
-					.map((f: any) => f.mana_cost || '')
+					.map((f) => f.mana_cost || '')
 					.filter(Boolean)
 					.join(' // ')
 			: '') ||
@@ -140,7 +223,7 @@ export function extractCardFacesMetadata(
 		source?.type_line ||
 		(cardFaces
 			? cardFaces
-					.map((f: any) =>
+					.map((f) =>
 						preferPrinted ? f.printed_type_line || f.type_line || '' : f.type_line || ''
 					)
 					.filter(Boolean)
@@ -152,7 +235,7 @@ export function extractCardFacesMetadata(
 		source?.oracle_text ||
 		(cardFaces
 			? cardFaces
-					.map((f: any) => {
+					.map((f) => {
 						const text = preferPrinted
 							? f.printed_text || f.oracle_text || ''
 							: f.oracle_text || '';
@@ -168,21 +251,21 @@ export function extractCardFacesMetadata(
 		source?.flavor_text ||
 		(cardFaces
 			? cardFaces
-					.map((f: any) => f.flavor_text)
+					.map((f) => f.flavor_text)
 					.filter(Boolean)
 					.join('\n\n')
 			: '') ||
 		'';
 
-	const joinStat = (field: string) =>
-		source?.[field] !== undefined
-			? source[field]
-			: cardFaces
-				? cardFaces
-						.map((f: any) => f[field])
-						.filter((v: any) => v !== undefined)
-						.join(' // ')
-				: null;
+	const joinStat = (field: 'power' | 'toughness' | 'loyalty'): string | null => {
+		const direct = source?.[field];
+		if (direct !== undefined) return direct;
+		if (!cardFaces) return null;
+		return cardFaces
+			.map((f) => f[field])
+			.filter((v): v is string | null => v !== undefined)
+			.join(' // ');
+	};
 
 	return {
 		card_faces: cardFaces,
@@ -197,7 +280,10 @@ export function extractCardFacesMetadata(
 }
 
 /** Normalizes a Scryfall printing object with multi-face, stats, and marketplace IDs. */
-export function normalizePrint(print: any, fallbackCard?: any) {
+export function normalizePrint(
+	print: ScryfallCard,
+	fallbackCard?: ScryfallCard
+): NormalizedPrint {
 	const meta = extractCardFacesMetadata(print, false);
 	return {
 		id: print.id || fallbackCard?.id,
@@ -227,7 +313,7 @@ export function normalizePrint(print: any, fallbackCard?: any) {
 }
 
 /** Normalizes a root Scryfall card object. */
-export function normalizeCard(card: any) {
+export function normalizeCard(card: ScryfallCard) {
 	const meta = extractCardFacesMetadata(card, false);
 	return {
 		...card,
@@ -239,14 +325,14 @@ export function normalizeCard(card: any) {
 }
 
 /** Extracts localized Scryfall card fields for non-English printings. */
-export function extractLocalizedCardData(data: any) {
+export function extractLocalizedCardData(data: ScryfallCard) {
 	const imageUri = getCardImageUri(data);
 	if (!imageUri) return null;
 	const meta = extractCardFacesMetadata(data, true);
 	const printed_name =
 		data.printed_name ||
 		(meta.card_faces
-			? meta.card_faces.map((f: any) => f.printed_name || f.name).join(' // ')
+			? meta.card_faces.map((f) => f.printed_name || f.name).join(' // ')
 			: '') ||
 		data.name;
 

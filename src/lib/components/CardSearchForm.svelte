@@ -10,7 +10,9 @@
 		normalizePrint,
 		normalizeCard,
 		extractLocalizedCardData,
-		resolvePreferredLanguage
+		resolvePreferredLanguage,
+		type NormalizedPrint,
+		type ScryfallCard
 	} from '$lib/utils/scryfallUtils';
 
 	const dispatch = createEventDispatcher();
@@ -115,8 +117,8 @@
 				suggestions = results;
 				selectedIndex = -1;
 				showDropdown = suggestions.length > 0;
-			} catch (error: any) {
-				if (error?.name === 'AbortError') return;
+			} catch (error: unknown) {
+				if (error instanceof Error && error.name === 'AbortError') return;
 				console.error('Error fetching suggestions:', error);
 			}
 		}, 300);
@@ -168,10 +170,12 @@
 						throw new Error(`HTTP ${printsResponse.status}`);
 					}
 					const printsData = await printsResponse.json();
-					const prints = (printsData.data || []).map((print: any) => normalizePrint(print, card));
+					const prints: NormalizedPrint[] = (printsData.data || []).map((print: ScryfallCard) =>
+						normalizePrint(print, card)
+					);
 
 					// Collect unique languages from all prints
-					const availableLanguages = [...new Set(prints.map((p: any) => p.lang).filter(Boolean))];
+					const availableLanguages = [...new Set(prints.map((p) => p.lang).filter(Boolean))];
 					if (!availableLanguages.includes('en')) availableLanguages.push('en');
 					// Get the correct available languages for the initially displayed printing
 					const initialLanguages = await getAvailableLanguages(card.set, card.collector_number);
@@ -183,7 +187,7 @@
 					// Cache languages on the matching print to avoid re-fetching later
 					const initialPrint =
 						prints.find(
-							(p: any) =>
+							(p) =>
 								(p.set_code || '').toLowerCase() === (card.set || '').toLowerCase() &&
 								String(p.collector_number) === String(card.collector_number)
 						) || prints[0];
@@ -298,8 +302,8 @@
 			// Eagerly resolve languages for initial results (up to 12 cards) with bounded
 			// concurrency (<= 3) to respect Scryfall rate limits and abort cleanly on new queries.
 			const preferredLanguage = $auth.user?.settings?.preferredLanguage || 'en';
-			const rawCards: any[] = data.data;
-			const cardsWithPrints: any[] = new Array(rawCards.length);
+			const rawCards: ScryfallCard[] = data.data;
+			const cardsWithPrints: ScryfallCard[] = new Array(rawCards.length);
 			const MAX_ENRICH_CONCURRENCY = 3;
 			let nextIdx = 0;
 
