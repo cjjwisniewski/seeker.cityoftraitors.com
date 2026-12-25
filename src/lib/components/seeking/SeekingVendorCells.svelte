@@ -1,5 +1,6 @@
 <script>
 	import {
+		DEFAULT_ENABLED_MARKETPLACES,
 		MARKETPLACES,
 		formatMarketplaceNativePrice,
 		isLanguageSupportedByMarketplace
@@ -12,13 +13,6 @@
 		getStockStatus,
 		getNormalizedConditionClass
 	} from '$lib/utils/seekingUtils.js';
-	import {
-		DEFAULT_ENABLED_MARKETPLACES,
-		MARKETPLACES,
-		formatMarketplaceNativePrice,
-		getMarketplaceUrl,
-		isLanguageSupportedByMarketplace
-	} from '$lib/utils/marketplaces';
 	import Icon from '$lib/components/Icon.svelte';
 
 	export let card;
