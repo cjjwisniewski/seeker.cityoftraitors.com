@@ -51,7 +51,7 @@ export interface ScryfallCard {
 	cardmarket_id?: number | null;
 	prints_search_uri?: string;
 	image_uris?: ScryfallImageUris;
-	card_faces?: ScryfallCardFace[];
+	card_faces?: ScryfallCardFace[] | null;
 	[key: string]: unknown;
 }
 

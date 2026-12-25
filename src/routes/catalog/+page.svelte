@@ -472,10 +472,13 @@
 				timestamp: new Date().toISOString()
 			};
 
-			const result = await fetchJsonWithAuth(addToSeekingUrl, {
-				method: 'POST',
-				body: payload
-			});
+			const result = await fetchJsonWithAuth<{ message?: string; error?: string }>(
+				addToSeekingUrl,
+				{
+					method: 'POST',
+					body: payload
+				}
+			);
 			if (!result) return;
 
 			if (result.ok || result.status === 409) {

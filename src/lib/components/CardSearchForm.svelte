@@ -159,7 +159,7 @@
 			const rawCard = await response.json();
 			const card = normalizeCard(rawCard);
 
-			let cardWithPrints = card;
+			let cardWithPrints: ScryfallCard = card;
 			if (
 				card.prints_search_uri &&
 				String(card.prints_search_uri).startsWith('https://api.scryfall.com/')
@@ -208,8 +208,8 @@
 					// Fetch localized image/text if selected language differs from the card's native lang
 					if (selectedLanguage !== (card.lang || 'en')) {
 						const localized = await fetchLocalizedData(
-							card.set,
-							card.collector_number,
+							card.set || '',
+							card.collector_number || '',
 							selectedLanguage
 						);
 						if (localized) Object.assign(cardWithPrints, localized);
@@ -244,8 +244,8 @@
 
 				if (selectedLanguage !== (card.lang || 'en')) {
 					const localized = await fetchLocalizedData(
-						card.set,
-						card.collector_number,
+						card.set || '',
+						card.collector_number || '',
 						selectedLanguage
 					);
 					if (localized) Object.assign(cardWithPrints, localized);
@@ -328,7 +328,7 @@
 					defaultPrint.languages = initialLanguages;
 					defaultPrint.languages_loaded = languagesLoaded;
 
-					const cardWithPrints = {
+					const cardWithPrints: ScryfallCard = {
 						...card,
 						image_uris: {
 							...card.image_uris,
@@ -344,8 +344,8 @@
 
 					if (selectedLanguage !== (card.lang || 'en')) {
 						const localized = await fetchLocalizedData(
-							card.set,
-							card.collector_number,
+							card.set || '',
+							card.collector_number || '',
 							selectedLanguage,
 							signal
 						);
