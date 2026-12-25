@@ -8,6 +8,7 @@
 	import CardLightboxModal from '$lib/components/seeking/CardLightboxModal.svelte';
 	import ScrollToTop from '$lib/components/ui/ScrollToTop.svelte';
 	import { auth } from '$lib/stores/auth';
+	import { demoResetNonce } from '$lib/demo/demoConstants';
 	import { formatEurPrice, formatHkdPrice, formatJpyPrice } from '$lib/stores/exchangeRate';
 	import { fetchJsonWithAuth, fetchWithAuth } from '$lib/utils/api';
 	import {
@@ -96,6 +97,17 @@
 	let loadedCatalogForToken: string | null = null;
 	let initializedConditionForSession: string | null = null;
 	let showLoginPrompt = false;
+	let lastDemoResetNonce = $demoResetNonce;
+
+	$: if (browser && $auth.isDemo && $demoResetNonce !== lastDemoResetNonce) {
+		lastDemoResetNonce = $demoResetNonce;
+		loadedSeekingForToken = null;
+		seekingKeys = new Set();
+		clearCatalogCache();
+		if (canAccessCatalog) {
+			void loadManifestAndInitialLanguage();
+		}
+	}
 
 	$: canAccessCatalog =
 		$auth.isDemo ||

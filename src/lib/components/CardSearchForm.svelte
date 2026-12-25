@@ -170,7 +170,30 @@
 						throw new Error(`HTTP ${printsResponse.status}`);
 					}
 					const printsData = await printsResponse.json();
-					const prints: NormalizedPrint[] = (printsData.data || []).map((print: ScryfallCard) =>
+					let rawPrints: ScryfallCard[] = Array.isArray(printsData.data) ? printsData.data : [];
+					let nextPrintsUrl: string | null =
+						printsData?.has_more &&
+						typeof printsData?.next_page === 'string' &&
+						printsData.next_page.startsWith('https://api.scryfall.com/')
+							? printsData.next_page
+							: null;
+					let pageCount = 1;
+					while (nextPrintsUrl && pageCount < 10) {
+						pageCount += 1;
+						const nextRes = await fetch(nextPrintsUrl);
+						if (!nextRes.ok) break;
+						const nextData = await nextRes.json();
+						if (Array.isArray(nextData.data)) {
+							rawPrints = rawPrints.concat(nextData.data);
+						}
+						nextPrintsUrl =
+							nextData?.has_more &&
+							typeof nextData?.next_page === 'string' &&
+							nextData.next_page.startsWith('https://api.scryfall.com/')
+								? nextData.next_page
+								: null;
+					}
+					const prints: NormalizedPrint[] = rawPrints.map((print: ScryfallCard) =>
 						normalizePrint(print, card)
 					);
 

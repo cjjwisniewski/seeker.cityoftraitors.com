@@ -778,12 +778,14 @@
 								{/if}
 								{#if card.set}
 									<span class="set-badge" title={currentPrint?.set || card.set_name || card.set}>
-										<img
-											src={getSetIconUrl(card.set)}
-											alt=""
-											class="set-icon"
-											on:error={handleSetIconError}
-										/>
+										{#key card.set}
+											<img
+												src={getSetIconUrl(card.set)}
+												alt=""
+												class="set-icon"
+												on:error={handleSetIconError}
+											/>
+										{/key}
 										<span>{card.set.toUpperCase()} #{card.collector_number}</span>
 									</span>
 								{/if}
