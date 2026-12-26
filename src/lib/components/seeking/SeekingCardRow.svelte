@@ -542,7 +542,7 @@
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		font-size: 0.64rem;
+		font-size: 0.6875rem;
 		cursor: pointer;
 		flex-shrink: 0;
 		opacity: 0.45;
@@ -620,7 +620,7 @@
 	.cap-badge {
 		font-family: var(--font-mono);
 		font-variant-numeric: tabular-nums;
-		font-size: 0.62rem;
+		font-size: 0.6875rem;
 		font-weight: 600;
 		color: var(--color-primary);
 		background: var(--color-primary-alpha);
@@ -639,13 +639,12 @@
 	}
 
 	.cap-badge.quick-add-pill {
+		display: none;
 		color: var(--color-text-muted);
 		background: transparent;
 		border: 1px dashed var(--color-border-hover);
 		font-weight: 500;
-		opacity: 0;
 		transition:
-			opacity var(--transition-fast),
 			color var(--transition-fast),
 			border-color var(--transition-fast),
 			background-color var(--transition-fast);
@@ -655,7 +654,7 @@
 	tr:focus-within .cap-badge.quick-add-pill,
 	.cap-badge.quick-add-pill:hover,
 	.cap-badge.quick-add-pill:focus-visible {
-		opacity: 1;
+		display: inline-flex;
 		color: var(--color-primary);
 		border-color: var(--color-primary);
 		background: var(--color-primary-alpha);
@@ -703,7 +702,7 @@
 
 	.inline-currency {
 		font-family: var(--font-mono);
-		font-size: 0.65rem;
+		font-size: 0.6875rem;
 		font-weight: 600;
 		color: var(--color-text-muted);
 	}
@@ -715,7 +714,7 @@
 		color: var(--color-text-primary);
 		font-family: var(--font-mono);
 		font-variant-numeric: tabular-nums;
-		font-size: 0.68rem;
+		font-size: 0.6875rem;
 		font-weight: 600;
 		outline: none;
 		padding: 0;
@@ -726,7 +725,7 @@
 		background: transparent;
 		color: var(--color-text-primary);
 		font-family: var(--font-mono);
-		font-size: 0.66rem;
+		font-size: 0.6875rem;
 		font-weight: 600;
 		outline: none;
 		cursor: pointer;
@@ -736,7 +735,7 @@
 		border-radius: var(--radius-xs);
 		font-family: var(--font-mono);
 		font-variant-numeric: tabular-nums;
-		font-size: 0.62rem;
+		font-size: 0.6875rem;
 		font-weight: 600;
 		padding: 0.08rem 0.38rem;
 		line-height: 1.25;
@@ -972,6 +971,7 @@
 		}
 
 		.cap-badge.quick-add-pill {
+			display: inline-flex;
 			opacity: 0.85;
 		}
 
@@ -1007,7 +1007,7 @@
 			font-weight: 700;
 			color: var(--color-text-secondary);
 			display: block;
-			font-size: 0.68rem;
+			font-size: 0.6875rem;
 			text-transform: uppercase;
 			letter-spacing: 0.04em;
 			text-align: left;

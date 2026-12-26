@@ -235,7 +235,7 @@
 			justify-content: center;
 			flex-wrap: nowrap;
 			gap: 0.3rem;
-			font-size: 0.68rem;
+			font-size: 0.6875rem;
 			white-space: nowrap;
 		}
 
@@ -253,13 +253,13 @@
 		}
 
 		.version {
-			font-size: 0.68rem;
+			font-size: 0.6875rem;
 		}
 
 		.footer-legal {
 			text-align: center;
-			font-size: 0.6rem;
-			line-height: 1.3;
+			font-size: 0.6875rem;
+			line-height: 1.35;
 			margin-top: 0.3rem;
 		}
 	}

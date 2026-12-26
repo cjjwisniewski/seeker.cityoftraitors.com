@@ -6,6 +6,7 @@
 	import { env as publicEnv } from '$env/dynamic/public';
 	import Icon from '$lib/components/Icon.svelte';
 	import CardLightboxModal from '$lib/components/seeking/CardLightboxModal.svelte';
+	import Modal from '$lib/components/ui/Modal.svelte';
 	import ScrollToTop from '$lib/components/ui/ScrollToTop.svelte';
 	import { auth } from '$lib/stores/auth';
 	import { demoResetNonce } from '$lib/demo/demoConstants';
@@ -174,7 +175,6 @@
 		if (offer.preorder) parts.push('Preorder');
 		return parts.join(' · ');
 	}
-	$: selectedSnapshotSize = formatBytes(summaryByCode.get(selectedLang)?.bytes_gz);
 	$: filteredItems = filterAndSortCatalogItems(rawItems, {
 		search: debouncedSearchQuery,
 		marketplace: marketplaceFilter,
@@ -251,13 +251,6 @@
 			hour: '2-digit',
 			minute: '2-digit'
 		});
-	}
-
-	function formatBytes(bytes: number | undefined): string {
-		if (!bytes || bytes <= 0) return '';
-		if (bytes < 1024) return `${bytes} B`;
-		if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
-		return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 	}
 
 	function clearFilters() {
@@ -576,7 +569,7 @@
 			<div class="prompt-actions">
 				<button type="button" class="btn btn-primary" on:click={goToLogin}>
 					<Icon name="log-in" />
-					<span>Login with Discord</span>
+					<span>Sign in with Discord</span>
 				</button>
 				<a href="/about" class="btn btn-secondary">View Membership Tiers</a>
 			</div>
@@ -660,10 +653,10 @@
 				<div class="select-wrapper">
 					<select
 						class="custom-select"
-						aria-label="Filter by marketplace"
+						aria-label="Filter by storefront"
 						bind:value={marketplaceFilter}
 					>
-						<option value="all">All Stores</option>
+						<option value="all">All Storefronts</option>
 						{#each availableSources as src (src)}
 							<option value={src}>{formatVendorDisplayName(src)}</option>
 						{/each}
@@ -717,8 +710,8 @@
 						<option value="name_desc">Name: Z to A</option>
 						<option value="set_asc">Set &amp; Number (Asc)</option>
 						<option value="set_desc">Set &amp; Number (Desc)</option>
-						<option value="offers_desc">Most Store Offers</option>
-						<option value="offers_asc">Fewest Store Offers</option>
+						<option value="offers_desc">Most Storefront Offers</option>
+						<option value="offers_asc">Fewest Storefront Offers</option>
 					</select>
 					<Icon name="chevron-down" class="select-chevron" />
 				</div>
@@ -737,12 +730,6 @@
 		</section>
 
 		<div class="results-meta">
-			{#if availableSources.includes('hareruya') && (marketplaceFilter === 'all' || marketplaceFilter === 'hareruya')}
-				<span class="hareruya-caveat" role="note">
-					Note: Hareruya catalog prices reflect base listing availability rather than per-condition
-					stock breakdowns.
-				</span>
-			{/if}
 			<span class="tabular-nums">
 				Showing <strong>{visibleItems.length.toLocaleString()}</strong> of
 				<strong>{filteredItems.length.toLocaleString()}</strong>
@@ -752,8 +739,14 @@
 					(filtered from {rawItems.length.toLocaleString()})
 				{/if}
 			</span>
-			{#if selectedSnapshotSize}
-				<span class="snapshot-size tabular-nums">Snapshot: {selectedSnapshotSize} gz</span>
+			{#if availableSources.includes('hareruya') && (marketplaceFilter === 'all' || marketplaceFilter === 'hareruya')}
+				<span
+					class="hareruya-note"
+					title="Hareruya catalog prices reflect base listing availability rather than per-condition stock breakdowns."
+				>
+					<Icon name="info" />
+					<span>Hareruya: base listing prices</span>
+				</span>
 			{/if}
 		</div>
 
@@ -819,7 +812,7 @@
 									class:active={sortBy === 'offers_asc' || sortBy === 'offers_desc'}
 									on:click={() => toggleColumnSort('offers')}
 								>
-									<span>Store Offers</span>
+									<span>Storefront Offers</span>
 									<Icon name={sortBy === 'offers_asc' ? 'chevron-up' : 'chevron-down'} />
 								</button>
 							</th>
@@ -995,48 +988,40 @@
 
 <ScrollToTop show={showBackToTop} />
 
-{#if showLoginPrompt}
-	<!-- svelte-ignore a11y-click-events-have-key-events a11y-no-static-element-interactions -->
-	<div class="prompt-backdrop" on:click={() => (showLoginPrompt = false)}>
-		<!-- svelte-ignore a11y-click-events-have-key-events a11y-no-noninteractive-element-interactions -->
-		<div
-			class="prompt-card"
-			role="dialog"
-			aria-modal="true"
-			aria-label="Sign in to track cards"
-			tabindex="-1"
-			on:click|stopPropagation
+<Modal
+	open={showLoginPrompt}
+	title="Sign in to track this card"
+	maxWidth="440px"
+	zIndex={1200}
+	onClose={() => (showLoginPrompt = false)}
+>
+	<p class="prompt-body">
+		Connect your Discord account to add cards from the daily catalog to your seeking list and
+		receive stock and price-drop alerts.
+	</p>
+	<svelte:fragment slot="footer">
+		<button type="button" class="btn btn-secondary" on:click={() => (showLoginPrompt = false)}
+			>Cancel</button
 		>
-			<h2>Sign in to track this card</h2>
-			<p>
-				Connect your Discord account to add cards from the daily catalog to your Seeking list and
-				receive stock and price-drop alerts.
-			</p>
-			<div class="prompt-actions">
-				<button type="button" class="btn btn-primary" on:click={goToLogin}>
-					<Icon name="log-in" />
-					<span>Login with Discord</span>
-				</button>
-				<a
-					href="/demo"
-					data-sveltekit-preload-data="off"
-					class="btn btn-secondary"
-					on:click={() => (showLoginPrompt = false)}
-				>
-					<Icon name="flask" />
-					<span>Try Demo Mode</span>
-				</a>
-				<button type="button" class="btn btn-secondary" on:click={() => (showLoginPrompt = false)}
-					>Cancel</button
-				>
-			</div>
-		</div>
-	</div>
-{/if}
+		<a
+			href="/demo"
+			data-sveltekit-preload-data="off"
+			class="btn btn-secondary"
+			on:click={() => (showLoginPrompt = false)}
+		>
+			<Icon name="flask" />
+			<span>Open Demo</span>
+		</a>
+		<button type="button" class="btn btn-primary" on:click={goToLogin}>
+			<Icon name="log-in" />
+			<span>Sign in with Discord</span>
+		</button>
+	</svelte:fragment>
+</Modal>
 
 <style>
 	.catalog-page {
-		max-width: 1460px;
+		max-width: var(--container-workspace, 1540px);
 		margin: 0 auto;
 		padding: 1.5rem 1.25rem 2.5rem;
 	}
@@ -1101,7 +1086,7 @@
 
 	.stat-label {
 		font-family: var(--font-mono);
-		font-size: 0.64rem;
+		font-size: 0.6875rem;
 		font-weight: 600;
 		text-transform: uppercase;
 		letter-spacing: 0.05em;
@@ -1157,7 +1142,7 @@
 
 	.search-input {
 		width: 100%;
-		height: 36px;
+		height: var(--control-height, 34px);
 		padding: 0 2.1rem 0 2.2rem;
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-sm);
@@ -1237,7 +1222,7 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 0.35rem;
-		height: 36px;
+		height: var(--control-height, 34px);
 		padding: 0 0.75rem;
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-sm);
@@ -1280,10 +1265,13 @@
 		color: var(--color-text-secondary);
 	}
 
-	.snapshot-size {
-		font-family: var(--font-mono);
-		font-size: 0.74rem;
+	.hareruya-note {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.3rem;
+		font-size: 0.76rem;
 		color: var(--color-text-muted);
+		cursor: help;
 	}
 
 	.state-card {
@@ -1330,7 +1318,7 @@
 		text-align: left;
 		padding: 0.65rem 0.85rem;
 		font-family: var(--font-mono);
-		font-size: 0.68rem;
+		font-size: 0.72rem;
 		font-weight: 600;
 		text-transform: uppercase;
 		letter-spacing: 0.05em;
@@ -1446,10 +1434,10 @@
 
 	.new-pill {
 		font-family: var(--font-mono);
-		font-size: 0.6rem;
+		font-size: 0.6875rem;
 		font-weight: 700;
-		letter-spacing: 0.05em;
-		padding: 0.1rem 0.34rem;
+		letter-spacing: 0.04em;
+		padding: 0.08rem 0.34rem;
 		border-radius: var(--radius-xs);
 		background: var(--color-success-bg);
 		color: var(--color-success);
@@ -1587,35 +1575,8 @@
 		padding: 1.25rem 0 0.25rem;
 	}
 
-	.prompt-backdrop {
-		position: fixed;
-		inset: 0;
-		z-index: 1200;
-		background: var(--color-backdrop);
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		padding: 1rem;
-	}
-
-	.prompt-card {
-		max-width: 440px;
-		width: 100%;
-		background: var(--color-bg-elevated);
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-md);
-		padding: 1.35rem;
-		box-shadow: var(--shadow-lg);
-	}
-
-	.prompt-card h2 {
-		margin: 0 0 0.5rem;
-		font-size: 1.1rem;
-		color: var(--color-text-primary);
-	}
-
-	.prompt-card p {
-		margin: 0 0 1.1rem;
+	.prompt-body {
+		margin: 0;
 		font-size: 0.88rem;
 		line-height: 1.5;
 		color: var(--color-text-secondary);

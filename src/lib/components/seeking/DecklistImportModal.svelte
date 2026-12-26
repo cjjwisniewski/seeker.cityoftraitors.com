@@ -1187,7 +1187,7 @@
 
 	.import-exists-badge {
 		font-family: var(--font-mono);
-		font-size: 0.68rem;
+		font-size: 0.6875rem;
 		padding: 0.16rem 0.45rem;
 		border-radius: var(--radius-xs);
 		background: var(--color-bg-hover);

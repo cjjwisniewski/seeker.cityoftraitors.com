@@ -9,7 +9,7 @@
 	/* Text colors */
 	--color-text-primary: #111622;
 	--color-text-secondary: #475266;
-	--color-text-muted: #647085;
+	--color-text-muted: #525e73;
 	--color-text-on-primary: #ffffff;
 	--color-text-on-etherium: #ffffff;
 	--color-text-on-success: #ffffff;
@@ -28,6 +28,10 @@
 
 	/* Layout & Radii (3-token shape scale: 4px / 6px / 8px) */
 	--nav-height: 58px;
+	--control-height: 34px;
+	--container-narrow: 880px;
+	--container-workbench: 1080px;
+	--container-workspace: 1540px;
 	--radius-xs: 4px;
 	--radius-sm: 6px;
 	--radius-md: 8px;
@@ -39,28 +43,31 @@
 	--color-primary-border: rgba(29, 79, 145, 0.32);
 	--color-accent: #2d6bc4;
 	--color-backdrop: rgba(2, 6, 23, 0.72);
-	--color-etherium: #9a7328;
-	--color-etherium-bg: rgba(154, 115, 40, 0.1);
-	--color-etherium-border: rgba(154, 115, 40, 0.34);
+	--color-etherium: #7b5816;
+	--color-etherium-bg: rgba(123, 88, 22, 0.1);
+	--color-etherium-border: rgba(123, 88, 22, 0.34);
 	--color-disabled: #94a0b4;
 
 	/* Semantic Status Colors */
-	--color-error: #c92a2a;
-	--color-error-bg: rgba(201, 42, 42, 0.09);
-	--color-error-border: rgba(201, 42, 42, 0.32);
+	--color-error: #b82525;
+	--color-error-bg: rgba(184, 37, 37, 0.09);
+	--color-error-border: rgba(184, 37, 37, 0.32);
 	--color-success: #16794c;
 	--color-success-bg: rgba(22, 121, 76, 0.1);
 	--color-success-border: rgba(22, 121, 76, 0.32);
 	--color-success-tint: rgba(22, 121, 76, 0.045);
 	--color-success-tint-strong: rgba(22, 121, 76, 0.085);
-	--color-warning: #b4690e;
-	--color-warning-bg: rgba(180, 105, 14, 0.1);
-	--color-warning-border: rgba(180, 105, 14, 0.34);
-	--color-mythic: #b84214;
-	--color-mythic-bg: rgba(184, 66, 20, 0.11);
-	--color-mythic-border: rgba(184, 66, 20, 0.34);
+	--color-warning: #8f4e08;
+	--color-warning-bg: rgba(143, 78, 8, 0.1);
+	--color-warning-border: rgba(143, 78, 8, 0.34);
+	--color-mythic: #a83c10;
+	--color-mythic-bg: rgba(168, 60, 16, 0.11);
+	--color-mythic-border: rgba(168, 60, 16, 0.34);
 	--color-discord: #5865f2;
 	--color-discord-hover: #4752c4;
+	--color-discord-alpha: rgba(88, 101, 242, 0.14);
+	--color-discord-alpha-strong: rgba(88, 101, 242, 0.22);
+	--color-discord-border: rgba(88, 101, 242, 0.55);
 	--color-text-on-discord: #ffffff;
 
 	/* Typography (Self-hosted IBM Plex Sans + Mono) */
@@ -96,7 +103,7 @@
 	--color-text-primary: #e8edf5;
 	--color-text-secondary: #9aa7bc;
 	--color-text-muted: #8494ad;
-	--color-text-on-primary: #ffffff;
+	--color-text-on-primary: #0b0f17;
 	--color-text-on-etherium: #0b0f17;
 	--color-text-on-success: #0b0f17;
 	--color-text-on-warning: #0b0f17;
@@ -110,20 +117,20 @@
 	--shadow-md: 0 6px 16px rgba(0, 0, 0, 0.44);
 	--shadow-lg: 0 16px 36px rgba(0, 0, 0, 0.56);
 
-	--color-primary: #4d88e5;
-	--color-primary-dark: #3670cc;
-	--color-primary-alpha: rgba(77, 136, 229, 0.16);
-	--color-primary-border: rgba(77, 136, 229, 0.34);
-	--color-accent: #73a6f5;
+	--color-primary: #6da3f0;
+	--color-primary-dark: #548de0;
+	--color-primary-alpha: rgba(109, 163, 240, 0.16);
+	--color-primary-border: rgba(109, 163, 240, 0.34);
+	--color-accent: #8ab7f7;
 	--color-backdrop: rgba(2, 6, 23, 0.78);
 	--color-etherium: #d4a84f;
 	--color-etherium-bg: rgba(212, 168, 79, 0.12);
 	--color-etherium-border: rgba(212, 168, 79, 0.36);
 	--color-disabled: #5c6b84;
 
-	--color-error: #f06565;
-	--color-error-bg: rgba(240, 101, 101, 0.13);
-	--color-error-border: rgba(240, 101, 101, 0.36);
+	--color-error: #f27474;
+	--color-error-bg: rgba(242, 116, 116, 0.13);
+	--color-error-border: rgba(242, 116, 116, 0.36);
 	--color-success: #34c77b;
 	--color-success-bg: rgba(52, 199, 123, 0.13);
 	--color-success-border: rgba(52, 199, 123, 0.36);

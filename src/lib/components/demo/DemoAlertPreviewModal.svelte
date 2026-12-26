@@ -759,7 +759,7 @@
 		color: var(--discord-text-primary);
 		border: 1px solid var(--discord-border);
 		border-radius: var(--radius-md);
-		box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+		box-shadow: var(--shadow-lg);
 		overflow: hidden;
 	}
 
@@ -845,8 +845,8 @@
 	}
 
 	.preview-tabs button.active {
-		background: rgba(88, 101, 242, 0.22);
-		border-color: rgba(88, 101, 242, 0.55);
+		background: var(--color-discord-alpha-strong);
+		border-color: var(--color-discord-border);
 		color: var(--discord-text-bright);
 	}
 
@@ -886,8 +886,8 @@
 	.paused-note {
 		padding: 0.65rem 0.85rem;
 		border-radius: var(--radius-md);
-		background: rgba(245, 158, 11, 0.14);
-		border: 1px solid rgba(245, 158, 11, 0.4);
+		background: var(--color-warning-bg);
+		border: 1px solid var(--color-warning-border);
 		color: var(--discord-warn-text);
 		font-size: 0.84rem;
 	}
@@ -911,7 +911,7 @@
 	}
 
 	.discord-message.highlighted {
-		background: rgba(88, 101, 242, 0.1);
+		background: var(--color-discord-alpha);
 	}
 
 	.bot-avatar-img {
@@ -949,15 +949,15 @@
 		gap: 0.2rem;
 		background: var(--color-discord);
 		color: var(--color-text-on-discord);
-		font-size: 0.62rem;
+		font-size: 0.6875rem;
 		font-weight: 700;
 		padding: 0.08rem 0.34rem;
-		border-radius: 3px;
+		border-radius: var(--radius-xs);
 		line-height: 1.2;
 	}
 
 	.bot-tag :global(.bot-check) {
-		font-size: 0.68rem;
+		font-size: 0.6875rem;
 	}
 
 	.msg-time {

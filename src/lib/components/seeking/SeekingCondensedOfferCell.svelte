@@ -193,7 +193,7 @@
 	.other-stores-chip {
 		font-family: var(--font-mono);
 		font-variant-numeric: tabular-nums;
-		font-size: 0.64rem;
+		font-size: 0.6875rem;
 		font-weight: 600;
 		padding: 0.1rem 0.34rem;
 		border-radius: var(--radius-xs);
@@ -240,7 +240,7 @@
 
 	.other-offers-header {
 		font-family: var(--font-mono);
-		font-size: 0.66rem;
+		font-size: 0.6875rem;
 		font-weight: 600;
 		text-transform: uppercase;
 		letter-spacing: 0.05em;
@@ -308,7 +308,7 @@
 			font-weight: 700;
 			color: var(--color-text-secondary);
 			display: block;
-			font-size: 0.68rem;
+			font-size: 0.6875rem;
 			text-transform: uppercase;
 			letter-spacing: 0.04em;
 			text-align: left;

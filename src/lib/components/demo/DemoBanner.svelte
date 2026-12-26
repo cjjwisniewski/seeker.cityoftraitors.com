@@ -135,7 +135,7 @@
 		color: var(--color-etherium);
 		font-family: var(--font-mono);
 		font-weight: 600;
-		font-size: 0.68rem;
+		font-size: 0.6875rem;
 		letter-spacing: 0.06em;
 		white-space: nowrap;
 	}
@@ -206,7 +206,7 @@
 		color: var(--color-text-on-primary);
 		font-family: var(--font-mono);
 		font-variant-numeric: tabular-nums;
-		font-size: 0.68rem;
+		font-size: 0.6875rem;
 		font-weight: 600;
 	}
 

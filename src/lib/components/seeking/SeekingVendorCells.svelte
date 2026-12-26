@@ -196,17 +196,17 @@
 
 	.currency-tag {
 		font-family: var(--font-mono);
-		font-size: 0.58rem;
+		font-size: 0.6875rem;
 		font-weight: 600;
 		color: var(--color-text-muted);
-		padding: 0.04rem 0.22rem;
+		padding: 0.04rem 0.24rem;
 		background: var(--color-bg-secondary);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-xs);
-		letter-spacing: 0.03em;
+		letter-spacing: 0.02em;
 		display: inline-block;
 		vertical-align: middle;
-		line-height: 1.1;
+		line-height: 1.15;
 	}
 
 	.unsupported-lang-dash {
@@ -239,7 +239,9 @@
 			justify-content: flex-start;
 			gap: 0.25rem;
 			box-sizing: border-box;
-			transition: all var(--transition-fast);
+			transition:
+				background-color var(--transition-fast),
+				border-color var(--transition-fast);
 		}
 
 		/* Collapse out-of-stock vendor tiles on mobile so cards stay scannable */
@@ -278,7 +280,7 @@
 			font-weight: 700;
 			color: var(--color-text-secondary);
 			display: block;
-			font-size: 0.68rem;
+			font-size: 0.6875rem;
 			text-transform: uppercase;
 			letter-spacing: 0.04em;
 			text-align: left;
@@ -330,13 +332,13 @@
 		}
 
 		td.vendor-stock-cell .currency-tag {
-			font-size: 0.62rem;
-			padding: 0.04rem 0.22rem;
+			font-size: 0.6875rem;
+			padding: 0.04rem 0.24rem;
 			margin-left: 0.1rem;
 		}
 
 		td.vendor-stock-cell .condition-bubble {
-			font-size: 0.62rem;
+			font-size: 0.6875rem;
 			padding: 0.06rem 0.3rem;
 			margin-left: 0.1rem;
 		}

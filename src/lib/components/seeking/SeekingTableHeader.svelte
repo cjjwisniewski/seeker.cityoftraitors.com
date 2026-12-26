@@ -249,7 +249,7 @@
 		}
 
 		th.th-vendor {
-			font-size: 0.64rem;
+			font-size: 0.6875rem;
 			letter-spacing: 0.015em;
 			padding: 0.55rem 0.15rem;
 		}
@@ -346,7 +346,7 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 0.22rem;
-		font-size: 0.66rem;
+		font-size: 0.6875rem;
 		font-weight: 500;
 		color: var(--color-text-secondary);
 		opacity: 0.85;

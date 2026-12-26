@@ -293,7 +293,7 @@
 	.preview-hidden-tag {
 		margin-left: auto;
 		font-family: var(--font-mono);
-		font-size: 0.68rem;
+		font-size: 0.6875rem;
 		font-weight: 700;
 		text-transform: uppercase;
 		opacity: 0.75;

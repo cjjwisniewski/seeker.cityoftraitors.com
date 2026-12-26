@@ -920,7 +920,7 @@
 		align-items: center;
 		gap: 0.25rem;
 		font-family: var(--font-mono);
-		font-size: 0.66rem;
+		font-size: 0.6875rem;
 		font-weight: 600;
 		padding: 0.1rem 0.4rem;
 		border-radius: var(--radius-xs);
@@ -942,7 +942,7 @@
 		align-items: center;
 		gap: 0.25rem;
 		font-family: var(--font-mono);
-		font-size: 0.66rem;
+		font-size: 0.6875rem;
 		font-weight: 600;
 		padding: 0.1rem 0.4rem;
 		border-radius: var(--radius-xs);
@@ -1234,7 +1234,7 @@
 	.lang-pill {
 		display: inline-block;
 		font-family: var(--font-mono);
-		font-size: 0.68rem;
+		font-size: 0.6875rem;
 		font-weight: 600;
 		padding: 0.1rem 0.36rem;
 		border-radius: var(--radius-xs);
@@ -1315,7 +1315,7 @@
 		display: inline-flex;
 		align-items: center;
 		font-family: var(--font-mono);
-		font-size: 0.62rem;
+		font-size: 0.6875rem;
 		font-weight: 600;
 		padding: 0.04rem 0.28rem;
 		border-radius: var(--radius-xs);
@@ -1348,7 +1348,7 @@
 		align-items: center;
 		font-family: var(--font-mono);
 		font-variant-numeric: tabular-nums;
-		font-size: 0.64rem;
+		font-size: 0.6875rem;
 		font-weight: 600;
 		padding: 0.08rem 0.36rem;
 		border-radius: var(--radius-xs);
@@ -1370,7 +1370,7 @@
 		align-items: center;
 		justify-content: center;
 		font-family: var(--font-mono);
-		font-size: 0.64rem;
+		font-size: 0.6875rem;
 		font-weight: 600;
 		padding: 0.08rem 0.36rem;
 		border-radius: var(--radius-xs);
@@ -1485,7 +1485,7 @@
 		padding: 0.16rem 0.45rem;
 		border-radius: var(--radius-xs);
 		font-family: var(--font-mono);
-		font-size: 0.68rem;
+		font-size: 0.6875rem;
 		font-weight: 600;
 	}
 

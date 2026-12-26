@@ -335,7 +335,7 @@
 		padding: 0.14rem 0.45rem;
 		border-radius: var(--radius-xs);
 		font-family: var(--font-mono);
-		font-size: 0.68rem;
+		font-size: 0.6875rem;
 		font-weight: 600;
 		background: var(--color-bg-secondary);
 		border: 1px solid var(--color-border);
@@ -436,7 +436,7 @@
 		padding: 0.1rem 0.35rem;
 		border-radius: var(--radius-xs);
 		font-family: var(--font-mono);
-		font-size: 0.68rem;
+		font-size: 0.6875rem;
 		font-weight: 600;
 		background: var(--color-bg-elevated);
 		border: 1px solid var(--color-border);

@@ -98,6 +98,54 @@ h1 {
 	animation: fadeIn 0.35s ease-out forwards;
 }
 
+/* Shared Chip / Micro-Tag System (Esper Etherium 3-variant primitive) */
+.chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.28rem;
+	padding: 0.14rem 0.44rem;
+	border-radius: var(--radius-xs);
+	font-family: var(--font-mono);
+	font-size: 0.6875rem;
+	font-weight: 600;
+	letter-spacing: 0.03em;
+	line-height: 1.25;
+	background: var(--color-bg-secondary);
+	color: var(--color-text-secondary);
+	border: 1px solid var(--color-border);
+	white-space: nowrap;
+}
+
+.chip--primary {
+	background: var(--color-primary-alpha);
+	color: var(--color-primary);
+	border-color: var(--color-primary-border);
+}
+
+.chip--etherium {
+	background: var(--color-etherium-bg);
+	color: var(--color-etherium);
+	border-color: var(--color-etherium-border);
+}
+
+.chip--success {
+	background: var(--color-success-bg);
+	color: var(--color-success);
+	border-color: var(--color-success-border);
+}
+
+.chip--warning {
+	background: var(--color-warning-bg);
+	color: var(--color-warning);
+	border-color: var(--color-warning-border);
+}
+
+.chip--error {
+	background: var(--color-error-bg);
+	color: var(--color-error);
+	border-color: var(--color-error-border);
+}
+
 /* Shared Condition Micro-Tags */
 .condition-bubble {
 	display: inline-flex;
@@ -105,7 +153,7 @@ h1 {
 	padding: 0.12rem 0.36rem;
 	border-radius: var(--radius-xs);
 	font-family: var(--font-mono);
-	font-size: 0.65rem;
+	font-size: 0.6875rem;
 	font-weight: 700;
 	letter-spacing: 0.04em;
 	line-height: 1.25;
@@ -520,6 +568,10 @@ h1 {
 	gap: 0.5rem;
 }
 
+.alert-banner.spaced {
+	margin-bottom: 0.65rem;
+}
+
 /* Shared Custom Select */
 .select-wrapper {
 	position: relative;
@@ -530,7 +582,7 @@ h1 {
 }
 
 .custom-select {
-	height: 36px;
+	height: var(--control-height, 34px);
 	padding: 0 2.25rem 0 0.9rem;
 	border: 1px solid var(--color-border);
 	border-radius: var(--radius-sm);
@@ -588,7 +640,7 @@ h1 {
 	padding: 0.14rem 0.42rem;
 	border-radius: var(--radius-xs);
 	font-family: var(--font-mono);
-	font-size: 0.68rem;
+	font-size: 0.6875rem;
 	font-weight: 600;
 	letter-spacing: 0.03em;
 	background: var(--color-bg-secondary);
@@ -604,7 +656,7 @@ h1 {
 	padding: 0.14rem 0.42rem;
 	border-radius: var(--radius-xs);
 	font-family: var(--font-mono);
-	font-size: 0.68rem;
+	font-size: 0.6875rem;
 	font-weight: 600;
 	letter-spacing: 0.03em;
 	background: var(--color-etherium-bg);

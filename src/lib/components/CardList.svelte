@@ -1401,7 +1401,7 @@
 
 	.pref-label {
 		font-family: var(--font-mono);
-		font-size: 0.65rem;
+		font-size: 0.6875rem;
 		font-weight: 600;
 		text-transform: uppercase;
 		letter-spacing: 0.04em;

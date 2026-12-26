@@ -543,7 +543,7 @@
 
 	.store-beta-tag {
 		font-family: var(--font-mono);
-		font-size: 0.64rem;
+		font-size: 0.6875rem;
 		font-weight: 600;
 		text-transform: uppercase;
 		letter-spacing: 0.05em;

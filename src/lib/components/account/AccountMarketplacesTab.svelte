@@ -66,7 +66,7 @@
 		<h2>Marketplace Integrations</h2>
 	</div>
 	{#if settingsError}
-		<div class="settings-error-banner" role="alert">
+		<div class="alert-banner error mini spaced" role="alert">
 			<Icon name="alert-triangle" />
 			<span>{settingsError}</span>
 		</div>
@@ -153,7 +153,7 @@
 		padding: 0.1rem 0.4rem;
 		border-radius: var(--radius-xs);
 		font-family: var(--font-mono);
-		font-size: 0.66rem;
+		font-size: 0.6875rem;
 		font-weight: 600;
 		letter-spacing: 0.04em;
 	}
@@ -168,7 +168,7 @@
 		padding: 0.1rem 0.4rem;
 		border-radius: var(--radius-xs);
 		font-family: var(--font-mono);
-		font-size: 0.66rem;
+		font-size: 0.6875rem;
 		font-weight: 600;
 		letter-spacing: 0.02em;
 	}
@@ -190,7 +190,7 @@
 		padding: 0.12rem 0.45rem;
 		border-radius: var(--radius-xs);
 		font-family: var(--font-mono);
-		font-size: 0.66rem;
+		font-size: 0.6875rem;
 		font-weight: 600;
 		letter-spacing: 0.04em;
 		text-transform: uppercase;
