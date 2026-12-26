@@ -197,7 +197,12 @@
 		padding: 0.2rem 0.55rem;
 		border-radius: var(--radius-xs);
 		cursor: pointer;
-		transition: all var(--transition-fast);
+		transition:
+			background-color var(--transition-fast),
+			border-color var(--transition-fast),
+			color var(--transition-fast),
+			opacity var(--transition-fast),
+			box-shadow var(--transition-fast);
 	}
 
 	.copy-id-btn:hover {

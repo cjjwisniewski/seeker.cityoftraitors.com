@@ -789,7 +789,12 @@
 		border: 1px solid var(--color-border);
 		color: var(--color-text-secondary);
 		cursor: pointer;
-		transition: all var(--transition-fast);
+		transition:
+			background-color var(--transition-fast),
+			border-color var(--transition-fast),
+			color var(--transition-fast),
+			opacity var(--transition-fast),
+			box-shadow var(--transition-fast);
 	}
 	.queue-action-btn:hover:not(:disabled) {
 		background: var(--color-bg-hover);

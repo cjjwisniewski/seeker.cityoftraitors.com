@@ -509,7 +509,7 @@
 	<title>Listing Catalog — Seeker</title>
 	<meta
 		name="description"
-		content="Browse daily in-stock non-English Magic: The Gathering singles across supported marketplaces, and add cards directly to your Seeker watchlist."
+		content="Browse daily in-stock non-English Magic: The Gathering singles across supported storefronts, and add cards directly to your Seeker seeking list."
 	/>
 </svelte:head>
 

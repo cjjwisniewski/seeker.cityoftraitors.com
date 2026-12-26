@@ -184,8 +184,8 @@
 	</div>
 
 	{#if actionError}
-		<div class="error-banner" style="margin-bottom: 1rem; justify-content: space-between;">
-			<div style="display: flex; align-items: center; gap: 0.65rem;">
+		<div class="alert-banner error action-error-banner" role="alert">
+			<div class="action-error-copy">
 				<Icon name="alert-triangle" />
 				<span>{actionError}</span>
 			</div>
@@ -594,7 +594,12 @@
 		color: var(--color-text-primary);
 		font-size: 0.9rem;
 		outline: none;
-		transition: all var(--transition-fast);
+		transition:
+			background-color var(--transition-fast),
+			border-color var(--transition-fast),
+			color var(--transition-fast),
+			opacity var(--transition-fast),
+			box-shadow var(--transition-fast);
 	}
 
 	.user-search-input:focus {
@@ -637,6 +642,17 @@
 		flex-wrap: wrap;
 	}
 
+	.action-error-banner {
+		margin-bottom: 1rem;
+		justify-content: space-between;
+	}
+
+	.action-error-copy {
+		display: flex;
+		align-items: center;
+		gap: 0.65rem;
+	}
+
 	.toolbar-top-row .search-input-wrapper {
 		flex: 1 1 200px;
 		min-width: 0;
@@ -672,7 +688,12 @@
 		border: 1px solid var(--color-border);
 		color: var(--color-text-secondary);
 		cursor: pointer;
-		transition: all var(--transition-fast);
+		transition:
+			background-color var(--transition-fast),
+			border-color var(--transition-fast),
+			color var(--transition-fast),
+			opacity var(--transition-fast),
+			box-shadow var(--transition-fast);
 	}
 
 	.sort-pill:hover {
@@ -707,7 +728,12 @@
 		border: 1px solid var(--color-border);
 		color: var(--color-text-secondary);
 		cursor: pointer;
-		transition: all var(--transition-fast);
+		transition:
+			background-color var(--transition-fast),
+			border-color var(--transition-fast),
+			color var(--transition-fast),
+			opacity var(--transition-fast),
+			box-shadow var(--transition-fast);
 	}
 
 	.tier-filter-pill:hover {
@@ -852,7 +878,12 @@
 		border: 1px solid var(--color-border);
 		color: var(--color-text-secondary);
 		cursor: pointer;
-		transition: all var(--transition-fast);
+		transition:
+			background-color var(--transition-fast),
+			border-color var(--transition-fast),
+			color var(--transition-fast),
+			opacity var(--transition-fast),
+			box-shadow var(--transition-fast);
 	}
 
 	.edit-tier-pill-btn:hover {
@@ -1007,7 +1038,12 @@
 		border-radius: var(--radius-sm);
 		font-size: 0.85rem;
 		cursor: pointer;
-		transition: all var(--transition-fast);
+		transition:
+			background-color var(--transition-fast),
+			border-color var(--transition-fast),
+			color var(--transition-fast),
+			opacity var(--transition-fast),
+			box-shadow var(--transition-fast);
 	}
 
 	.expand-btn:hover:not(:disabled) {
@@ -1028,7 +1064,12 @@
 		border-radius: var(--radius-sm);
 		font-size: 0.85rem;
 		cursor: pointer;
-		transition: all var(--transition-fast);
+		transition:
+			background-color var(--transition-fast),
+			border-color var(--transition-fast),
+			color var(--transition-fast),
+			opacity var(--transition-fast),
+			box-shadow var(--transition-fast);
 	}
 
 	.requeue-user-btn:hover:not(:disabled) {
@@ -1071,7 +1112,12 @@
 		border-radius: var(--radius-sm);
 		cursor: pointer;
 		font-size: 0.85rem;
-		transition: all var(--transition-fast);
+		transition:
+			background-color var(--transition-fast),
+			border-color var(--transition-fast),
+			color var(--transition-fast),
+			opacity var(--transition-fast),
+			box-shadow var(--transition-fast);
 	}
 
 	.pause-user-btn:hover:not(:disabled) {
@@ -1107,7 +1153,12 @@
 		border-radius: var(--radius-sm);
 		cursor: pointer;
 		font-size: 0.85rem;
-		transition: all var(--transition-fast);
+		transition:
+			background-color var(--transition-fast),
+			border-color var(--transition-fast),
+			color var(--transition-fast),
+			opacity var(--transition-fast),
+			box-shadow var(--transition-fast);
 	}
 
 	.delete-user-btn:hover:not(:disabled) {
@@ -1422,7 +1473,12 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		transition: all var(--transition-fast);
+		transition:
+			background-color var(--transition-fast),
+			border-color var(--transition-fast),
+			color var(--transition-fast),
+			opacity var(--transition-fast),
+			box-shadow var(--transition-fast);
 	}
 
 	.modal-close-icon-btn:hover {

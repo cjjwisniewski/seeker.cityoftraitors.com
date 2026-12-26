@@ -940,7 +940,12 @@
 		font-size: 0.85rem;
 		font-weight: 600;
 		cursor: pointer;
-		transition: all 0.15s ease;
+		transition:
+			background-color 0.15s ease,
+			border-color 0.15s ease,
+			color 0.15s ease,
+			opacity 0.15s ease,
+			box-shadow 0.15s ease;
 	}
 
 	.import-tab-btn.active {
@@ -1218,7 +1223,12 @@
 		padding: 0.18rem 0.35rem;
 		cursor: pointer;
 		outline: none;
-		transition: all var(--transition-fast);
+		transition:
+			background-color var(--transition-fast),
+			border-color var(--transition-fast),
+			color var(--transition-fast),
+			opacity var(--transition-fast),
+			box-shadow var(--transition-fast);
 		height: 27px;
 		line-height: 1.2;
 		white-space: nowrap;
@@ -1374,7 +1384,12 @@
 		border: 1px solid var(--color-border);
 		cursor: pointer;
 		text-align: left;
-		transition: all 0.15s ease;
+		transition:
+			background-color 0.15s ease,
+			border-color 0.15s ease,
+			color 0.15s ease,
+			opacity 0.15s ease,
+			box-shadow 0.15s ease;
 	}
 
 	.demo-sample-deck-btn:hover:not(:disabled) {

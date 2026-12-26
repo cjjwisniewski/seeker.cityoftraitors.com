@@ -243,7 +243,12 @@
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-sm);
 		padding: 0 0.75rem 0 0.5rem;
-		transition: all var(--transition-fast);
+		transition:
+			background-color var(--transition-fast),
+			border-color var(--transition-fast),
+			color var(--transition-fast),
+			opacity var(--transition-fast),
+			box-shadow var(--transition-fast);
 		flex-shrink: 0;
 	}
 

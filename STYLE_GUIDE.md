@@ -27,6 +27,8 @@ Future agents modifying or adding UI must follow these conventions so new featur
 
 - **UI & Prose**: `IBM Plex Sans` (`400`, `500`, `600`, `700`) bundled via `@fontsource/ibm-plex-sans`, referenced via `var(--font-family)`.
 - **Tabular Data, Prices & Commands**: `IBM Plex Mono` (`400`, `500`, `600`) bundled via `@fontsource/ibm-plex-mono`, referenced via `var(--font-mono)`. Always pair numeric prices, totals, counts, and table headers with `font-variant-numeric: tabular-nums`.
+- **Minimum Font Floor**: Keep micro-tags, condition chips, currency stamps, and legal text at `>= 0.6875rem` (`11px`). Do not use sub-11px (`0.58rem`–`0.66rem`) labels.
+- **Explicit Transitions**: Transition named properties (`background-color`, `border-color`, `color`, `opacity`, `transform`, `box-shadow`) rather than `transition: all`.
 - **Never** set `* { font-family: ... }` — it overrides `<code>`, `<pre>`, and `.mono` elements.
 - **Icon Library**: Lean, zero-dependency self-hosted geometric SVG icon component ([`src/lib/components/Icon.svelte`](file:///home/cwisniewski/seeker/seeker.cityoftraitors.com/src/lib/components/Icon.svelte)) using a `24×24` grid with `1.65px` `currentColor` strokes (`round` caps/joins) plus monochrome `fill="currentColor"` brand marks (`discord`, `ebay`) and a reduced-motion-safe `spin` prop. Do not import Font Awesome (`@fortawesome/fontawesome-free`). Use `<Icon name="layers" />` for the Seeking watchlist. Set icons use Scryfall SVGs (`https://svgs.scryfall.io/sets/{code}.svg`), inverted in dark mode via `[data-theme='dark'] .set-icon`.
 
@@ -44,21 +46,25 @@ Always reference CSS custom properties from [`src/lib/styles/theme.css`](file://
 | `--color-bg-hover`          | `#e4eaf3`                  | `#1f2a3d`                  | Hover states on rows, buttons, menu items                                      |
 | `--color-text-primary`      | `#111622`                  | `#e8edf5`                  | Headings, card names, primary labels                                           |
 | `--color-text-secondary`    | `#475266`                  | `#9aa7bc`                  | Subtitles, metadata, nav links                                                 |
-| `--color-text-muted`        | `#647085`                  | `#72829c`                  | Placeholders, disabled/hint text                                               |
-| `--color-primary`           | `#1d4f91`                  | `#4d88e5`                  | Esper Cobalt / Azure — primary actions, active nav, focus rings                |
-| `--color-primary-dark`      | `#163d73`                  | `#3670cc`                  | Primary button hover states                                                    |
-| `--color-primary-alpha`     | `rgba(29, 79, 145, 0.12)`  | `rgba(77, 136, 229, 0.16)` | Active nav tabs, selected rows, focus halos                                    |
-| `--color-etherium`          | `#9a7328`                  | `#d4a84f`                  | Etched etherium brass/gold — Foil/Etched, Premium tier, Demo tag               |
-| `--color-etherium-bg`       | `rgba(154, 115, 40, 0.10)` | `rgba(212, 168, 79, 0.12)` | Subtle etherium highlight plates                                               |
-| `--color-etherium-border`   | `rgba(154, 115, 40, 0.34)` | `rgba(212, 168, 79, 0.36)` | Etherium accent hairlines                                                      |
+| `--color-text-muted`        | `#525e73`                  | `#8494ad`                  | Placeholders, disabled/hint text (WCAG AA across plates)                       |
+| `--color-primary`           | `#1d4f91`                  | `#6da3f0`                  | Esper Cobalt / Azure — primary actions, active nav, focus rings                |
+| `--color-primary-dark`      | `#163d73`                  | `#548de0`                  | Primary button hover states                                                    |
+| `--color-primary-alpha`     | `rgba(29, 79, 145, 0.12)`  | `rgba(109, 163, 240, 0.16)`| Active nav tabs, selected rows, focus halos                                    |
+| `--color-etherium`          | `#7b5816`                  | `#d4a84f`                  | Etched etherium brass/gold — Foil/Etched, Premium tier, Demo tag               |
+| `--color-etherium-bg`       | `rgba(123, 88, 22, 0.10)`  | `rgba(212, 168, 79, 0.12)` | Subtle etherium highlight plates                                               |
+| `--color-etherium-border`   | `rgba(123, 88, 22, 0.34)`  | `rgba(212, 168, 79, 0.36)` | Etherium accent hairlines                                                      |
 | `--color-border`            | `#d4dce7`                  | `#253044`                  | Machined 1px hairlines, card/table dividers                                    |
 | `--color-border-hover`      | `#b2bfd2`                  | `#384763`                  | Input/button hover borders                                                     |
 | `--color-success`           | `#16794c`                  | `#34c77b`                  | Available stock, best-price & under-cap highlights                             |
-| `--color-warning`           | `#b4690e`                  | `#e5a93c`                  | Warnings, cooldowns                                                            |
-| `--color-error`             | `#c92a2a`                  | `#f06565`                  | Out-of-stock indicators, destructive actions, error callouts                   |
-| `--color-mythic`            | `#b84214`                  | `#f07b42`                  | Mythic rarity tags (paired with `--color-mythic-bg` / `--color-mythic-border`) |
+| `--color-warning`           | `#8f4e08`                  | `#e5a93c`                  | Warnings, cooldowns (WCAG AA on tinted backgrounds)                            |
+| `--color-error`             | `#b82525`                  | `#f27474`                  | Out-of-stock indicators, destructive actions, error callouts                   |
+| `--color-mythic`            | `#a83c10`                  | `#f07b42`                  | Mythic rarity tags (paired with `--color-mythic-bg` / `--color-mythic-border`) |
 | `--lattice-bg`              | Esper cobalt diamond SVG   | Esper azure diamond SVG    | Subtle 64px geometric diamond lattice (echoing `cityoftraitors.com`)           |
 | `--nav-height`              | `58px`                     | `58px`                     | Sticky navbar height                                                           |
+| `--control-height`          | `34px`                     | `34px`                     | Unified desktop toolbar/input/select/button height                             |
+| `--container-narrow`        | `880px`                    | `880px`                    | Reference & account routes (`/about`, `/account`)                              |
+| `--container-workbench`     | `1080px`                   | `1080px`                   | Search workbench route (`/`)                                                   |
+| `--container-workspace`     | `1540px`                   | `1540px`                   | Wide workspace views (`/seeking`, `/catalog`, `/admin`, navbar, footer)        |
 | `--radius-xs` / `sm` / `md` | `4px` / `6px` / `8px`      | `4px` / `6px` / `8px`      | Shared machined corner scale                                                   |
 
 ---
@@ -66,15 +72,16 @@ Always reference CSS custom properties from [`src/lib/styles/theme.css`](file://
 ## 4. Layout, Surfaces & Radii
 
 - **Page Widths & Editorial Alignment**:
-  - Wide workspace views (`/seeking`, navbar, demo banner, footer): `max-width: 1540px; margin: 0 auto; padding: 0 1rem;`
-  - Search workbench (`/`): `max-width: 920px` **left-aligned** catalog layout (`.home-container`, `.search-hero`) with a quiet `border-top: 1px solid var(--color-border)` inline utility strip (no boxed callout card or decorative left accent bar).
-  - Reference & account views (`/about`, `/account`): `860px`–`880px` container. On `/about`, present monitored storefronts in a scannable **Storefronts Reference Table** (`Storefront | Region | Notes`, monospace region/status) rather than uniform icon-tile grids.
+  - Wide workspace views (`/seeking`, `/catalog`, `/admin`, navbar, demo banner, footer): `max-width: var(--container-workspace)` (`1540px`).
+  - Search workbench (`/`): `max-width: var(--container-workbench)` (`1080px`) **left-aligned** catalog layout (`.home-container`, `.search-hero`) with a quiet `border-top: 1px solid var(--color-border)` inline utility strip (no boxed callout card or decorative left accent bar).
+  - Reference & account views (`/about`, `/account`): `max-width: var(--container-narrow)` (`880px`). On `/about`, present monitored storefronts in a scannable **Storefronts Reference Table** (`Storefront | Region | Notes`, monospace region/status) rather than uniform icon-tile grids.
+  - **Shared UI Primitives**: Reuse `Modal.svelte`, `EmptyState.svelte`, `Toast.svelte`, `.btn*`, `.alert-banner*`, and `.chip*` (`.chip--primary`, `.chip--etherium`, `.chip--success`, `.chip--warning`, `.chip--error`) instead of creating bespoke per-route dialogs, banners, or badges.
   - **No decorative static stripes**: Keep `border-top: 2px solid var(--color-primary)` exclusively on the sticky `.navbar` suite bar and semantic `inset 3px 0 0` row stripes in `SeekingCardRow.svelte`; omit decorative accent bars on static cards, modals, and empty states.
 - **Border Radius Scale**:
-  - `var(--radius-xs)` (`4px`): Micro-tags, condition chips, inline badges (`MAX`, `MIN`, `UNDER CAP`, `FOIL`, `DEMO`), version/region stamps.
-  - `var(--radius-sm)` (`6px`): Buttons, inputs, nav links, `34px` toolbar controls, dropdown items.
+  - `var(--radius-xs)` (`4px`): Micro-tags, condition chips, inline badges (`MAX`, `MIN`, `UNDER CAP`, `FOIL`, `DEMO`), version/region stamps, progress bars.
+  - `var(--radius-sm)` (`6px`): Buttons, inputs, nav links, `var(--control-height)` (`34px`) toolbar controls, dropdown items.
   - `var(--radius-md)` (`8px`): Elevated cards, ledger table container, modals, popovers, mobile row cards.
-- **Toolbar Baseline Alignment**: All desktop controls inside `.workspace-toolbar` (quick-add, search box, filter buttons, selects, cost summary, card counter, import, icon buttons) must share a uniform `height: 34px`.
+- **Toolbar Baseline Alignment**: All desktop controls inside toolbars (`/seeking`, `/catalog`, `/admin`, navbar) share `height: var(--control-height)` (`34px`).
 - **Sticky Table Column Opacity Rule**:
   - On desktop (`>= 769px`), `td.col-card` is `position: sticky; left: 0; z-index: 5;`.
   - **Never** apply a bare semi-transparent `rgba(...)` background to a sticky cell — scrolled vendor columns will bleed through. Layer tints over solid `var(--color-bg-elevated)`:
@@ -99,7 +106,8 @@ Maintain clear visual hierarchy on table rows (desktop) and card grids (mobile):
 
 ### Badges, Finishes & Tiers
 
-- **Finishes**: `Nonfoil` (never `Non-Foil`), `✦ Foil`, `◈ Etched` (`.foil-variant` — etched etherium gold; never mix `◆` or `✦` on Etched).
+- **Glossary & Terminology**: Use **seeking list** (not *watchlist*), **storefront** (not *store* in `/catalog`), and **Sign in** / **Sign in with Discord** (not *Login* / *Login with Discord*) consistently in user-facing copy.
+- **Finishes**: `Nonfoil` (never `Non-Foil`), `Foil`, `Etched` (`.foil-pill` / `.foil-variant` — etched etherium gold).
 - **Marketplace Casing**: `CardTrader`, `TCGplayer`, `Mana Pool`, `Card Kingdom`, `eBay` (never `EBay`), `HiMarket`, `Hareruya`, `Ruten`, `Cardmarket` (never `CardMarket`).
 - **Condition Micro-Tags**: `4px`/`3px` mono tags (`NM` green, `SP`/`LP` blue, `MP` amber, `HP`/`PO`/`DMG` orange).
 - **Membership Tier Tags** (`global.css`):
@@ -118,7 +126,7 @@ Maintain clear visual hierarchy on table rows (desktop) and card grids (mobile):
   - Solid `var(--color-bg-elevated)` `.navbar` (`height: var(--nav-height)`, `border-top: 2px solid var(--color-primary)`, `border-bottom: 1px solid var(--color-border)`, `z-index: 1000`).
   - Desktop route order: `Search` -> `Seeking` -> `About` using `var(--radius-sm)` rectangular links with `class:active` + `aria-current="page"`. Brand title uses `<span class="brand-name">` (non-heading) and `.username` truncates cleanly at `140px`. Theme toggle stays visible on mobile viewports for logged-out visitors.
 - **Mobile Bottom Navigation** (`+layout.svelte`, `<= 768px`):
-  - Hides desktop `.nav-link` links and renders `.mobile-bottom-nav` as a fixed 3-column bottom bar (`Search` | `Seeking` | `Account` when signed in, or `Search` | `Demo` | `About` for logged-out visitors), moving `About` into the signed-in account dropdown.
+  - Hides desktop `.nav-link` links and renders `.mobile-bottom-nav` as a fixed auto-flow grid (`Search` | `Seeking` | `Account` when signed in, plus `Catalog` for Premium/Demo/Admin; or `Search` | `Demo` | `About` for logged-out visitors), moving `About` into the signed-in account dropdown.
   - `.layout.has-chrome` adds `padding-bottom: calc(60px + env(safe-area-inset-bottom))`; floating mobile controls (`.floating-bulk-bar`, `.scroll-top-btn`) offset to `calc(68px + env(safe-area-inset-bottom))` / `calc(72px + env(safe-area-inset-bottom))` to clear the bar.
 - **Floating Action Bars & Contrast** (`BulkActionModals.svelte`, `theme.css`):
   - Fixed centered bars using `left: 50%; transform: translateX(-50%);` **must** specify `width: max-content; max-width: calc(100vw - 2rem);`.

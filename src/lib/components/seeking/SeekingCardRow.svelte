@@ -546,7 +546,12 @@
 		cursor: pointer;
 		flex-shrink: 0;
 		opacity: 0.45;
-		transition: all var(--transition-fast);
+		transition:
+			background-color var(--transition-fast),
+			border-color var(--transition-fast),
+			color var(--transition-fast),
+			opacity var(--transition-fast),
+			box-shadow var(--transition-fast);
 	}
 
 	tr:hover .row-select-checkbox,

@@ -30,6 +30,7 @@
 	import ScrollToTop from '$lib/components/ui/ScrollToTop.svelte';
 	import SuspendedBanner from '$lib/components/ui/SuspendedBanner.svelte';
 	import Toast from '$lib/components/ui/Toast.svelte';
+	import EmptyState from '$lib/components/ui/EmptyState.svelte';
 	import HistoricalPriceModal from '$lib/components/seeking/HistoricalPriceModal.svelte';
 	import EditCardModal from '$lib/components/seeking/EditCardModal.svelte';
 	import DecklistImportModal from '$lib/components/seeking/DecklistImportModal.svelte';
@@ -1385,17 +1386,16 @@
 {:else if cards.length === 0 || previewEmpty}
 	<EmptySeekingState on:openImport={openImportModal} />
 {:else if sortedCards.length === 0}
-	<div class="seeking-list">
-		<div class="empty-filter-state">
-			<div class="empty-filter-icon">
-				<Icon name="filter-x" />
-			</div>
-			<h3>No matching cards found</h3>
-			<p>No cards on your seeking list match your active search or filter settings.</p>
-			<button type="button" class="clear-filters-btn" on:click={resetFilters}>
+	<div class="seeking-list empty-filter-wrap">
+		<EmptyState
+			icon="filter-x"
+			title="No matching cards found"
+			subtitle="No cards on your seeking list match your active search or filter settings."
+		>
+			<button type="button" class="btn btn-secondary btn-sm empty-reset-btn" on:click={resetFilters}>
 				<Icon name="rotate-ccw" /> Reset Filters
 			</button>
-		</div>
+		</EmptyState>
 	</div>
 {:else}
 	<div class="seeking-list">
@@ -1663,64 +1663,13 @@
 		max-width: 600px;
 	}
 
-	.empty-filter-state {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		justify-content: center;
-		padding: 3rem 1.5rem;
-		text-align: center;
-		background: var(--color-bg-elevated);
-		border: 1px dashed var(--color-border-hover);
-		border-radius: var(--radius-md);
-		margin: 1.5rem auto;
+	.empty-filter-wrap {
 		max-width: 640px;
-		animation: fadeIn 0.25s ease-out;
+		margin: 1.5rem auto;
 	}
 
-	.empty-filter-icon {
-		font-size: 2.25rem;
-		color: var(--color-text-muted);
-		margin-bottom: 0.85rem;
-	}
-
-	.empty-filter-state h3 {
-		font-size: 1.15rem;
-		font-weight: 600;
-		color: var(--color-text-primary);
-		margin: 0 0 0.4rem 0;
-	}
-
-	.empty-filter-state p {
-		font-size: 0.9rem;
-		color: var(--color-text-secondary);
-		margin: 0 0 1.25rem 0;
-		max-width: 420px;
-		line-height: 1.45;
-	}
-
-	.clear-filters-btn {
-		background: var(--color-primary-alpha);
-		color: var(--color-primary);
-		border: 1px solid var(--color-primary-border);
-		padding: 0.55rem 1.25rem;
-		border-radius: var(--radius-sm);
-		font-size: 0.875rem;
-		font-weight: 600;
-		cursor: pointer;
-		display: inline-flex;
-		align-items: center;
-		gap: 0.5rem;
-		transition:
-			background-color var(--transition-fast),
-			border-color var(--transition-fast),
-			color var(--transition-fast);
-	}
-
-	.clear-filters-btn:hover {
-		background: var(--color-primary);
-		border-color: var(--color-primary);
-		color: var(--color-text-on-primary);
+	.empty-reset-btn {
+		margin-top: 1rem;
 	}
 
 	.error {
@@ -1786,7 +1735,12 @@
 		font-size: 0.8rem;
 		font-weight: 600;
 		cursor: pointer;
-		transition: all var(--transition-fast);
+		transition:
+			background-color var(--transition-fast),
+			border-color var(--transition-fast),
+			color var(--transition-fast),
+			opacity var(--transition-fast),
+			box-shadow var(--transition-fast);
 	}
 
 	.load-all-btn:hover {

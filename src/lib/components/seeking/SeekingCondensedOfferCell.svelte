@@ -300,7 +300,12 @@
 			justify-content: flex-start;
 			gap: 0.25rem;
 			box-sizing: border-box;
-			transition: all var(--transition-fast);
+			transition:
+				background-color var(--transition-fast),
+				border-color var(--transition-fast),
+				color var(--transition-fast),
+				opacity var(--transition-fast),
+				box-shadow var(--transition-fast);
 		}
 
 		td[data-label='Best Price']::before {

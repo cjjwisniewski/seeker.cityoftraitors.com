@@ -222,7 +222,7 @@
 					<div>
 						<h2>Simulated Discord DM Previews</h2>
 						<p>
-							Faithful 1:1 embed previews rendered from your demo watchlist, caps, and Account
+							Faithful 1:1 embed previews rendered from your demo seeking list, caps, and Account
 							settings.
 						</p>
 					</div>
@@ -631,7 +631,7 @@
 
 					{#if digestPages.length === 0}
 						<div class="empty-preview">
-							No currently enabled marketplaces match your demo watchlist, minimum condition, and
+							No currently enabled storefronts match your demo seeking list, minimum condition, and
 							price caps. Adjust filters in Account or Seeking to populate your digest.
 						</div>
 					{:else}
