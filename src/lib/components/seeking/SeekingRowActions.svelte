@@ -125,12 +125,14 @@
 </td>
 
 <style>
-	.actions-column {
-		width: 48px;
-		min-width: 48px;
-		max-width: 48px;
-		text-align: center;
-		vertical-align: middle;
+	@media (min-width: 769px) {
+		.actions-column {
+			width: 48px;
+			min-width: 48px;
+			max-width: 48px;
+			text-align: center;
+			vertical-align: middle;
+		}
 	}
 
 	.kebab-menu-container {
@@ -225,18 +227,18 @@
 	}
 
 	@media (max-width: 768px) {
-		td[data-label='Actions'] {
+		td.actions-column[data-label='Actions'] {
 			position: absolute;
 			top: 0.6rem;
 			right: 0.55rem;
 			border: none;
-			padding: 0 !important;
+			padding: 0;
 			margin: 0;
 			background: none;
-			width: auto !important;
-			min-width: 0 !important;
-			max-width: none !important;
-			text-align: right !important;
+			width: auto;
+			min-width: 0;
+			max-width: none;
+			text-align: right;
 			z-index: 2;
 		}
 	}

@@ -26,6 +26,7 @@
 		filterSeekingCards,
 		sortSeekingCards
 	} from '$lib/utils/seekingListController';
+	import { runBulkCardPatch, runBulkDelete } from '$lib/utils/seekingBulkActions';
 	import { getEnabledMarketplaces } from '$lib/utils/marketplaces';
 	import ScrollToTop from '$lib/components/ui/ScrollToTop.svelte';
 	import SuspendedBanner from '$lib/components/ui/SuspendedBanner.svelte';
@@ -337,39 +338,15 @@
 		error = null;
 
 		const cardsToDelete = cards.filter((c) => selectedKeys.has(getCardKey(c)));
-		bulkActionProgress = { current: 0, total: cardsToDelete.length };
-		let deletedCount = 0;
-		let failedCount = 0;
-
-		for (const card of cardsToDelete) {
-			try {
-				const requestBody = {
-					partitionKey: card.set_code,
-					rowKey: `${card.collector_number}_${card.language}_${card.finish}`
-				};
-				const res = await fetchWithAuth(PUBLIC_DELETE_FROM_SEEKING_FUNCTION_URL, {
-					method: 'DELETE',
-					headers: { 'Content-Type': 'application/json' },
-					body: JSON.stringify(requestBody)
-				});
-				if (!res) {
-					// Session expired / 401 redirect triggered by fetchWithAuth — halt loop immediately
-					failedCount += cardsToDelete.length - bulkActionProgress.current;
-					break;
-				}
-				if (res.ok) {
-					cards = cards.filter((c) => getCardKey(c) !== getCardKey(card));
-					deletedCount++;
-				} else {
-					failedCount++;
-					console.error(`Failed to delete card ${card.name}: HTTP ${res.status}`);
-				}
-			} catch (err) {
-				failedCount++;
-				console.error(`Failed to delete card ${card.name}:`, err);
+		const { deletedKeys, deletedCount, failedCount } = await runBulkDelete(
+			cardsToDelete,
+			PUBLIC_DELETE_FROM_SEEKING_FUNCTION_URL,
+			(progress) => {
+				bulkActionProgress = progress;
 			}
-			bulkActionProgress.current++;
-			bulkActionProgress = { ...bulkActionProgress };
+		);
+		if (deletedKeys.size > 0) {
+			cards = cards.filter((c) => !deletedKeys.has(getCardKey(c)));
 		}
 
 		clearSelection();
@@ -393,11 +370,6 @@
 		isProcessingBulkAction = true;
 		error = null;
 
-		const cardsToUpdate = cards.filter((c) => selectedKeys.has(getCardKey(c)));
-		bulkActionProgress = { current: 0, total: cardsToUpdate.length };
-		let updatedCount = 0;
-		let failedCount = 0;
-
 		const parsedCap = parseDollarsToCents(bulkPriceCapInput);
 		if (Number.isNaN(parsedCap)) {
 			error = 'Price cap must be a valid non-negative number.';
@@ -405,38 +377,22 @@
 			return;
 		}
 
-		for (const card of cardsToUpdate) {
-			try {
-				const requestBody = {
-					partitionKey: card.set_code,
-					rowKey: `${card.collector_number}_${card.language}_${card.finish}`,
-					max_price_cap: parsedCap
-				};
-				const res = await fetchWithAuth(PUBLIC_UPDATE_SEEKING_CARD_FUNCTION_URL, {
-					method: 'POST',
-					headers: { 'Content-Type': 'application/json' },
-					body: JSON.stringify(requestBody)
-				});
-				if (!res) {
-					failedCount += cardsToUpdate.length - bulkActionProgress.current;
-					break;
-				}
-				if (res.ok) {
-					card.max_price_cap = parsedCap;
-					updatedCount++;
-				} else {
-					failedCount++;
-					console.error(`Failed to set price cap for ${card.name}: HTTP ${res.status}`);
-				}
-			} catch (err) {
-				failedCount++;
-				console.error(`Failed to set price cap for ${card.name}:`, err);
-			}
-			bulkActionProgress.current++;
-			bulkActionProgress = { ...bulkActionProgress };
+		const cardsToUpdate = cards.filter((c) => selectedKeys.has(getCardKey(c)));
+		const { updatedKeys, updatedCount, failedCount } = await runBulkCardPatch(
+			cardsToUpdate,
+			PUBLIC_UPDATE_SEEKING_CARD_FUNCTION_URL,
+			{ max_price_cap: parsedCap },
+			(progress) => {
+				bulkActionProgress = progress;
+			},
+			'set price cap'
+		);
+		if (updatedKeys.size > 0) {
+			cards = cards.map((c) =>
+				updatedKeys.has(getCardKey(c)) ? { ...c, max_price_cap: parsedCap } : c
+			);
 		}
 
-		cards = [...cards];
 		clearSelection();
 		showBulkPriceCapModal = false;
 		isProcessingBulkAction = false;
@@ -461,44 +417,24 @@
 		isProcessingBulkAction = true;
 		error = null;
 
-		const cardsToUpdate = cards.filter((c) => selectedKeys.has(getCardKey(c)));
-		bulkActionProgress = { current: 0, total: cardsToUpdate.length };
-		let updatedCount = 0;
-		let failedCount = 0;
 		const nextCond =
 			bulkConditionInput && bulkConditionInput.trim() !== '' ? bulkConditionInput.trim() : null;
-
-		for (const card of cardsToUpdate) {
-			try {
-				const requestBody = {
-					partitionKey: card.set_code,
-					rowKey: `${card.collector_number}_${card.language}_${card.finish}`,
-					min_condition: nextCond
-				};
-				const res = await fetchWithAuth(PUBLIC_UPDATE_SEEKING_CARD_FUNCTION_URL, {
-					method: 'POST',
-					headers: { 'Content-Type': 'application/json' },
-					body: JSON.stringify(requestBody)
-				});
-				if (!res) {
-					failedCount += cardsToUpdate.length - bulkActionProgress.current;
-					break;
-				}
-				if (res.ok) {
-					card.min_condition = nextCond;
-					updatedCount++;
-				} else {
-					failedCount++;
-				}
-			} catch (err) {
-				failedCount++;
-				console.error(`Failed to set min condition for ${card.name}:`, err);
-			}
-			bulkActionProgress.current++;
-			bulkActionProgress = { ...bulkActionProgress };
+		const cardsToUpdate = cards.filter((c) => selectedKeys.has(getCardKey(c)));
+		const { updatedKeys, updatedCount, failedCount } = await runBulkCardPatch(
+			cardsToUpdate,
+			PUBLIC_UPDATE_SEEKING_CARD_FUNCTION_URL,
+			{ min_condition: nextCond },
+			(progress) => {
+				bulkActionProgress = progress;
+			},
+			'set min condition'
+		);
+		if (updatedKeys.size > 0) {
+			cards = cards.map((c) =>
+				updatedKeys.has(getCardKey(c)) ? { ...c, min_condition: nextCond } : c
+			);
 		}
 
-		cards = [...cards];
 		clearSelection();
 		showBulkConditionModal = false;
 		isProcessingBulkAction = false;
@@ -1392,7 +1328,11 @@
 			title="No matching cards found"
 			subtitle="No cards on your seeking list match your active search or filter settings."
 		>
-			<button type="button" class="btn btn-secondary btn-sm empty-reset-btn" on:click={resetFilters}>
+			<button
+				type="button"
+				class="btn btn-secondary btn-sm empty-reset-btn"
+				on:click={resetFilters}
+			>
 				<Icon name="rotate-ccw" /> Reset Filters
 			</button>
 		</EmptyState>

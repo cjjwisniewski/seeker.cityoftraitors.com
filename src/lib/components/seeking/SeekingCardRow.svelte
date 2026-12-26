@@ -388,12 +388,12 @@
 		transition: background-color var(--transition-fast);
 	}
 
-	tr:hover :global(td) {
+	tr:not(.selected):hover :global(td) {
 		background-color: var(--color-bg-hover);
 	}
 
 	tr.selected :global(td) {
-		background-color: var(--color-primary-alpha) !important;
+		background-color: var(--color-primary-alpha);
 	}
 
 	tr.selected {
@@ -407,39 +407,41 @@
 		transition: background-color var(--transition-fast);
 	}
 
-	.col-card {
-		width: 21%;
-		min-width: 235px;
-		text-align: left;
-	}
+	@media (min-width: 769px) {
+		.col-card {
+			width: 21%;
+			min-width: 235px;
+			text-align: left;
+		}
 
-	tr.condensed .col-card {
-		width: auto;
-		min-width: 240px;
-	}
+		tr.condensed .col-card {
+			width: auto;
+			min-width: 240px;
+		}
 
-	.col-set {
-		width: 46px;
-		min-width: 44px;
-		max-width: 50px;
-		text-align: center;
-		padding: 0.6rem 0.2rem;
-	}
+		.col-set {
+			width: 46px;
+			min-width: 44px;
+			max-width: 50px;
+			text-align: center;
+			padding: 0.6rem 0.2rem;
+		}
 
-	.col-lang {
-		width: 52px;
-		min-width: 50px;
-		max-width: 58px;
-		text-align: center;
-		padding: 0.6rem 0.2rem;
-	}
+		.col-lang {
+			width: 52px;
+			min-width: 50px;
+			max-width: 58px;
+			text-align: center;
+			padding: 0.6rem 0.2rem;
+		}
 
-	.col-finish {
-		width: 76px;
-		min-width: 72px;
-		max-width: 82px;
-		text-align: center;
-		padding: 0.6rem 0.2rem;
+		.col-finish {
+			width: 76px;
+			min-width: 72px;
+			max-width: 82px;
+			text-align: center;
+			padding: 0.6rem 0.2rem;
+		}
 	}
 
 	@media (min-width: 769px) {
@@ -474,7 +476,7 @@
 			background: var(--color-bg-elevated);
 		}
 
-		tr:hover td.col-card {
+		tr:not(.selected):hover td.col-card {
 			background: var(--color-bg-hover);
 		}
 
@@ -507,7 +509,7 @@
 		tr.selected td.col-card {
 			background:
 				linear-gradient(0deg, var(--color-primary-alpha), var(--color-primary-alpha)),
-				var(--color-bg-elevated) !important;
+				var(--color-bg-elevated);
 			box-shadow: inset 3px 0 0 var(--color-primary);
 		}
 
@@ -915,9 +917,9 @@
 			border: none;
 			padding: 0.35rem;
 			text-align: center;
-			min-width: 0 !important;
-			max-width: none !important;
-			width: 100% !important;
+			min-width: 0;
+			max-width: none;
+			width: 100%;
 			box-sizing: border-box;
 		}
 
@@ -990,9 +992,9 @@
 		td[data-label='Language'],
 		td[data-label='Finish'] {
 			grid-column: span 2;
-			width: 100% !important;
-			max-width: none !important;
-			min-width: 0 !important;
+			width: 100%;
+			max-width: none;
+			min-width: 0;
 			background: var(--color-bg-secondary);
 			border: 1px solid var(--color-border);
 			border-radius: var(--radius-md);
