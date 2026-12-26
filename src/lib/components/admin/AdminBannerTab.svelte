@@ -10,14 +10,32 @@
 	export let bannerStatusMessage = null;
 	export let bannerStatusType = 'success';
 	export let saveBanner;
+	export let clearBanner = null;
+
+	async function handleClear() {
+		if (clearBanner) {
+			await clearBanner();
+			return;
+		}
+		bannerEnabled = false;
+		bannerMessage = '';
+		bannerSendDm = false;
+		await saveBanner();
+	}
 </script>
 
 <section class="admin-section">
-	<div class="section-title-row">
-		<div class="section-title-icon">
-			<Icon name="megaphone" />
+	<div class="banner-header">
+		<div class="banner-title-line">
+			<div class="section-title-icon">
+				<Icon name="megaphone" />
+			</div>
+			<h2>Site Announcement Banner</h2>
 		</div>
-		<h2>Notification Banner</h2>
+		<p class="muted">
+			Display a dismissible site-wide notice above Seeker content for scheduled maintenance,
+			storefront updates, or release notes.
+		</p>
 	</div>
 
 	{#if bannerLoading}
@@ -27,81 +45,126 @@
 		</div>
 	{:else}
 		<div class="banner-manager">
-			<div class="form-group">
-				<label for="banner-message">Banner Message</label>
-				<input
+			<div class="field">
+				<label class="field-label" for="banner-message">
+					Announcement Message (max 500 characters)
+				</label>
+				<textarea
 					id="banner-message"
-					type="text"
+					class="textarea"
+					rows="3"
+					maxlength="500"
 					bind:value={bannerMessage}
 					placeholder="e.g. Scheduled maintenance in 15 minutes..."
-					class="styled-input"
-				/>
+				></textarea>
+				<div class="char-count mono">{bannerMessage.length} / 500</div>
 			</div>
 
-			<div class="form-row">
-				<div class="form-group">
-					<label for="banner-type">Banner Alert Style</label>
-					<div class="select-wrapper">
-						<select id="banner-type" bind:value={bannerType} class="styled-select">
-							<option value="info">Info (Blue)</option>
-							<option value="warning">Warning (Amber)</option>
-							<option value="error">Error (Red)</option>
-						</select>
-						<Icon name="chevron-down" class="select-chevron" />
+			<div class="editor-controls">
+				<div class="control-group" role="group" aria-label="Banner severity">
+					<span class="field-label">Banner Style</span>
+					<div class="type-pills">
+						<button
+							type="button"
+							class="type-pill info"
+							class:active={bannerType === 'info'}
+							aria-pressed={bannerType === 'info'}
+							on:click={() => (bannerType = 'info')}
+						>
+							<Icon name="info" /> Info
+						</button>
+						<button
+							type="button"
+							class="type-pill warning"
+							class:active={bannerType === 'warning'}
+							aria-pressed={bannerType === 'warning'}
+							on:click={() => (bannerType = 'warning')}
+						>
+							<Icon name="alert-triangle" /> Warning
+						</button>
+						<button
+							type="button"
+							class="type-pill error"
+							class:active={bannerType === 'error'}
+							aria-pressed={bannerType === 'error'}
+							on:click={() => (bannerType = 'error')}
+						>
+							<Icon name="alert-circle" /> Alert
+						</button>
 					</div>
 				</div>
 
-				<div class="form-group toggle-group">
-					<label class="toggle-control-label" for="banner-toggle-switch">Display Active</label>
-					<div class="toggle-wrapper">
-						<label class="toggle-switch">
-							<input type="checkbox" id="banner-toggle-switch" bind:checked={bannerEnabled} />
-							<span class="slider round"></span>
-						</label>
-						<span class="toggle-status-text {bannerEnabled ? 'active' : ''}">
-							{bannerEnabled ? 'Visible' : 'Hidden'}
-						</span>
+				<div class="toggles-row">
+					<div class="control-group toggle-group">
+						<label class="field-label" for="banner-toggle-switch">Display Active</label>
+						<div class="toggle-wrapper">
+							<label class="toggle-switch">
+								<input type="checkbox" id="banner-toggle-switch" bind:checked={bannerEnabled} />
+								<span class="slider"></span>
+							</label>
+							<span class="toggle-status-text" class:active={bannerEnabled}>
+								{bannerEnabled ? 'Visible' : 'Hidden'}
+							</span>
+						</div>
 					</div>
-				</div>
 
-				<div class="form-group toggle-group">
-					<label class="toggle-control-label" for="banner-dm-switch">Broadcast Discord DM</label>
-					<div class="toggle-wrapper">
-						<label class="toggle-switch">
-							<input type="checkbox" id="banner-dm-switch" bind:checked={bannerSendDm} />
-							<span class="slider round"></span>
-						</label>
-						<span class="toggle-status-text {bannerSendDm ? 'active' : ''}">
-							{bannerSendDm ? 'Send to All Users' : 'Off'}
-						</span>
+					<div class="control-group toggle-group">
+						<label class="field-label" for="banner-dm-switch">Broadcast Discord DM</label>
+						<div class="toggle-wrapper">
+							<label class="toggle-switch">
+								<input type="checkbox" id="banner-dm-switch" bind:checked={bannerSendDm} />
+								<span class="slider"></span>
+							</label>
+							<span class="toggle-status-text" class:active={bannerSendDm}>
+								{bannerSendDm ? 'Send to All Users' : 'Off'}
+							</span>
+						</div>
 					</div>
 				</div>
 			</div>
 
 			{#if bannerMessage.trim()}
-				<div class="banner-preview {bannerType}" role="region" aria-label="Banner preview">
-					<Icon
-						name={bannerType === 'error'
-							? 'alert-triangle'
-							: bannerType === 'warning'
+				<div class="preview-block">
+					<span class="field-label">Live Preview</span>
+					<div
+						class="preview-banner preview-{bannerType}"
+						role="region"
+						aria-label="Banner preview"
+					>
+						<Icon
+							name={bannerType === 'error'
 								? 'alert-circle'
-								: 'info'}
-					/>
-					<span>{bannerMessage}</span>
-					{#if !bannerEnabled}
-						<span class="preview-hidden-tag">Hidden</span>
-					{/if}
+								: bannerType === 'warning'
+									? 'alert-triangle'
+									: 'info'}
+						/>
+						<span>{bannerMessage}</span>
+						{#if !bannerEnabled}
+							<span class="preview-hidden-tag">Hidden</span>
+						{/if}
+					</div>
 				</div>
 			{/if}
 
-			<div class="banner-actions">
-				<button class="save-btn" on:click={saveBanner} disabled={bannerSaving}>
+			<div class="editor-actions">
+				<button type="button" class="btn btn-primary" on:click={saveBanner} disabled={bannerSaving}>
 					<Icon name={bannerSaving ? 'loader' : 'save'} spin={bannerSaving} />
-					<span>{bannerSaving ? 'Saving...' : 'Save Banner'}</span>
+					<span>{bannerSaving ? 'Saving…' : 'Save Banner'}</span>
+				</button>
+				<button
+					type="button"
+					class="btn btn-secondary"
+					on:click={handleClear}
+					disabled={bannerSaving}
+				>
+					Disable &amp; Clear
 				</button>
 
 				{#if bannerStatusMessage}
-					<div class="banner-feedback {bannerStatusType}" role="status">
+					<div
+						class="alert-banner mini {bannerStatusType === 'success' ? 'success' : 'error'}"
+						role="status"
+					>
 						<Icon name={bannerStatusType === 'success' ? 'check-circle' : 'alert-circle'} />
 						<span>{bannerStatusMessage}</span>
 					</div>
@@ -112,135 +175,106 @@
 </section>
 
 <style>
+	.banner-header {
+		display: flex;
+		flex-direction: column;
+		gap: 0.25rem;
+		padding-bottom: 0.85rem;
+		margin-bottom: 1rem;
+		border-bottom: 1px solid var(--color-border);
+	}
+
+	.banner-title-line {
+		display: flex;
+		align-items: center;
+		gap: 0.55rem;
+	}
+
+	.muted {
+		margin: 0;
+		font-size: 0.84rem;
+		color: var(--color-text-secondary);
+	}
+
 	.banner-manager {
 		display: flex;
 		flex-direction: column;
-		gap: 1.25rem;
+		gap: 1rem;
 	}
 
-	.form-group {
+	.field {
 		display: flex;
 		flex-direction: column;
-		gap: 0.5rem;
+		gap: 0.35rem;
+		min-width: 0;
 	}
 
-	.form-group label {
-		font-size: 0.85rem;
+	.field-label {
+		font-size: 0.75rem;
 		font-weight: 600;
 		color: var(--color-text-secondary);
+		text-transform: uppercase;
+		letter-spacing: 0.04em;
 	}
 
-	.styled-input {
-		padding: 0.75rem 1rem;
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-md);
-		background: var(--color-bg-secondary);
-		color: var(--color-text-primary);
-		font-size: 0.95rem;
-		outline: none;
-		transition:
-			background-color var(--transition-fast),
-			border-color var(--transition-fast),
-			color var(--transition-fast),
-			opacity var(--transition-fast),
-			box-shadow var(--transition-fast);
-	}
-
-	.styled-input:focus {
-		border-color: var(--color-primary);
-		box-shadow: 0 0 0 2px var(--color-primary-alpha);
-	}
-
-	.form-row {
-		display: grid;
-		grid-template-columns: minmax(180px, 1fr) auto auto;
-		gap: 1.25rem 1.75rem;
-		align-items: end;
-	}
-
-	.select-wrapper {
-		position: relative;
-		display: flex;
-		align-items: center;
-	}
-
-	.styled-select {
+	.textarea {
 		width: 100%;
-		padding: 0.75rem 2.25rem 0.75rem 1rem;
+		padding: 0.55rem 0.75rem;
 		border: 1px solid var(--color-border);
-		border-radius: var(--radius-md);
+		border-radius: var(--radius-sm);
 		background: var(--color-bg-secondary);
 		color: var(--color-text-primary);
-		font-size: 0.95rem;
-		font-weight: 500;
+		font-size: 0.86rem;
+		resize: vertical;
 		outline: none;
-		appearance: none;
-		cursor: pointer;
 		transition:
-			background-color var(--transition-fast),
 			border-color var(--transition-fast),
-			color var(--transition-fast),
-			opacity var(--transition-fast),
 			box-shadow var(--transition-fast);
 	}
 
-	.styled-select:focus {
+	.textarea:focus {
 		border-color: var(--color-primary);
 		box-shadow: 0 0 0 2px var(--color-primary-alpha);
 	}
 
-	.select-wrapper :global(.select-chevron) {
-		position: absolute;
-		right: 1rem;
-		pointer-events: none;
-		font-size: 0.85rem;
-		color: var(--color-text-secondary);
-	}
-
-	.toggle-group {
-		justify-content: flex-end;
-	}
-
-	.toggle-control-label {
-		margin-bottom: 0.35rem;
-	}
-
-	.toggle-wrapper {
-		display: flex;
-		align-items: center;
-		gap: 0.75rem;
-		height: 42px;
-	}
-
-	.toggle-status-text {
-		font-size: 0.9rem;
-		font-weight: 600;
+	.char-count {
+		font-size: 0.72rem;
 		color: var(--color-text-muted);
+		text-align: right;
 	}
 
-	.toggle-status-text.active {
-		color: var(--color-success);
-	}
-
-	.banner-actions {
+	.editor-controls {
 		display: flex;
-		align-items: center;
-		gap: 1rem;
+		align-items: flex-end;
+		justify-content: space-between;
+		gap: 1.25rem 1.75rem;
 		flex-wrap: wrap;
-		margin-top: 0.5rem;
 	}
 
-	.save-btn {
+	.control-group {
+		display: flex;
+		flex-direction: column;
+		gap: 0.45rem;
+	}
+
+	.type-pills {
+		display: flex;
+		gap: 0.4rem;
+		flex-wrap: wrap;
+	}
+
+	.type-pill {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.5rem;
-		background: var(--color-primary-alpha);
-		color: var(--color-primary);
-		border: 1px solid var(--color-primary-border);
+		gap: 0.35rem;
+		height: var(--control-height, 34px);
+		padding: 0 0.78rem;
 		border-radius: var(--radius-sm);
-		padding: 0.62rem 1.25rem;
+		border: 1px solid var(--color-border);
+		background: var(--color-bg-secondary);
+		color: var(--color-text-secondary);
+		font-size: 0.82rem;
 		font-weight: 600;
-		font-size: 0.9rem;
 		cursor: pointer;
 		transition:
 			background-color var(--transition-fast),
@@ -248,58 +282,94 @@
 			color var(--transition-fast);
 	}
 
-	.save-btn:hover:not(:disabled) {
-		background: var(--color-primary);
+	.type-pill:hover {
+		background: var(--color-bg-hover);
+		color: var(--color-text-primary);
+	}
+
+	.type-pill.info.active {
+		background: var(--color-primary-alpha);
 		border-color: var(--color-primary);
-		color: var(--color-text-on-primary);
+		color: var(--color-primary);
 	}
 
-	.save-btn:disabled {
-		opacity: 0.6;
-		cursor: not-allowed;
+	.type-pill.warning.active {
+		background: var(--color-warning-bg);
+		border-color: var(--color-warning);
+		color: var(--color-warning);
 	}
 
-	.banner-feedback {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.5rem;
-		padding: 0.65rem 1rem;
-		border-radius: var(--radius-md);
-		font-size: 0.875rem;
-		font-weight: 600;
+	.type-pill.error.active {
+		background: var(--color-error-bg);
+		border-color: var(--color-error);
+		color: var(--color-error);
 	}
 
-	.banner-feedback.success {
-		background: var(--color-success-bg);
-		color: var(--color-success);
-		border: 1px solid var(--color-success-border);
+	.toggles-row {
+		display: flex;
+		align-items: flex-end;
+		gap: 1.5rem;
+		flex-wrap: wrap;
 	}
 
-	.banner-preview {
+	.toggle-wrapper {
 		display: flex;
 		align-items: center;
-		gap: 0.6rem;
-		padding: 0.7rem 1rem;
-		border-radius: var(--radius-md);
-		font-size: 0.88rem;
-		font-weight: 500;
-		border: 1px solid var(--color-border);
+		gap: 0.65rem;
+		height: var(--control-height, 34px);
 	}
-	.banner-preview.info {
-		background: var(--color-primary-alpha);
+
+	.toggle-status-text {
+		font-size: 0.84rem;
+		font-weight: 600;
+		color: var(--color-text-muted);
+		white-space: nowrap;
+	}
+
+	.toggle-status-text.active {
+		color: var(--color-success);
+	}
+
+	.preview-block {
+		display: flex;
+		flex-direction: column;
+		gap: 0.4rem;
+	}
+
+	.preview-banner {
+		padding: 0.7rem 0.9rem;
+		border-radius: var(--radius-sm);
+		border: 1px solid;
+		display: flex;
+		align-items: center;
+		gap: 0.65rem;
+		font-size: 0.86rem;
+		font-weight: 500;
+	}
+
+	.preview-info {
+		background:
+			linear-gradient(0deg, var(--color-primary-alpha), var(--color-primary-alpha)),
+			var(--color-bg-elevated);
 		border-color: var(--color-primary-border);
 		color: var(--color-primary);
 	}
-	.banner-preview.warning {
-		background: var(--color-warning-bg);
+
+	.preview-warning {
+		background:
+			linear-gradient(0deg, var(--color-warning-bg), var(--color-warning-bg)),
+			var(--color-bg-elevated);
 		border-color: var(--color-warning-border);
 		color: var(--color-warning);
 	}
-	.banner-preview.error {
-		background: var(--color-error-bg);
+
+	.preview-error {
+		background:
+			linear-gradient(0deg, var(--color-error-bg), var(--color-error-bg)), var(--color-bg-elevated);
 		border-color: var(--color-error-border);
 		color: var(--color-error);
 	}
+
 	.preview-hidden-tag {
 		margin-left: auto;
 		font-family: var(--font-mono);
@@ -309,15 +379,10 @@
 		opacity: 0.75;
 	}
 
-	.banner-feedback.error {
-		background: var(--color-error-bg);
-		color: var(--color-error);
-		border: 1px solid var(--color-error-border);
-	}
-
-	@media (max-width: 768px) {
-		.form-row {
-			grid-template-columns: 1fr;
-		}
+	.editor-actions {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		flex-wrap: wrap;
 	}
 </style>

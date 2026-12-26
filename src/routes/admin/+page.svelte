@@ -696,6 +696,13 @@
 		}
 	}
 
+	async function clearBanner() {
+		bannerEnabled = false;
+		bannerMessage = '';
+		bannerSendDm = false;
+		await saveBanner();
+	}
+
 	// Statistics Logic
 	$: totalUsers = userTables.length;
 	$: totalItems = userTables.reduce((sum, table) => sum + (table.itemCount || 0), 0);
@@ -937,6 +944,7 @@
 					{bannerStatusMessage}
 					{bannerStatusType}
 					{saveBanner}
+					{clearBanner}
 				/>
 			{/if}
 
