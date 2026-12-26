@@ -26,7 +26,7 @@
 	</div>
 	<div class="settings-content">
 		{#if settingsError}
-			<div class="error-message mini" role="alert">
+			<div class="alert-banner error mini spaced" role="alert">
 				<Icon name="alert-triangle" />
 				<span>{settingsError}</span>
 			</div>
@@ -220,20 +220,6 @@
 </section>
 
 <style>
-	.error-message.mini {
-		display: flex;
-		align-items: center;
-		gap: 0.75rem;
-		color: var(--color-error);
-		background-color: var(--color-error-bg);
-		padding: 0.6rem 0.9rem;
-		margin-top: 0;
-		margin-bottom: 0.5rem;
-		border: 1px solid var(--color-error-border);
-		border-radius: var(--radius-md);
-		font-size: 0.85rem;
-	}
-
 	.threshold-input-wrapper {
 		display: inline-flex;
 		align-items: center;

@@ -499,7 +499,7 @@
 	.nav-link.active {
 		color: var(--color-primary);
 		background: var(--color-primary-alpha);
-		border-color: var(--color-primary-alpha);
+		border-color: var(--color-primary-border);
 		font-weight: 600;
 	}
 

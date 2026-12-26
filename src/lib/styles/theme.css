@@ -32,6 +32,7 @@
 	--container-narrow: 880px;
 	--container-workbench: 1080px;
 	--container-workspace: 1540px;
+	--container-max: 1540px;
 	--radius-xs: 4px;
 	--radius-sm: 6px;
 	--radius-md: 8px;

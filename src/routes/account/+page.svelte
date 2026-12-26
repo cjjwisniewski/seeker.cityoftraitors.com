@@ -469,7 +469,7 @@
 			{/if}
 
 			{#if deleteError}
-				<div class="error-message" role="alert">
+				<div class="alert-banner error delete-error-banner" role="alert">
 					<Icon name="alert-circle" />
 					<div>
 						<strong>Error:</strong>
@@ -584,9 +584,9 @@
 
 	.profile-title h1 {
 		margin: 0;
-		font-size: 1.55rem;
+		font-size: 1.35rem;
 		font-weight: 700;
-		letter-spacing: -0.025em;
+		letter-spacing: -0.02em;
 		color: var(--color-text-primary);
 		text-align: left;
 	}
@@ -619,17 +619,8 @@
 		gap: 1.25rem;
 	}
 
-	.error-message {
-		display: flex;
-		align-items: center;
-		gap: 0.75rem;
-		color: var(--color-error);
-		background-color: var(--color-error-bg);
+	.delete-error-banner {
 		margin-top: 1rem;
-		padding: 0.9rem 1.2rem;
-		border: 1px solid var(--color-error-border);
-		border-radius: var(--radius-md);
-		font-size: 0.9rem;
 	}
 
 	@media (max-width: 640px) {

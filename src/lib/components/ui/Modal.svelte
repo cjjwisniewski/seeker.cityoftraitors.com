@@ -108,7 +108,7 @@
 		position: relative;
 		width: 100%;
 		max-width: var(--modal-max-width, 480px);
-		max-height: calc(100vh - 1.5rem);
+		max-height: calc(100dvh - 1.5rem);
 		overflow-y: auto;
 		box-sizing: border-box;
 		background: var(--color-bg-elevated);
@@ -155,7 +155,7 @@
 
 	.ui-modal-header-main h2 {
 		margin: 0;
-		font-size: 1.05rem;
+		font-size: 1rem;
 		font-weight: 700;
 		color: var(--color-text-primary);
 		letter-spacing: -0.01em;

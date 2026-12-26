@@ -326,7 +326,8 @@ h1 {
 	align-items: center;
 	justify-content: center;
 	gap: 0.45rem;
-	padding: 0.55rem 1rem;
+	min-height: 36px;
+	padding: 0 0.95rem;
 	border-radius: var(--radius-sm);
 	font-size: 0.85rem;
 	font-weight: 600;
@@ -381,9 +382,24 @@ h1 {
 	color: var(--color-text-on-error);
 }
 
+.btn-etherium {
+	background: var(--color-etherium-bg);
+	color: var(--color-etherium);
+	border-color: var(--color-etherium-border);
+}
+
+.btn-etherium:hover:not(:disabled) {
+	background: var(--color-etherium);
+	border-color: var(--color-etherium);
+	color: var(--color-text-on-etherium);
+	text-decoration: none;
+}
+
 .btn-sm {
-	padding: 0.4rem 0.78rem;
-	font-size: 0.8rem;
+	min-height: var(--control-height, 34px);
+	height: var(--control-height, 34px);
+	padding: 0 0.78rem;
+	font-size: 0.82rem;
 	gap: 0.35rem;
 }
 
@@ -493,7 +509,7 @@ h1 {
 
 .tab-item.active .tab-badge {
 	background: var(--color-primary-alpha);
-	border-color: var(--color-primary-alpha);
+	border-color: var(--color-primary-border);
 	color: var(--color-primary);
 }
 
