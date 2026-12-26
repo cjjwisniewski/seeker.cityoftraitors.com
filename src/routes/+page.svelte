@@ -37,7 +37,8 @@
 		{#if !hasSearched}
 			<h1 class="hero-title">Track down your missing pieces.</h1>
 			<p class="hero-prompt">
-				Search by printing, finish, and language to monitor 9 storefronts with Discord DM alerts.
+				Search by printing, finish, and language to monitor up to 9 storefronts with Discord DM
+				alerts.
 			</p>
 		{/if}
 		<CardSearchForm on:search={handleSearch} />
