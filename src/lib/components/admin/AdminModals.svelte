@@ -61,10 +61,44 @@
 	closeDisabled={isDeletingUser}
 	onClose={closeDeleteModal}
 >
-	<p class="modal-desc">
-		Delete <strong class="delete-user-id">{userToDelete}</strong> and all of their seeking list cards?
-		This cannot be undone.
-	</p>
+	{#if userToDelete}
+		{@const targetId = typeof userToDelete === 'string' ? userToDelete : userToDelete.userId}
+		{@const targetName =
+			typeof userToDelete === 'object' ? userToDelete.globalName || userToDelete.username : null}
+		{@const targetHandle =
+			typeof userToDelete === 'object' && userToDelete.username
+				? `@${userToDelete.username}`
+				: null}
+		{@const targetCount = typeof userToDelete === 'object' ? (userToDelete.itemCount ?? 0) : null}
+		{@const targetTier =
+			typeof userToDelete === 'object' ? userToDelete.membershipTier || 'Basic' : null}
+		<p class="modal-desc">
+			Permanently delete
+			{#if targetName}
+				<strong>{targetName}</strong>
+				{#if targetHandle && targetHandle !== `@${targetName}`}
+					<span class="delete-user-handle">({targetHandle})</span>
+				{/if}
+			{:else}
+				<strong class="delete-user-id">{targetId}</strong>
+			{/if}
+			and all of their seeking list cards? This cannot be undone.
+		</p>
+		{#if targetName}
+			<div class="delete-user-summary">
+				<span
+					><span class="summary-label">ID:</span>
+					<code class="delete-user-id">{targetId}</code></span
+				>
+				<span><span class="summary-label">Tier:</span> {targetTier}</span>
+				<span>
+					<span class="summary-label">Cards:</span>
+					{targetCount}
+					{targetCount === 1 ? 'card' : 'cards'}
+				</span>
+			</div>
+		{/if}
+	{/if}
 	<svelte:fragment slot="footer">
 		<button
 			type="button"
@@ -367,6 +401,29 @@
 		color: var(--color-text-primary);
 		font-family: var(--font-mono);
 		word-break: break-all;
+	}
+
+	.delete-user-handle {
+		color: var(--color-text-muted);
+		font-weight: 500;
+	}
+
+	.delete-user-summary {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem 1rem;
+		margin-top: 0.75rem;
+		padding: 0.55rem 0.75rem;
+		border-radius: var(--radius-sm);
+		background: var(--color-bg-secondary);
+		border: 1px solid var(--color-border);
+		font-size: 0.78rem;
+		color: var(--color-text-secondary);
+	}
+
+	.summary-label {
+		color: var(--color-text-muted);
+		margin-right: 0.2rem;
 	}
 
 	.tier-target-user {

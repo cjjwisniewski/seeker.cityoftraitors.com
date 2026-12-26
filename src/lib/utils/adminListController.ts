@@ -3,7 +3,9 @@ export interface AdminUserTableRow {
 	username?: string;
 	globalName?: string;
 	membershipTier?: string;
+	tierOverride?: boolean;
 	scanningPaused?: boolean;
+	inactivityWarningSentAt?: string | null;
 	itemCount?: number;
 	lastAccessed?: string;
 	adminNotes?: string;
@@ -19,6 +21,14 @@ export interface AdminTierCounts {
 	paused: number;
 }
 
+export interface AdminStatusCounts {
+	all: number;
+	active: number;
+	paused: number;
+	warned: number;
+	overridden: number;
+}
+
 export function computeAdminTierCounts(userTables: AdminUserTableRow[]): AdminTierCounts {
 	return {
 		all: userTables.length,
@@ -27,6 +37,17 @@ export function computeAdminTierCounts(userTables: AdminUserTableRow[]): AdminTi
 		legacy: userTables.filter((t) => (t.membershipTier || '').toLowerCase() === 'legacy').length,
 		banned: userTables.filter((t) => (t.membershipTier || '').toLowerCase() === 'banned').length,
 		paused: userTables.filter((t) => Boolean(t.scanningPaused)).length
+	};
+}
+
+export function computeAdminStatusCounts(userTables: AdminUserTableRow[]): AdminStatusCounts {
+	return {
+		all: userTables.length,
+		active: userTables.filter((t) => !t.scanningPaused && !t.inactivityWarningSentAt).length,
+		paused: userTables.filter((t) => Boolean(t.scanningPaused)).length,
+		warned: userTables.filter((t) => !t.scanningPaused && Boolean(t.inactivityWarningSentAt))
+			.length,
+		overridden: userTables.filter((t) => Boolean(t.tierOverride)).length
 	};
 }
 
@@ -43,7 +64,8 @@ export function filterAndSortAdminUsers<T extends AdminUserTableRow>(
 	tierFilter: string,
 	userSearchQuery: string,
 	sortBy: string,
-	sortDirection: 'asc' | 'desc'
+	sortDirection: 'asc' | 'desc',
+	statusFilter = 'all'
 ): T[] {
 	const q = userSearchQuery.trim().toLowerCase();
 
@@ -61,6 +83,14 @@ export function filterAndSortAdminUsers<T extends AdminUserTableRow>(
 					}
 				}
 			}
+			if (statusFilter === 'paused' && !table.scanningPaused) return false;
+			if (statusFilter === 'warned' && (table.scanningPaused || !table.inactivityWarningSentAt)) {
+				return false;
+			}
+			if (statusFilter === 'active' && (table.scanningPaused || table.inactivityWarningSentAt)) {
+				return false;
+			}
+			if (statusFilter === 'overridden' && !table.tierOverride) return false;
 			if (!q) return true;
 			return (
 				Boolean(table.username && table.username.toLowerCase().includes(q)) ||

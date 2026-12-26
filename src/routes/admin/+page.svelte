@@ -15,7 +15,11 @@
 		formatLocalDate,
 		isMarketplaceEnabled
 	} from '$lib/utils/adminUtils';
-	import { computeAdminTierCounts, filterAndSortAdminUsers } from '$lib/utils/adminListController';
+	import {
+		computeAdminStatusCounts,
+		computeAdminTierCounts,
+		filterAndSortAdminUsers
+	} from '$lib/utils/adminListController';
 	import {
 		PUBLIC_GET_USER_TABLES_FUNCTION_URL,
 		PUBLIC_GET_SEEKING_LIST_FUNCTION_URL,
@@ -30,7 +34,8 @@
 	// State variables
 	let userTables = [];
 	let userSearchQuery = '';
-	let tierFilter = 'all'; // 'all', 'basic', 'premium', 'legacy', 'none'
+	let tierFilter = 'all'; // 'all', 'basic', 'premium', 'legacy', 'banned', 'none'
+	let statusFilter = 'all'; // 'all', 'active', 'paused', 'warned', 'overridden'
 	let sortBy = 'lastAccessed'; // 'username', 'userId', 'itemCount', 'tier', 'lastAccessed'
 	let sortDirection = 'desc'; // 'asc', 'desc'
 	let expandedTable = null;
@@ -67,8 +72,9 @@
 		}
 	}
 
-	// Tier counts for filter pills
+	// Tier & status counts for filter controls
 	$: tierCounts = computeAdminTierCounts(userTables);
+	$: statusCounts = computeAdminStatusCounts(userTables);
 
 	function toggleSort(field) {
 		if (sortBy === field) {
@@ -101,7 +107,8 @@
 		tierFilter,
 		userSearchQuery,
 		sortBy,
-		sortDirection
+		sortDirection,
+		statusFilter
 	);
 
 	// --- API Call Functions ---
@@ -235,8 +242,8 @@
 		}
 	}
 
-	function promptDeleteAccount(targetUserId) {
-		userToDelete = targetUserId;
+	function promptDeleteAccount(targetUser) {
+		userToDelete = targetUser;
 		showDeleteModal = true;
 	}
 
@@ -556,7 +563,8 @@
 
 	async function handleDeleteAccount() {
 		if (!userToDelete || !isAuthorized) return;
-		const targetUserId = userToDelete;
+		const targetUserId = typeof userToDelete === 'string' ? userToDelete : userToDelete.userId;
+		if (!targetUserId) return;
 		isDeletingUser = true;
 		actionError = null;
 		try {
@@ -906,7 +914,13 @@
 					onNavigateTab={(tab, filter) => {
 						activeTab = tab;
 						if (tab === 'users' && filter) {
-							tierFilter = filter;
+							if (filter === 'paused') {
+								tierFilter = 'all';
+								statusFilter = 'paused';
+							} else {
+								tierFilter = filter;
+								statusFilter = 'all';
+							}
 						}
 					}}
 				/>
@@ -952,7 +966,9 @@
 					{filteredUserTables}
 					bind:userSearchQuery
 					bind:tierFilter
+					bind:statusFilter
 					{tierCounts}
+					{statusCounts}
 					{sortBy}
 					{sortDirection}
 					{expandedTable}

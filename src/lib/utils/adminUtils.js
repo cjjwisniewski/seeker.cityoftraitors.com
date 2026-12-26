@@ -25,6 +25,27 @@ export function formatLocalDate(utcTimestamp) {
 	});
 }
 
+export function formatRelativeTime(utcTimestamp) {
+	if (!utcTimestamp) return 'Never';
+	const date = new Date(utcTimestamp);
+	const ms = date.getTime();
+	if (!Number.isFinite(ms)) return 'Never';
+	const diffSec = Math.max(0, Math.floor((Date.now() - ms) / 1000));
+	if (diffSec < 60) return 'Just now';
+	const diffMin = Math.floor(diffSec / 60);
+	if (diffMin < 60) return `${diffMin}m ago`;
+	const diffHr = Math.floor(diffMin / 60);
+	if (diffHr < 24) return `${diffHr}h ago`;
+	const diffDay = Math.floor(diffHr / 24);
+	if (diffDay < 30) return `${diffDay}d ago`;
+	const sameYear = date.getFullYear() === new Date().getFullYear();
+	return date.toLocaleDateString(undefined, {
+		month: 'short',
+		day: 'numeric',
+		...(sameYear ? {} : { year: 'numeric' })
+	});
+}
+
 export function formatDuration(seconds) {
 	if (!seconds) return '0s';
 	const h = Math.floor(seconds / 3600);
