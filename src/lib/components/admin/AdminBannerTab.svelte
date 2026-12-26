@@ -153,9 +153,9 @@
 
 	.form-row {
 		display: grid;
-		grid-template-columns: 1fr 1fr;
-		gap: 1.25rem;
-		align-items: center;
+		grid-template-columns: minmax(180px, 1fr) auto auto;
+		gap: 1.25rem 1.75rem;
+		align-items: end;
 	}
 
 	.select-wrapper {
@@ -198,7 +198,7 @@
 	}
 
 	.toggle-group {
-		justify-content: center;
+		justify-content: flex-end;
 	}
 
 	.toggle-control-label {
