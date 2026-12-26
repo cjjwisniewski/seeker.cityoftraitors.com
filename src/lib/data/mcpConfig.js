@@ -3,37 +3,38 @@ export const MCP_TOOLS = [
 		name: 'list_seeking_cards',
 		params: 'query?, language?, in_stock_only?, limit?',
 		description:
-			'List cards on your Seeker watchlist with current marketplace stock, lowest prices, and filters. Premium marketplace data is included only for eligible accounts.'
+			'List cards on your seeking list with current stock, lowest prices, and filters. Premium storefront data is included for eligible accounts.'
 	},
 	{
 		name: 'add_seeking_card',
 		params:
 			'name?, set_code?, collector_number?, language?, finish?, min_condition?, max_price_cap_cents?',
 		description:
-			'Resolve a Magic card printing via Scryfall and add it to your Seeker watchlist, enforcing your tier card limit and duplicate protection.'
+			'Resolve a Magic printing via Scryfall and add it to your seeking list, respecting your tier limit and duplicate checks.'
 	},
 	{
 		name: 'update_seeking_card',
 		params: 'partition_key, row_key, min_condition?, max_price_cap_cents?',
 		description:
-			'Update alert thresholds (min_condition and/or max_price_cap_cents) on a card already on your Seeker watchlist.'
+			'Update the minimum condition or max price cap for a card on your seeking list (keys come from list_seeking_cards).'
 	},
 	{
 		name: 'remove_seeking_card',
 		params: 'partition_key, row_key',
-		description: 'Remove a card from your Seeker watchlist by its partition_key and row_key.'
+		description:
+			'Remove a card from your seeking list using the card identifiers returned by list_seeking_cards.'
 	},
 	{
 		name: 'get_price_history',
 		params: 'partition_key, row_key',
 		description:
-			'Retrieve recorded historical price floors for a card on your Seeker watchlist. Premium marketplace vendors are returned only for eligible accounts.'
+			'Fetch recorded historical price floors for a card on your seeking list. Premium storefront history is included for eligible accounts.'
 	},
 	{
 		name: 'trigger_stock_check',
 		params: 'partition_key, row_key',
 		description:
-			'Enqueue an on-demand stock check for a sought card across your enabled marketplaces (Premium only, 15-minute cooldown per card).'
+			'Queue an on-demand stock check across your enabled storefronts (Premium only, 15-minute cooldown per card).'
 	}
 ];
 

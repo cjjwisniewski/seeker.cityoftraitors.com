@@ -48,17 +48,17 @@
 		{#if !$auth.isAuthenticated}
 			<div class="utility-strip">
 				<p class="utility-copy">
-					<strong>Try the demo without signing in.</strong>
-					Explore a sample watchlist, test Moxfield import, and preview Discord DM alerts locally.
+					New here? Preview a sample seeking list with Moxfield import and Discord DM alerts—no
+					sign-in required.
 				</p>
 				<div class="utility-actions">
-					<a href="/demo" data-sveltekit-preload-data="off" class="action-btn-primary">
-						<Icon name="flask" />
-						<span>Open Demo</span>
-					</a>
 					<a href="/about" class="action-btn-secondary">
 						<Icon name="info" />
 						<span>How It Works</span>
+					</a>
+					<a href="/demo" data-sveltekit-preload-data="off" class="action-text-link">
+						<span>Open Demo</span>
+						<span aria-hidden="true">&rarr;</span>
 					</a>
 				</div>
 			</div>
@@ -66,12 +66,12 @@
 			<div class="utility-strip">
 				<p class="utility-copy">
 					<strong>Demo mode active.</strong>
-					Search any card above to test adding it with live Scryfall pricing, or return to your watchlist.
+					Search any card above to add it with live Scryfall pricing, or return to your seeking list.
 				</p>
 				<div class="utility-actions">
 					<a href="/seeking" class="action-btn-primary">
 						<Icon name="layers" />
-						<span>View Watchlist</span>
+						<span>View Seeking List</span>
 					</a>
 				</div>
 			</div>
@@ -85,7 +85,7 @@
 	.home-container {
 		text-align: left;
 		padding: 2rem 1.25rem 3rem;
-		max-width: 1080px;
+		max-width: var(--container-workbench, 1080px);
 		margin: 0 auto;
 	}
 
@@ -193,6 +193,23 @@
 		background: var(--color-bg-hover);
 		border-color: var(--color-border-hover);
 		color: var(--color-text-primary);
+	}
+
+	.action-text-link {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+		padding: 0 0.35rem;
+		font-size: 0.84rem;
+		font-weight: 600;
+		color: var(--color-primary);
+		text-decoration: none;
+		white-space: nowrap;
+	}
+
+	.action-text-link:hover {
+		text-decoration: underline;
+		text-underline-offset: 3px;
 	}
 
 	@media (max-width: 768px) {

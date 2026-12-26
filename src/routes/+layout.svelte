@@ -265,12 +265,12 @@
 											}}
 										>
 											<Icon name="log-in" />
-											Login with Discord
+											Sign in with Discord
 										</button>
 									{/if}
 									<button on:click={logout} class="dropdown-item" role="menuitem">
 										<Icon name="log-out" />
-										{$auth.isDemo ? 'Exit Demo' : 'Logout'}
+										{$auth.isDemo ? 'Exit Demo' : 'Sign out'}
 									</button>
 									<!-- Add Theme Toggle Here -->
 									<div class="dropdown-divider"></div>
@@ -295,7 +295,7 @@
 							<span class="demo-try-prefix">Open</span>
 							<span>Demo</span>
 						</a>
-						<a href="/login" class="login-button">Login</a>
+						<a href="/login" class="login-button">Sign in</a>
 					{/if}
 				</div>
 			</div>

@@ -84,7 +84,7 @@
 		<p class="prereq-note">
 			Requires the <strong>Seeker</strong> role in the
 			<a href={DISCORD_INVITE_URL} target="_blank" rel="noopener noreferrer">City of Traitors</a>
-			Discord. Pick a role after joining so the temporary invite sticks.
+			Discord. Select any role after joining to keep server access.
 		</p>
 
 		{#if errorMessage}
@@ -101,7 +101,7 @@
 
 		<button on:click={() => auth.login()} class="login-button">
 			<Icon name="discord" />
-			Login with Discord
+			Sign in with Discord
 		</button>
 
 		<div class="demo-divider"><span>or explore without signing in</span></div>
@@ -118,7 +118,7 @@
 			Open Demo
 		</button>
 		<p class="demo-hint">
-			Explore a sample watchlist, test Scryfall import, and preview Discord alerts locally.
+			Try a sample seeking list, test Moxfield import, and preview Discord alerts locally.
 		</p>
 		<a href="/" class="back-link">&larr; Back to Seeker</a>
 	</div>

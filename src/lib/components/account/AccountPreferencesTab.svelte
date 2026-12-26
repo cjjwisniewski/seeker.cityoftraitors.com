@@ -36,10 +36,7 @@
 			<div class="setting-item-left">
 				<div class="setting-info">
 					<span class="setting-title">Stock Alerts</span>
-					<span class="setting-desc"
-						>Receive immediate Direct Messages when a card on your list is found in stock at a new
-						low price.</span
-					>
+					<span class="setting-desc">DM when a sought card appears in stock at a new low.</span>
 				</div>
 			</div>
 			<label class="toggle-switch">
@@ -58,9 +55,7 @@
 			<div class="setting-item-left">
 				<div class="setting-info">
 					<span class="setting-title">Stock Digest</span>
-					<span class="setting-desc"
-						>Receive a periodic summary of all cards on your list that currently have stock.</span
-					>
+					<span class="setting-desc">Daily summary of sought cards currently in stock.</span>
 				</div>
 			</div>
 			<label class="toggle-switch">
@@ -79,10 +74,7 @@
 			<div class="setting-item-left">
 				<div class="setting-info">
 					<span class="setting-title">Daily Digest Time</span>
-					<span class="setting-desc"
-						>Choose the time of day your in-stock summary is delivered to Discord DMs (displayed in
-						your local time).</span
-					>
+					<span class="setting-desc">Shown in your local timezone.</span>
 				</div>
 			</div>
 			<div class="select-wrapper">
@@ -105,10 +97,7 @@
 			<div class="setting-item-left">
 				<div class="setting-info">
 					<span class="setting-title">Price Drop Alerts</span>
-					<span class="setting-desc"
-						>Receive notifications when a card on your list drops in price by at least your
-						configured threshold.</span
-					>
+					<span class="setting-desc">DM when an in-stock card drops below your threshold.</span>
 				</div>
 			</div>
 			<label class="toggle-switch">
@@ -127,9 +116,7 @@
 			<div class="setting-item-left">
 				<div class="setting-info">
 					<span class="setting-title">Price Drop Threshold %</span>
-					<span class="setting-desc"
-						>Only alert if the price drops by at least this percentage of the original price.</span
-					>
+					<span class="setting-desc">Minimum percentage drop required to trigger an alert.</span>
 				</div>
 			</div>
 			<div
@@ -165,10 +152,7 @@
 			<div class="setting-item-left">
 				<div class="setting-info">
 					<span class="setting-title">Preferred Language</span>
-					<span class="setting-desc"
-						>Select the default language for card search results. Falls back to English if
-						unavailable.</span
-					>
+					<span class="setting-desc">Default search language; falls back to English.</span>
 				</div>
 			</div>
 			<div class="select-wrapper">
@@ -191,9 +175,7 @@
 			<div class="setting-item-left">
 				<div class="setting-info">
 					<span class="setting-title">Preferred Finish</span>
-					<span class="setting-desc"
-						>Select your preferred card finish to default to on card searches.</span
-					>
+					<span class="setting-desc">Pre-selected finish when adding cards from search.</span>
 				</div>
 			</div>
 			<div class="select-wrapper">
@@ -216,10 +198,7 @@
 			<div class="setting-item-left">
 				<div class="setting-info">
 					<span class="setting-title">Minimum Card Condition</span>
-					<span class="setting-desc"
-						>Set the default minimum condition required for stock checks and alerts across all
-						marketplaces (can be overridden per card).</span
-					>
+					<span class="setting-desc">Account-wide default; overridable per card.</span>
 				</div>
 			</div>
 			<div class="select-wrapper">

@@ -471,18 +471,21 @@
 
 <style>
 	.header-refresh-btn {
-		width: 32px;
-		height: 32px;
+		width: var(--control-height, 34px);
+		height: var(--control-height, 34px);
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
 		background: var(--color-bg-secondary);
 		border: 1px solid var(--color-border);
-		border-radius: var(--radius-md);
+		border-radius: var(--radius-sm);
 		color: var(--color-text-secondary);
 		cursor: pointer;
 		font-size: 0.85rem;
-		transition: all var(--transition-fast);
+		transition:
+			color var(--transition-fast),
+			border-color var(--transition-fast),
+			background-color var(--transition-fast);
 	}
 	.header-refresh-btn:hover:not(:disabled) {
 		color: var(--color-primary);
@@ -495,26 +498,28 @@
 
 	.kpi-strip {
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-		gap: 0.75rem;
+		grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+		gap: 0.85rem 1.25rem;
+		padding-bottom: 1rem;
 		margin-bottom: 1.25rem;
+		border-bottom: 1px solid var(--color-border);
 	}
 	.kpi-card {
-		background: var(--color-bg-secondary);
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-md);
-		padding: 0.85rem 1rem;
+		background: transparent;
+		border: none;
+		border-radius: 0;
+		padding: 0.15rem 0;
 		display: flex;
 		flex-direction: column;
-		gap: 0.35rem;
+		gap: 0.25rem;
 	}
 	.kpi-card.kpi-alert {
-		border-color: var(--color-error-border);
-		background: var(--color-error-bg);
+		border-left: 3px solid var(--color-error);
+		padding-left: 0.65rem;
 	}
 	.kpi-card.kpi-warn {
-		border-color: var(--color-warning-border);
-		background: var(--color-warning-bg);
+		border-left: 3px solid var(--color-warning);
+		padding-left: 0.65rem;
 	}
 	.kpi-label {
 		font-size: 0.7rem;

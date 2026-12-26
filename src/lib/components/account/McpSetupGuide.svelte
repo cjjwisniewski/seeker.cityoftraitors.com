@@ -73,8 +73,8 @@
 
 <div class="tools-section">
 	<div class="tools-head">
-		<h3>Exposed MCP Tools ({MCP_TOOLS.length})</h3>
-		<span class="tools-sub">Authenticated tools exposed over JSON-RPC 2.0</span>
+		<h3>Available Tools ({MCP_TOOLS.length})</h3>
+		<span class="tools-sub">Requires your personal Bearer token</span>
 	</div>
 	<div class="tools-list">
 		{#each MCP_TOOLS as tool (tool.name)}

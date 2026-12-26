@@ -288,7 +288,7 @@
 		<p>Could not load user account. You may need to log in again.</p>
 		<button class="btn btn-primary" on:click={() => auth.login()}>
 			<Icon name="log-in" />
-			<span>Login</span>
+			<span>Sign in</span>
 		</button>
 	</div>
 {:else}
@@ -510,7 +510,7 @@
 	}
 
 	.profile-container {
-		max-width: 860px;
+		max-width: var(--container-narrow, 880px);
 		margin: 0 auto;
 		padding: 1.5rem 1.25rem;
 	}

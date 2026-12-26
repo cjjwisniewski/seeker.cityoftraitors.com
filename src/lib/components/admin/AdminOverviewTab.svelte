@@ -491,13 +491,13 @@
 	}
 	.load-track {
 		height: 6px;
-		border-radius: 999px;
+		border-radius: var(--radius-xs);
 		background: var(--color-bg-hover);
 		overflow: hidden;
 	}
 	.load-fill {
 		height: 100%;
-		border-radius: 999px;
+		border-radius: var(--radius-xs);
 		background: var(--color-primary);
 	}
 	.load-fill.cardmarket {

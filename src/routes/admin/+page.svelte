@@ -788,60 +788,27 @@
 	</div>
 {:else}
 	<div class="admin-container">
-		<!-- Workspace Toolbar -->
-		<div class="workspace-toolbar">
-			<div class="toolbar-left">
-				<h1 class="admin-badge">
-					<Icon name="shield-halved" />
-					<span>Admin Console</span>
-				</h1>
-				{#if user}
-					<span class="user-pill" title="Logged in as {user.username}">
-						<Icon name="user-cog" />
-						<span>{user.username}</span>
-					</span>
-				{/if}
-			</div>
-
-			<div class="toolbar-right">
-				{#if systemStatus}
-					{@const topState = String(systemStatus.state || '').toLowerCase()}
-					<div
-						class="status-indicator-pill {topState === 'degraded' || topState === 'error'
-							? 'degraded'
-							: ''}"
-						title="System Status: {systemStatus.state || 'Active'}"
-					>
-						<span
-							class="status-dot {topState === 'degraded' || topState === 'error' ? 'degraded' : ''}"
-						></span>
-						<span>
-							{topState === 'error'
-								? 'System Error'
-								: topState === 'degraded'
-									? 'System Degraded'
-									: 'System Healthy'}
-						</span>
-					</div>
-				{/if}
-				<div class="card-counter" title="Total registered users">
-					<Icon name="users" />
-					<span><strong>{totalUsers}</strong> users</span>
-				</div>
-				<button
-					class="toolbar-icon-btn"
-					aria-label="Refresh all admin data"
-					on:click={() => {
-						loadUserTables();
-						loadSystemStatus();
-						loadBanner();
-					}}
-					title="Refresh All Admin Data"
-				>
-					<Icon name="refresh" spin={loading || statusLoading || bannerLoading} />
-				</button>
-			</div>
-		</div>
+		<!-- Admin Header Row -->
+		<header class="admin-header">
+			<h1 class="admin-title">
+				<Icon name="shield-halved" />
+				<span>Admin Console</span>
+			</h1>
+			<button
+				type="button"
+				class="btn btn-secondary btn-sm toolbar-refresh-btn"
+				aria-label="Refresh all admin data"
+				on:click={() => {
+					loadUserTables();
+					loadSystemStatus();
+					loadBanner();
+				}}
+				title="Refresh All Admin Data"
+			>
+				<Icon name="refresh" spin={loading || statusLoading || bannerLoading} />
+				<span>Refresh</span>
+			</button>
+		</header>
 
 		<!-- Admin Navigation Tabs -->
 		<div
@@ -1102,98 +1069,39 @@
 	}
 
 	.admin-container {
-		max-width: 1360px;
-		margin: 1.75rem auto;
+		max-width: var(--container-workspace, 1540px);
+		margin: 1.5rem auto;
 		padding: 0 1.25rem;
 		animation: fadeIn 0.35s ease-out;
 	}
 
-	/* Workspace Toolbar */
-	.workspace-toolbar {
-		margin-bottom: 1.5rem;
-		padding: 0.7rem 1rem;
-		background: var(--color-bg-elevated);
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-md);
-		box-shadow: var(--shadow-sm);
+	/* Admin Header Row (clean, no duplicate navbar pills) */
+	.admin-header {
+		margin-bottom: 1rem;
 		display: flex;
 		justify-content: space-between;
 		align-items: center;
 		gap: 1rem;
-		flex-wrap: wrap;
 	}
 
-	.toolbar-left,
-	.toolbar-right {
-		display: flex;
-		align-items: center;
-		gap: 0.75rem;
-		flex-wrap: wrap;
-	}
-
-	.admin-badge {
+	.admin-title {
 		margin: 0;
 		display: inline-flex;
 		align-items: center;
-		gap: 0.5rem;
-		padding: 0 0.85rem;
-		height: 36px;
-		border-radius: var(--radius-sm);
-		background: var(--color-primary-alpha);
-		border: 1px solid var(--color-primary-border);
-		color: var(--color-primary);
-		font-size: 0.875rem;
-		font-weight: 700;
-		letter-spacing: 0.02em;
-	}
-
-	.user-pill {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.4rem;
-		background: var(--color-bg-secondary);
-		border: 1px solid var(--color-border);
-		padding: 0 0.85rem;
-		height: 36px;
-		border-radius: var(--radius-sm);
-		font-size: 0.85rem;
-		font-weight: 600;
+		gap: 0.55rem;
 		color: var(--color-text-primary);
+		font-size: 1.4rem;
+		font-weight: 700;
+		letter-spacing: -0.02em;
 	}
 
-	.user-pill :global(.cot-icon) {
-		color: var(--color-text-secondary);
+	.admin-title :global(.cot-icon) {
+		color: var(--color-primary);
+		font-size: 1.2rem;
 	}
 
-	.status-indicator-pill {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.5rem;
-		background: var(--color-success-bg);
-		border: 1px solid var(--color-success-border);
-		color: var(--color-success);
-		padding: 0 0.85rem;
-		height: 36px;
-		border-radius: var(--radius-sm);
-		font-size: 0.825rem;
-		font-weight: 600;
-	}
-
-	.status-dot {
-		width: 8px;
-		height: 8px;
-		border-radius: 50%;
-		background-color: var(--color-success);
-	}
-
-	.status-indicator-pill.degraded {
-		color: var(--color-warning);
-		border-color: var(--color-warning-border);
-		background: var(--color-warning-bg);
-	}
-
-	.status-dot.degraded {
-		background-color: var(--color-warning);
+	.toolbar-refresh-btn {
+		height: var(--control-height, 34px);
 	}
 
 	@media (max-width: 640px) {
@@ -1210,48 +1118,6 @@
 		background: var(--color-success);
 	}
 
-	.card-counter {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.45rem;
-		font-size: 0.825rem;
-		color: var(--color-text-secondary);
-		background: var(--color-bg-secondary);
-		border: 1px solid var(--color-border);
-		padding: 0 0.85rem;
-		height: 36px;
-		border-radius: var(--radius-sm);
-		font-weight: 500;
-	}
-
-	.card-counter strong {
-		font-family: var(--font-mono);
-		font-variant-numeric: tabular-nums;
-		color: var(--color-text-primary);
-		font-weight: 700;
-	}
-
-	.toolbar-icon-btn {
-		width: 36px;
-		height: 36px;
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		background: var(--color-bg-secondary);
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-sm);
-		color: var(--color-text-secondary);
-		cursor: pointer;
-		font-size: 0.9rem;
-		transition: all var(--transition-fast);
-	}
-
-	.toolbar-icon-btn:hover {
-		border-color: var(--color-primary);
-		color: var(--color-primary);
-		background: var(--color-bg-hover);
-	}
-
 	/* Content Layout */
 	.admin-content {
 		display: flex;
@@ -1260,36 +1126,8 @@
 	}
 
 	@media (max-width: 768px) {
-		.workspace-toolbar {
-			flex-direction: column;
-			align-items: stretch;
-			gap: 0.55rem;
-			padding: 0.65rem 0.75rem;
-			margin-bottom: 1rem;
-		}
-
-		.toolbar-left,
-		.toolbar-right {
-			justify-content: space-between;
-			width: 100%;
-			gap: 0.45rem;
-		}
-
-		.admin-badge,
-		.user-pill,
-		.status-indicator-pill,
-		.card-counter {
-			height: 32px;
-			padding: 0 0.65rem;
-			font-size: 0.78rem;
-			white-space: nowrap;
-		}
-
-		.toolbar-icon-btn {
-			width: 32px;
-			height: 32px;
-			flex-shrink: 0;
-			margin-left: auto;
+		.admin-title {
+			font-size: 1.2rem;
 		}
 	}
 </style>

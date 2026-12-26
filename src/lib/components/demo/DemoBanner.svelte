@@ -44,7 +44,7 @@
 					DEMO
 				</span>
 				<span class="demo-copy">
-					Sample watchlist seeded from Scryfall prices. Changes stay in your browser.
+					Sample seeking list from Scryfall prices. Changes stay in your browser.
 				</span>
 			</div>
 
@@ -55,7 +55,7 @@
 					on:click={() => openDemoAlertPreviews(null)}
 				>
 					<Icon name="discord" />
-					<span>Alert Previews</span>
+					<span>Alerts</span>
 					{#if $demoAlertsStore.length > 0}
 						<span class="alert-count">{$demoAlertsStore.length}</span>
 					{/if}
@@ -81,7 +81,7 @@
 
 				<button type="button" class="demo-btn demo-btn-primary" on:click={() => auth.login()}>
 					<Icon name="discord" />
-					<span>Login</span>
+					<span>Sign in</span>
 				</button>
 
 				<button
@@ -102,8 +102,8 @@
 	.demo-banner {
 		background: var(--color-bg-secondary);
 		border-bottom: 1px solid var(--color-border);
-		padding: 0.42rem 1rem;
-		font-size: 0.8rem;
+		padding: 0.34rem 1rem;
+		font-size: 0.78rem;
 	}
 
 	.demo-banner-inner {

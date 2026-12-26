@@ -39,7 +39,7 @@
 				Marketplaces: 'All supported domestic & international marketplaces',
 				'Scan Frequency': 'Every 3 hours (24h for eBay & Cardmarket)',
 				'On-Demand Checks': 'Included',
-				'Listing Catalog': 'Included',
+				'Listing Catalog': 'Included (Beta)',
 				'Max Price Caps': 'Included',
 				'Price Drop Alerts': 'Included'
 			}
@@ -243,7 +243,7 @@
 <style>
 	.about-container {
 		padding: 1.75rem 1.25rem 3rem;
-		max-width: 900px;
+		max-width: var(--container-narrow, 880px);
 		margin: 0 auto;
 	}
 
