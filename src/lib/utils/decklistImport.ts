@@ -523,8 +523,7 @@ export async function resolveDecklistWithScryfall(
 			if (targetKeys.length === 0) continue;
 
 			onStatus?.(`Validating ${lang.toUpperCase()} printings for ${setCode.toUpperCase()}...`);
-			const url =
-				`https://api.scryfall.com/cards/search?q=set:${encodeURIComponent(setCode)}+lang:${encodeURIComponent(lang)}&include_multilingual=true&unique=prints`;
+			const url = `https://api.scryfall.com/cards/search?q=set:${encodeURIComponent(setCode)}+lang:${encodeURIComponent(lang)}&include_multilingual=true&unique=prints`;
 			await runPaginatedSearch(url, MAX_SET_SEARCH_PAGES, targetKeys, lang);
 		}
 	}
@@ -542,9 +541,12 @@ export async function resolveDecklistWithScryfall(
 						`(cn:${encodeURIComponent(p.collector_number)}+set:${encodeURIComponent(p.set_code)})`
 				)
 				.join('+OR+');
-			const url =
-				`https://api.scryfall.com/cards/search?q=${query}&include_multilingual=true&unique=prints`;
-			await runPaginatedSearch(url, MAX_CHUNK_SEARCH_PAGES, chunk.map((p) => p.pKey));
+			const url = `https://api.scryfall.com/cards/search?q=${query}&include_multilingual=true&unique=prints`;
+			await runPaginatedSearch(
+				url,
+				MAX_CHUNK_SEARCH_PAGES,
+				chunk.map((p) => p.pKey)
+			);
 		}
 	} else if (smallSetPrints.length > FULL_MULTILINGUAL_MAX_PRINTS) {
 		const printsByRequestedLang = new Map<string, UniquePrintMeta[]>();
@@ -570,9 +572,13 @@ export async function resolveDecklistWithScryfall(
 							`(cn:${encodeURIComponent(p.collector_number)}+set:${encodeURIComponent(p.set_code)})`
 					)
 					.join('+OR+');
-				const url =
-					`https://api.scryfall.com/cards/search?q=(${orClause})+lang:${encodeURIComponent(lang)}&include_multilingual=true&unique=prints`;
-				await runPaginatedSearch(url, MAX_CHUNK_SEARCH_PAGES, chunk.map((p) => p.pKey), lang);
+				const url = `https://api.scryfall.com/cards/search?q=(${orClause})+lang:${encodeURIComponent(lang)}&include_multilingual=true&unique=prints`;
+				await runPaginatedSearch(
+					url,
+					MAX_CHUNK_SEARCH_PAGES,
+					chunk.map((p) => p.pKey),
+					lang
+				);
 			}
 		}
 	}
