@@ -88,7 +88,7 @@ describe('resolveDecklistWithScryfall', () => {
 		});
 
 		assert.equal(searchUrls.length, 1);
-		assert.match(searchUrls[0], /q=set:8ed\+lang:zht&include_multilingual=true&unique=prints/);
+		assert.ok(/q=set:8ed\+lang:zht&include_multilingual=true&unique=prints/.test(searchUrls[0]));
 		assert.equal(warnings.length, 0);
 		assert.equal(preview.length, 18);
 
@@ -202,7 +202,7 @@ describe('resolveDecklistWithScryfall', () => {
 		assert.equal(preview.filter((c) => c.languageUnverified).length, 20);
 		assert.equal(preview.filter((c) => !c.languageUnverified).length, 15);
 		assert.equal(warnings.length, 1);
-		assert.match(warnings[0], /rate-limited.*20 cards/i);
+		assert.ok(/rate-limited.*20 cards/i.test(warnings[0]));
 	});
 
 	it('retries once when Scryfall 429 includes a short Retry-After header', async () => {

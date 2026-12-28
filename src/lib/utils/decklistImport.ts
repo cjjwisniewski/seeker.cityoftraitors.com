@@ -142,6 +142,12 @@ const MAX_CHUNK_SEARCH_PAGES = 5;
 const MAX_SET_SEARCH_PAGES = 15;
 const MAX_RETRY_AFTER_MS = 5000;
 
+interface ScryfallSearchResponse {
+	data?: ScryfallCard[];
+	has_more?: boolean;
+	next_page?: string;
+}
+
 interface ScryfallFetchResult<T = Record<string, unknown>> {
 	ok: boolean;
 	status: number;
@@ -436,11 +442,10 @@ export async function resolveDecklistWithScryfall(
 			madeSearchRequest = true;
 			pages += 1;
 
-			const res = await fetchScryfallJson<{
-				data?: ScryfallCard[];
-				has_more?: boolean;
-				next_page?: string;
-			}>(nextUrl, undefined, fetchImpl, delayFn, { treat404AsEmpty: true });
+			const res: ScryfallFetchResult<ScryfallSearchResponse> =
+				await fetchScryfallJson<ScryfallSearchResponse>(nextUrl, undefined, fetchImpl, delayFn, {
+					treat404AsEmpty: true
+				});
 
 			if (!res.ok) {
 				if (res.rateLimited) {
