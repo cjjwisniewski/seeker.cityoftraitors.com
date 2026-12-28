@@ -40,6 +40,7 @@
 	let isResolvingImport = false;
 	let importResolveStatus = '';
 	let importError = null;
+	let importWarning = null;
 	let importedDeckName = '';
 	let importPreviewCards = [];
 	let isImportingCards = false;
@@ -54,6 +55,7 @@
 		importDefaultLanguage = preferredLanguage || 'en';
 		importStep = 'input';
 		importError = null;
+		importWarning = null;
 		importResolveStatus = '';
 		importedDeckName = '';
 		importPreviewCards = [];
@@ -77,6 +79,9 @@
 			excludeBasicLands,
 			onStatus: (status) => {
 				importResolveStatus = status;
+			},
+			onWarning: (warning) => {
+				importWarning = warning;
 			}
 		});
 	}
@@ -84,6 +89,7 @@
 	async function handlePreviewImport() {
 		if (isResolvingImport) return;
 		importError = null;
+		importWarning = null;
 		isResolvingImport = true;
 		importResolveStatus = '';
 
@@ -221,6 +227,7 @@
 	async function handleLoadSampleDeck(preset) {
 		if (!preset || isResolvingImport) return;
 		importError = null;
+		importWarning = null;
 		isResolvingImport = true;
 		importResolveStatus = `Loading "${preset.title}" via Scryfall...`;
 		importedDeckName = preset.title;
@@ -496,6 +503,12 @@
 				<span>{importError}</span>
 			</div>
 		{/if}
+		{#if importWarning}
+			<div class="alert-banner warning mini" role="status">
+				<Icon name="alert-circle" />
+				<span>{importWarning}</span>
+			</div>
+		{/if}
 
 		{#if importStep === 'input'}
 			<div class="import-mode-tabs">
@@ -506,6 +519,7 @@
 					on:click={() => {
 						importMode = 'moxfield';
 						importError = null;
+						importWarning = null;
 					}}
 					disabled={isResolvingImport}
 				>
@@ -519,6 +533,7 @@
 					on:click={() => {
 						importMode = 'text';
 						importError = null;
+						importWarning = null;
 					}}
 					disabled={isResolvingImport}
 				>
@@ -685,6 +700,7 @@
 				on:click={() => {
 					importStep = 'input';
 					importError = null;
+					importWarning = null;
 				}}
 				disabled={isImportingCards}
 			>
