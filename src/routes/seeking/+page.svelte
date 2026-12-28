@@ -814,7 +814,7 @@
 			pinnedCheckRaf = null;
 		}
 		if (pendingDelete) {
-			flushPendingDelete();
+			flushPendingDelete({ keepalive: true });
 		}
 		clearAutoPollTimers();
 	});
@@ -1023,7 +1023,7 @@
 	function handleDelete(card) {
 		// Flush any prior pending delete before starting a new 5-second undo window
 		if (pendingDelete) {
-			flushPendingDelete();
+			flushPendingDelete({ keepalive: true });
 		}
 		const targetKey = getCardKey(card);
 		const prevIndex = cards.findIndex((c) => getCardKey(c) === targetKey);

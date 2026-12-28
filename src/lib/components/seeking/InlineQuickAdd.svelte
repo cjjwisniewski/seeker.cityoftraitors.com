@@ -42,6 +42,7 @@
 	let availableLanguages = ['en'];
 	let printLanguageVariants = {};
 	let activeLangFetchKey = '';
+	let userPickedLanguageForKey = '';
 
 	$: selectedPrint = prints.find((p) => p.id === selectedPrintId) || prints[0] || null;
 	$: availableFinishes = selectedPrint?.finishes?.length ? selectedPrint.finishes : ['nonfoil'];
@@ -70,7 +71,7 @@
 			const langs = Object.keys(variantsMap);
 			availableLanguages = langs.length > 0 ? langs : [(printObj.lang || 'en').toLowerCase()];
 			printLanguageVariants = variantsMap;
-			if (!availableLanguages.includes(selectedLanguage)) {
+			if (userPickedLanguageForKey !== cacheKey || !availableLanguages.includes(selectedLanguage)) {
 				selectedLanguage = resolvePreferredLanguage(
 					availableLanguages,
 					$auth.user?.settings?.preferredLanguage
@@ -245,6 +246,7 @@
 		availableLanguages = ['en'];
 		printLanguageVariants = {};
 		activeLangFetchKey = '';
+		userPickedLanguageForKey = '';
 		selectedPriceCap = '';
 		selectedMinCondition = '';
 		inlineError = '';
@@ -462,6 +464,7 @@
 						</span>
 						<select
 							bind:value={selectedLanguage}
+							on:change={() => (userPickedLanguageForKey = activeLangFetchKey)}
 							class="quick-select"
 							aria-label="Select language"
 							disabled={isLoadingLanguages}

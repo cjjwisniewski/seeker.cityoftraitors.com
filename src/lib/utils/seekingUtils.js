@@ -177,8 +177,10 @@ function normalizeLower(val) {
 }
 
 export function getTCGPlayerUrl(card) {
-	if (!card?.tcgplayer_id) return null;
-	let url = `https://www.tcgplayer.com/product/${encodeURIComponent(String(card.tcgplayer_id))}`;
+	const fin = normalizeLower(card?.finish);
+	const tcgId = fin === 'etched' ? card?.tcgplayer_etched_id : card?.tcgplayer_id;
+	if (!tcgId) return null;
+	let url = `https://www.tcgplayer.com/product/${encodeURIComponent(String(tcgId))}`;
 	const params = [];
 	const langCode = normalizeLower(card.language);
 
@@ -187,7 +189,6 @@ export function getTCGPlayerUrl(card) {
 	}
 
 	if (card.finish) {
-		const fin = normalizeLower(card.finish);
 		const printing = fin === 'foil' || fin === 'etched' ? 'Foil' : 'Normal';
 		params.push(`Printing=${printing}`);
 	}
@@ -274,7 +275,7 @@ export function getMarketplaceUrl(
 				? `https://www.cardtrader.com/cards/${encodeURIComponent(String(card.cardtrader_id))}`
 				: null;
 		case 'tcgplayer':
-			return card.tcgplayer_id ? getTCGPlayerUrl(card) : null;
+			return getTCGPlayerUrl(card);
 		case 'cardmarket':
 			if (useFallbackBase) return getCardmarketUrl(card);
 			return card.cardmarket_id ? getCardmarketUrl(card) : null;
@@ -777,6 +778,7 @@ export function buildSeekingCsvString(targetCards) {
 		'Finish',
 		'CardTrader Stock',
 		'CardTrader Price',
+		'CardTrader Price (EUR)',
 		'CardTrader Condition',
 		'TCGplayer Stock',
 		'TCGplayer Price',
@@ -826,6 +828,9 @@ export function buildSeekingCsvString(targetCards) {
 			getStockStatus(card.cardtrader_stock),
 			card.cardtrader_low_price !== null && card.cardtrader_low_price !== undefined
 				? (card.cardtrader_low_price / 100).toFixed(2)
+				: '',
+			card.cardtrader_price_eur !== null && card.cardtrader_price_eur !== undefined
+				? Number(card.cardtrader_price_eur).toFixed(2)
 				: '',
 			card.cardtrader_condition || '',
 			getStockStatus(card.tcgplayer_stock),

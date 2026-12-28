@@ -11,6 +11,7 @@ export interface CatalogSeekPayload {
 	finish: string;
 	oracle_id: string;
 	tcgplayer_id: number | null;
+	tcgplayer_etched_id: number | null;
 	cardmarket_id: number | null;
 	image_uri: string;
 	min_condition: string | null;
@@ -46,8 +47,9 @@ export function buildCatalogSeekPayload(
 		throw new Error('Could not find a valid Scryfall card image for this printing.');
 	}
 
-	const tcgplayerId =
-		item.finish === 'etched' ? (sf.tcgplayer_etched_id ?? null) : (sf.tcgplayer_id ?? null);
+	const isEtched = item.finish === 'etched';
+	const tcgplayerId = isEtched ? null : (sf.tcgplayer_id ?? null);
+	const tcgplayerEtchedId = isEtched ? (sf.tcgplayer_etched_id ?? null) : null;
 
 	return {
 		id: String(sf.id || item.scryfall_id || '').toLowerCase(),
@@ -61,6 +63,7 @@ export function buildCatalogSeekPayload(
 			sf.oracle_id || sf.card_faces?.[0]?.oracle_id || item.oracle_id || ''
 		).toLowerCase(),
 		tcgplayer_id: tcgplayerId,
+		tcgplayer_etched_id: tcgplayerEtchedId,
 		cardmarket_id: sf.cardmarket_id ?? null,
 		image_uri: imageUri,
 		min_condition: null,

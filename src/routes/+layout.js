@@ -45,7 +45,8 @@ export const load = async ({ url }) => {
 
 	const effectiveAuthState = browser ? get(auth) : authState;
 
-	// Strictly block demo users and non-admins from admin routes
+	// Strictly block demo users and non-admins from admin routes.
+	// Wait for /userinfo to verify admin role so direct loads/refreshes never falsely bounce admins.
 	if (currentPath.startsWith('/admin') && !effectiveAuthState.isLoading) {
 		if (!effectiveAuthState.isAuthenticated) {
 			if (browser) {
@@ -53,8 +54,21 @@ export const load = async ({ url }) => {
 			}
 			throw redirect(302, '/login');
 		}
-		if (effectiveAuthState.isDemo || !effectiveAuthState.user?.isAdmin) {
-			throw redirect(302, effectiveAuthState.isDemo ? '/seeking' : '/');
+		if (effectiveAuthState.isDemo) {
+			throw redirect(302, '/seeking');
+		}
+		if (browser) {
+			await auth.waitForProfileVerification();
+		}
+		const verifiedState = browser ? get(auth) : effectiveAuthState;
+		if (!verifiedState.isAuthenticated) {
+			if (browser) {
+				auth.setIntendedPath(currentPath + url.search);
+			}
+			throw redirect(302, '/login');
+		}
+		if (!verifiedState.user?.isAdmin) {
+			throw redirect(302, '/');
 		}
 	}
 

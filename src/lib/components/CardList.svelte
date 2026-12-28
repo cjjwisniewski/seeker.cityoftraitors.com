@@ -338,12 +338,16 @@
 				min_condition: chosenMinCond,
 				tcgplayer_id:
 					selectedFinish === 'etched'
-						? useBaseIds
-							? currentPrint.tcgplayer_etched_id || null
-							: card.localized_tcgplayer_etched_id || null
+						? null
 						: useBaseIds
 							? currentPrint.tcgplayer_id || null
 							: card.localized_tcgplayer_id || null,
+				tcgplayer_etched_id:
+					selectedFinish === 'etched'
+						? useBaseIds
+							? currentPrint.tcgplayer_etched_id || null
+							: card.localized_tcgplayer_etched_id || null
+						: null,
 				cardmarket_id: useBaseIds
 					? currentPrint.cardmarket_id || null
 					: card.localized_cardmarket_id || null,

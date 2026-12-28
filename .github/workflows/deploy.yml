@@ -34,7 +34,6 @@ jobs:
       - name: Run SvelteKit typecheck (svelte-check)
         env:
           PUBLIC_VERSION: '0.0.0-ci'
-          PUBLIC_USER_TABLE_FUNCTION_URL: 'https://seeker.azure-api.net/seeker/userTable'
           PUBLIC_ADD_TO_SEEKING_FUNCTION_URL: 'https://seeker.azure-api.net/seeker/addToSeeking'
           PUBLIC_GET_SEEKING_LIST_FUNCTION_URL: 'https://seeker.azure-api.net/seeker/getSeekingList'
           PUBLIC_DELETE_FROM_SEEKING_FUNCTION_URL: 'https://seeker.azure-api.net/seeker/deleteFromSeeking'
@@ -124,7 +123,6 @@ jobs:
       - name: Build
         env:
           PUBLIC_VERSION: ${{ steps.compute_version.outputs.new_version }}
-          PUBLIC_USER_TABLE_FUNCTION_URL: ${{ vars.PUBLIC_USER_TABLE_FUNCTION_URL }}
           PUBLIC_ADD_TO_SEEKING_FUNCTION_URL: ${{ vars.PUBLIC_ADD_TO_SEEKING_FUNCTION_URL }}
           PUBLIC_GET_SEEKING_LIST_FUNCTION_URL: ${{ vars.PUBLIC_GET_SEEKING_LIST_FUNCTION_URL }}
           PUBLIC_DELETE_FROM_SEEKING_FUNCTION_URL: ${{ vars.PUBLIC_DELETE_FROM_SEEKING_FUNCTION_URL }}

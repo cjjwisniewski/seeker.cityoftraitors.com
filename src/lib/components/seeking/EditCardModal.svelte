@@ -174,16 +174,19 @@
 			const variantMeta = editLanguageMetaMap[editLanguageInput] || null;
 			const sameLangAsSaved = editLanguageInput === card.language;
 			let resolvedTcgId = null;
+			let resolvedTcgEtchedId = null;
 			if (variantMeta) {
-				const rawTcgId =
-					editFinishInput === 'etched' ? variantMeta.tcgplayer_etched_id : variantMeta.tcgplayer_id;
-				resolvedTcgId = rawTcgId ?? null;
-			} else if (
-				sameLangAsSaved &&
-				(editFinishInput === card.finish ||
-					(editFinishInput !== 'etched' && card.finish !== 'etched'))
-			) {
-				resolvedTcgId = card.tcgplayer_id ?? null;
+				if (editFinishInput === 'etched') {
+					resolvedTcgEtchedId = variantMeta.tcgplayer_etched_id ?? null;
+				} else {
+					resolvedTcgId = variantMeta.tcgplayer_id ?? null;
+				}
+			} else if (sameLangAsSaved) {
+				if (editFinishInput === 'etched' && card.finish === 'etched') {
+					resolvedTcgEtchedId = card.tcgplayer_etched_id ?? null;
+				} else if (editFinishInput !== 'etched' && card.finish !== 'etched') {
+					resolvedTcgId = card.tcgplayer_id ?? null;
+				}
 			}
 			const resolvedCmId = variantMeta
 				? (variantMeta.cardmarket_id ?? null)
@@ -199,7 +202,9 @@
 				new_language: editLanguageInput,
 				new_finish: editFinishInput,
 				new_image_uri: editPreviewImageUri || card.image_uri,
+				...(variantMeta?.id ? { new_scryfall_id: variantMeta.id } : {}),
 				tcgplayer_id: resolvedTcgId,
+				tcgplayer_etched_id: resolvedTcgEtchedId,
 				cardmarket_id: resolvedCmId
 			};
 
@@ -229,6 +234,8 @@
 
 			const hasResTcg = result?.tcgplayer_id !== undefined;
 			const updatedTcgId = hasResTcg ? result.tcgplayer_id : resolvedTcgId;
+			const hasResTcgEtched = result?.tcgplayer_etched_id !== undefined;
+			const updatedTcgEtchedId = hasResTcgEtched ? result.tcgplayer_etched_id : resolvedTcgEtchedId;
 			const hasResCm = result?.cardmarket_id !== undefined;
 			const updatedCmId = hasResCm ? result.cardmarket_id : resolvedCmId;
 
@@ -254,6 +261,7 @@
 							tcgplayer_low_price: null,
 							tcgplayer_condition: null,
 							tcgplayer_id: updatedTcgId,
+							tcgplayer_etched_id: updatedTcgEtchedId,
 							cardmarket_stock: false,
 							cardmarket_low_price: null,
 							cardmarket_price_eur: null,

@@ -65,7 +65,8 @@ self.addEventListener('fetch', (event) => {
 			fetch(request)
 				.then((response) => {
 					const contentType = response.headers.get('content-type') || '';
-					if (response.ok && contentType.includes('text/html')) {
+					const isSpaShellPath = url.pathname === '/' || url.pathname === '/index.html';
+					if (isSpaShellPath && response.ok && contentType.includes('text/html')) {
 						const copy = response.clone();
 						event.waitUntil(
 							caches.open(CACHE_NAME).then((cache) => cache.put('/index.html', copy))

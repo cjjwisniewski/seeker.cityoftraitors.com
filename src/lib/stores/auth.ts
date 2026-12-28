@@ -3,6 +3,7 @@ import { browser } from '$app/environment';
 import * as publicEnv from '$env/static/public';
 import { createDemoUser, DEFAULT_DEMO_SETTINGS, DEMO_STORAGE_KEYS } from '$lib/demo/demoConstants';
 import type { DemoUserSettings } from '$lib/demo/demoTypes';
+import { clearCatalogCache } from '$lib/utils/catalogApi';
 
 // Define the shape of the user object
 interface User {
@@ -110,6 +111,8 @@ const createAuthStore = () => {
 
 	let isInitializing = false; // Prevent concurrent initializations
 	let initPromise: Promise<void> | null = null;
+	let profileRefreshPromise: Promise<void> | null = null;
+	let profileVerified = false;
 	let storageListenerRegistered = false;
 
 	// Function to parse user info from JWT payload
@@ -212,9 +215,12 @@ const createAuthStore = () => {
 
 	// Function to clear auth state and localStorage
 	function clearAuthData() {
+		profileVerified = false;
+		profileRefreshPromise = null;
 		safeStorageRemove('authToken');
 		safeStorageRemove('cachedUserInfo');
 		safeStorageRemove(DEMO_STORAGE_KEYS.ACTIVE);
+		clearCatalogCache();
 		set({
 			isAuthenticated: false,
 			token: null,
@@ -243,6 +249,24 @@ const createAuthStore = () => {
 		}));
 	}
 
+	function readDemoSettingsSync(): DemoUserSettings {
+		const raw = safeStorageGet(DEMO_STORAGE_KEYS.SETTINGS);
+		if (!raw) return { ...DEFAULT_DEMO_SETTINGS };
+		try {
+			const parsed = JSON.parse(raw);
+			if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+				return {
+					...DEFAULT_DEMO_SETTINGS,
+					...(parsed as Partial<DemoUserSettings>),
+					marketplaceCardmarketEnabled: false
+				};
+			}
+		} catch {
+			/* fall back to defaults */
+		}
+		return { ...DEFAULT_DEMO_SETTINGS };
+	}
+
 	function enterDemoMode(force = false) {
 		if (!browser) return;
 		const currentState = get(auth);
@@ -254,10 +278,11 @@ const createAuthStore = () => {
 			safeStorageRemove('cachedUserInfo');
 		}
 		safeStorageSet(DEMO_STORAGE_KEYS.ACTIVE, '1');
+		const initialDemoSettings = readDemoSettingsSync();
 		set({
 			isAuthenticated: true,
 			token: null,
-			user: createDemoUser({ ...DEFAULT_DEMO_SETTINGS }),
+			user: createDemoUser(initialDemoSettings),
 			isLoading: false,
 			intendedPath: null,
 			isDemo: true
@@ -303,6 +328,7 @@ const createAuthStore = () => {
 				return;
 			}
 			if (user) {
+				profileVerified = true;
 				setAuthData(token, user);
 			} else {
 				console.warn('AuthStore: Background refresh failed to get user. Token likely expired.');
@@ -380,11 +406,14 @@ const createAuthStore = () => {
 				} else {
 					// Try to get cached user info for instant load (only if user ID matches JWT)
 					const initialUser = getCachedUser(jwtUser.id) || jwtUser;
+					profileVerified = false;
 
 					setAuthData(token, initialUser);
 
-					// Trigger a background refresh to get the latest settings/profile
-					refreshUserInfo(token);
+					// Trigger a background refresh to get the latest settings/profile (and verify admin role)
+					profileRefreshPromise = refreshUserInfo(token).finally(() => {
+						profileRefreshPromise = null;
+					});
 				}
 			} else if (demoActive) {
 				enterDemoMode(false);
@@ -419,10 +448,28 @@ const createAuthStore = () => {
 		}
 	}
 
+	async function waitForProfileVerification() {
+		if (!browser) return;
+		await waitForInit();
+		if (profileVerified) return;
+		if (profileRefreshPromise) {
+			await profileRefreshPromise;
+			return;
+		}
+		const current = get(auth);
+		if (current.isAuthenticated && !current.isDemo && current.token) {
+			profileRefreshPromise = refreshUserInfo(current.token).finally(() => {
+				profileRefreshPromise = null;
+			});
+			await profileRefreshPromise;
+		}
+	}
+
 	return {
 		subscribe,
 		initialize,
 		waitForInit,
+		waitForProfileVerification,
 		clearAuthData,
 		setAuthData,
 		enterDemoMode,

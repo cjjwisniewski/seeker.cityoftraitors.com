@@ -307,8 +307,9 @@
 					selected: exists ? false : c.selected,
 					tcgplayer_id:
 						newFinish === 'etched'
-							? (c.etched_tcgplayer_id ?? null)
-							: (c.base_tcgplayer_id ?? c.tcgplayer_id ?? null),
+							? null
+							: (c.base_tcgplayer_id ?? (c.finish === 'etched' ? null : c.tcgplayer_id) ?? null),
+					tcgplayer_etched_id: newFinish === 'etched' ? (c.etched_tcgplayer_id ?? null) : null,
 					demo_tcgplayer_id:
 						newFinish === 'etched'
 							? (c.demo_etched_tcgplayer_id ?? c.demo_tcgplayer_id ?? null)
@@ -414,7 +415,8 @@
 					image_uri: c.image_uri,
 					timestamp: nowIso,
 					finish: c.finish,
-					tcgplayer_id: c.tcgplayer_id,
+					tcgplayer_id: c.finish === 'etched' ? null : c.tcgplayer_id,
+					tcgplayer_etched_id: c.finish === 'etched' ? (c.etched_tcgplayer_id ?? null) : null,
 					cardmarket_id: c.cardmarket_id,
 					...($auth.isDemo
 						? {

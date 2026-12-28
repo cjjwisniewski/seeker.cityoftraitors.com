@@ -229,7 +229,9 @@ export async function resolveDecklistWithScryfall(
 			item.finish === 'etched' ? 'etched' : item.finish === 'foil' ? 'foil' : 'nonfoil';
 		const name = scry.name || item.name;
 		const type_line = scry.type_line || item.type_line || '';
-		const oracle_id = String(scry.oracle_id || item.oracle_id || scry.id || '');
+		const oracle_id = String(
+			scry.oracle_id || scry.card_faces?.[0]?.oracle_id || item.oracle_id || ''
+		);
 		const image_uri = extractScryfallImage(scry);
 		if (!image_uri || !set_code) return;
 

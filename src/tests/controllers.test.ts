@@ -152,7 +152,8 @@ describe('controllers', () => {
 			'2026-12-25T00:00:00.000Z'
 		);
 
-		assert.equal(payload.tcgplayer_id, 240441);
+		assert.equal(payload.tcgplayer_id, null);
+		assert.equal(payload.tcgplayer_etched_id, 240441);
 		assert.equal(payload.oracle_id, 'face-oracle-1');
 		assert.equal(payload.set_code, 'mh2');
 		assert.equal(payload.finish, 'etched');
