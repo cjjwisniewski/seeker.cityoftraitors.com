@@ -58,11 +58,13 @@
 		['offline', 'paused', 'stale'].includes(String(w.status || '').toLowerCase())
 	);
 	$: failedProbes = (systemStatus?.functions || []).filter((f) => f.status !== 'running');
+	$: pausedQueues = (systemStatus?.queues || []).filter((q) => Boolean(q.paused));
 
 	$: needsAttention =
 		totalPoisonMessages > 0 ||
 		degradedWorkers.length > 0 ||
 		failedProbes.length > 0 ||
+		pausedQueues.length > 0 ||
 		catalogStale;
 
 	$: stateLower = String(systemStatus?.state || 'unknown').toLowerCase();
@@ -109,6 +111,8 @@
 							{degradedWorkers.length} worker{degradedWorkers.length === 1 ? '' : 's'} degraded
 						{:else if failedProbes.length > 0}
 							{failedProbes.length} core probe{failedProbes.length === 1 ? '' : 's'} failing
+						{:else if pausedQueues.length > 0}
+							{pausedQueues.length} queue{pausedQueues.length === 1 ? '' : 's'} paused
 						{:else if catalogStale}
 							Listing catalog is {catalogAgeHours.toFixed(0)}h old
 						{/if}

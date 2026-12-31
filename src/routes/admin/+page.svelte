@@ -476,6 +476,79 @@
 	let poisonQueueToClear = null;
 	let catalogRebuildLoading = false;
 	let catalogRebuildFeedback = null;
+	let queuePauseLoading = null;
+	let queuePauseFeedback = null;
+
+	async function handleToggleQueuePause(queue) {
+		if (!queue?.name || queuePauseLoading || !isAuthorized) return;
+		const nextAction = queue.paused ? 'resume_queue' : 'pause_queue';
+		queuePauseLoading = queue.name;
+		queuePauseFeedback = null;
+		try {
+			const url = `${PUBLIC_GET_SYSTEM_STATUS_FUNCTION_URL}?action=${nextAction}&queue=${encodeURIComponent(queue.name)}`;
+			const response = await fetchWithAuth(url, {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({ action: nextAction, queue: queue.name })
+			});
+			if (response && response.ok) {
+				const data = await response.json();
+				if (systemStatus?.queues) {
+					systemStatus = {
+						...systemStatus,
+						queues: systemStatus.queues.map((item) => {
+							if (item.name !== queue.name) return item;
+							const nextPaused = Boolean(data.paused);
+							return {
+								...item,
+								paused: nextPaused,
+								paused_at: data.paused_at ?? null,
+								paused_by: data.paused_by ?? null,
+								pause_reason: data.pause_reason ?? null,
+								status: nextPaused
+									? 'paused'
+									: Number(item.poison_messages || 0) > 0
+										? 'warning'
+										: 'running'
+							};
+						})
+					};
+				}
+				queuePauseFeedback = {
+					type: 'success',
+					text:
+						data.message ||
+						(data.paused
+							? `Paused new additions to ${queue.name}.`
+							: `Resumed new additions to ${queue.name}.`)
+				};
+			} else {
+				let errText = 'Failed to update queue pause state.';
+				if (response) {
+					try {
+						const errJson = await response.json();
+						errText = errJson.message || errJson.error || errText;
+					} catch {
+						errText = (await response.text()) || errText;
+					}
+				}
+				queuePauseFeedback = { type: 'error', text: errText };
+			}
+		} catch (e) {
+			console.error('Error toggling queue pause state:', e);
+			queuePauseFeedback = {
+				type: 'error',
+				text: e.message || 'Failed to update queue pause state.'
+			};
+		} finally {
+			queuePauseLoading = null;
+			setTimeout(() => {
+				if (queuePauseFeedback?.type === 'success') {
+					queuePauseFeedback = null;
+				}
+			}, 6000);
+		}
+	}
 
 	async function handleRebuildCatalog() {
 		if (catalogRebuildLoading) return;
@@ -714,6 +787,7 @@
 		(sum, q) => sum + (q.poison_messages || 0),
 		0
 	);
+	$: totalPausedQueues = (systemStatus?.queues || []).filter((q) => Boolean(q.paused)).length;
 
 	$: cardmarketWorkers = (systemStatus?.workers || []).filter(
 		(w) => w.id === 'cardmarket' || String(w.id || '').startsWith('cardmarket-')
@@ -862,7 +936,7 @@
 				<span>System Health</span>
 				{#if totalPoisonMessages > 0}
 					<span class="tab-badge alert">{totalPoisonMessages}</span>
-				{:else if systemStatus?.state?.toLowerCase() === 'degraded'}
+				{:else if systemStatus?.state?.toLowerCase() === 'degraded' || totalPausedQueues > 0}
 					<span class="tab-badge warn">!</span>
 				{/if}
 			</button>
@@ -962,6 +1036,9 @@
 					{catalogRebuildLoading}
 					{catalogRebuildFeedback}
 					{handleRebuildCatalog}
+					{queuePauseLoading}
+					{queuePauseFeedback}
+					{handleToggleQueuePause}
 				/>
 			{/if}
 

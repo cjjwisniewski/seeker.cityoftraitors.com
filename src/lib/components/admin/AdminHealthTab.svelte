@@ -13,6 +13,9 @@
 	export let catalogRebuildLoading = false;
 	export let catalogRebuildFeedback = null;
 	export let handleRebuildCatalog = () => {};
+	export let queuePauseLoading = null;
+	export let queuePauseFeedback = null;
+	export let handleToggleQueuePause = () => {};
 
 	function formatDurationCompact(seconds) {
 		const s = Number(seconds);
@@ -81,6 +84,8 @@
 	$: sortedQueues = [...(systemStatus?.queues || [])].sort((a, b) => {
 		const pd = Number(b.poison_messages || 0) - Number(a.poison_messages || 0);
 		if (pd !== 0) return pd;
+		const pauseDiff = Number(Boolean(b.paused)) - Number(Boolean(a.paused));
+		if (pauseDiff !== 0) return pauseDiff;
 		const ad = Number(b.active_messages || 0) - Number(a.active_messages || 0);
 		if (ad !== 0) return ad;
 		return String(a.label || a.name).localeCompare(String(b.label || b.name));
@@ -88,6 +93,7 @@
 
 	$: totalActiveQueued = sortedQueues.reduce((s, q) => s + Number(q.active_messages || 0), 0);
 	$: totalPoisonQueued = sortedQueues.reduce((s, q) => s + Number(q.poison_messages || 0), 0);
+	$: pausedQueues = sortedQueues.filter((q) => Boolean(q.paused));
 
 	$: catalogInfo = systemStatus?.catalog || null;
 	$: catalogAgeHours = catalogInfo?.generated_at
@@ -119,6 +125,12 @@
 					text: `Core probe ${f.name} returned ${f.status}${f.error ? ` (${f.error})` : ''}.`
 				});
 			}
+		}
+		for (const q of pausedQueues) {
+			items.push({
+				level: 'warning',
+				text: `${q.label || q.name} is paused — new cards are not being queued${q.paused_by ? ` (by ${q.paused_by})` : ''}.`
+			});
 		}
 		if (catalogStale) {
 			items.push({
@@ -374,7 +386,27 @@
 		<!-- 5. Queue Backlog & Poison Controls (Compact Table, Problems First) -->
 		{#if sortedQueues.length > 0}
 			<div class="subsection">
-				<h3 class="subsection-title">Queues &amp; Poison Controls</h3>
+				<div class="subsection-head">
+					<h3 class="subsection-title">Queues &amp; Poison Controls</h3>
+					{#if pausedQueues.length > 0}
+						<span class="status-badge compact paused">
+							<span class="dot"></span>
+							{pausedQueues.length} paused
+						</span>
+					{/if}
+				</div>
+				{#if queuePauseFeedback}
+					<div
+						class="alert-banner mini"
+						class:success={queuePauseFeedback.type === 'success'}
+						class:error={queuePauseFeedback.type === 'error'}
+						role="status"
+						style="margin-bottom: 0.65rem;"
+					>
+						<Icon name={queuePauseFeedback.type === 'success' ? 'check' : 'alert-triangle'} />
+						<span>{queuePauseFeedback.text}</span>
+					</div>
+				{/if}
 				<div class="table-wrap">
 					<table class="ops-table">
 						<thead>
@@ -388,21 +420,57 @@
 						</thead>
 						<tbody>
 							{#each sortedQueues as q (q.name)}
-								<tr class:row-alert={q.poison_messages > 0}>
+								<tr class:row-alert={q.poison_messages > 0} class:row-paused={q.paused}>
 									<td class="strong">{q.label || q.name}</td>
 									<td class="num mono">{q.active_messages}</td>
 									<td class="num mono" class:text-error={q.poison_messages > 0}
 										>{q.poison_messages}</td
 									>
 									<td>
-										<span
-											class="status-badge compact {q.poison_messages > 0 ? 'degraded' : 'running'}"
-										>
-											<span class="dot"></span>
-											{q.poison_messages > 0 ? 'poison' : 'ok'}
-										</span>
+										<div class="queue-status-cell">
+											{#if q.paused}
+												<span
+													class="status-badge compact paused"
+													title={`New additions paused${q.paused_by ? ` by ${q.paused_by}` : ''}${q.paused_at ? ` at ${formatLocalDate(q.paused_at)}` : ''}${q.pause_reason ? ` — ${q.pause_reason}` : ''}`}
+												>
+													<span class="dot"></span>
+													paused
+												</span>
+											{/if}
+											{#if q.poison_messages > 0}
+												<span class="status-badge compact degraded">
+													<span class="dot"></span>
+													poison
+												</span>
+											{:else if !q.paused}
+												<span class="status-badge compact running">
+													<span class="dot"></span>
+													ok
+												</span>
+											{/if}
+										</div>
 									</td>
 									<td class="actions-col">
+										{#if q.pausable}
+											<button
+												type="button"
+												class="queue-action-btn {q.paused ? 'resume-btn' : 'pause-btn'}"
+												on:click={() => handleToggleQueuePause(q)}
+												disabled={queuePauseLoading === q.name}
+												title={q.paused
+													? 'Resume adding new cards to this queue'
+													: 'Pause adding new cards to this queue (existing items keep draining)'}
+											>
+												<Icon name={q.paused ? 'play' : 'pause'} />
+												<span>
+													{#if queuePauseLoading === q.name}
+														{q.paused ? 'Resuming…' : 'Pausing…'}
+													{:else}
+														{q.paused ? 'Resume' : 'Pause'}
+													{/if}
+												</span>
+											</button>
+										{/if}
 										<button
 											type="button"
 											class="queue-action-btn inspect-btn"
@@ -627,6 +695,14 @@
 	.ops-table tr.row-alert {
 		background: var(--color-error-bg);
 	}
+	.ops-table tr.row-paused:not(.row-alert) {
+		background: var(--color-warning-bg);
+	}
+	.queue-status-cell {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.3rem;
+	}
 	.ops-table .num {
 		text-align: right;
 	}
@@ -816,5 +892,18 @@
 	.queue-action-btn.clear-btn:hover:not(:disabled) {
 		color: var(--color-error);
 		border-color: var(--color-error);
+	}
+	.queue-action-btn.pause-btn:hover:not(:disabled) {
+		color: var(--color-warning);
+		border-color: var(--color-warning);
+	}
+	.queue-action-btn.resume-btn {
+		color: var(--color-success);
+		border-color: var(--color-success-border);
+		background: var(--color-success-bg);
+	}
+	.queue-action-btn.resume-btn:hover:not(:disabled) {
+		border-color: var(--color-success);
+		background: var(--color-success-bg);
 	}
 </style>
