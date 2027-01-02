@@ -1,12 +1,9 @@
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
-import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-
-const viteRequire = createRequire(new URL('../node_modules/vite/package.json', import.meta.url));
-const { build } = viteRequire('esbuild');
+import { build } from 'esbuild';
 
 if (process.env.GITHUB_ACTIONS !== 'true') {
 	console.error(
