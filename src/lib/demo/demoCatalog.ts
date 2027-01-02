@@ -1,5 +1,6 @@
 import { CATALOG_LANGUAGE_ORDER } from '$lib/utils/catalogApi';
 import type {
+	CatalogHistoricalPricing,
 	CatalogItem,
 	CatalogLanguageResponse,
 	CatalogLanguageSummary,
@@ -28,6 +29,15 @@ const DEMO_ITEMS_BY_LANG: Record<string, CatalogItem[]> = {
 			lowest_price_cents: 13800,
 			best_condition: 'NM',
 			is_new: true,
+			hist: {
+				c: true,
+				nm: 14500,
+				nm_v: 'cardkingdom',
+				nm_c: 'NM',
+				pl: 12900,
+				pl_v: 'manapool',
+				pl_c: 'MP'
+			},
 			offers: {
 				hareruya: {
 					price_cents: 13800,
@@ -63,6 +73,12 @@ const DEMO_ITEMS_BY_LANG: Record<string, CatalogItem[]> = {
 			lowest_price_cents: 4250,
 			best_condition: 'NM',
 			is_new: true,
+			hist: {
+				c: true,
+				nm: 4200,
+				nm_v: 'hareruya',
+				nm_c: 'NM'
+			},
 			offers: {
 				himarket: {
 					price_cents: 4250,
@@ -98,6 +114,15 @@ const DEMO_ITEMS_BY_LANG: Record<string, CatalogItem[]> = {
 			lowest_price_cents: 2150,
 			best_condition: 'SP',
 			is_new: false,
+			hist: {
+				c: true,
+				nm: 1850,
+				nm_v: 'cardtrader',
+				nm_c: 'SP',
+				pl: 1400,
+				pl_v: 'cardtrader',
+				pl_c: 'MP'
+			},
 			offers: {
 				cardtrader: {
 					price_cents: 2150,
@@ -182,6 +207,15 @@ const DEMO_ITEMS_BY_LANG: Record<string, CatalogItem[]> = {
 			lowest_price_cents: 34500,
 			best_condition: 'SP',
 			is_new: true,
+			hist: {
+				c: true,
+				nm: 35000,
+				nm_v: 'himarket',
+				nm_c: 'SP',
+				pl: 29000,
+				pl_v: 'tcgplayer',
+				pl_c: 'MP'
+			},
 			offers: {
 				himarket: {
 					price_cents: 34500,
@@ -488,7 +522,87 @@ export function getDemoCatalogLanguage(lang: string): CatalogLanguageResponse {
 		generated_at: DEMO_GENERATED_AT,
 		total_items: items.length,
 		new_items: items.filter((i) => i.is_new).length,
+		history_items: items.filter((i) => Boolean(i.hist)).length,
 		by_marketplace: computeByMarketplace(items),
 		items
+	};
+}
+
+export function getDemoCatalogItemHistory(item: CatalogItem): CatalogHistoricalPricing | null {
+	const h = item.hist;
+	if (!h) return null;
+	const nmLow = h.nm ?? null;
+	const plLow = h.pl ?? null;
+	const vendorLows: CatalogHistoricalPricing['vendor_lows'] = {};
+	for (const [mp, offer] of Object.entries(item.offers || {})) {
+		if (!offer || mp === 'cardmarket') continue;
+		const floor =
+			nmLow && mp === h.nm_v
+				? nmLow
+				: plLow && mp === h.pl_v
+					? plLow
+					: Math.max(offer.price_cents, 1);
+		vendorLows[mp] = {
+			low_cents: floor,
+			low_cond: offer.condition,
+			low_at: '2026-12-18T06:45:00.000Z',
+			last_cents: offer.price_cents,
+			last_at: DEMO_GENERATED_AT
+		};
+	}
+	const history = [];
+	const dates = [
+		'2026-12-09',
+		'2026-12-11',
+		'2026-12-13',
+		'2026-12-15',
+		'2026-12-17',
+		'2026-12-19',
+		'2026-12-21'
+	];
+	for (let i = 0; i < dates.length; i++) {
+		const mult = [1.14, 1.11, 1.09, 1.06, 1.04, 1.02, 1.0][i];
+		history.push({
+			date: dates[i],
+			nm_cents: nmLow ? Math.round(nmLow * mult) : null,
+			played_cents: plLow ? Math.round(plLow * mult) : null
+		});
+	}
+	return {
+		is_calibrated: Boolean(h.c),
+		observation_count: 14,
+		distinct_days_count: 7,
+		first_observed_at: '2026-11-28T06:45:00.000Z',
+		last_observed_at: DEMO_GENERATED_AT,
+		nm_low_cents: nmLow,
+		nm_low_vendor: h.nm_v ?? null,
+		nm_low_condition: h.nm_c ?? null,
+		nm_low_at: nmLow ? '2026-12-18T06:45:00.000Z' : null,
+		nm_all_time_low_cents: nmLow,
+		nm_all_time_low_vendor: h.nm_v ?? null,
+		nm_all_time_low_condition: h.nm_c ?? null,
+		nm_all_time_low_at: nmLow ? '2026-12-18T06:45:00.000Z' : null,
+		nm_last_seen_cents: nmLow ? Math.round(nmLow * 1.03) : null,
+		nm_last_seen_vendor: h.nm_v ?? null,
+		nm_last_seen_condition: h.nm_c ?? null,
+		nm_last_seen_at: nmLow ? DEMO_GENERATED_AT : null,
+		played_low_cents: plLow,
+		played_low_vendor: h.pl_v ?? null,
+		played_low_condition: h.pl_c ?? null,
+		played_low_at: plLow ? '2026-12-14T06:45:00.000Z' : null,
+		played_all_time_low_cents: plLow,
+		played_all_time_low_vendor: h.pl_v ?? null,
+		played_all_time_low_condition: h.pl_c ?? null,
+		played_all_time_low_at: plLow ? '2026-12-14T06:45:00.000Z' : null,
+		played_last_seen_cents: plLow ? Math.round(plLow * 1.02) : null,
+		played_last_seen_vendor: h.pl_v ?? null,
+		played_last_seen_condition: h.pl_c ?? null,
+		played_last_seen_at: plLow ? DEMO_GENERATED_AT : null,
+		last_seen_cents: item.lowest_price_cents,
+		last_seen_vendor: h.nm_v ?? h.pl_v ?? null,
+		last_seen_condition: item.best_condition,
+		last_seen_at: DEMO_GENERATED_AT,
+		vendor_lows: vendorLows,
+		history
 	};
 }

@@ -3,6 +3,7 @@ import { describe, it } from 'node:test';
 import {
 	clearCatalogCache,
 	getCatalogBaseUrl,
+	getCatalogItemHistory,
 	getCatalogLanguage,
 	getCatalogManifest,
 	isValidCatalogLanguage
@@ -10,6 +11,7 @@ import {
 import {
 	filterAndSortCatalogItems,
 	formatCatalogUsd,
+	getCatalogHistoricalBadge,
 	getCatalogItemKey,
 	getCatalogLightboxUri,
 	getCatalogThumbUri,
@@ -273,6 +275,161 @@ describe('catalogApi and catalogFilters', () => {
 				rejected = err instanceof Error && /Unsupported catalog language/.test(err.message);
 			}
 			assert.equal(rejected, true);
+		} finally {
+			globalThis.fetch = origFetch;
+			clearCatalogCache();
+		}
+	});
+
+	it('computes historical badges, atLowOnly filter, and vs_floor_asc sort', () => {
+		const breakthrough: CatalogItem = {
+			...sampleItems[0],
+			lowest_price_cents: 1200,
+			hist: { c: true, nm: 1400, nm_v: 'cardkingdom', nm_c: 'NM' }
+		};
+		const atFloor: CatalogItem = {
+			...sampleItems[1],
+			lowest_price_cents: 3850,
+			hist: { c: true, nm: 3800, nm_v: 'himarket', nm_c: 'SP' }
+		};
+		const aboveFloor: CatalogItem = {
+			...sampleItems[2],
+			lowest_price_cents: 8900,
+			hist: {
+				c: true,
+				nm: 7000,
+				nm_v: 'hareruya',
+				nm_c: 'NM',
+				pl: 5000,
+				pl_v: 'cardtrader',
+				pl_c: 'MP'
+			}
+		};
+		const uncalibrated: CatalogItem = {
+			...sampleItems[0],
+			collector_number: '999',
+			lowest_price_cents: 900,
+			hist: { c: false, nm: 1000, nm_v: 'cardkingdom', nm_c: 'NM' }
+		};
+
+		const bBadge = getCatalogHistoricalBadge(
+			breakthrough,
+			{ price_cents: 1200, condition: 'NM' },
+			'NM'
+		);
+		assert.equal(bBadge?.type, 'breakthrough');
+		assert.equal(bBadge?.isAtLow, true);
+
+		const aBadge = getCatalogHistoricalBadge(atFloor, { price_cents: 3850, condition: 'SP' }, 'SP');
+		assert.equal(aBadge?.type, 'at-floor');
+		assert.equal(aBadge?.isAtLow, true);
+
+		// NM filter picks Clean floor (7000), ANY picks lower Played floor (5000)
+		const nmFloor = getCatalogHistoricalBadge(
+			aboveFloor,
+			{ price_cents: 8900, condition: 'NM' },
+			'NM'
+		);
+		assert.equal(nmFloor?.floorCents, 7000);
+		assert.equal(nmFloor?.type, 'floor');
+
+		const anyFloor = getCatalogHistoricalBadge(
+			aboveFloor,
+			{ price_cents: 8900, condition: 'NM' },
+			'ANY'
+		);
+		assert.equal(anyFloor?.floorCents, 5000);
+
+		const uncBadge = getCatalogHistoricalBadge(
+			uncalibrated,
+			{ price_cents: 900, condition: 'NM' },
+			'NM'
+		);
+		assert.equal(uncBadge?.type, 'floor');
+		assert.equal(uncBadge?.isAtLow, false);
+
+		const lowOnly = filterAndSortCatalogItems([breakthrough, atFloor, aboveFloor, uncalibrated], {
+			atLowOnly: true
+		});
+		assert.equal(lowOnly.length, 2);
+
+		const sortedDeals = filterAndSortCatalogItems([aboveFloor, atFloor, breakthrough, uncalibrated], {
+			sort: 'vs_floor_asc'
+		});
+		assert.equal(sortedDeals[0].lowest_price_cents, 1200);
+		assert.equal(sortedDeals[1].lowest_price_cents, 3850);
+	});
+
+	it('fetches and caches per-item price history', async () => {
+		clearCatalogCache();
+		const origFetch = globalThis.fetch;
+		let calls = 0;
+
+		globalThis.fetch = (async (url: RequestInfo | URL, init?: RequestInit) => {
+			calls += 1;
+			const hdrs = (init?.headers || {}) as Record<string, string>;
+			assert.equal(hdrs.Authorization, 'Bearer hist-jwt');
+			const u = new URL(String(url));
+			assert.equal(u.searchParams.get('history'), '1');
+			assert.equal(u.searchParams.get('set'), 'mh3');
+			assert.equal(u.searchParams.get('cn'), '199');
+			assert.equal(u.searchParams.get('lang'), 'ja');
+			assert.equal(u.searchParams.get('finish'), 'nonfoil');
+			return new Response(
+				JSON.stringify({
+					historical_pricing: {
+						is_calibrated: true,
+						observation_count: 3,
+						distinct_days_count: 2,
+						first_observed_at: '2026-12-01T00:00:00Z',
+						last_observed_at: '2027-01-01T00:00:00Z',
+						nm_low_cents: 1200,
+						nm_low_vendor: 'himarket',
+						nm_low_condition: 'NM',
+						nm_low_at: '2026-12-10T00:00:00Z',
+						nm_all_time_low_cents: 1200,
+						nm_all_time_low_vendor: 'himarket',
+						nm_all_time_low_condition: 'NM',
+						nm_all_time_low_at: '2026-12-10T00:00:00Z',
+						nm_last_seen_cents: 1220,
+						nm_last_seen_vendor: 'himarket',
+						nm_last_seen_condition: 'NM',
+						nm_last_seen_at: '2027-01-01T00:00:00Z',
+						played_low_cents: null,
+						played_low_vendor: null,
+						played_low_condition: null,
+						played_low_at: null,
+						played_all_time_low_cents: null,
+						played_all_time_low_vendor: null,
+						played_all_time_low_condition: null,
+						played_all_time_low_at: null,
+						played_last_seen_cents: null,
+						played_last_seen_vendor: null,
+						played_last_seen_condition: null,
+						played_last_seen_at: null,
+						last_seen_cents: 1220,
+						last_seen_vendor: 'himarket',
+						last_seen_condition: 'NM',
+						last_seen_at: '2027-01-01T00:00:00Z',
+						vendor_lows: {},
+						history: []
+					}
+				}),
+				{ status: 200, headers: { 'Content-Type': 'application/json' } }
+			);
+		}) as typeof fetch;
+
+		try {
+			const h1 = await getCatalogItemHistory(sampleItems[0], 'hist-jwt');
+			const h2 = await getCatalogItemHistory(sampleItems[0], 'hist-jwt');
+			assert.equal(h1?.nm_low_cents, 1200);
+			assert.equal(h2?.nm_low_cents, 1200);
+			assert.equal(calls, 1);
+
+			clearCatalogCache();
+			const h3 = await getCatalogItemHistory(sampleItems[0], 'hist-jwt');
+			assert.equal(h3?.nm_low_cents, 1200);
+			assert.equal(calls, 2);
 		} finally {
 			globalThis.fetch = origFetch;
 			clearCatalogCache();

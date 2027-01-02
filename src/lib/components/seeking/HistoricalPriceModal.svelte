@@ -15,11 +15,19 @@
 	export let show = false;
 	export let card = null;
 	export let nowTick = Date.now();
+	export let loading = false;
+	export let error = null;
+	export let showEditButton = true;
+	export let actionLabel = '';
+	export let actionDisabled = false;
+	export let onAction = () => {};
 	export let onClose = () => {};
 	export let onEditCard = () => {};
 
 	$: canAccessCardmarket =
-		$auth.user?.membershipTier === 'Premium' || $auth.user?.membershipTier === 'Legacy';
+		!$auth.isDemo &&
+		(['premium', 'legacy'].includes(String($auth.user?.membershipTier || '').toLowerCase()) ||
+			Boolean($auth.user?.isAdmin));
 	$: vendorKeys = getCatalogMarketplaceKeys(canAccessCardmarket);
 
 	function formatFinish(finish) {
@@ -111,7 +119,9 @@
 		{@const hp = card.historical_pricing}
 		<div class="modal-body">
 			<div class="card-summary">
-				<img src={getWebpImageUri(card.image_uri)} alt={card.name} />
+				{#if card.image_uri}
+					<img src={getWebpImageUri(card.image_uri)} alt={card.name} />
+				{/if}
 				<div class="card-summary-meta">
 					<h3>{card.name}</h3>
 					<p class="printing-line">
@@ -129,7 +139,14 @@
 				</div>
 			</div>
 
-			{#if !hp || (!hp.nm_low_cents && !hp.played_low_cents && !hp.last_seen_cents)}
+			{#if loading}
+				<div class="history-loading">
+					<div class="loading-spinner small"></div>
+					<p>Loading price history...</p>
+				</div>
+			{:else if error}
+				<EmptyState title="Could not load price history" subtitle={error} />
+			{:else if !hp || (!hp.nm_low_cents && !hp.played_low_cents && !hp.last_seen_cents)}
 				<EmptyState
 					title="No price history yet"
 					subtitle="Floors are recorded automatically the next time this printing appears in stock."
@@ -297,18 +314,30 @@
 	{/if}
 
 	<svelte:fragment slot="footer">
-		<button
-			type="button"
-			class="btn btn-secondary"
-			on:click={() => {
-				const target = card;
-				onClose();
-				onEditCard(target);
-			}}
-		>
-			<Icon name="sliders" />
-			<span>Edit Card</span>
-		</button>
+		{#if showEditButton}
+			<button
+				type="button"
+				class="btn btn-secondary"
+				on:click={() => {
+					const target = card;
+					onClose();
+					onEditCard(target);
+				}}
+			>
+				<Icon name="sliders" />
+				<span>Edit Card</span>
+			</button>
+		{:else if actionLabel}
+			<button
+				type="button"
+				class="btn btn-secondary"
+				disabled={actionDisabled}
+				on:click={() => onAction(card)}
+			>
+				<Icon name="plus" />
+				<span>{actionLabel}</span>
+			</button>
+		{/if}
 		<button type="button" class="btn btn-primary" on:click={onClose}>Done</button>
 	</svelte:fragment>
 </Modal>
@@ -598,6 +627,21 @@
 		margin: 0;
 		font-size: 0.72rem;
 		color: var(--color-text-muted);
+	}
+
+	.history-loading {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 0.55rem;
+		padding: 1.5rem 0;
+		font-size: 0.84rem;
+		color: var(--color-text-secondary);
+	}
+
+	.history-loading p {
+		margin: 0;
 	}
 
 	@media (max-width: 580px) {

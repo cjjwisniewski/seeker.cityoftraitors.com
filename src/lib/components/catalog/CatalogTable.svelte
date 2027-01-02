@@ -3,6 +3,7 @@
 	import { formatEurPrice, formatHkdPrice, formatJpyPrice } from '$lib/stores/exchangeRate';
 	import {
 		formatCatalogUsd,
+		getCatalogHistoricalBadge,
 		getCatalogItemKey,
 		getCatalogLightboxUri,
 		getCatalogThumbUri,
@@ -28,6 +29,7 @@
 	export let onPreviewImage: (uri: string) => void = () => {};
 	export let onImageError: (key: string) => void = () => {};
 	export let onSeek: (item: CatalogItem) => void = () => {};
+	export let onOpenHistory: (item: CatalogItem) => void = () => {};
 
 	function filteredOffers(item: CatalogItem): Array<[string, CatalogOffer]> {
 		return getFilteredOfferEntries(item, {
@@ -143,6 +145,7 @@
 					marketplace: marketplaceFilter,
 					minCondition: conditionFilter
 				})}
+				{@const histBadge = getCatalogHistoricalBadge(item, effLow, conditionFilter)}
 				{@const setLabel = `${item.set_code.toUpperCase()} #${item.collector_number}`}
 				{@const lowLabel = formatCatalogUsd(effLow.price_cents)}
 				{@const bestCondCls = conditionClass(effLow.condition)}
@@ -242,9 +245,32 @@
 						{/if}
 					</td>
 					<td class="col-low">
-						<div class="offer-price-row">
-							<strong class="tabular-nums">{lowLabel}</strong>
-							<span class="condition-bubble {bestCondCls}">{effLow.condition}</span>
+						<div class="low-cell">
+							<div class="offer-price-row">
+								<strong class="tabular-nums">{lowLabel}</strong>
+								<span class="condition-bubble {bestCondCls}">{effLow.condition}</span>
+								{#if !histBadge}
+									<button
+										type="button"
+										class="hist-icon-btn"
+										title={`View price history for ${item.name}`}
+										aria-label={`View price history for ${item.name}`}
+										on:click={() => onOpenHistory(item)}
+									>
+										<Icon name="line-chart" />
+									</button>
+								{/if}
+							</div>
+							{#if histBadge}
+								<button
+									type="button"
+									class="hist-badge hist-{histBadge.type}"
+									title={histBadge.title}
+									on:click={() => onOpenHistory(item)}
+								>
+									{histBadge.label}
+								</button>
+							{/if}
 						</div>
 					</td>
 					<td class="col-action">
@@ -488,6 +514,90 @@
 		white-space: nowrap;
 	}
 
+	.low-cell {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 0.28rem;
+	}
+
+	.hist-badge {
+		border-radius: var(--radius-xs);
+		font-family: var(--font-mono);
+		font-variant-numeric: tabular-nums;
+		font-size: 0.6875rem;
+		font-weight: 600;
+		padding: 0.08rem 0.38rem;
+		line-height: 1.25;
+		display: inline-flex;
+		align-items: center;
+		gap: 0.2rem;
+		border: 1px solid var(--color-border);
+		cursor: pointer;
+		white-space: nowrap;
+		transition:
+			background-color var(--transition-fast),
+			border-color var(--transition-fast);
+	}
+
+	.hist-badge.hist-breakthrough {
+		background: var(--color-error-bg);
+		border-color: var(--color-error-border);
+		color: var(--color-error);
+	}
+
+	.hist-badge.hist-breakthrough:hover {
+		border-color: var(--color-error);
+	}
+
+	.hist-badge.hist-at-floor {
+		background: var(--color-success-bg);
+		border-color: var(--color-success-border);
+		color: var(--color-success);
+	}
+
+	.hist-badge.hist-at-floor:hover {
+		border-color: var(--color-success);
+	}
+
+	.hist-badge.hist-floor {
+		color: var(--color-primary);
+		background: var(--color-primary-alpha);
+		border-color: var(--color-primary-border);
+	}
+
+	.hist-badge.hist-floor:hover {
+		border-color: var(--color-primary);
+	}
+
+	.hist-icon-btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		padding: 0.14rem;
+		border: 1px solid transparent;
+		border-radius: var(--radius-xs);
+		background: transparent;
+		color: var(--color-text-muted);
+		cursor: pointer;
+		opacity: 0.65;
+		transition:
+			opacity var(--transition-fast),
+			color var(--transition-fast),
+			background-color var(--transition-fast);
+	}
+
+	.hist-icon-btn:hover {
+		opacity: 1;
+		color: var(--color-primary);
+		background: var(--color-primary-alpha);
+	}
+
+	.hist-icon-btn :global(.cot-icon) {
+		width: 13px;
+		height: 13px;
+	}
+
 	.offer-link {
 		color: var(--color-primary);
 		font-weight: 600;
@@ -623,6 +733,10 @@
 			grid-column: 2;
 			align-self: center;
 			justify-self: end;
+		}
+
+		.low-cell {
+			align-items: flex-end;
 		}
 
 		.catalog-table td.col-offer {

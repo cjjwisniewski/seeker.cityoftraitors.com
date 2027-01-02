@@ -8,6 +8,7 @@
 	import CatalogTable from '$lib/components/catalog/CatalogTable.svelte';
 	import CatalogToolbar from '$lib/components/catalog/CatalogToolbar.svelte';
 	import CardLightboxModal from '$lib/components/seeking/CardLightboxModal.svelte';
+	import HistoricalPriceModal from '$lib/components/seeking/HistoricalPriceModal.svelte';
 	import Modal from '$lib/components/ui/Modal.svelte';
 	import ScrollToTop from '$lib/components/ui/ScrollToTop.svelte';
 	import { auth } from '$lib/stores/auth';
@@ -17,16 +18,20 @@
 		CATALOG_LANGUAGE_ORDER,
 		CatalogApiError,
 		clearCatalogCache,
+		getCatalogItemHistory,
 		getCatalogLanguage,
 		getCatalogManifest,
 		isValidCatalogLanguage
 	} from '$lib/utils/catalogApi';
 	import {
 		filterAndSortCatalogItems,
+		getCatalogHistoricalBadge,
 		getCatalogItemKey,
+		getEffectiveLowestOffer,
 		normalizeCatalogConditionFilter,
 		type CatalogConditionFilter,
 		type CatalogFinishFilter,
+		type CatalogHistoricalPricing,
 		type CatalogItem,
 		type CatalogLanguageSummary,
 		type CatalogManifest,
@@ -75,7 +80,15 @@
 	let finishFilter: CatalogFinishFilter = 'all';
 	let conditionFilter: CatalogConditionFilter = 'ANY';
 	let newOnly = false;
+	let atLowOnly = false;
 	let sortBy: CatalogSortKey = 'new_first';
+
+	let showHistoryModal = false;
+	let historyModalItem: CatalogItem | null = null;
+	let historyModalData: CatalogHistoricalPricing | null = null;
+	let historyModalLoading = false;
+	let historyModalError: string | null = null;
+	let historyLoadSeq = 0;
 
 	let visibleCount = PAGE_STEP;
 	let scrollY = 0;
@@ -152,12 +165,24 @@
 	$: updatedLabel = formatTimestamp(langGeneratedAt || manifest?.generated_at);
 	$: availableSources = manifest?.sources?.length ? manifest.sources : ['cardkingdom', 'himarket'];
 	$: sourcesLabel = availableSources.map((s) => formatVendorDisplayName(s)).join(' · ');
+	$: langAtLowCount = (() => {
+		let count = 0;
+		const effOpts = { marketplace: marketplaceFilter, minCondition: conditionFilter };
+		for (let i = 0; i < rawItems.length; i++) {
+			const it = rawItems[i];
+			if (!it.hist) continue;
+			const eff = getEffectiveLowestOffer(it, effOpts);
+			if (getCatalogHistoricalBadge(it, eff, conditionFilter)?.isAtLow) count++;
+		}
+		return count;
+	})();
 	$: filteredItems = filterAndSortCatalogItems(rawItems, {
 		search: debouncedSearchQuery,
 		marketplace: marketplaceFilter,
 		finish: finishFilter,
 		minCondition: conditionFilter,
 		newOnly,
+		atLowOnly,
 		sort: sortBy
 	});
 	$: visibleItems = filteredItems.slice(0, visibleCount);
@@ -167,7 +192,8 @@
 		marketplaceFilter !== 'all' ||
 		finishFilter !== 'all' ||
 		conditionFilter !== 'ANY' ||
-		newOnly;
+		newOnly ||
+		atLowOnly;
 
 	// Reset visible window whenever filters or language change
 	$: {
@@ -177,6 +203,7 @@
 		void finishFilter;
 		void conditionFilter;
 		void newOnly;
+		void atLowOnly;
 		void sortBy;
 		visibleCount = PAGE_STEP;
 	}
@@ -221,6 +248,43 @@
 		finishFilter = 'all';
 		conditionFilter = 'ANY';
 		newOnly = false;
+		atLowOnly = false;
+	}
+
+	async function openHistoryModal(item: CatalogItem) {
+		const seq = ++historyLoadSeq;
+		historyModalItem = item;
+		historyModalData = null;
+		historyModalError = null;
+		historyModalLoading = true;
+		showHistoryModal = true;
+		try {
+			const data = $auth.isDemo
+				? (await import('$lib/demo/demoCatalog')).getDemoCatalogItemHistory(item)
+				: await getCatalogItemHistory(item, $auth.token);
+			if (seq !== historyLoadSeq) return;
+			historyModalData = data;
+		} catch (err) {
+			if (seq !== historyLoadSeq) return;
+			if (err instanceof CatalogApiError && err.status === 401 && !$auth.isDemo) {
+				auth.clearAuthData();
+				historyModalError = 'Your session has expired. Please sign in again.';
+			} else {
+				historyModalError =
+					err instanceof Error ? err.message : 'Failed to load price history for this card.';
+			}
+		} finally {
+			if (seq === historyLoadSeq) historyModalLoading = false;
+		}
+	}
+
+	function closeHistoryModal() {
+		historyLoadSeq++;
+		showHistoryModal = false;
+		historyModalItem = null;
+		historyModalData = null;
+		historyModalError = null;
+		historyModalLoading = false;
 	}
 
 	function toggleColumnSort(column: 'name' | 'set' | 'offers' | 'price') {
@@ -559,6 +623,8 @@
 			bind:conditionFilter
 			bind:newOnly
 			{langNewCount}
+			bind:atLowOnly
+			{langAtLowCount}
 			bind:sortBy
 			{activeFilters}
 			onSelectLanguage={(lang) => loadLanguage(lang)}
@@ -627,6 +693,7 @@
 				onPreviewImage={(uri) => (enlargedCardImage = uri)}
 				onImageError={markImageFailed}
 				onSeek={handleSeek}
+				onOpenHistory={openHistoryModal}
 			/>
 
 			{#if hasMore}
@@ -642,6 +709,24 @@
 </div>
 
 <CardLightboxModal bind:enlargedCardImage />
+
+<HistoricalPriceModal
+	show={showHistoryModal}
+	card={historyModalItem ? { ...historyModalItem, historical_pricing: historyModalData } : null}
+	loading={historyModalLoading}
+	error={historyModalError}
+	showEditButton={false}
+	actionLabel={historyModalItem && !seekingKeys.has(getCatalogItemKey(historyModalItem))
+		? addingKey === getCatalogItemKey(historyModalItem)
+			? 'Adding...'
+			: 'Seek Card'
+		: ''}
+	actionDisabled={Boolean(addingKey)}
+	onAction={() => {
+		if (historyModalItem) void handleSeek(historyModalItem);
+	}}
+	onClose={closeHistoryModal}
+/>
 
 <ScrollToTop show={showBackToTop} />
 

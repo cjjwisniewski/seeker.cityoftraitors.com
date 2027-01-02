@@ -24,6 +24,77 @@ export interface CatalogOffer {
 export type CatalogOfferCardKingdom = CatalogOffer;
 export type CatalogOfferHiMarket = CatalogOffer;
 
+export interface CatalogHistSummary {
+	/** Whether the floor is calibrated (first observed >= 48h ago). */
+	c?: boolean;
+	/** Clean (NM/SP) historical floor in integer USD cents. */
+	nm?: number;
+	nm_v?: string;
+	nm_c?: string;
+	/** Played (MP/HP/PO) historical floor in integer USD cents. */
+	pl?: number;
+	pl_v?: string;
+	pl_c?: string;
+}
+
+export interface CatalogHistoricalBadge {
+	type: 'breakthrough' | 'at-floor' | 'floor';
+	isAtLow: boolean;
+	label: string;
+	title: string;
+	ratio: number;
+	floorCents: number;
+}
+
+export interface CatalogHistoricalVendorLow {
+	low_cents?: number | null;
+	low_cond?: string | null;
+	low_at?: string | null;
+	last_cents?: number | null;
+	last_at?: string | null;
+	condition?: string | null;
+}
+
+export interface CatalogHistoricalPricing {
+	is_calibrated: boolean;
+	observation_count: number;
+	distinct_days_count: number;
+	first_observed_at: string | null;
+	last_observed_at: string | null;
+	nm_low_cents: number | null;
+	nm_low_vendor: string | null;
+	nm_low_condition: string | null;
+	nm_low_at: string | null;
+	nm_all_time_low_cents: number | null;
+	nm_all_time_low_vendor: string | null;
+	nm_all_time_low_condition: string | null;
+	nm_all_time_low_at: string | null;
+	nm_last_seen_cents: number | null;
+	nm_last_seen_vendor: string | null;
+	nm_last_seen_condition: string | null;
+	nm_last_seen_at: string | null;
+	played_low_cents: number | null;
+	played_low_vendor: string | null;
+	played_low_condition: string | null;
+	played_low_at: string | null;
+	played_all_time_low_cents: number | null;
+	played_all_time_low_vendor: string | null;
+	played_all_time_low_condition: string | null;
+	played_all_time_low_at: string | null;
+	played_last_seen_cents: number | null;
+	played_last_seen_vendor: string | null;
+	played_last_seen_condition: string | null;
+	played_last_seen_at: string | null;
+	last_seen_cents: number | null;
+	last_seen_vendor: string | null;
+	last_seen_condition: string | null;
+	last_seen_at: string | null;
+	vendor_lows: Record<string, CatalogHistoricalVendorLow | undefined>;
+	nm_vendor_lows?: Record<string, CatalogHistoricalVendorLow | undefined>;
+	played_vendor_lows?: Record<string, CatalogHistoricalVendorLow | undefined>;
+	history: Array<{ date: string; nm_cents: number | null; played_cents: number | null }>;
+}
+
 export interface CatalogItem {
 	set_code: string;
 	collector_number: string;
@@ -38,12 +109,14 @@ export interface CatalogItem {
 	best_condition: string;
 	is_new: boolean;
 	offers: Record<string, CatalogOffer | undefined>;
+	hist?: CatalogHistSummary;
 }
 
 export interface CatalogLanguageSummary {
 	code: string;
 	total_items: number;
 	new_items: number;
+	history_items?: number;
 	by_marketplace: Record<string, number>;
 	min_price_cents: number | null;
 	max_price_cents: number | null;
@@ -56,6 +129,7 @@ export interface CatalogManifest {
 	sources: string[];
 	total_items: number;
 	total_new_items: number;
+	total_history_items?: number;
 	languages: CatalogLanguageSummary[];
 }
 
@@ -65,12 +139,14 @@ export interface CatalogLanguageResponse {
 	generated_at: string;
 	total_items: number;
 	new_items: number;
+	history_items?: number;
 	by_marketplace: Record<string, number>;
 	items: CatalogItem[];
 }
 
 export type CatalogSortKey =
 	| 'new_first'
+	| 'vs_floor_asc'
 	| 'price_asc'
 	| 'price_desc'
 	| 'name_asc'
@@ -89,6 +165,7 @@ export interface CatalogFilterOptions {
 	finish?: CatalogFinishFilter;
 	minCondition?: CatalogConditionFilter;
 	newOnly?: boolean;
+	atLowOnly?: boolean;
 	sort?: CatalogSortKey;
 }
 
@@ -253,6 +330,119 @@ export function getEffectiveLowestOffer(
 	return { price_cents: item.lowest_price_cents, condition: item.best_condition };
 }
 
+function formatVendorLabel(vendor: string | undefined): string {
+	switch (String(vendor || '').toLowerCase()) {
+		case 'cardtrader':
+			return 'CardTrader';
+		case 'tcgplayer':
+			return 'TCGplayer';
+		case 'manapool':
+			return 'Mana Pool';
+		case 'cardkingdom':
+			return 'Card Kingdom';
+		case 'cardmarket':
+			return 'Cardmarket';
+		case 'himarket':
+			return 'HiMarket';
+		case 'hareruya':
+			return 'Hareruya';
+		default:
+			return vendor || 'Unknown';
+	}
+}
+
+export function getCatalogHistoricalBadge(
+	item: CatalogItem,
+	effLow: { price_cents: number; condition: string },
+	minCondition: CatalogConditionFilter = 'ANY'
+): CatalogHistoricalBadge | null {
+	const h = item.hist;
+	if (!h) return null;
+
+	const nmCents = h.nm && h.nm > 0 ? h.nm : null;
+	const plCents = h.pl && h.pl > 0 ? h.pl : null;
+	if (nmCents === null && plCents === null) return null;
+
+	const preferCleanOnly = minCondition === 'NM' || minCondition === 'SP';
+	let floorCents: number | null = null;
+	let floorVendor: string | undefined;
+	let floorCond: string | undefined;
+	let tierShort = 'NM/LP';
+
+	if (preferCleanOnly) {
+		if (nmCents !== null) {
+			floorCents = nmCents;
+			floorVendor = h.nm_v;
+			floorCond = h.nm_c || 'NM';
+			tierShort = 'NM/LP';
+		} else if (plCents !== null) {
+			floorCents = plCents;
+			floorVendor = h.pl_v;
+			floorCond = h.pl_c || 'MP';
+			tierShort = 'Played';
+		}
+	} else if (nmCents !== null && plCents !== null) {
+		if (plCents <= nmCents) {
+			floorCents = plCents;
+			floorVendor = h.pl_v;
+			floorCond = h.pl_c || 'MP';
+			tierShort = 'Played';
+		} else {
+			floorCents = nmCents;
+			floorVendor = h.nm_v;
+			floorCond = h.nm_c || 'NM';
+			tierShort = 'NM/LP';
+		}
+	} else if (nmCents !== null) {
+		floorCents = nmCents;
+		floorVendor = h.nm_v;
+		floorCond = h.nm_c || 'NM';
+		tierShort = 'NM/LP';
+	} else {
+		floorCents = plCents;
+		floorVendor = h.pl_v;
+		floorCond = h.pl_c || 'MP';
+		tierShort = 'Played';
+	}
+
+	if (!floorCents || floorCents <= 0 || !effLow.price_cents || effLow.price_cents <= 0) {
+		return null;
+	}
+
+	const ratio = effLow.price_cents / floorCents;
+	const calibrated = Boolean(h.c);
+	const isAtOrBelow = effLow.price_cents <= Math.round(floorCents * 1.02);
+	const vendorLabel = formatVendorLabel(floorVendor);
+	const condLabel = floorCond || (tierShort === 'NM/LP' ? 'NM' : 'MP');
+
+	if (isAtOrBelow && calibrated) {
+		const isBreakthrough = effLow.price_cents < floorCents;
+		const isExact = effLow.price_cents === floorCents;
+		const title = isBreakthrough
+			? `New all-time low. Active offer (${formatCatalogUsd(effLow.price_cents)}) is below previous ${tierShort} floor (${formatCatalogUsd(floorCents)} [${condLabel}] on ${vendorLabel}). Click for price history.`
+			: isExact
+				? `Active offer (${formatCatalogUsd(effLow.price_cents)}) matches ${tierShort} historical floor (${formatCatalogUsd(floorCents)} [${condLabel}] on ${vendorLabel}). Click for price history.`
+				: `Active offer (${formatCatalogUsd(effLow.price_cents)}) is within 2% of ${tierShort} historical floor (${formatCatalogUsd(floorCents)} [${condLabel}] on ${vendorLabel}). Click for price history.`;
+		return {
+			type: isBreakthrough ? 'breakthrough' : 'at-floor',
+			isAtLow: true,
+			label: `Low ${formatCatalogUsd(effLow.price_cents)}`,
+			title,
+			ratio,
+			floorCents
+		};
+	}
+
+	return {
+		type: 'floor',
+		isAtLow: false,
+		label: `Floor ${formatCatalogUsd(floorCents)}`,
+		title: `Historical ${tierShort} floor: ${formatCatalogUsd(floorCents)} [${condLabel}] on ${vendorLabel}${calibrated ? '' : ' (calibrating)'}. Click for price history.`,
+		ratio,
+		floorCents
+	};
+}
+
 const TEXT_COLLATOR = new Intl.Collator(undefined, { sensitivity: 'base' });
 const NUMERIC_COLLATOR = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
 
@@ -267,11 +457,17 @@ export function filterAndSortCatalogItems(
 	const finish = opts.finish || 'all';
 	const minCondition = opts.minCondition || 'ANY';
 	const newOnly = Boolean(opts.newOnly);
+	const atLowOnly = Boolean(opts.atLowOnly);
 	const sort = opts.sort || 'new_first';
 
 	// Single-pass Schwartzian transform: compute filtered offers once per item in O(N)
 	// instead of redundantly recomputing across filter, price, offerCount, and comparator.
-	const decorated: Array<{ item: CatalogItem; price: number; offerCount: number }> = [];
+	const decorated: Array<{
+		item: CatalogItem;
+		price: number;
+		offerCount: number;
+		histBadge: CatalogHistoricalBadge | null;
+	}> = [];
 	const filterOpts = { marketplace, minCondition };
 	for (let i = 0; i < items.length; i++) {
 		const item = items[i];
@@ -289,15 +485,34 @@ export function filterAndSortCatalogItems(
 			continue;
 		}
 
-		const price = entries.length > 0 ? entries[0][1].price_cents : item.lowest_price_cents;
+		const effLow =
+			entries.length > 0
+				? { price_cents: entries[0][1].price_cents, condition: entries[0][1].condition }
+				: { price_cents: item.lowest_price_cents, condition: item.best_condition };
+		const histBadge =
+			atLowOnly || sort === 'vs_floor_asc'
+				? getCatalogHistoricalBadge(item, effLow, minCondition)
+				: null;
+		if (atLowOnly && !histBadge?.isAtLow) continue;
+
 		decorated.push({
 			item,
-			price,
-			offerCount: entries.length
+			price: effLow.price_cents,
+			offerCount: entries.length,
+			histBadge
 		});
 	}
 
 	decorated.sort((a, b) => {
+		if (sort === 'vs_floor_asc') {
+			const aLow = a.histBadge?.isAtLow ? 0 : a.histBadge ? 1 : 2;
+			const bLow = b.histBadge?.isAtLow ? 0 : b.histBadge ? 1 : 2;
+			if (aLow !== bLow) return aLow - bLow;
+			if (a.histBadge && b.histBadge && a.histBadge.ratio !== b.histBadge.ratio) {
+				return a.histBadge.ratio - b.histBadge.ratio;
+			}
+			return a.price - b.price || TEXT_COLLATOR.compare(a.item.name, b.item.name);
+		}
 		if (sort === 'price_asc') {
 			return a.price - b.price || TEXT_COLLATOR.compare(a.item.name, b.item.name);
 		}

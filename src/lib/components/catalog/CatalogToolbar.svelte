@@ -20,6 +20,8 @@
 	export let conditionFilter: CatalogConditionFilter = 'ANY';
 	export let newOnly = false;
 	export let langNewCount = 0;
+	export let atLowOnly = false;
+	export let langAtLowCount = 0;
 	export let sortBy: CatalogSortKey = 'new_first';
 	export let activeFilters = false;
 	export let onSelectLanguage: (lang: string) => void = () => {};
@@ -120,9 +122,22 @@
 			<span class="toggle-count tabular-nums">{langNewCount.toLocaleString()}</span>
 		</button>
 
+		<button
+			type="button"
+			class="filter-toggle filter-toggle-low"
+			class:active={atLowOnly}
+			aria-pressed={atLowOnly}
+			on:click={() => (atLowOnly = !atLowOnly)}
+		>
+			<Icon name="trending-down" />
+			<span>At Low</span>
+			<span class="toggle-count tabular-nums">{langAtLowCount.toLocaleString()}</span>
+		</button>
+
 		<div class="select-wrapper sort-wrapper">
 			<select class="custom-select" aria-label="Sort catalog listings" bind:value={sortBy}>
 				<option value="new_first">Sort: New First</option>
+				<option value="vs_floor_asc">Deals: Best vs. Floor</option>
 				<option value="price_asc">Price: Low to High</option>
 				<option value="price_desc">Price: High to Low</option>
 				<option value="name_asc">Name: A to Z</option>
