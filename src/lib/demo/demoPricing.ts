@@ -95,6 +95,7 @@ export function buildDemoVendorIdentifiers(
 		| 'language'
 		| 'finish'
 		| 'tcgplayer_id'
+		| 'tcgplayer_etched_id'
 		| 'cardtrader_id'
 		| 'manapool_id'
 	>
@@ -102,6 +103,7 @@ export function buildDemoVendorIdentifiers(
 	DemoCardRecord,
 	| 'cardtrader_id'
 	| 'tcgplayer_id'
+	| 'tcgplayer_etched_id'
 	| 'manapool_id'
 	| 'manapool_url'
 	| 'cardkingdom_url'
@@ -121,16 +123,37 @@ export function buildDemoVendorIdentifiers(
 			? String(card.cardtrader_id)
 			: String(200000 + (baseHash % 80000));
 
-	const tcgplayerId =
+	const isEtched = String(card.finish || '').toLowerCase() === 'etched';
+	const hasTcgId =
 		card.tcgplayer_id !== undefined &&
 		card.tcgplayer_id !== null &&
-		String(card.tcgplayer_id).trim() !== ''
+		String(card.tcgplayer_id).trim() !== '';
+	const hasEtchedId =
+		card.tcgplayer_etched_id !== undefined &&
+		card.tcgplayer_etched_id !== null &&
+		String(card.tcgplayer_etched_id).trim() !== '';
+	const generatedTcgId = String(300000 + (baseHash % 150000));
+	const tcgplayerId = isEtched
+		? hasTcgId
 			? card.tcgplayer_id
-			: String(300000 + (baseHash % 150000));
+			: null
+		: hasTcgId
+			? card.tcgplayer_id
+			: generatedTcgId;
+	const tcgplayerEtchedId = isEtched
+		? hasEtchedId
+			? card.tcgplayer_etched_id
+			: hasTcgId
+				? card.tcgplayer_id
+				: generatedTcgId
+		: hasEtchedId
+			? card.tcgplayer_etched_id
+			: null;
 
 	return {
 		cardtrader_id: cardtraderId,
 		tcgplayer_id: tcgplayerId,
+		tcgplayer_etched_id: tcgplayerEtchedId,
 		manapool_id: card.manapool_id || `mp-${card.set_code}-${card.collector_number}`,
 		manapool_url: `https://manapool.com/cards?q=${slug}`,
 		cardkingdom_url: `https://www.cardkingdom.com/catalog/search?filter%5Bname%5D=${slug}`,

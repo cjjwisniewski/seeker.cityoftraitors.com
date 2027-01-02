@@ -324,6 +324,14 @@ export const DEFAULT_ENABLED_MARKETPLACES: EnabledMarketplacesMap = {
 	ruten: true
 };
 
+export function hasPremiumAccess(
+	user: { membershipTier?: string | null; isAdmin?: boolean | null } | null | undefined
+): boolean {
+	if (!user) return false;
+	const tier = String(user.membershipTier || '').toLowerCase();
+	return tier === 'premium' || tier === 'legacy' || Boolean(user.isAdmin);
+}
+
 export function getEnabledMarketplaces(
 	settings: Record<string, unknown> | null | undefined,
 	isPremiumOrLegacy: boolean

@@ -6,6 +6,7 @@ import {
 	initializeDemoStorage,
 	resetDemoWorkspace
 } from '$lib/demo/demoStore';
+import { getTCGPlayerUrl } from '$lib/utils/seekingUtils';
 
 describe('Virtual Demo Sandbox store, seed parity, and CRUD contracts', () => {
 	beforeEach(() => {
@@ -29,6 +30,11 @@ describe('Virtual Demo Sandbox store, seed parity, and CRUD contracts', () => {
 		for (const card of cards) {
 			assert.equal(card.cardmarket_stock, false);
 			assert.equal(card.cardmarket_low_price, null);
+			if (card.finish === 'etched') {
+				assert.equal(card.tcgplayer_id, null);
+				assert.ok(card.tcgplayer_etched_id);
+				assert.ok(getTCGPlayerUrl(card));
+			}
 			if (card.tcgplayer_low_price !== null) {
 				assert.equal(Number.isInteger(card.tcgplayer_low_price), true);
 				assert.equal(card.tcgplayer_low_price >= 100, true);

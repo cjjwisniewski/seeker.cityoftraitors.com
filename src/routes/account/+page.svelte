@@ -3,6 +3,7 @@
 	import { auth } from '$lib/stores/auth';
 	import { fetchWithAuth } from '$lib/utils/api';
 	import { copyToClipboard } from '$lib/utils/clipboard';
+	import { hasPremiumAccess } from '$lib/utils/marketplaces';
 	import '$lib/styles/account.css';
 	import {
 		PUBLIC_DELETE_USER_ACCOUNT_FUNCTION_URL,
@@ -58,8 +59,7 @@
 	$: userIdChunks = $auth.user?.id?.match(/.{1,4}/g) || [];
 
 	// Default settings derived from user payload (guarded against clobbering in-flight saves)
-	$: isPremiumOrLegacy =
-		$auth.user?.membershipTier === 'Premium' || $auth.user?.membershipTier === 'Legacy';
+	$: isPremiumOrLegacy = hasPremiumAccess($auth.user);
 
 	let settings = {
 		stockAlertEnabled: true,

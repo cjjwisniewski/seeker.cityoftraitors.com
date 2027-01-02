@@ -273,7 +273,11 @@ function sanitizeCardRecord(
 		tcgplayer_id:
 			typeof r.tcgplayer_id === 'string' || typeof r.tcgplayer_id === 'number'
 				? r.tcgplayer_id
-				: '',
+				: null,
+		tcgplayer_etched_id:
+			typeof r.tcgplayer_etched_id === 'string' || typeof r.tcgplayer_etched_id === 'number'
+				? r.tcgplayer_etched_id
+				: null,
 		tcgplayer_stock: Boolean(r.tcgplayer_stock),
 		tcgplayer_low_price: sanitizePrice(r.tcgplayer_low_price),
 		tcgplayer_condition: sanitizeCond(r.tcgplayer_condition),
@@ -324,7 +328,12 @@ function sanitizeCardRecord(
 
 	const defaultIds = buildDemoVendorIdentifiers(record);
 	if (!record.cardtrader_id) record.cardtrader_id = defaultIds.cardtrader_id;
-	if (!record.tcgplayer_id) record.tcgplayer_id = defaultIds.tcgplayer_id;
+	if (!record.tcgplayer_id && record.finish !== 'etched') {
+		record.tcgplayer_id = defaultIds.tcgplayer_id;
+	}
+	if (record.finish === 'etched' && !record.tcgplayer_etched_id) {
+		record.tcgplayer_etched_id = defaultIds.tcgplayer_etched_id;
+	}
 	if (!record.manapool_id) record.manapool_id = defaultIds.manapool_id;
 	if (!record.manapool_url) record.manapool_url = defaultIds.manapool_url;
 	if (!record.cardkingdom_url) record.cardkingdom_url = defaultIds.cardkingdom_url;
@@ -464,10 +473,13 @@ function buildDemoVendorBuyUrl(key: string, card: DemoCardRecord): string {
 			return card.cardtrader_id
 				? `https://www.cardtrader.com/cards/${encodeURIComponent(String(card.cardtrader_id))}`
 				: `https://www.cardtrader.com/cards?search=${encodeURIComponent(card.name)}`;
-		case 'tcgplayer':
-			return card.tcgplayer_id
-				? `https://www.tcgplayer.com/product/${encodeURIComponent(String(card.tcgplayer_id))}?Language=${tcgLang}&Printing=${tcgPrint}`
+		case 'tcgplayer': {
+			const effectiveTcgId =
+				card.finish === 'etched' ? card.tcgplayer_etched_id : card.tcgplayer_id;
+			return effectiveTcgId
+				? `https://www.tcgplayer.com/product/${encodeURIComponent(String(effectiveTcgId))}?Language=${tcgLang}&Printing=${tcgPrint}`
 				: `https://www.tcgplayer.com/search/magic/product?q=${encodeURIComponent(card.name)}`;
+		}
 		case 'manapool':
 			return card.manapool_url || `https://manapool.com/cards?q=${encodeURIComponent(card.name)}`;
 		case 'cardkingdom':
@@ -893,6 +905,11 @@ function createPendingCardFromPayload(
 				? payload.demo_tcgplayer_id
 				: '';
 
+	const incomingTcgEtchedId =
+		typeof payload.tcgplayer_etched_id === 'string' ||
+		typeof payload.tcgplayer_etched_id === 'number'
+			? payload.tcgplayer_etched_id
+			: null;
 	const skeleton: StoredDemoCard = {
 		id: `${collectorNumber}_${language}_${finish}`,
 		name,
@@ -916,7 +933,9 @@ function createPendingCardFromPayload(
 		cardtrader_stock: false,
 		cardtrader_low_price: null,
 		cardtrader_condition: null,
-		tcgplayer_id: incomingTcgId,
+		tcgplayer_id: finish === 'etched' ? null : incomingTcgId || null,
+		tcgplayer_etched_id:
+			finish === 'etched' ? incomingTcgEtchedId || incomingTcgId || null : incomingTcgEtchedId,
 		tcgplayer_stock: false,
 		tcgplayer_low_price: null,
 		tcgplayer_condition: null,
@@ -1281,6 +1300,11 @@ export async function handleDemoApiRequest(
 			typeof bodyObj.tcgplayer_id === 'string' || typeof bodyObj.tcgplayer_id === 'number'
 				? bodyObj.tcgplayer_id
 				: null;
+		const nextTcgEtchedId =
+			typeof bodyObj.tcgplayer_etched_id === 'string' ||
+			typeof bodyObj.tcgplayer_etched_id === 'number'
+				? bodyObj.tcgplayer_etched_id
+				: null;
 		const nextCmId =
 			typeof bodyObj.cardmarket_id === 'string' || typeof bodyObj.cardmarket_id === 'number'
 				? bodyObj.cardmarket_id
@@ -1296,7 +1320,8 @@ export async function handleDemoApiRequest(
 			min_condition: nextMinCond,
 			...(isRekey
 				? {
-						tcgplayer_id: nextTcgId,
+						tcgplayer_id: nextFinish === 'etched' ? null : nextTcgId,
+						tcgplayer_etched_id: nextFinish === 'etched' ? nextTcgEtchedId || nextTcgId : null,
 						cardmarket_id: nextCmId
 					}
 				: {})

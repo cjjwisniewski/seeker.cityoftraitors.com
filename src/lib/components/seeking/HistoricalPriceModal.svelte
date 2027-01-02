@@ -1,6 +1,6 @@
 <script>
 	import { auth } from '$lib/stores/auth';
-	import { getCatalogMarketplaceKeys } from '$lib/utils/marketplaces';
+	import { getCatalogMarketplaceKeys, hasPremiumAccess } from '$lib/utils/marketplaces';
 	import {
 		getWebpImageUri,
 		formatExactTimestamp,
@@ -24,10 +24,7 @@
 	export let onClose = () => {};
 	export let onEditCard = () => {};
 
-	$: canAccessCardmarket =
-		!$auth.isDemo &&
-		(['premium', 'legacy'].includes(String($auth.user?.membershipTier || '').toLowerCase()) ||
-			Boolean($auth.user?.isAdmin));
+	$: canAccessCardmarket = !$auth.isDemo && hasPremiumAccess($auth.user);
 	$: vendorKeys = getCatalogMarketplaceKeys(canAccessCardmarket);
 
 	function formatFinish(finish) {

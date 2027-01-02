@@ -85,6 +85,7 @@ export interface DemoCardRecord {
 	cardtrader_low_price: number | null;
 	cardtrader_condition: string | null;
 	tcgplayer_id: string | number | null;
+	tcgplayer_etched_id?: string | number | null;
 	tcgplayer_stock: boolean;
 	tcgplayer_low_price: number | null;
 	tcgplayer_condition: string | null;

@@ -374,7 +374,8 @@
 
 	$: selectedImportCards = visibleImportPreviewCards.filter((c) => c.selected && !c.alreadyExists);
 
-	$: tierLimit = membershipTier === 'Legacy' ? Infinity : membershipTier === 'Premium' ? 150 : 25;
+	$: tierNorm = String(membershipTier || 'Basic').toLowerCase();
+	$: tierLimit = tierNorm === 'legacy' ? Infinity : tierNorm === 'premium' ? 150 : 25;
 	$: isCapped = tierLimit !== Infinity;
 	$: remainingSlots = isCapped ? Math.max(0, tierLimit - cards.length) : Infinity;
 

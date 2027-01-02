@@ -13,9 +13,12 @@ const EXCLUDED_PRECACHE_FILES = new Set([
 	'/llms.txt',
 	'/.well-known/security.txt'
 ]);
-const EXCLUDED_BUILD_PATTERNS = [/\.ttf$/i, /\.woff$/i, /demo/i, /admin/i, /catalog/i];
+// Only exclude legacy non-woff2 fonts — never match broad substrings like /demo/i or /admin/i
+// against content-hashed /_app/immutable/chunks/<hash>.js paths (risk of hash collisions).
+const EXCLUDED_BUILD_PATTERNS = [/\.ttf$/i, /\.woff$/i];
 const PRECACHE_ASSETS = [
 	'/index.html',
+	'/404.html',
 	...build.filter((asset) => !EXCLUDED_BUILD_PATTERNS.some((re) => re.test(asset))),
 	...files.filter(
 		(file) =>
@@ -75,14 +78,18 @@ self.addEventListener('fetch', (event) => {
 					return response;
 				})
 				.catch(async () => {
-					const cachedShell = (await caches.match('/index.html')) || (await caches.match('/'));
-					return (
-						cachedShell ||
-						new Response('Offline. Please reconnect to load Seeker.', {
-							status: 503,
-							headers: { 'Content-Type': 'text/plain; charset=utf-8' }
-						})
-					);
+					const isPrerendered = url.pathname === '/' || url.pathname === '/index.html';
+					const fallbackOrder = isPrerendered
+						? ['/index.html', '/404.html', '/']
+						: ['/404.html', '/index.html', '/'];
+					for (const candidate of fallbackOrder) {
+						const match = await caches.match(candidate);
+						if (match) return match;
+					}
+					return new Response('Offline. Please reconnect to load Seeker.', {
+						status: 503,
+						headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+					});
 				})
 		);
 		return;
@@ -91,6 +98,26 @@ self.addEventListener('fetch', (event) => {
 	// Cache-first for immutable versioned build assets and precached static files.
 	if (PRECACHE_SET.has(url.pathname)) {
 		event.respondWith(caches.match(url.pathname).then((cached) => cached || fetch(request)));
+		return;
+	}
+
+	// Runtime cache-first for content-hashed immutable chunks so lazy routes (/demo) stay usable offline.
+	if (url.pathname.startsWith('/_app/immutable/')) {
+		event.respondWith(
+			caches.match(url.pathname).then(
+				(cached) =>
+					cached ||
+					fetch(request).then((response) => {
+						if (response.ok) {
+							const copy = response.clone();
+							event.waitUntil(
+								caches.open(CACHE_NAME).then((cache) => cache.put(url.pathname, copy))
+							);
+						}
+						return response;
+					})
+			)
+		);
 		return;
 	}
 });

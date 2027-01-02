@@ -27,7 +27,7 @@
 		sortSeekingCards
 	} from '$lib/utils/seekingListController';
 	import { runBulkCardPatch, runBulkDelete } from '$lib/utils/seekingBulkActions';
-	import { getEnabledMarketplaces } from '$lib/utils/marketplaces';
+	import { getEnabledMarketplaces, hasPremiumAccess } from '$lib/utils/marketplaces';
 	import ScrollToTop from '$lib/components/ui/ScrollToTop.svelte';
 	import SuspendedBanner from '$lib/components/ui/SuspendedBanner.svelte';
 	import Toast from '$lib/components/ui/Toast.svelte';
@@ -135,10 +135,11 @@
 	$: authLoading = $auth.isLoading;
 	$: accountMinCondition = ($auth.user?.settings?.minCondition || 'ANY').toUpperCase();
 	$: membershipTier = $auth.user?.membershipTier || 'Basic';
-	$: isLegacy = membershipTier === 'Legacy';
-	$: isPremium = membershipTier === 'Premium';
-	$: isPremiumOrLegacy = isPremium || isLegacy;
+	$: membershipTierNorm = String(membershipTier).toLowerCase();
+	$: isLegacy = membershipTierNorm === 'legacy';
+	$: isPremium = membershipTierNorm === 'premium';
 	$: isAdmin = Boolean($auth.user?.isAdmin);
+	$: isPremiumOrLegacy = hasPremiumAccess($auth.user);
 	$: canManualCheckStock = isPremiumOrLegacy || isAdmin;
 	$: enabledMarketplaces = getEnabledMarketplaces($auth.user?.settings, isPremiumOrLegacy);
 	$: showCardTrader = enabledMarketplaces.cardtrader;
@@ -372,7 +373,7 @@
 
 		const parsedCap = parseDollarsToCents(bulkPriceCapInput);
 		if (Number.isNaN(parsedCap)) {
-			error = 'Price cap must be a valid non-negative number.';
+			showStockCheckFeedback('error', 'Price cap must be a valid non-negative number.');
 			isProcessingBulkAction = false;
 			return;
 		}
