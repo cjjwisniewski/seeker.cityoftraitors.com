@@ -99,22 +99,24 @@ flowchart TD
 sequenceDiagram
     actor User
     participant SPA as SvelteKit SPA (/login, /callback)
-    participant Discord as Discord OAuth2
     participant APIM as Azure APIM
-    participant AuthFn as Backend Auth
+    participant AuthFn as Backend Auth (/auth/*)
+    participant Discord as Discord OAuth2
 
-    User->>SPA: Sign in with Discord
-    SPA->>Discord: Redirect with client_id & signed CSRF state
-    Discord-->>SPA: Redirect to /callback?code=...&state=...
-    SPA->>APIM: POST /auth/login (code, state)
+    User->>SPA: Click "Sign in with Discord"
+    SPA->>APIM: Navigate to GET /auth/login?state=<intendedPath>
     APIM->>AuthFn: Forward request
-    AuthFn->>Discord: Exchange code & verify required guild/role
-    Discord-->>AuthFn: Discord user profile & roles
-    AuthFn-->>SPA: Issue 7-day HS256 JWT + user profile
-    SPA->>SPA: Persist session in auth.ts store
+    AuthFn-->>SPA: Set HttpOnly nonce cookie + 302 Redirect to Discord
+    SPA->>Discord: Authorize OAuth2 (identify, guilds.members.read)
+    Discord-->>APIM: Redirect to GET /auth/callback?code=...&state=...
+    APIM->>AuthFn: Forward callback + nonce cookie
+    AuthFn->>Discord: Exchange code & verify City of Traitors guild + Seeker role
+    Discord-->>AuthFn: Discord user profile & guild roles
+    AuthFn-->>SPA: 302 Redirect to /callback#token=<7d HS256 JWT>&state=<path>
+    SPA->>SPA: Scrub URL hash, persist JWT in auth.ts & verify GET /auth/userinfo
     Note over SPA,APIM: Subsequent requests attach Authorization: Bearer <JWT>
-    SPA->>APIM: Authenticated API call
-    APIM->>APIM: Validate JWT & inject verified user ID header
+    SPA->>APIM: Authenticated API call (/seeker/*, /catalog)
+    APIM->>APIM: Validate JWT & inject x-ms-client-principal-id
     APIM->>AuthFn: Forward verified request
 ```
 
@@ -149,15 +151,15 @@ flowchart LR
 ## Key Features
 
 - **Card Discovery & Scryfall Integration (`/`):** Debounced autocomplete, keyboard navigation, double-faced/split/adventure card support, set/collector-number printing selector, multilingual edition discovery, finish selection (`Nonfoil`, `Foil`, `Etched`), and inline Scryfall SVG mana/action symbology.
-- **Seeking Workspace (`/seeking`):** Search, sort, filter pills (`In Stock`, `Under Cap`, `At Low`), `InlineQuickAdd` popover, Moxfield/plaintext decklist import, shift-click & mobile long-press multi-select with bulk price-cap/condition/delete actions, inline cap/condition editing, on-demand stock checks, and CSV export.
+- **Seeking Workspace (`/seeking`):** Search, sort, filter controls (`In Stock`, `Foil`, Set selector), condensed view toggle, `InlineQuickAdd` popover, Moxfield/plaintext decklist import, shift-click & mobile long-press multi-select with bulk price-cap/condition/stock-check/delete actions, inline cap/condition editing, progressive cursor batch loading, on-demand stock checks, and CSV export.
 - **Historical Price Intelligence:** Per-tier historical floors (`NM/LP` vs. `Played`), last-seen in-stock timestamps for scarce printings, and a compact price history modal with sparkline trend and per-marketplace breakdown.
 - **Interactive Demo (`/demo`):** Zero-auth sandbox backed by `localStorage` and live Scryfall pricing, including simulated Discord alert and daily digest previews.
 - **Daily Listing Catalog (`/catalog`):** Authenticated Premium/Admin daily non-English singles browser across Card Kingdom, HiMarket, Mana Pool, TCGplayer, CardTrader, and Hareruya (with logged-out Premium teaser) featuring language selector, debounced search, storefront/finish/condition/`New today` filters, seeking-list `"Seeking"` badges, and one-click `+ Seek`.
 - **Account & Preferences (`/account`):** Tabbed settings (`Preferences`, `Marketplaces`, `MCP Integration`, `Account`), tier limits (`Basic`, `Premium`), account-wide minimum condition, granular toggles across 9 storefronts (default: CardTrader, TCGplayer, Mana Pool; opt-in for Premium: Card Kingdom, eBay, HiMarket, Hareruya, Ruten, Cardmarket [Beta]), `skr_live_` MCP API token management & client setup guide, and self-service account deletion.
 - **Admin Console (`/admin`):**
-  - **Overview:** User/card/queue KPIs and marketplace adoption with estimated sweep time (Cardmarket rate derived dynamically from live worker telemetry when available).
-  - **System Health:** Core endpoint probes, active/poison queue depths with inspect/replay/purge actions, and Cardmarket worker telemetry (VPN egress, heartbeat age, avg/last scan duration, cumulative compute time, throughput/hr, estimated queue drain time, and success rate).
-  - **Users & Banner:** Searchable/sortable user directory, tier overrides, admin notes, CSV export, and live site-wide announcement banner controls.
+  - **Overview:** User/card/catalog KPIs, paused-queue warning banner, and marketplace adoption with estimated sweep time (Cardmarket rate derived dynamically from live worker telemetry when available).
+  - **System Health:** Core endpoint probes, active/poison queue depths with per-queue **Pause / Resume** enqueue toggles and poison inspect/replay/purge actions, **Rebuild Catalog** manual trigger, and Cardmarket worker fleet telemetry (VPN egress, heartbeat age, avg/last scan duration, cumulative compute time, throughput/hr, estimated queue drain time, and success rate).
+  - **Users & Banner:** Searchable/sortable user directory, user detail drawer, tier overrides, admin notes, scanning pause/requeue/delete actions, and live site-wide announcement banner controls (with optional Discord DM broadcast).
 
 ---
 
@@ -206,7 +208,7 @@ npm run lint     # Prettier + ESLint
 npm run build    # Static SPA build into ./build
 ```
 
-> **Note:** Unit tests in `src/tests/` (`seekingUtils.test.js`, `auth_and_api.test.ts`, `demoStore.test.ts`, `catalogApi.test.ts`) execute exclusively inside GitHub Actions CI (`GITHUB_ACTIONS=true`).
+> **Note:** Unit tests in `src/tests/` (`seekingUtils.test.js`, `decklistImport.test.ts`, `controllers.test.ts`, `catalogApi.test.ts`, `auth_and_api.test.ts`, `demoStore.test.ts`) execute exclusively inside GitHub Actions CI (`GITHUB_ACTIONS=true`).
 
 ### Environment Variables
 
@@ -218,8 +220,9 @@ Configure `.env` with `PUBLIC_VERSION` and the Azure APIM endpoints (`VITE_LOGIN
 
 Pushes to `main` and pull requests trigger [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml):
 
-1. **Test gate (`test` job):** Runs `npm run check`, `npm run lint`, and `npm run test`.
-2. **Build & deploy (`build-and-deploy` job, `main` only):** Bumps `PUBLIC_VERSION`, compiles the static bundle, and syncs `./build` to Azure Storage `$web` via Entra ID OIDC.
+1. **Test gate (`test` job):** Runs `npm run check` (`svelte-check`), `npm run lint` (Prettier + flat ESLint), and `npm run test`.
+2. **Static bundle (`build` job):** Credential-free build computing `PUBLIC_VERSION` and uploading `./build` as an artifact (`include-hidden-files: true`).
+3. **Production deploy (`deploy` job, `main` only):** Downloads the verified build artifact, syncs immutable chunks then HTML shells to Azure Storage `$web` via Entra ID OIDC, prunes stale >24h blobs, and persists `PUBLIC_VERSION`.
 
 ---
 

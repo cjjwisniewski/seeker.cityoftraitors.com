@@ -17,5 +17,5 @@
 
 ## Privacy & GDPR Compliance
 - **Self-Host Fonts, Icons & Static Assets**: Do not load fonts, icons, stylesheets, or scripts from third-party CDNs (e.g., `fonts.googleapis.com`, `fonts.gstatic.com`, `cdnjs.cloudflare.com`, `unpkg.com`, `jsdelivr.net`). Keep `IBM Plex Sans` (`@fontsource/ibm-plex-sans`), `IBM Plex Mono` (`@fontsource/ibm-plex-mono`), and inline SVG icons (`src/lib/components/Icon.svelte`) bundled locally so visitor IP addresses are not leaked to third-party asset CDNs.
-- **Minimize Third-Party Requests**: Do not add third-party analytics, ad trackers, or non-essential cookies. Only allow strictly necessary functional external origins (Scryfall card imagery/API, Discord avatars/OAuth, FX rates) as explicitly permitted in `seeker_infra/dns/main.tf`.
+- **Minimize Third-Party Requests**: Do not add third-party analytics, ad trackers, or non-essential cookies. Only allow strictly necessary functional external origins (Azure APIM `seeker.azure-api.net`, Scryfall card imagery/SVGs/API, and Discord OAuth/CDN avatars; FX conversions run strictly server-side) as explicitly permitted in `seeker_infra/dns/main.tf`.
 - **Keep CSP Tight**: Keep `style-src` and `font-src` restricted to `'self'` (plus `'unsafe-inline'` / `data:` where required) in `seeker_infra/dns/main.tf`.
