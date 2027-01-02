@@ -629,7 +629,6 @@
 
 <!-- Fixed row action menu (escapes table horizontal scroll clipping) -->
 {#if openMenuUser}
-	<!-- svelte-ignore a11y-click-events-have-key-events a11y-interactive-supports-focus -->
 	<div
 		class="row-action-menu"
 		role="menu"
