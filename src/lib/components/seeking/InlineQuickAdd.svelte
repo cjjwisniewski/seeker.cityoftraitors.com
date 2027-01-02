@@ -197,10 +197,25 @@
 			if (reqSeq !== selectCardRequestSeq) return;
 			let list = [];
 			if (res.ok) {
-				const data = await res.json();
+				const rawData = [];
+				let data = await res.json();
 				if (reqSeq !== selectCardRequestSeq) return;
-				list = (data.data || []).filter((c) => !c.digital);
-				if (list.length === 0) list = data.data || [];
+				if (Array.isArray(data?.data)) rawData.push(...data.data);
+
+				let nextUrl = data?.has_more ? data?.next_page : null;
+				for (let pageNum = 1; pageNum < 10 && nextUrl; pageNum++) {
+					if (!String(nextUrl).startsWith('https://api.scryfall.com/')) break;
+					const nextRes = await fetch(nextUrl);
+					if (reqSeq !== selectCardRequestSeq) return;
+					if (!nextRes.ok) break;
+					data = await nextRes.json();
+					if (reqSeq !== selectCardRequestSeq) return;
+					if (Array.isArray(data?.data)) rawData.push(...data.data);
+					nextUrl = data?.has_more ? data?.next_page : null;
+				}
+
+				list = rawData.filter((c) => !c.digital);
+				if (list.length === 0) list = rawData;
 			} else {
 				const exactRes = await fetch(
 					`https://api.scryfall.com/cards/named?exact=${encodeURIComponent(cardName)}`

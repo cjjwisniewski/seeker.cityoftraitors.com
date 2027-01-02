@@ -147,26 +147,43 @@
 		tableDataError = null;
 		expandedTableData = [];
 		try {
-			const urlWithQuery = `${PUBLIC_GET_SEEKING_LIST_FUNCTION_URL}?targetUserId=${encodeURIComponent(targetUserId)}`;
-			const response = await fetchWithAuth(urlWithQuery);
+			const collected = [];
+			let cursor = null;
+			const maxPages = 20;
+			const baseSep = PUBLIC_GET_SEEKING_LIST_FUNCTION_URL.includes('?') ? '&' : '?';
 
-			if (requestId !== tableDataRequestId || expandedTable !== targetUserId) return;
+			for (let pageNum = 0; pageNum < maxPages; pageNum++) {
+				const cursorPart = cursor ? `&cursor=${encodeURIComponent(cursor)}` : '';
+				const userParam = encodeURIComponent(targetUserId);
+				const urlWithQuery = `${PUBLIC_GET_SEEKING_LIST_FUNCTION_URL}${baseSep}targetUserId=${userParam}&limit=150${cursorPart}`;
+				const response = await fetchWithAuth(urlWithQuery);
 
-			if (!response) {
-				tableDataError = `Authentication failed while fetching data for user ${targetUserId}.`;
-				console.error(tableDataError);
-				return;
+				if (requestId !== tableDataRequestId || expandedTable !== targetUserId) return;
+
+				if (!response) {
+					tableDataError = `Authentication failed while fetching data for user ${targetUserId}.`;
+					console.error(tableDataError);
+					return;
+				}
+
+				if (!response.ok) {
+					const errorText = await response.text();
+					throw new Error(
+						`Failed to load seeking list for ${targetUserId} (Status: ${response.status}): ${errorText}`
+					);
+				}
+				const responseData = await response.json();
+				if (requestId !== tableDataRequestId || expandedTable !== targetUserId) return;
+				if (Array.isArray(responseData.cards)) {
+					collected.push(...responseData.cards);
+				}
+				expandedTableData = [...collected];
+
+				if (!responseData.hasMore || !responseData.nextCursor) {
+					break;
+				}
+				cursor = responseData.nextCursor;
 			}
-
-			if (!response.ok) {
-				const errorText = await response.text();
-				throw new Error(
-					`Failed to load seeking list for ${targetUserId} (Status: ${response.status}): ${errorText}`
-				);
-			}
-			const responseData = await response.json();
-			if (requestId !== tableDataRequestId || expandedTable !== targetUserId) return;
-			expandedTableData = responseData.cards || [];
 		} catch (e) {
 			if (requestId !== tableDataRequestId || expandedTable !== targetUserId) return;
 			console.error(`Error loading table data for ${targetUserId}:`, e);

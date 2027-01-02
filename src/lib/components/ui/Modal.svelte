@@ -1,7 +1,13 @@
+<script lang="ts" context="module">
+	let modalIdCounter = 0;
+</script>
+
 <script lang="ts">
 	import { createEventDispatcher } from 'svelte';
 	import { focusTrap } from '$lib/actions/focusTrap';
 	import Icon from '$lib/components/Icon.svelte';
+
+	const titleId = `ui-modal-title-${++modalIdCounter}`;
 
 	export let open = false;
 	export let title = '';
@@ -50,7 +56,8 @@
 			use:focusTrap
 			role="dialog"
 			aria-modal="true"
-			aria-label={ariaLabel || title || undefined}
+			aria-label={ariaLabel || undefined}
+			aria-labelledby={!ariaLabel && title ? titleId : undefined}
 			tabindex="-1"
 			on:click|stopPropagation
 		>
@@ -60,7 +67,7 @@
 						{#if $$slots.header}
 							<slot name="header" />
 						{:else if title}
-							<h2>{title}</h2>
+							<h2 id={titleId}>{title}</h2>
 						{/if}
 					</div>
 					{#if showCloseButton}

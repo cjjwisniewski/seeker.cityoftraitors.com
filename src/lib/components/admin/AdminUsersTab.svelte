@@ -6,6 +6,7 @@
 		getEnabledStoresSummary
 	} from '$lib/utils/adminUtils';
 	import { copyToClipboard } from '$lib/utils/clipboard';
+	import { handleMenuKeydown } from '$lib/utils/menuKeyboard';
 	import AdminUserDetailPanel from '$lib/components/admin/AdminUserDetailPanel.svelte';
 	import Icon from '$lib/components/Icon.svelte';
 	import TierBadge from '$lib/components/ui/TierBadge.svelte';
@@ -632,8 +633,10 @@
 	<div
 		class="row-action-menu"
 		role="menu"
+		tabindex="-1"
 		style="top: {menuPosition.top}px; right: {menuPosition.right}px;"
 		on:click|stopPropagation
+		on:keydown={handleMenuKeydown}
 	>
 		<button
 			type="button"

@@ -57,12 +57,22 @@
 			return;
 
 		try {
-			const printsResponse = await fetch(card.prints_search_uri);
-			if (!printsResponse.ok) return;
-			const printsData = await printsResponse.json();
-			if (!Array.isArray(printsData?.data)) return;
+			const allPrintsData = [];
+			let nextUrl = card.prints_search_uri;
+			const maxPages = 10;
 
-			const prints = printsData.data
+			for (let pageNum = 0; pageNum < maxPages && nextUrl; pageNum++) {
+				if (!String(nextUrl).startsWith('https://api.scryfall.com/')) break;
+				const printsResponse = await fetch(nextUrl);
+				if (!printsResponse.ok) break;
+				const printsData = await printsResponse.json();
+				if (!Array.isArray(printsData?.data)) break;
+				allPrintsData.push(...printsData.data);
+				nextUrl = printsData.has_more ? printsData.next_page : null;
+			}
+			if (allPrintsData.length === 0) return;
+
+			const prints = allPrintsData
 				.map((print) => normalizePrint(print, card))
 				.sort((a, b) => (a.set || '').localeCompare(b.set || ''));
 

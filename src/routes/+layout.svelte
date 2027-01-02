@@ -8,6 +8,7 @@
 	import Logo from '$lib/components/Logo.svelte'; // Import Logo component
 	import Icon from '$lib/components/Icon.svelte';
 	import Banner from '$lib/components/Banner.svelte'; // Import Banner component
+	import { handleMenuKeydown } from '$lib/utils/menuKeyboard';
 	import { PUBLIC_GET_BANNER_FUNCTION_URL } from '$env/static/public';
 
 	// Self-hosted fonts — latin + latin-ext subsets only (GDPR-compliant, minimal precache)
@@ -220,7 +221,7 @@
 								<Icon name="chevron-down" class="dropdown-chevron" />
 							</button>
 							{#if showDropdown}
-								<div class="dropdown-menu" role="menu" tabindex="-1">
+								<div class="dropdown-menu" role="menu" tabindex="-1" on:keydown={handleMenuKeydown}>
 									<a
 										href="/account"
 										class="dropdown-item"

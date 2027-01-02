@@ -1,6 +1,7 @@
 <script>
 	import { createEventDispatcher } from 'svelte';
 	import { formatExactTimestamp, formatCooldownRemaining } from '$lib/utils/seekingUtils.js';
+	import { handleMenuKeydown } from '$lib/utils/menuKeyboard';
 	import Icon from '$lib/components/Icon.svelte';
 
 	const dispatch = createEventDispatcher();
@@ -37,7 +38,10 @@
 				role="menu"
 				tabindex="-1"
 				on:click|stopPropagation
-				on:keydown|stopPropagation
+				on:keydown={(e) => {
+					e.stopPropagation();
+					handleMenuKeydown(e);
+				}}
 			>
 				<button
 					type="button"
