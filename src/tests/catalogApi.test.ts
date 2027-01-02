@@ -353,9 +353,12 @@ describe('catalogApi and catalogFilters', () => {
 		});
 		assert.equal(lowOnly.length, 2);
 
-		const sortedDeals = filterAndSortCatalogItems([aboveFloor, atFloor, breakthrough, uncalibrated], {
-			sort: 'vs_floor_asc'
-		});
+		const sortedDeals = filterAndSortCatalogItems(
+			[aboveFloor, atFloor, breakthrough, uncalibrated],
+			{
+				sort: 'vs_floor_asc'
+			}
+		);
 		assert.equal(sortedDeals[0].lowest_price_cents, 1200);
 		assert.equal(sortedDeals[1].lowest_price_cents, 3850);
 	});
