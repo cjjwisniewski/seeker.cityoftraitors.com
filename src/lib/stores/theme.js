@@ -48,6 +48,17 @@ const applyTheme = (theme) => {
 	}
 };
 
+const hasPersistedThemePreference = () => {
+	if (!browser) return false;
+	if (readThemeCookie()) return true;
+	try {
+		const storedTheme = localStorage.getItem(THEME_KEY);
+		return Boolean(storedTheme && ['light', 'dark', 'system'].includes(storedTheme));
+	} catch {
+		return false;
+	}
+};
+
 // Get the initial theme value
 const getInitialTheme = () => {
 	if (!browser) return 'system'; // Default to system on server
@@ -64,6 +75,7 @@ const getInitialTheme = () => {
 	return 'system'; // Default to system if nothing stored or invalid
 };
 
+const hadInitialPreference = hasPersistedThemePreference();
 const initialTheme = getInitialTheme();
 
 // Create the writable store
@@ -71,17 +83,22 @@ const theme = writable(initialTheme);
 
 // Update localStorage, shared cookie, and apply theme attribute when the store changes
 if (browser) {
+	let isInitialSubscription = true;
 	theme.subscribe((value) => {
-		try {
-			if (value === 'system') {
-				localStorage.removeItem(THEME_KEY);
-			} else {
-				localStorage.setItem(THEME_KEY, value);
+		const shouldPersist = !isInitialSubscription || hadInitialPreference;
+		isInitialSubscription = false;
+		if (shouldPersist) {
+			try {
+				if (value === 'system') {
+					localStorage.removeItem(THEME_KEY);
+				} else {
+					localStorage.setItem(THEME_KEY, value);
+				}
+			} catch {
+				/* ignore storage access errors */
 			}
-		} catch {
-			/* ignore storage access errors */
+			writeThemeCookie(value);
 		}
-		writeThemeCookie(value);
 		applyTheme(value);
 	});
 

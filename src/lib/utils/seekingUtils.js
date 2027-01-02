@@ -898,7 +898,7 @@ export function buildSeekingCsvString(targetCards) {
 		];
 		const safeRow = row.map((cell) => {
 			let str = cell === null || cell === undefined ? '' : String(cell);
-			if (/^[=+\-@\t\r]/.test(str)) {
+			if (/^[=+\-@\t\r\n]/.test(str)) {
 				str = `'${str}`;
 			}
 			return `"${str.replace(/"/g, '""')}"`;

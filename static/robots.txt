@@ -3,6 +3,7 @@ Disallow: /account
 Disallow: /admin
 Disallow: /auth/
 Disallow: /callback
+Disallow: /login
 Disallow: /seeking
 
 Sitemap: https://seeker.cityoftraitors.com/sitemap.xml

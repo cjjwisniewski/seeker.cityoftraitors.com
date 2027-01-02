@@ -16,6 +16,7 @@
 		type CatalogSortKey
 	} from '$lib/utils/catalogFilters';
 	import { formatVendorDisplayName } from '$lib/utils/marketplaces';
+	import { sanitizeExternalUrl } from '$lib/utils/seekingUtils';
 	import { getSetIconUrl, handleSetIconError } from '$lib/utils/setIcons';
 
 	export let items: CatalogItem[] = [];
@@ -46,12 +47,6 @@
 		if (offer.qty && offer.qty > 0) parts.push(`Qty ${offer.qty}`);
 		if (offer.preorder) parts.push('Preorder');
 		return parts.join(' · ');
-	}
-
-	function safeHttpsUrl(url: string | null | undefined): string | null {
-		if (!url) return null;
-		const trimmed = String(url).trim();
-		return trimmed.startsWith('https://') ? trimmed : null;
 	}
 
 	function conditionClass(cond: string | undefined): string {
@@ -215,7 +210,7 @@
 						{#if offerEntries.length > 0}
 							<div class="offer-stack">
 								{#each offerEntries as [mp, offer] (mp)}
-									{@const offerUrl = safeHttpsUrl(offer.url)}
+									{@const offerUrl = sanitizeExternalUrl(offer.url)}
 									{@const offerCondCls = conditionClass(offer.condition)}
 									{@const offerPrice = formatCatalogUsd(offer.price_cents)}
 									{@const offerSub = formatOfferSub(offer)}
