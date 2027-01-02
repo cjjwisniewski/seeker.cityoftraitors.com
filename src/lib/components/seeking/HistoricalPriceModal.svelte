@@ -13,9 +13,11 @@
 	import Modal from '$lib/components/ui/Modal.svelte';
 
 	export let show = false;
+	/** @type {any} */
 	export let card = null;
 	export let nowTick = Date.now();
 	export let loading = false;
+	/** @type {string | null} */
 	export let error = null;
 	export let showEditButton = true;
 	export let actionLabel = '';
